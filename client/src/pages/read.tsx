@@ -45,8 +45,8 @@ function WordPopup({
   const popupRef = useRef<HTMLDivElement>(null);
 
   // Adjust position so popup stays in viewport
-  const POPUP_W = 260;
-  const POPUP_H = 130;
+  const POPUP_W = 270;
+  const POPUP_H = 180;
   const left = Math.max(8, Math.min(position.x - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
   const top = position.y > window.innerHeight / 2
     ? Math.max(8, position.y - POPUP_H - 16)
@@ -94,25 +94,33 @@ function WordPopup({
           <p className="text-xs font-sans text-muted-foreground">No original word found for <em>{word}</em></p>
         </div>
       ) : (
-        <div className="space-y-1.5">
-          <div className="flex items-baseline gap-2 flex-wrap">
+        <div>
+          {/* Word hero */}
+          <div
+            className={`flex flex-col items-center justify-center py-3 px-3 -mx-3 -mt-3 mb-2 rounded-t-2xl border-b border-border/40 ${
+              isHebrew ? "bg-amber-50/80 dark:bg-amber-950/30" : "bg-blue-50/80 dark:bg-blue-950/30"
+            }`}
+          >
+            <p
+              className="font-serif text-3xl text-foreground leading-none text-center"
+              dir={isHebrew ? "rtl" : "ltr"}
+            >
+              {firstEntry.originalWord}
+            </p>
+            {translit && (
+              <p className="font-sans text-sm text-primary italic mt-1">
+                {translit}
+              </p>
+            )}
             <Badge
               variant="outline"
-              className={`text-[10px] font-sans font-bold shrink-0 ${isHebrew ? "border-amber-600/40 text-amber-700 dark:text-amber-400" : "border-blue-600/40 text-blue-700 dark:text-blue-400"}`}
+              className={`text-[10px] font-sans font-bold mt-2 ${isHebrew ? "border-amber-600/40 text-amber-700 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-900/30" : "border-blue-600/40 text-blue-700 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-900/30"}`}
             >
               {isHebrew ? "Hebrew" : "Greek"} · {firstEntry.strongsNumber}
             </Badge>
           </div>
-          <p className="font-serif text-2xl text-foreground leading-none" dir={isHebrew ? "rtl" : "ltr"}>
-            {firstEntry.originalWord}
-          </p>
-          {translit && (
-            <p className="font-sans text-sm text-primary italic">
-              {translit}
-            </p>
-          )}
           {gloss && (
-            <p className="font-sans text-[11px] text-muted-foreground leading-snug line-clamp-2">{gloss}</p>
+            <p className="font-sans text-[11px] text-muted-foreground leading-snug line-clamp-2 px-1">{gloss}</p>
           )}
         </div>
       )}
@@ -260,48 +268,67 @@ function StrongsPanel({
               return (
                 <div
                   key={entry.id}
-                  className="border border-border/50 rounded-xl p-4 bg-card/50 space-y-3"
+                  className="border border-border/50 rounded-xl bg-card/50 overflow-hidden space-y-0"
                 >
-                  <div className="flex items-start gap-3 flex-wrap">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <Badge variant="outline" className="font-sans font-bold text-primary border-primary/40 shrink-0">
+                  {/* Word hero */}
+                  <div
+                    className={`flex flex-col items-center justify-center py-6 px-4 border-b border-border/40 ${
+                      isHebrew
+                        ? "bg-amber-50/70 dark:bg-amber-950/25"
+                        : "bg-blue-50/70 dark:bg-blue-950/25"
+                    }`}
+                  >
+                    <span
+                      className="font-serif text-foreground leading-none text-center"
+                      style={{ fontSize: "clamp(2.5rem, 10vw, 3.5rem)", lineHeight: 1.15 }}
+                      dir={isHebrew ? "rtl" : "ltr"}
+                    >
+                      {entry.originalWord}
+                    </span>
+                    {translit && (
+                      <span className="font-sans text-base text-primary italic mt-1.5">
+                        {translit}
+                      </span>
+                    )}
+                    <div className="flex items-center gap-2 mt-3">
+                      <span className="text-sm font-sans font-bold text-foreground/60">
                         {entry.strongsNumber}
-                      </Badge>
-                      <Badge variant="outline" className={`text-xs font-sans ${isHebrew ? "border-amber-600/30 text-amber-700 dark:text-amber-400" : "border-blue-600/30 text-blue-700 dark:text-blue-400"}`}>
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className={`text-xs font-sans ${
+                          isHebrew
+                            ? "border-amber-600/30 text-amber-700 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-900/30"
+                            : "border-blue-600/30 text-blue-700 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-900/30"
+                        }`}
+                      >
                         {isHebrew ? "Hebrew" : "Greek"}
                       </Badge>
                     </div>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-serif text-2xl text-foreground leading-none" dir={isHebrew ? "rtl" : "ltr"}>
-                        {entry.originalWord}
-                      </span>
-                      {translit && (
-                        <span className="font-sans text-sm text-primary italic">
-                          {translit}
-                        </span>
-                      )}
-                    </div>
                   </div>
-                  {kjv && (
-                    <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
-                      <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary/60 mb-0.5">
-                        English (KJV)
+                  {/* Definition */}
+                  <div className="p-4 space-y-3">
+                    {kjv && (
+                      <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
+                        <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary/60 mb-0.5">
+                          English (KJV)
+                        </p>
+                        <p className="font-sans text-sm font-medium text-foreground">
+                          {kjv}
+                        </p>
+                      </div>
+                    )}
+                    {gloss && (
+                      <p className="font-sans text-xs text-foreground/80 leading-relaxed">
+                        {gloss}
                       </p>
-                      <p className="font-sans text-sm font-medium text-foreground">
-                        {kjv}
+                    )}
+                    {derivation && (
+                      <p className="font-sans text-xs text-muted-foreground leading-relaxed italic">
+                        {derivation}
                       </p>
-                    </div>
-                  )}
-                  {gloss && (
-                    <p className="font-sans text-xs text-foreground/80 leading-relaxed">
-                      {gloss}
-                    </p>
-                  )}
-                  {derivation && (
-                    <p className="font-sans text-xs text-muted-foreground leading-relaxed italic">
-                      {derivation}
-                    </p>
-                  )}
+                    )}
+                  </div>
                 </div>
               );
             })

@@ -115,10 +115,30 @@ function StrongsCard({ entry, searchWord }: {
   const translit = transliterate(entry.originalWord, entry.strongsNumber);
 
   return (
-    <div className="bg-card border border-border/60 rounded-2xl p-6 md:p-8 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 border-b border-border/50 pb-5 mb-5">
-        <div className="flex items-center gap-3 flex-wrap">
-          <span className="text-3xl font-sans font-bold text-primary tracking-tight">
+    <div className="bg-card border border-border/60 rounded-2xl shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300 overflow-hidden">
+      {/* Hebrew/Greek word hero block */}
+      <div
+        className={cn(
+          "flex flex-col items-center justify-center py-8 px-6 border-b border-border/50",
+          isHebrew
+            ? "bg-amber-50/60 dark:bg-amber-950/20"
+            : "bg-blue-50/60 dark:bg-blue-950/20"
+        )}
+      >
+        <span
+          className="font-serif text-foreground leading-none text-center"
+          style={{ fontSize: "clamp(3rem, 8vw, 5rem)", lineHeight: 1.1 }}
+          dir={isHebrew ? "rtl" : "ltr"}
+        >
+          {entry.originalWord}
+        </span>
+        {translit && (
+          <span className="font-sans text-lg text-primary italic mt-2">
+            {translit}
+          </span>
+        )}
+        <div className="flex items-center gap-2 mt-4">
+          <span className="text-xl font-sans font-bold text-foreground/70 tracking-tight">
             {entry.strongsNumber}
           </span>
           <Badge
@@ -126,29 +146,17 @@ function StrongsCard({ entry, searchWord }: {
             className={cn(
               "text-xs font-sans font-medium",
               isHebrew
-                ? "border-amber-600/40 text-amber-700 dark:text-amber-400"
-                : "border-blue-600/40 text-blue-700 dark:text-blue-400"
+                ? "border-amber-600/40 text-amber-700 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-900/30"
+                : "border-blue-600/40 text-blue-700 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-900/30"
             )}
           >
             {isHebrew ? "Hebrew" : "Greek"}
           </Badge>
         </div>
-        <div className="flex flex-col gap-1">
-          <span
-            className="text-3xl font-serif text-foreground"
-            dir={isHebrew ? "rtl" : "ltr"}
-          >
-            {entry.originalWord}
-          </span>
-          {translit && (
-            <span className="font-sans text-base text-primary italic">
-              {translit}
-            </span>
-          )}
-        </div>
       </div>
 
-      <div className="space-y-4">
+      {/* Definition body */}
+      <div className="p-6 md:p-8 space-y-4">
         {kjv && (
           <div className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-3">
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-primary/70 mb-1">
