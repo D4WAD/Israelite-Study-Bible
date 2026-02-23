@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { parseDefinition } from "@/lib/strongs-utils";
+import { transliterate } from "@/lib/transliterate";
 import { useLocation } from "wouter";
 
 function isStrongsNumber(val: string) {
@@ -111,10 +112,11 @@ function StrongsCard({ entry, searchWord }: {
   const isHebrew = entry.strongsNumber.startsWith("H");
   const { gloss, kjv, derivation } = parseDefinition(entry.definition);
   const verseWord = searchWord || primaryKjvWord(kjv);
+  const translit = transliterate(entry.originalWord, entry.strongsNumber);
 
   return (
     <div className="bg-card border border-border/60 rounded-2xl p-6 md:p-8 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-5 border-b border-border/50 pb-5 mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 border-b border-border/50 pb-5 mb-5">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="text-3xl font-sans font-bold text-primary tracking-tight">
             {entry.strongsNumber}
@@ -131,9 +133,19 @@ function StrongsCard({ entry, searchWord }: {
             {isHebrew ? "Hebrew" : "Greek"}
           </Badge>
         </div>
-        <span className="text-2xl font-serif text-foreground italic">
-          {entry.originalWord}
-        </span>
+        <div className="flex flex-col gap-1">
+          <span
+            className="text-3xl font-serif text-foreground"
+            dir={isHebrew ? "rtl" : "ltr"}
+          >
+            {entry.originalWord}
+          </span>
+          {translit && (
+            <span className="font-sans text-base text-primary italic">
+              {translit}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="space-y-4">

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs } from "@/hooks/use-reference";
 import { parseDefinition } from "@/lib/strongs-utils";
+import { transliterate } from "@/lib/transliterate";
 import {
   Select,
   SelectContent,
@@ -71,6 +72,9 @@ function WordPopup({
   const firstEntry = results?.[0];
   const isHebrew = firstEntry?.strongsNumber?.startsWith("H");
   const { gloss } = firstEntry ? parseDefinition(firstEntry.definition) : { gloss: "" };
+  const translit = firstEntry
+    ? transliterate(firstEntry.originalWord, firstEntry.strongsNumber)
+    : "";
 
   return (
     <div
@@ -102,6 +106,11 @@ function WordPopup({
           <p className="font-serif text-2xl text-foreground leading-none" dir={isHebrew ? "rtl" : "ltr"}>
             {firstEntry.originalWord}
           </p>
+          {translit && (
+            <p className="font-sans text-sm text-primary italic">
+              {translit}
+            </p>
+          )}
           {gloss && (
             <p className="font-sans text-[11px] text-muted-foreground leading-snug line-clamp-2">{gloss}</p>
           )}
@@ -247,21 +256,31 @@ function StrongsPanel({
             results.map((entry) => {
               const { gloss, kjv, derivation } = parseDefinition(entry.definition);
               const isHebrew = entry.strongsNumber.startsWith("H");
+              const translit = transliterate(entry.originalWord, entry.strongsNumber);
               return (
                 <div
                   key={entry.id}
                   className="border border-border/50 rounded-xl p-4 bg-card/50 space-y-3"
                 >
-                  <div className="flex items-baseline gap-3 flex-wrap">
-                    <Badge variant="outline" className="font-sans font-bold text-primary border-primary/40 shrink-0">
-                      {entry.strongsNumber}
-                    </Badge>
-                    <Badge variant="outline" className={`text-xs font-sans ${isHebrew ? "border-amber-600/30 text-amber-700 dark:text-amber-400" : "border-blue-600/30 text-blue-700 dark:text-blue-400"}`}>
-                      {isHebrew ? "Hebrew" : "Greek"}
-                    </Badge>
-                    <span className="font-serif text-xl text-foreground leading-none italic">
-                      {entry.originalWord}
-                    </span>
+                  <div className="flex items-start gap-3 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="outline" className="font-sans font-bold text-primary border-primary/40 shrink-0">
+                        {entry.strongsNumber}
+                      </Badge>
+                      <Badge variant="outline" className={`text-xs font-sans ${isHebrew ? "border-amber-600/30 text-amber-700 dark:text-amber-400" : "border-blue-600/30 text-blue-700 dark:text-blue-400"}`}>
+                        {isHebrew ? "Hebrew" : "Greek"}
+                      </Badge>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-serif text-2xl text-foreground leading-none" dir={isHebrew ? "rtl" : "ltr"}>
+                        {entry.originalWord}
+                      </span>
+                      {translit && (
+                        <span className="font-sans text-sm text-primary italic">
+                          {translit}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   {kjv && (
                     <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
