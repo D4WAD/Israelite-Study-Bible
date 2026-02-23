@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="90" fill="#F6F4F0"/>
+  <!-- Flame -->
+  <path d="M256 95 C280 120 288 155 265 175 C282 145 260 130 256 95Z" fill="#9B6B52" opacity="0.85"/>
+  <path d="M256 95 C232 120 224 155 247 175 C230 145 252 130 256 95Z" fill="#9B6B52" opacity="0.85"/>
+  <ellipse cx="256" cy="178" rx="14" ry="18" fill="#9B6B52"/>
+  <!-- Open book left page -->
+  <path d="M256 210 L135 200 L120 370 L256 370 Z" fill="none" stroke="#9B6B52" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Open book right page -->
+  <path d="M256 210 L377 200 L392 370 L256 370 Z" fill="none" stroke="#9B6B52" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Spine -->
+  <line x1="256" y1="210" x2="256" y2="370" stroke="#9B6B52" stroke-width="18" stroke-linecap="round"/>
+  <!-- Lines left page -->
+  <line x1="152" y1="275" x2="232" y2="278" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <line x1="148" y1="305" x2="228" y2="308" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <line x1="145" y1="335" x2="224" y2="338" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <!-- Lines right page -->
+  <line x1="280" y1="278" x2="360" y2="275" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <line x1="284" y1="308" x2="364" y2="305" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <line x1="288" y1="338" x2="367" y2="335" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+</svg>

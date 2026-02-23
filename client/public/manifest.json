@@ -1,0 +1,43 @@
+{
+  "name": "Lumina Bible",
+  "short_name": "Lumina",
+  "description": "Read the Bible with Strong's concordance, dictionary, and reference tools",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F4F0",
+  "theme_color": "#9B6B52",
+  "orientation": "portrait-primary",
+  "categories": ["books", "education", "reference"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Read Bible",
+      "url": "/",
+      "description": "Read the Bible"
+    },
+    {
+      "name": "Search",
+      "url": "/search",
+      "description": "Search scriptures"
+    }
+  ]
+}

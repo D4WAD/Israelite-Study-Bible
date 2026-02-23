@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BottomNav } from "@/components/bottom-nav";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -56,12 +57,13 @@ function App() {
                 </div>
               </header>
               
-              {/* Main Content Area */}
-              <main className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background">
+              {/* Main Content Area — extra bottom padding on mobile for bottom nav */}
+              <main className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background pb-16 md:pb-0">
                 <Router />
               </main>
             </div>
           </div>
+          <BottomNav />
         </SidebarProvider>
         <Toaster />
       </TooltipProvider>

@@ -1,0 +1,45 @@
+# Lumina — Bible Study App
+
+## Overview
+A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bible with Apocrypha, Strong's concordance, Zondervan Bible Dictionary, and Cruden's Concordance.
+
+## Features
+- **80 books**: 66 canonical KJV + 14 Apocrypha (KJVA), 36,819 total verses
+- **14,197 Strong's entries**: 8,674 Hebrew + 5,523 Greek from openscriptures
+- **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
+- **Reference tools**: Zondervan Dictionary, Cruden's Concordance
+- **Full-text verse search**
+- **PWA**: installable on iOS/Android, offline-capable service worker, bottom navigation bar
+
+## Tech Stack
+- **Frontend**: React + TypeScript + Vite + Wouter + TanStack Query
+- **Backend**: Express.js + TypeScript
+- **Database**: PostgreSQL + Drizzle ORM
+- **Styling**: Tailwind CSS + shadcn/ui
+- **Design**: Sepia color scheme, serif fonts (Lora/Merriweather) for Bible text
+
+## Architecture
+- `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens tables
+- `server/storage.ts` — Storage interface and all DB queries
+- `server/routes.ts` — Express API routes
+- `client/src/pages/` — Read, Search, Strongs, Dictionary, Crudens pages
+- `client/src/components/app-sidebar.tsx` — Desktop sidebar navigation
+- `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
+- `client/public/sw.js` — Service worker (cache-first for assets, network-first for API)
+- `client/public/manifest.json` — PWA manifest
+
+## PWA Setup
+- Manifest at `/manifest.json` with SVG + PNG icons
+- Service worker registered in `client/src/main.tsx`
+- Viewport uses `viewport-fit=cover` for iPhone notch support
+- Bottom nav uses `env(safe-area-inset-bottom)` for safe area padding
+- Theme color: `#9B6B52` (warm earthy brown)
+
+## Data Sources
+- KJV Bible: `kjv` npm package
+- Apocrypha: scrollmapper/bible_databases KJVA.json
+- Strong's concordance: openscriptures GitHub repository
+- Dictionary/Cruden's: hand-curated reference entries
+
+## Running
+Workflow: `npm run dev` → starts Express + Vite on port 5000
