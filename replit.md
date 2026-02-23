@@ -7,7 +7,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **80 books**: 66 canonical KJV + 14 Apocrypha (KJVA), 36,819 total verses
 - **14,197 Strong's entries**: 8,674 Hebrew + 5,523 Greek from openscriptures
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
-- **Reference tools**: Zondervan's Compact Bible Dictionary (298 entries — people, places, theology, key events), Cruden's Concordance
+- **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
 - **Full-text verse search**
 - **PWA**: installable on iOS/Android, offline-capable service worker, bottom navigation bar
 
