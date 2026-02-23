@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs } from "@/hooks/use-reference";
-import { parseDefinition } from "@/lib/strongs-utils";
+import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate } from "@/lib/transliterate";
 import {
   Select,
@@ -70,7 +70,9 @@ function WordPopup({
   }, [onClose]);
 
   const firstEntry = results?.[0];
-  const isHebrew = firstEntry?.strongsNumber?.startsWith("H");
+  const lang = firstEntry ? getLanguage(firstEntry.strongsNumber, firstEntry.definition) : null;
+  const langStyle = lang ? LANG_STYLES[lang] : null;
+  const isRTL = lang === "Hebrew" || lang === "Aramaic";
   const { gloss } = firstEntry ? parseDefinition(firstEntry.definition) : { gloss: "" };
   const translit = firstEntry
     ? transliterate(firstEntry.originalWord, firstEntry.strongsNumber)
@@ -89,21 +91,17 @@ function WordPopup({
           <Skeleton className="h-3 w-40" />
           <Skeleton className="h-3 w-32" />
         </div>
-      ) : !firstEntry ? (
+      ) : !firstEntry || !langStyle ? (
         <div className="py-2 text-center">
           <p className="text-xs font-sans text-muted-foreground">No original word found for <em>{word}</em></p>
         </div>
       ) : (
         <div>
           {/* Word hero */}
-          <div
-            className={`flex flex-col items-center justify-center py-3 px-3 -mx-3 -mt-3 mb-2 rounded-t-2xl border-b border-border/40 ${
-              isHebrew ? "bg-amber-50/80 dark:bg-amber-950/30" : "bg-blue-50/80 dark:bg-blue-950/30"
-            }`}
-          >
+          <div className={`flex flex-col items-center justify-center py-3 px-3 -mx-3 -mt-3 mb-2 rounded-t-2xl border-b border-border/40 ${langStyle.heroBg}`}>
             <p
               className="font-serif text-3xl text-foreground leading-none text-center"
-              dir={isHebrew ? "rtl" : "ltr"}
+              dir={isRTL ? "rtl" : "ltr"}
             >
               {firstEntry.originalWord}
             </p>
@@ -114,9 +112,9 @@ function WordPopup({
             )}
             <Badge
               variant="outline"
-              className={`text-[10px] font-sans font-bold mt-2 ${isHebrew ? "border-amber-600/40 text-amber-700 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-900/30" : "border-blue-600/40 text-blue-700 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-900/30"}`}
+              className={`text-[10px] font-sans font-bold mt-2 ${langStyle.badge}`}
             >
-              {isHebrew ? "Hebrew" : "Greek"} · {firstEntry.strongsNumber}
+              {lang} · {firstEntry.strongsNumber}
             </Badge>
           </div>
           {gloss && (
@@ -263,25 +261,21 @@ function StrongsPanel({
           ) : (
             results.map((entry) => {
               const { gloss, kjv, derivation } = parseDefinition(entry.definition);
-              const isHebrew = entry.strongsNumber.startsWith("H");
+              const lang = getLanguage(entry.strongsNumber, entry.definition);
+              const langStyle = LANG_STYLES[lang];
+              const isRTL = lang === "Hebrew" || lang === "Aramaic";
               const translit = transliterate(entry.originalWord, entry.strongsNumber);
               return (
                 <div
                   key={entry.id}
-                  className="border border-border/50 rounded-xl bg-card/50 overflow-hidden space-y-0"
+                  className="border border-border/50 rounded-xl bg-card/50 overflow-hidden"
                 >
                   {/* Word hero */}
-                  <div
-                    className={`flex flex-col items-center justify-center py-6 px-4 border-b border-border/40 ${
-                      isHebrew
-                        ? "bg-amber-50/70 dark:bg-amber-950/25"
-                        : "bg-blue-50/70 dark:bg-blue-950/25"
-                    }`}
-                  >
+                  <div className={`flex flex-col items-center justify-center py-6 px-4 border-b border-border/40 ${langStyle.heroBg}`}>
                     <span
                       className="font-serif text-foreground leading-none text-center"
                       style={{ fontSize: "clamp(2.5rem, 10vw, 3.5rem)", lineHeight: 1.15 }}
-                      dir={isHebrew ? "rtl" : "ltr"}
+                      dir={isRTL ? "rtl" : "ltr"}
                     >
                       {entry.originalWord}
                     </span>
@@ -294,15 +288,8 @@ function StrongsPanel({
                       <span className="text-sm font-sans font-bold text-foreground/60">
                         {entry.strongsNumber}
                       </span>
-                      <Badge
-                        variant="outline"
-                        className={`text-xs font-sans ${
-                          isHebrew
-                            ? "border-amber-600/30 text-amber-700 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-900/30"
-                            : "border-blue-600/30 text-blue-700 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-900/30"
-                        }`}
-                      >
-                        {isHebrew ? "Hebrew" : "Greek"}
+                      <Badge variant="outline" className={`text-xs font-sans ${langStyle.badge}`}>
+                        {lang}
                       </Badge>
                     </div>
                   </div>

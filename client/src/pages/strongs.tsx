@@ -6,7 +6,7 @@ import { Search, Hash, BookText, BookOpen, ChevronDown, ChevronUp } from "lucide
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { parseDefinition } from "@/lib/strongs-utils";
+import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate } from "@/lib/transliterate";
 import { useLocation } from "wouter";
 
@@ -109,26 +109,21 @@ function StrongsCard({ entry, searchWord }: {
   entry: { strongsNumber: string; originalWord: string; definition: string };
   searchWord?: string;
 }) {
-  const isHebrew = entry.strongsNumber.startsWith("H");
+  const lang = getLanguage(entry.strongsNumber, entry.definition);
+  const style = LANG_STYLES[lang];
   const { gloss, kjv, derivation } = parseDefinition(entry.definition);
   const verseWord = searchWord || primaryKjvWord(kjv);
   const translit = transliterate(entry.originalWord, entry.strongsNumber);
+  const isRTL = lang === "Hebrew" || lang === "Aramaic";
 
   return (
     <div className="bg-card border border-border/60 rounded-2xl shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300 overflow-hidden">
-      {/* Hebrew/Greek word hero block */}
-      <div
-        className={cn(
-          "flex flex-col items-center justify-center py-8 px-6 border-b border-border/50",
-          isHebrew
-            ? "bg-amber-50/60 dark:bg-amber-950/20"
-            : "bg-blue-50/60 dark:bg-blue-950/20"
-        )}
-      >
+      {/* Original-language word hero block */}
+      <div className={cn("flex flex-col items-center justify-center py-8 px-6 border-b border-border/50", style.heroBg)}>
         <span
           className="font-serif text-foreground leading-none text-center"
           style={{ fontSize: "clamp(3rem, 8vw, 5rem)", lineHeight: 1.1 }}
-          dir={isHebrew ? "rtl" : "ltr"}
+          dir={isRTL ? "rtl" : "ltr"}
         >
           {entry.originalWord}
         </span>
@@ -141,16 +136,8 @@ function StrongsCard({ entry, searchWord }: {
           <span className="text-xl font-sans font-bold text-foreground/70 tracking-tight">
             {entry.strongsNumber}
           </span>
-          <Badge
-            variant="outline"
-            className={cn(
-              "text-xs font-sans font-medium",
-              isHebrew
-                ? "border-amber-600/40 text-amber-700 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-900/30"
-                : "border-blue-600/40 text-blue-700 dark:text-blue-400 bg-blue-50/80 dark:bg-blue-900/30"
-            )}
-          >
-            {isHebrew ? "Hebrew" : "Greek"}
+          <Badge variant="outline" className={cn("text-xs font-sans font-medium", style.badge)}>
+            {style.label}
           </Badge>
         </div>
       </div>
