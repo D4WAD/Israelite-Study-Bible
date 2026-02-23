@@ -1,18 +1,47 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const books = pgTable("books", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  testament: text("testament").notNull(), // 'OT', 'NT', 'Apocrypha'
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const verses = pgTable("verses", {
+  id: serial("id").primaryKey(),
+  bookId: integer("book_id").notNull(),
+  chapter: integer("chapter").notNull(),
+  verse: integer("verse").notNull(),
+  text: text("text").notNull(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const strongs = pgTable("strongs", {
+  id: serial("id").primaryKey(),
+  strongsNumber: text("strongs_number").notNull().unique(), // e.g., H7225, G2316
+  originalWord: text("original_word").notNull(),
+  definition: text("definition").notNull(),
+});
+
+export const dictionary = pgTable("dictionary", {
+  id: serial("id").primaryKey(),
+  word: text("word").notNull().unique(),
+  definition: text("definition").notNull(),
+});
+
+// === BASE SCHEMAS ===
+export const insertBookSchema = createInsertSchema(books).omit({ id: true });
+export const insertVerseSchema = createInsertSchema(verses).omit({ id: true });
+export const insertStrongsSchema = createInsertSchema(strongs).omit({ id: true });
+export const insertDictionarySchema = createInsertSchema(dictionary).omit({ id: true });
+
+// === EXPLICIT API CONTRACT TYPES ===
+export type Book = typeof books.$inferSelect;
+export type Verse = typeof verses.$inferSelect;
+export type StrongsEntry = typeof strongs.$inferSelect;
+export type DictionaryEntry = typeof dictionary.$inferSelect;
+
+export type VerseWithBook = {
+  verse: Verse;
+  book: Book;
+};
