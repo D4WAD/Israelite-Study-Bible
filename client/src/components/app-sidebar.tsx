@@ -1,4 +1,4 @@
-import { BookOpen, BookText, Search, Library } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
@@ -17,6 +17,7 @@ const items = [
   { title: "Search", url: "/search", icon: Search },
   { title: "Strong's Concordance", url: "/strongs", icon: BookText },
   { title: "Dictionary", url: "/dictionary", icon: Library },
+  { title: "Cruden's Concordance", url: "/crudens", icon: BookMarked },
 ];
 
 export function AppSidebar() {

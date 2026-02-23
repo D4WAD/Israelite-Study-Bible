@@ -1,16 +1,70 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
+import type { Server } from "http";
 import { storage } from "./storage";
+import { api } from "@shared/routes";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get(api.books.list.path, async (_req, res) => {
+    const allBooks = await storage.getBooks();
+    res.json(allBooks);
+  });
+
+  app.get(api.verses.list.path, async (req, res) => {
+    const bookId = Number(req.params.bookId);
+    const chapter = Number(req.params.chapter);
+    const chapterVerses = await storage.getChapter(bookId, chapter);
+    res.json(chapterVerses);
+  });
+
+  app.get(api.verses.search.path, async (req, res) => {
+    const query = (req.query.query as string) || "";
+    if (!query.trim()) return res.json([]);
+    const results = await storage.searchVerses(query);
+    res.json(results);
+  });
+
+  app.get(api.strongs.get.path, async (req, res) => {
+    const entry = await storage.getStrongsEntry(req.params.strongsNumber);
+    if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
+    res.json(entry);
+  });
+
+  app.get(api.strongs.search.path, async (req, res) => {
+    const query = (req.query.query as string) || "";
+    if (!query.trim()) return res.json([]);
+    const results = await storage.searchStrongs(query);
+    res.json(results);
+  });
+
+  app.get(api.dictionary.get.path, async (req, res) => {
+    const entry = await storage.getDictionaryEntry(req.params.word);
+    if (!entry) return res.status(404).json({ message: "Dictionary entry not found" });
+    res.json(entry);
+  });
+
+  app.get(api.dictionary.search.path, async (req, res) => {
+    const query = (req.query.query as string) || "";
+    if (!query.trim()) return res.json([]);
+    const results = await storage.searchDictionary(query);
+    res.json(results);
+  });
+
+  app.get(api.crudens.get.path, async (req, res) => {
+    const entry = await storage.getCrudensEntry(req.params.word);
+    if (!entry) return res.status(404).json({ message: "Cruden's entry not found" });
+    res.json(entry);
+  });
+
+  app.get(api.crudens.search.path, async (req, res) => {
+    const query = (req.query.query as string) || "";
+    if (!query.trim()) return res.json([]);
+    const results = await storage.searchCrudens(query);
+    res.json(results);
+  });
 
   return httpServer;
 }

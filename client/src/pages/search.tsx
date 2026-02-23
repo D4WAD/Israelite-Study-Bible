@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { useSearchVerses, useSearchStrongs, useSearchDictionary } from "@/hooks/use-reference";
+import { useState, useEffect } from "react";
+import { useSearchVerses } from "@/hooks/use-bible";
+import { useSearchStrongs, useSearchDictionary } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
 import { Search as SearchIcon, BookOpen, Hash, Library } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,8 +13,7 @@ export default function SearchPage() {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [activeTab, setActiveTab] = useState("verses");
 
-  // Simple debounce for search input
-  useState(() => {
+  useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedQuery(query);
     }, 500);

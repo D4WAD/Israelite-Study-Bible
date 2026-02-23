@@ -13,6 +13,7 @@ import ReadPage from "@/pages/read";
 import SearchPage from "@/pages/search";
 import StrongsPage from "@/pages/strongs";
 import DictionaryPage from "@/pages/dictionary";
+import CrudensPage from "@/pages/crudens";
 
 function Router() {
   return (
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/search" component={SearchPage} />
       <Route path="/strongs" component={StrongsPage} />
       <Route path="/dictionary" component={DictionaryPage} />
+      <Route path="/crudens" component={CrudensPage} />
       <Route component={NotFound} />
     </Switch>
   );
