@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs } from "@/hooks/use-reference";
+import { parseDefinition } from "@/lib/strongs-utils";
 import {
   Select,
   SelectContent,
@@ -95,24 +96,48 @@ function StrongsPanel({
               </p>
             </div>
           ) : (
-            results.map((entry) => (
-              <div
-                key={entry.id}
-                className="border border-border/50 rounded-xl p-4 bg-card/50 space-y-2"
-              >
-                <div className="flex items-baseline gap-3 flex-wrap">
-                  <Badge variant="outline" className="font-sans font-bold text-primary border-primary/40 shrink-0">
-                    {entry.strongsNumber}
-                  </Badge>
-                  <span className="font-serif text-2xl text-foreground leading-none">
-                    {entry.originalWord}
-                  </span>
+            results.map((entry) => {
+              const { gloss, kjv, derivation } = parseDefinition(entry.definition);
+              const isHebrew = entry.strongsNumber.startsWith("H");
+              return (
+                <div
+                  key={entry.id}
+                  className="border border-border/50 rounded-xl p-4 bg-card/50 space-y-3"
+                >
+                  <div className="flex items-baseline gap-3 flex-wrap">
+                    <Badge variant="outline" className="font-sans font-bold text-primary border-primary/40 shrink-0">
+                      {entry.strongsNumber}
+                    </Badge>
+                    <Badge variant="outline" className={`text-xs font-sans ${isHebrew ? "border-amber-600/30 text-amber-700 dark:text-amber-400" : "border-blue-600/30 text-blue-700 dark:text-blue-400"}`}>
+                      {isHebrew ? "Hebrew" : "Greek"}
+                    </Badge>
+                    <span className="font-serif text-xl text-foreground leading-none italic">
+                      {entry.originalWord}
+                    </span>
+                  </div>
+                  {kjv && (
+                    <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
+                      <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary/60 mb-0.5">
+                        English (KJV)
+                      </p>
+                      <p className="font-sans text-sm font-medium text-foreground">
+                        {kjv}
+                      </p>
+                    </div>
+                  )}
+                  {gloss && (
+                    <p className="font-sans text-xs text-foreground/80 leading-relaxed">
+                      {gloss}
+                    </p>
+                  )}
+                  {derivation && (
+                    <p className="font-sans text-xs text-muted-foreground leading-relaxed italic">
+                      {derivation}
+                    </p>
+                  )}
                 </div>
-                <p className="font-sans text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
-                  {entry.definition}
-                </p>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </ScrollArea>

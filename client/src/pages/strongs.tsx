@@ -6,6 +6,7 @@ import { Search, Hash, BookText } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { parseDefinition } from "@/lib/strongs-utils";
 
 function isStrongsNumber(val: string) {
   return /^[HhGg]\d+$/.test(val.trim());
@@ -13,6 +14,8 @@ function isStrongsNumber(val: string) {
 
 function StrongsCard({ entry }: { entry: { strongsNumber: string; originalWord: string; definition: string } }) {
   const isHebrew = entry.strongsNumber.startsWith("H");
+  const { gloss, kjv, derivation } = parseDefinition(entry.definition);
+
   return (
     <div className="bg-card border border-border/60 rounded-2xl p-6 md:p-8 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-5 border-b border-border/50 pb-5 mb-5">
@@ -36,8 +39,38 @@ function StrongsCard({ entry }: { entry: { strongsNumber: string; originalWord: 
           {entry.originalWord}
         </span>
       </div>
-      <div className="font-sans text-foreground/90 leading-relaxed whitespace-pre-wrap text-base">
-        {entry.definition}
+
+      <div className="space-y-4">
+        {kjv && (
+          <div className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-3">
+            <p className="text-xs font-sans font-semibold uppercase tracking-widest text-primary/70 mb-1">
+              English (KJV)
+            </p>
+            <p className="font-sans text-base font-medium text-foreground">
+              {kjv}
+            </p>
+          </div>
+        )}
+        {gloss && (
+          <div>
+            <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
+              Meaning
+            </p>
+            <p className="font-sans text-sm text-foreground/90 leading-relaxed">
+              {gloss}
+            </p>
+          </div>
+        )}
+        {derivation && (
+          <div>
+            <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
+              Derivation
+            </p>
+            <p className="font-sans text-sm text-muted-foreground leading-relaxed">
+              {derivation}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
