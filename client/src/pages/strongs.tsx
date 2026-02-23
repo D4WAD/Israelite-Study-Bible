@@ -1,90 +1,187 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
-import { useStrongs } from "@/hooks/use-reference";
+import { useState } from "react";
+import { useStrongs, useSearchStrongs } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Hash } from "lucide-react";
+import { Search, Hash, BookText } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
+function isStrongsNumber(val: string) {
+  return /^[HhGg]\d+$/.test(val.trim());
+}
+
+function StrongsCard({ entry }: { entry: { strongsNumber: string; originalWord: string; definition: string } }) {
+  const isHebrew = entry.strongsNumber.startsWith("H");
+  return (
+    <div className="bg-card border border-border/60 rounded-2xl p-6 md:p-8 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-5 border-b border-border/50 pb-5 mb-5">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="text-3xl font-sans font-bold text-primary tracking-tight">
+            {entry.strongsNumber}
+          </span>
+          <Badge
+            variant="outline"
+            className={cn(
+              "text-xs font-sans font-medium",
+              isHebrew
+                ? "border-amber-600/40 text-amber-700 dark:text-amber-400"
+                : "border-blue-600/40 text-blue-700 dark:text-blue-400"
+            )}
+          >
+            {isHebrew ? "Hebrew" : "Greek"}
+          </Badge>
+        </div>
+        <span className="text-2xl font-serif text-foreground italic">
+          {entry.originalWord}
+        </span>
+      </div>
+      <div className="font-sans text-foreground/90 leading-relaxed whitespace-pre-wrap text-base">
+        {entry.definition}
+      </div>
+    </div>
+  );
+}
+
+function LoadingSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="bg-card border border-border/60 rounded-2xl p-6 space-y-4">
+          <div className="flex items-end gap-4 border-b border-border/50 pb-4">
+            <Skeleton className="h-8 w-20" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-[85%]" />
+          <Skeleton className="h-4 w-[70%]" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NumberLookup({ query }: { query: string }) {
+  const normalized = query.toUpperCase();
+  const { data: entry, isLoading, isError } = useStrongs(normalized);
+
+  if (isLoading) return <LoadingSkeleton />;
+  if (isError || !entry) {
+    return (
+      <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
+        <p className="text-lg font-sans text-muted-foreground">
+          No Strong's entry found for{" "}
+          <strong className="text-foreground">{normalized}</strong>.
+        </p>
+      </div>
+    );
+  }
+  return <StrongsCard entry={entry} />;
+}
+
+function WordSearch({ query }: { query: string }) {
+  const { data: results, isLoading } = useSearchStrongs(query);
+
+  if (isLoading) return <LoadingSkeleton />;
+  if (!results || results.length === 0) {
+    return (
+      <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
+        <p className="text-lg font-sans text-muted-foreground">
+          No Strong's entries found for{" "}
+          <strong className="text-foreground">"{query}"</strong>.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-4">
+      <p className="text-sm font-sans text-muted-foreground px-1">
+        {results.length} {results.length === 1 ? "result" : "results"} for &ldquo;{query}&rdquo;
+      </p>
+      {results.map((entry) => (
+        <StrongsCard key={entry.strongsNumber} entry={entry} />
+      ))}
+    </div>
+  );
+}
 
 export default function StrongsPage() {
-  const [location] = useLocation();
   const searchParams = new URLSearchParams(window.location.search);
-  const initialId = searchParams.get("id") || "";
+  const initialVal = searchParams.get("id") || searchParams.get("q") || "";
 
-  const [inputVal, setInputVal] = useState(initialId);
-  const [searchId, setSearchId] = useState(initialId);
+  const [inputVal, setInputVal] = useState(initialVal);
+  const [committed, setCommitted] = useState(initialVal);
 
-  const { data: entry, isLoading, isError } = useStrongs(searchId);
+  const looksLikeNumber = isStrongsNumber(inputVal);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (inputVal.trim()) {
-      setSearchId(inputVal.trim().toUpperCase());
-      // Update URL without full reload
-      window.history.pushState({}, '', `/strongs?id=${inputVal.trim().toUpperCase()}`);
-    }
+    const val = inputVal.trim();
+    if (!val) return;
+    setCommitted(val);
+    const param = isStrongsNumber(val)
+      ? `id=${val.toUpperCase()}`
+      : `q=${encodeURIComponent(val)}`;
+    window.history.pushState({}, "", `/strongs?${param}`);
   };
 
+  const hasQuery = committed.trim().length > 0;
+  const searchIsNumber = hasQuery && isStrongsNumber(committed);
+
   return (
-    <div className="flex flex-col h-full bg-background p-6 md:p-12 max-w-4xl mx-auto w-full">
-      <div className="mb-12">
+    <div className="flex flex-col min-h-full bg-background p-5 md:p-12 max-w-4xl mx-auto w-full">
+      <div className="mb-8">
         <h1 className="text-3xl font-serif font-bold text-foreground mb-2 flex items-center gap-3">
-          <Hash className="w-8 h-8 text-primary" /> Strong's Concordance
+          <Hash className="w-8 h-8 text-primary" /> Strong&apos;s Concordance
         </h1>
-        <p className="font-sans text-muted-foreground">
-          Enter a Strong's number (e.g., H7225 for Hebrew, G2316 for Greek) to view its original meaning.
+        <p className="font-sans text-muted-foreground text-sm">
+          Search by number (e.g.{" "}
+          <span className="font-medium text-foreground">H7225</span>,{" "}
+          <span className="font-medium text-foreground">G2316</span>) or by
+          English word (e.g.{" "}
+          <span className="font-medium text-foreground">love</span>,{" "}
+          <span className="font-medium text-foreground">grace</span>).
         </p>
       </div>
 
-      <form onSubmit={handleSearch} className="flex gap-3 mb-12 relative z-10">
-        <Input
-          type="text"
-          placeholder="e.g., G2316"
-          value={inputVal}
-          onChange={(e) => setInputVal(e.target.value)}
-          className="max-w-xs font-sans text-lg py-6 bg-card border-border/80 focus-visible:ring-primary shadow-sm"
-        />
-        <Button type="submit" size="lg" className="py-6 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-md transition-all active:scale-95">
-          <Search className="w-5 h-5 mr-2" /> Lookup
+      <form onSubmit={handleSearch} className="flex gap-3 mb-8">
+        <div className="relative flex-1 max-w-md">
+          <Input
+            type="text"
+            placeholder="H7225, G2316, love, grace…"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            data-testid="input-strongs-search"
+            className="font-sans text-base py-5 pr-10 bg-card border-border/80 focus-visible:ring-primary shadow-sm"
+          />
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
+            {looksLikeNumber ? (
+              <Hash className="w-4 h-4" />
+            ) : (
+              <BookText className="w-4 h-4" />
+            )}
+          </div>
+        </div>
+        <Button
+          type="submit"
+          size="lg"
+          className="py-5 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-md transition-all active:scale-95"
+          data-testid="button-strongs-search"
+        >
+          <Search className="w-5 h-5 mr-2" /> Search
         </Button>
       </form>
 
       <div className="flex-1">
-        {isLoading && searchId ? (
-          <div className="space-y-6 animate-pulse">
-             <div className="flex items-end gap-4 border-b border-border/50 pb-6">
-                <Skeleton className="h-12 w-24" />
-                <Skeleton className="h-8 w-40" />
-             </div>
-             <Skeleton className="h-4 w-full" />
-             <Skeleton className="h-4 w-[90%]" />
-             <Skeleton className="h-4 w-[95%]" />
-          </div>
-        ) : searchId && !entry ? (
-          <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
-            <p className="text-lg font-sans text-muted-foreground">
-              No Strong's entry found for <strong className="text-foreground">{searchId}</strong>.
-            </p>
-          </div>
-        ) : entry ? (
-          <div className="bg-card border border-border/60 rounded-3xl p-8 md:p-12 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 border-b border-border/50 pb-8 mb-8">
-              <h2 className="text-5xl font-sans font-bold text-primary tracking-tight">
-                {entry.strongsNumber}
-              </h2>
-              <span className="text-3xl font-serif text-foreground italic mb-1">
-                {entry.originalWord}
-              </span>
-            </div>
-            
-            <div className="prose prose-lg dark:prose-invert max-w-none font-sans text-foreground/90 leading-relaxed">
-              <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground mb-4">Definition</h3>
-              <p className="whitespace-pre-wrap">{entry.definition}</p>
-            </div>
-          </div>
+        {hasQuery ? (
+          searchIsNumber ? (
+            <NumberLookup query={committed} />
+          ) : (
+            <WordSearch query={committed} />
+          )
         ) : (
-          <div className="h-full flex items-center justify-center opacity-30 pointer-events-none">
-             <Hash className="w-48 h-48 text-muted" />
+          <div className="flex flex-col items-center justify-center gap-6 opacity-20 pointer-events-none py-24">
+            <Hash className="w-28 h-28 text-muted" />
           </div>
         )}
       </div>
