@@ -18,7 +18,7 @@ export const verses = pgTable("verses", {
 
 export const strongs = pgTable("strongs", {
   id: serial("id").primaryKey(),
-  strongsNumber: text("strongs_number").notNull().unique(), // e.g., H7225, G2316
+  strongsNumber: text("strongs_number").notNull().unique(),
   originalWord: text("original_word").notNull(),
   definition: text("definition").notNull(),
 });
@@ -32,7 +32,7 @@ export const dictionary = pgTable("dictionary", {
 export const crudens = pgTable("crudens", {
   id: serial("id").primaryKey(),
   word: text("word").notNull().unique(),
-  references: text("references").notNull(), // A text blob or JSON holding references
+  references: text("references").notNull(),
 });
 
 // === BASE SCHEMAS ===
