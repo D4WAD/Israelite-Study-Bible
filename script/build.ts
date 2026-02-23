@@ -39,37 +39,61 @@ async function seedDatabase() {
 
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
-  let needsSeed = false;
+  let bookCount = 0;
+  let apocryphaCount = 0;
+  let strongsCount = 0;
+  let tablesMissing = false;
+
   try {
-    const result = await pool.query("SELECT COUNT(*) FROM books");
-    const count = parseInt(result.rows[0].count, 10);
-    needsSeed = count === 0;
-    console.log(`books table has ${count} rows`);
+    const [booksResult, apocryphaResult, strongsResult] = await Promise.all([
+      pool.query("SELECT COUNT(*) FROM books"),
+      pool.query("SELECT COUNT(*) FROM books WHERE testament = 'Apocrypha'"),
+      pool.query("SELECT COUNT(*) FROM strongs"),
+    ]);
+    bookCount = parseInt(booksResult.rows[0].count, 10);
+    apocryphaCount = parseInt(apocryphaResult.rows[0].count, 10);
+    strongsCount = parseInt(strongsResult.rows[0].count, 10);
+    console.log(`books: ${bookCount} (apocrypha: ${apocryphaCount}), strongs: ${strongsCount}`);
   } catch {
-    needsSeed = true;
-    console.log("books table does not exist yet — will seed after db:push");
+    tablesMissing = true;
+    console.log("tables missing — will push schema and seed everything");
   } finally {
     await pool.end();
   }
 
-  if (!needsSeed) {
-    console.log("database already seeded, skipping.");
+  if (tablesMissing || bookCount === 0) {
+    console.log("pushing database schema...");
+    execSync("npx drizzle-kit push --force", { stdio: "inherit" });
+
+    console.log("seeding KJV Bible...");
+    execSync("node scripts/seed.mjs", { stdio: "inherit" });
+
+    console.log("seeding Apocrypha...");
+    execSync("node scripts/seed-apocrypha.mjs", { stdio: "inherit" });
+
+    console.log("seeding Strong's concordance...");
+    execSync("node scripts/seed-strongs.mjs", { stdio: "inherit" });
+
+    console.log("database seeding complete.");
     return;
   }
 
-  console.log("pushing database schema...");
-  execSync("npx drizzle-kit push --force", { stdio: "inherit" });
+  // Seed individual missing pieces without clearing existing data
+  if (apocryphaCount === 0) {
+    console.log("Apocrypha missing — seeding now...");
+    execSync("node scripts/seed-apocrypha.mjs", { stdio: "inherit" });
+    console.log("Apocrypha seeding complete.");
+  } else {
+    console.log("Apocrypha already present, skipping.");
+  }
 
-  console.log("seeding KJV Bible...");
-  execSync("node scripts/seed.mjs", { stdio: "inherit" });
-
-  console.log("seeding Apocrypha...");
-  execSync("node scripts/seed-apocrypha.mjs", { stdio: "inherit" });
-
-  console.log("seeding Strong's concordance...");
-  execSync("node scripts/seed-strongs.mjs", { stdio: "inherit" });
-
-  console.log("database seeding complete.");
+  if (strongsCount < 14000) {
+    console.log(`Strong's incomplete (${strongsCount} entries) — re-seeding...`);
+    execSync("node scripts/seed-strongs.mjs", { stdio: "inherit" });
+    console.log("Strong's seeding complete.");
+  } else {
+    console.log(`Strong's already present (${strongsCount} entries), skipping.`);
+  }
 }
 
 async function buildAll() {
