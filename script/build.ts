@@ -101,7 +101,7 @@ async function seedDatabase() {
     console.log(`Strong's already present (${strongsCount} entries), skipping.`);
   }
 
-  if (dictionaryCount < 100) {
+  if (dictionaryCount < 280) {
     console.log(`Dictionary incomplete (${dictionaryCount} entries) — seeding now...`);
     execSync("node scripts/seed-dictionary.mjs", { stdio: "inherit" });
     console.log("Dictionary seeding complete.");

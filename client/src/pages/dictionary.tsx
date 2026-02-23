@@ -26,17 +26,17 @@ export default function DictionaryPage() {
     <div className="flex flex-col h-full bg-background p-6 md:p-12 max-w-4xl mx-auto w-full">
       <div className="mb-12">
         <h1 className="text-3xl font-serif font-bold text-foreground mb-2 flex items-center gap-3">
-          <Library className="w-8 h-8 text-primary" /> Zondervan Bible Dictionary
+          <Library className="w-8 h-8 text-primary" /> Zondervan's Compact Bible Dictionary
         </h1>
         <p className="font-sans text-muted-foreground">
-          Look up names, places, and concepts to deepen your understanding.
+          298 entries covering people, places, theology, and key events of the Bible.
         </p>
       </div>
 
       <form onSubmit={handleSearch} className="flex gap-3 mb-12 relative z-10">
         <Input
           type="text"
-          placeholder="e.g., Jerusalem, Moses, Grace..."
+          placeholder="e.g., Ham, Beatitudes, Transfiguration, Pharisees..."
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           className="max-w-md font-sans text-lg py-6 bg-card border-border/80 focus-visible:ring-primary shadow-sm"
