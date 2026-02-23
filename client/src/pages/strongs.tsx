@@ -1,20 +1,116 @@
 import { useState } from "react";
-import { useStrongs, useSearchStrongs } from "@/hooks/use-reference";
+import { useStrongs, useSearchStrongs, useVerseSearch } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Hash, BookText } from "lucide-react";
+import { Search, Hash, BookText, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { parseDefinition } from "@/lib/strongs-utils";
+import { useLocation } from "wouter";
 
 function isStrongsNumber(val: string) {
   return /^[HhGg]\d+$/.test(val.trim());
 }
 
-function StrongsCard({ entry }: { entry: { strongsNumber: string; originalWord: string; definition: string } }) {
+function primaryKjvWord(kjv: string | null): string {
+  if (!kjv) return "";
+  const cleaned = kjv.replace(/\([^)]*\)/g, "").trim();
+  const firstSeg = cleaned.split(/[,;.]/)[0].trim();
+  const word = firstSeg.split(/\s+/).find((w) => w.length > 2 && /^[a-zA-Z]+$/.test(w));
+  return word || "";
+}
+
+function highlightWord(text: string, word: string) {
+  if (!word || word.length < 2) return <span>{text}</span>;
+  const regex = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+  const parts = text.split(regex);
+  return (
+    <>
+      {parts.map((part, i) =>
+        regex.test(part) ? (
+          <mark key={i} className="bg-primary/20 text-foreground rounded px-0.5 font-medium not-italic">
+            {part}
+          </mark>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
+
+function VerseList({ searchWord, limit = 8 }: { searchWord: string; limit?: number }) {
+  const [expanded, setExpanded] = useState(false);
+  const [, navigate] = useLocation();
+  const { data: verses, isLoading } = useVerseSearch(searchWord, searchWord.length > 1);
+
+  if (!searchWord || searchWord.length < 2) return null;
+  if (isLoading) {
+    return (
+      <div className="space-y-2 animate-pulse pt-2">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="rounded-lg bg-card/60 border border-border/40 p-3 space-y-1">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-3 w-full" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (!verses || verses.length === 0) return null;
+
+  const shown = expanded ? verses : verses.slice(0, limit);
+
+  return (
+    <div className="pt-2">
+      <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+        <BookOpen className="w-3.5 h-3.5" />
+        Bible Verses — &ldquo;{searchWord}&rdquo; ({verses.length})
+      </p>
+      <div className="space-y-2">
+        {shown.map(({ verse, book }) => (
+          <button
+            key={verse.id}
+            data-testid={`verse-result-${verse.id}`}
+            onClick={() => navigate(`/read?book=${verse.bookId}&chapter=${verse.chapter}`)}
+            className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2.5 group"
+          >
+            <span className="block text-xs font-sans font-semibold text-primary mb-0.5 group-hover:underline">
+              {book.name} {verse.chapter}:{verse.verse}
+            </span>
+            <span className="font-serif text-sm text-foreground/85 leading-snug italic">
+              {highlightWord(
+                verse.text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1"),
+                searchWord
+              )}
+            </span>
+          </button>
+        ))}
+      </div>
+      {verses.length > limit && (
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          className="mt-2 text-xs font-sans text-primary hover:underline flex items-center gap-1"
+        >
+          {expanded ? (
+            <><ChevronUp className="w-3 h-3" /> Show fewer</>
+          ) : (
+            <><ChevronDown className="w-3 h-3" /> Show all {verses.length} verses</>
+          )}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function StrongsCard({ entry, searchWord }: {
+  entry: { strongsNumber: string; originalWord: string; definition: string };
+  searchWord?: string;
+}) {
   const isHebrew = entry.strongsNumber.startsWith("H");
   const { gloss, kjv, derivation } = parseDefinition(entry.definition);
+  const verseWord = searchWord || primaryKjvWord(kjv);
 
   return (
     <div className="bg-card border border-border/60 rounded-2xl p-6 md:p-8 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -69,6 +165,12 @@ function StrongsCard({ entry }: { entry: { strongsNumber: string; originalWord: 
             <p className="font-sans text-sm text-muted-foreground leading-relaxed">
               {derivation}
             </p>
+          </div>
+        )}
+
+        {verseWord && (
+          <div className="border-t border-border/40 pt-4">
+            <VerseList searchWord={verseWord} />
           </div>
         )}
       </div>
@@ -132,7 +234,7 @@ function WordSearch({ query }: { query: string }) {
         {results.length} {results.length === 1 ? "result" : "results"} for &ldquo;{query}&rdquo;
       </p>
       {results.map((entry) => (
-        <StrongsCard key={entry.strongsNumber} entry={entry} />
+        <StrongsCard key={entry.strongsNumber} entry={entry} searchWord={query} />
       ))}
     </div>
   );

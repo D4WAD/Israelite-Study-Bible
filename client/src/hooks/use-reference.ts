@@ -58,3 +58,17 @@ export function useSearchDictionary(query: string) {
     enabled: query.trim().length > 1,
   });
 }
+
+export function useVerseSearch(query: string, enabled = true) {
+  return useQuery({
+    queryKey: [api.verses.search.path, query],
+    queryFn: async () => {
+      if (!query.trim()) return [];
+      const url = `${api.verses.search.path}?query=${encodeURIComponent(query)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to search verses");
+      return api.verses.search.responses[200].parse(await res.json());
+    },
+    enabled: enabled && query.trim().length > 1,
+  });
+}

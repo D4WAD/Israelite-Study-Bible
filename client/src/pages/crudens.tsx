@@ -3,8 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, BookMarked } from "lucide-react";
+import { Search, BookMarked, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useVerseSearch } from "@/hooks/use-reference";
+import { useLocation } from "wouter";
 
 function useCrudens(word?: string) {
   return useQuery({
@@ -19,6 +21,94 @@ function useCrudens(word?: string) {
     },
     enabled: !!word,
   });
+}
+
+function highlightWord(text: string, word: string) {
+  if (!word || word.length < 2) return <span>{text}</span>;
+  const regex = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+  const parts = text.split(regex);
+  return (
+    <>
+      {parts.map((part, i) =>
+        regex.test(part) ? (
+          <mark key={i} className="bg-primary/20 text-foreground rounded px-0.5 font-medium not-italic">
+            {part}
+          </mark>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
+
+function VerseList({ searchWord, limit = 10 }: { searchWord: string; limit?: number }) {
+  const [expanded, setExpanded] = useState(false);
+  const [, navigate] = useLocation();
+  const { data: verses, isLoading } = useVerseSearch(searchWord, searchWord.length > 1);
+
+  if (!searchWord || searchWord.length < 2) return null;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-2 animate-pulse">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="rounded-lg bg-card/60 border border-border/40 p-3 space-y-1">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-3 w-[80%]" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (!verses || verses.length === 0) {
+    return (
+      <p className="text-sm font-sans text-muted-foreground italic">
+        No matching verses found in the Bible text.
+      </p>
+    );
+  }
+
+  const shown = expanded ? verses : verses.slice(0, limit);
+
+  return (
+    <div>
+      <div className="space-y-2">
+        {shown.map(({ verse, book }) => (
+          <button
+            key={verse.id}
+            data-testid={`verse-result-${verse.id}`}
+            onClick={() => navigate(`/read?book=${verse.bookId}&chapter=${verse.chapter}`)}
+            className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-4 py-3 group"
+          >
+            <span className="block text-sm font-sans font-semibold text-primary mb-1 group-hover:underline">
+              {book.name} {verse.chapter}:{verse.verse}
+            </span>
+            <span className="font-serif text-sm text-foreground/85 leading-relaxed italic">
+              {highlightWord(
+                verse.text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1"),
+                searchWord
+              )}
+            </span>
+          </button>
+        ))}
+      </div>
+      {verses.length > limit && (
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          className="mt-3 text-sm font-sans text-primary hover:underline flex items-center gap-1"
+        >
+          {expanded ? (
+            <><ChevronUp className="w-3.5 h-3.5" /> Show fewer</>
+          ) : (
+            <><ChevronDown className="w-3.5 h-3.5" /> Show all {verses.length} matching verses</>
+          )}
+        </button>
+      )}
+    </div>
+  );
 }
 
 export default function CrudensPage() {
@@ -42,7 +132,7 @@ export default function CrudensPage() {
     <div className="flex flex-col h-full bg-background p-6 md:p-12 max-w-4xl mx-auto w-full">
       <div className="mb-12">
         <h1 className="text-3xl font-serif font-bold text-foreground mb-2 flex items-center gap-3">
-          <BookMarked className="w-8 h-8 text-primary" /> Cruden's Concordance
+          <BookMarked className="w-8 h-8 text-primary" /> Cruden&apos;s Concordance
         </h1>
         <p className="font-sans text-muted-foreground">
           Look up words to find every reference in the Apocrypha where they appear.
@@ -73,20 +163,39 @@ export default function CrudensPage() {
             <Skeleton className="h-4 w-[80%]" />
           </div>
         ) : searchWord && !entry ? (
-          <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
-            <p className="text-lg font-sans text-muted-foreground">
-              No Cruden's entry found for <strong className="text-foreground">{searchWord}</strong>.
-            </p>
+          <div className="space-y-8">
+            <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
+              <p className="text-lg font-sans text-muted-foreground">
+                No Cruden&apos;s entry found for <strong className="text-foreground">{searchWord}</strong>.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-sm font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4" />
+                Bible Verses — &ldquo;{searchWord}&rdquo;
+              </h3>
+              <VerseList searchWord={searchWord} />
+            </div>
           </div>
         ) : entry ? (
-          <div className="bg-card border border-border/60 rounded-3xl p-8 md:p-12 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-primary tracking-tight border-b border-border/50 pb-6 mb-8 capitalize">
-              {entry.word}
-            </h2>
+          <div className="space-y-8">
+            <div className="bg-card border border-border/60 rounded-3xl p-8 md:p-12 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <h2 className="text-4xl md:text-5xl font-serif font-bold text-primary tracking-tight border-b border-border/50 pb-6 mb-8 capitalize">
+                {entry.word}
+              </h2>
 
-            <div className="prose prose-lg dark:prose-invert max-w-none font-sans text-foreground/90 leading-loose">
-              <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground mb-4">References in the Apocrypha</h3>
-              <p className="whitespace-pre-wrap text-justify">{entry.references}</p>
+              <div className="prose prose-lg dark:prose-invert max-w-none font-sans text-foreground/90 leading-loose">
+                <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground mb-4">References in the Apocrypha</h3>
+                <p className="whitespace-pre-wrap text-justify">{entry.references}</p>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4" />
+                Bible Verses — &ldquo;{entry.word}&rdquo;
+              </h3>
+              <VerseList searchWord={entry.word} />
             </div>
           </div>
         ) : (
