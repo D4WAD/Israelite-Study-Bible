@@ -42,18 +42,21 @@ async function seedDatabase() {
   let bookCount = 0;
   let apocryphaCount = 0;
   let strongsCount = 0;
+  let dictionaryCount = 0;
   let tablesMissing = false;
 
   try {
-    const [booksResult, apocryphaResult, strongsResult] = await Promise.all([
+    const [booksResult, apocryphaResult, strongsResult, dictResult] = await Promise.all([
       pool.query("SELECT COUNT(*) FROM books"),
       pool.query("SELECT COUNT(*) FROM books WHERE testament = 'Apocrypha'"),
       pool.query("SELECT COUNT(*) FROM strongs"),
+      pool.query("SELECT COUNT(*) FROM dictionary"),
     ]);
     bookCount = parseInt(booksResult.rows[0].count, 10);
     apocryphaCount = parseInt(apocryphaResult.rows[0].count, 10);
     strongsCount = parseInt(strongsResult.rows[0].count, 10);
-    console.log(`books: ${bookCount} (apocrypha: ${apocryphaCount}), strongs: ${strongsCount}`);
+    dictionaryCount = parseInt(dictResult.rows[0].count, 10);
+    console.log(`books: ${bookCount} (apocrypha: ${apocryphaCount}), strongs: ${strongsCount}, dictionary: ${dictionaryCount}`);
   } catch {
     tablesMissing = true;
     console.log("tables missing — will push schema and seed everything");
@@ -74,6 +77,9 @@ async function seedDatabase() {
     console.log("seeding Strong's concordance...");
     execSync("node scripts/seed-strongs.mjs", { stdio: "inherit" });
 
+    console.log("seeding Bible Dictionary...");
+    execSync("node scripts/seed-dictionary.mjs", { stdio: "inherit" });
+
     console.log("database seeding complete.");
     return;
   }
@@ -93,6 +99,14 @@ async function seedDatabase() {
     console.log("Strong's seeding complete.");
   } else {
     console.log(`Strong's already present (${strongsCount} entries), skipping.`);
+  }
+
+  if (dictionaryCount < 100) {
+    console.log(`Dictionary incomplete (${dictionaryCount} entries) — seeding now...`);
+    execSync("node scripts/seed-dictionary.mjs", { stdio: "inherit" });
+    console.log("Dictionary seeding complete.");
+  } else {
+    console.log(`Dictionary already present (${dictionaryCount} entries), skipping.`);
   }
 }
 
