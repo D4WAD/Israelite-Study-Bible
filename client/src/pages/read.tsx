@@ -33,15 +33,22 @@ function normaliseWord(raw: string) {
 function WordPopup({
   word,
   position,
+  testament,
   onOpenConcordance,
   onClose,
 }: {
   word: string;
   position: { x: number; y: number };
+  testament?: string;
   onOpenConcordance: () => void;
   onClose: () => void;
 }) {
-  const { data: results, isLoading } = useSearchStrongs(word);
+  const { data: rawResults, isLoading } = useSearchStrongs(word);
+  const results = rawResults?.filter((e) => {
+    if (testament === "OT") return e.strongsNumber.startsWith("H");
+    if (testament === "NT") return e.strongsNumber.startsWith("G");
+    return true;
+  });
   const popupRef = useRef<HTMLDivElement>(null);
 
   // Adjust position so popup stays in viewport
@@ -217,12 +224,20 @@ function WordToken({
 
 function StrongsPanel({
   word,
+  testament,
   onClose,
 }: {
   word: string;
+  testament?: string;
   onClose: () => void;
 }) {
-  const { data: results, isLoading } = useSearchStrongs(word);
+  const { data: rawResults, isLoading } = useSearchStrongs(word);
+
+  const results = rawResults?.filter((e) => {
+    if (testament === "OT") return e.strongsNumber.startsWith("H");
+    if (testament === "NT") return e.strongsNumber.startsWith("G");
+    return true;
+  });
 
   return (
     <div className="flex flex-col h-full">
@@ -553,6 +568,7 @@ export default function ReadPage() {
         <WordPopup
           word={popupWord}
           position={popupPos}
+          testament={selectedBook?.testament}
           onOpenConcordance={() => {
             setClickedWord(popupWord);
             setPopupWord(null);
@@ -566,7 +582,7 @@ export default function ReadPage() {
       <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
         <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col" hideClose>
           {clickedWord && (
-            <StrongsPanel word={clickedWord} onClose={() => setPanelOpen(false)} />
+            <StrongsPanel word={clickedWord} testament={selectedBook?.testament} onClose={() => setPanelOpen(false)} />
           )}
         </SheetContent>
       </Sheet>
