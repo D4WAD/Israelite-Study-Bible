@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { books, verses, strongs, dictionary, crudens, type VerseWithBook } from './schema';
+import { books, verses, strongs, dictionary, crudens, type VerseWithBook, type BookWithChapterCount } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -20,7 +20,7 @@ export const api = {
       method: 'GET' as const,
       path: '/api/books' as const,
       responses: {
-        200: z.array(z.custom<typeof books.$inferSelect>()),
+        200: z.array(z.custom<BookWithChapterCount>()),
       },
     }
   },

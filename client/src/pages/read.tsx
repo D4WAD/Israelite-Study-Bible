@@ -3,13 +3,16 @@ import { useBooks, useChapter } from "@/hooks/use-bible";
 import { 
   Select, 
   SelectContent, 
+  SelectGroup,
   SelectItem, 
+  SelectLabel,
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { BookWithChapterCount } from "@shared/schema";
 
 export default function ReadPage() {
   const { data: books, isLoading: booksLoading } = useBooks();
@@ -17,7 +20,6 @@ export default function ReadPage() {
   const [selectedBookId, setSelectedBookId] = useState<number | undefined>();
   const [selectedChapter, setSelectedChapter] = useState<number>(1);
 
-  // Initialize with Genesis when books load
   useEffect(() => {
     if (books && books.length > 0 && !selectedBookId) {
       setSelectedBookId(books[0].id);
@@ -27,14 +29,40 @@ export default function ReadPage() {
   const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
 
   const selectedBook = books?.find(b => b.id === selectedBookId);
-  
-  // Create an array of mock chapter numbers for the select dropdown (assuming 50 max for now if backend doesn't provide chapter counts)
-  // In a real app, the book object would ideally have a `chapterCount` field.
-  // For this UI, we will generate 1 to 50, but cap navigation if verses return empty.
-  const chapters = Array.from({ length: 50 }, (_, i) => i + 1);
+  const chapterCount = selectedBook?.chapterCount ?? 50;
+  const chapters = Array.from({ length: chapterCount }, (_, i) => i + 1);
 
-  const handleNextChapter = () => setSelectedChapter(prev => prev + 1);
-  const handlePrevChapter = () => setSelectedChapter(prev => Math.max(1, prev - 1));
+  const handleNextChapter = () => {
+    if (selectedChapter < chapterCount) {
+      setSelectedChapter(prev => prev + 1);
+    } else {
+      // Advance to next book, chapter 1
+      const currentIdx = books?.findIndex(b => b.id === selectedBookId) ?? -1;
+      if (books && currentIdx >= 0 && currentIdx < books.length - 1) {
+        setSelectedBookId(books[currentIdx + 1].id);
+        setSelectedChapter(1);
+      }
+    }
+  };
+
+  const handlePrevChapter = () => {
+    if (selectedChapter > 1) {
+      setSelectedChapter(prev => prev - 1);
+    } else {
+      // Go back to previous book, last chapter
+      const currentIdx = books?.findIndex(b => b.id === selectedBookId) ?? -1;
+      if (books && currentIdx > 0) {
+        const prevBook = books[currentIdx - 1];
+        setSelectedBookId(prevBook.id);
+        setSelectedChapter(prevBook.chapterCount);
+      }
+    }
+  };
+
+  // Group books by testament for the dropdown
+  const otBooks = books?.filter(b => b.testament === 'OT') ?? [];
+  const apocryphaBooks = books?.filter(b => b.testament === 'Apocrypha') ?? [];
+  const ntBooks = books?.filter(b => b.testament === 'NT') ?? [];
 
   return (
     <div className="flex flex-col h-full bg-background relative">
@@ -48,18 +76,43 @@ export default function ReadPage() {
               value={selectedBookId?.toString()} 
               onValueChange={(v) => {
                 setSelectedBookId(Number(v));
-                setSelectedChapter(1); // Reset to chapter 1 on book change
+                setSelectedChapter(1);
               }}
             >
-              <SelectTrigger className="w-[180px] sm:w-[220px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
+              <SelectTrigger data-testid="select-book" className="w-[180px] sm:w-[220px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
                 <SelectValue placeholder="Select Book" />
               </SelectTrigger>
               <SelectContent className="max-h-[400px]">
-                {books?.map((book) => (
-                  <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
-                    {book.name}
-                  </SelectItem>
-                ))}
+                {otBooks.length > 0 && (
+                  <SelectGroup>
+                    <SelectLabel className="font-sans text-xs uppercase tracking-wider text-muted-foreground">Old Testament</SelectLabel>
+                    {otBooks.map((book) => (
+                      <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
+                        {book.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                )}
+                {apocryphaBooks.length > 0 && (
+                  <SelectGroup>
+                    <SelectLabel className="font-sans text-xs uppercase tracking-wider text-muted-foreground">Apocrypha</SelectLabel>
+                    {apocryphaBooks.map((book) => (
+                      <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
+                        {book.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                )}
+                {ntBooks.length > 0 && (
+                  <SelectGroup>
+                    <SelectLabel className="font-sans text-xs uppercase tracking-wider text-muted-foreground">New Testament</SelectLabel>
+                    {ntBooks.map((book) => (
+                      <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
+                        {book.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                )}
               </SelectContent>
             </Select>
           )}
@@ -68,7 +121,7 @@ export default function ReadPage() {
             value={selectedChapter.toString()} 
             onValueChange={(v) => setSelectedChapter(Number(v))}
           >
-            <SelectTrigger className="w-[100px] sm:w-[120px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
+            <SelectTrigger data-testid="select-chapter" className="w-[100px] sm:w-[120px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
               <SelectValue placeholder="Chapter" />
             </SelectTrigger>
             <SelectContent className="max-h-[300px]">
@@ -83,18 +136,21 @@ export default function ReadPage() {
 
         <div className="flex items-center gap-1">
           <Button 
+            data-testid="button-prev-chapter"
             variant="ghost" 
             size="icon" 
             onClick={handlePrevChapter} 
-            disabled={selectedChapter <= 1}
+            disabled={selectedChapter <= 1 && books?.findIndex(b => b.id === selectedBookId) === 0}
             className="text-muted-foreground hover:text-foreground"
           >
             <ChevronLeft className="h-5 w-5" />
           </Button>
           <Button 
+            data-testid="button-next-chapter"
             variant="ghost" 
             size="icon" 
             onClick={handleNextChapter}
+            disabled={selectedChapter >= chapterCount && books?.findIndex(b => b.id === selectedBookId) === (books?.length ?? 0) - 1}
             className="text-muted-foreground hover:text-foreground"
           >
             <ChevronRight className="h-5 w-5" />
@@ -139,7 +195,6 @@ export default function ReadPage() {
           )}
         </article>
         
-        {/* Bottom padding for scrolling */}
         <div className="h-32" />
       </div>
     </div>

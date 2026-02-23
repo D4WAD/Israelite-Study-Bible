@@ -1,12 +1,12 @@
 import { db } from "./db";
 import {
   books, verses, strongs, dictionary, crudens,
-  type Book, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
+  type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
 } from "@shared/schema";
-import { eq, ilike, sql, and } from "drizzle-orm";
+import { eq, ilike, sql, and, count } from "drizzle-orm";
 
 export interface IStorage {
-  getBooks(): Promise<Book[]>;
+  getBooks(): Promise<BookWithChapterCount[]>;
   getChapter(bookId: number, chapter: number): Promise<Verse[]>;
   searchVerses(query: string): Promise<VerseWithBook[]>;
   getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined>;
@@ -18,8 +18,23 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  async getBooks(): Promise<Book[]> {
-    return await db.select().from(books).orderBy(books.id);
+  async getBooks(): Promise<BookWithChapterCount[]> {
+    const rows = await db.execute(sql`
+      SELECT b.id, b.name, b.testament,
+             COUNT(DISTINCT v.chapter)::int AS "chapterCount"
+      FROM books b
+      LEFT JOIN verses v ON v.book_id = b.id
+      GROUP BY b.id, b.name, b.testament
+      ORDER BY
+        CASE b.testament
+          WHEN 'OT'         THEN 1
+          WHEN 'Apocrypha'  THEN 2
+          WHEN 'NT'         THEN 3
+          ELSE 4
+        END,
+        b.id
+    `);
+    return rows.rows as BookWithChapterCount[];
   }
 
   async getChapter(bookId: number, chapter: number): Promise<Verse[]> {

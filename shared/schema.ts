@@ -44,6 +44,7 @@ export const insertCrudensSchema = createInsertSchema(crudens).omit({ id: true }
 
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
+export type BookWithChapterCount = Book & { chapterCount: number };
 export type Verse = typeof verses.$inferSelect;
 export type StrongsEntry = typeof strongs.$inferSelect;
 export type DictionaryEntry = typeof dictionary.$inferSelect;
