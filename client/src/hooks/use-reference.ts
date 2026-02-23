@@ -1,0 +1,60 @@
+import { useQuery } from "@tanstack/react-query";
+import { api, buildUrl } from "@shared/routes";
+
+export function useStrongs(strongsNumber?: string) {
+  return useQuery({
+    queryKey: [api.strongs.get.path, strongsNumber],
+    queryFn: async () => {
+      if (!strongsNumber) return null;
+      const url = buildUrl(api.strongs.get.path, { strongsNumber });
+      const res = await fetch(url);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("Failed to fetch strongs entry");
+      return api.strongs.get.responses[200].parse(await res.json());
+    },
+    enabled: !!strongsNumber,
+  });
+}
+
+export function useSearchStrongs(query: string) {
+  return useQuery({
+    queryKey: [api.strongs.search.path, query],
+    queryFn: async () => {
+      if (!query.trim()) return [];
+      const url = `${api.strongs.search.path}?query=${encodeURIComponent(query)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to search strongs");
+      return api.strongs.search.responses[200].parse(await res.json());
+    },
+    enabled: query.trim().length > 1,
+  });
+}
+
+export function useDictionary(word?: string) {
+  return useQuery({
+    queryKey: [api.dictionary.get.path, word],
+    queryFn: async () => {
+      if (!word) return null;
+      const url = buildUrl(api.dictionary.get.path, { word });
+      const res = await fetch(url);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("Failed to fetch dictionary entry");
+      return api.dictionary.get.responses[200].parse(await res.json());
+    },
+    enabled: !!word,
+  });
+}
+
+export function useSearchDictionary(query: string) {
+  return useQuery({
+    queryKey: [api.dictionary.search.path, query],
+    queryFn: async () => {
+      if (!query.trim()) return [];
+      const url = `${api.dictionary.search.path}?query=${encodeURIComponent(query)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to search dictionary");
+      return api.dictionary.search.responses[200].parse(await res.json());
+    },
+    enabled: query.trim().length > 1,
+  });
+}

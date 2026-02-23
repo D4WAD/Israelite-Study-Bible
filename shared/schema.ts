@@ -29,17 +29,25 @@ export const dictionary = pgTable("dictionary", {
   definition: text("definition").notNull(),
 });
 
+export const crudens = pgTable("crudens", {
+  id: serial("id").primaryKey(),
+  word: text("word").notNull().unique(),
+  references: text("references").notNull(), // A text blob or JSON holding references
+});
+
 // === BASE SCHEMAS ===
 export const insertBookSchema = createInsertSchema(books).omit({ id: true });
 export const insertVerseSchema = createInsertSchema(verses).omit({ id: true });
 export const insertStrongsSchema = createInsertSchema(strongs).omit({ id: true });
 export const insertDictionarySchema = createInsertSchema(dictionary).omit({ id: true });
+export const insertCrudensSchema = createInsertSchema(crudens).omit({ id: true });
 
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
 export type Verse = typeof verses.$inferSelect;
 export type StrongsEntry = typeof strongs.$inferSelect;
 export type DictionaryEntry = typeof dictionary.$inferSelect;
+export type CrudensEntry = typeof crudens.$inferSelect;
 
 export type VerseWithBook = {
   verse: Verse;

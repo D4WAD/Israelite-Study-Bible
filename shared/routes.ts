@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { books, verses, strongs, dictionary, type VerseWithBook } from './schema';
+import { books, verses, strongs, dictionary, crudens, type VerseWithBook } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -80,6 +80,26 @@ export const api = {
       }).optional(),
       responses: {
         200: z.array(z.custom<typeof dictionary.$inferSelect>()),
+      }
+    }
+  },
+  crudens: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/crudens/:word' as const,
+      responses: {
+        200: z.custom<typeof crudens.$inferSelect>(),
+        404: errorSchemas.notFound,
+      }
+    },
+    search: {
+      method: 'GET' as const,
+      path: '/api/crudens' as const,
+      input: z.object({
+        query: z.string()
+      }).optional(),
+      responses: {
+        200: z.array(z.custom<typeof crudens.$inferSelect>()),
       }
     }
   }

@@ -3,25 +3,65 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
 import NotFound from "@/pages/not-found";
+
+// Pages
+import ReadPage from "@/pages/read";
+import SearchPage from "@/pages/search";
+import StrongsPage from "@/pages/strongs";
+import DictionaryPage from "@/pages/dictionary";
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      <Route path="/" component={ReadPage} />
+      <Route path="/search" component={SearchPage} />
+      <Route path="/strongs" component={StrongsPage} />
+      <Route path="/dictionary" component={DictionaryPage} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
 function App() {
+  const style = {
+    "--sidebar-width": "16rem",
+    "--sidebar-width-icon": "4rem",
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <SidebarProvider style={style as React.CSSProperties}>
+          <div className="flex h-screen w-full bg-background overflow-hidden selection:bg-primary/20 selection:text-primary">
+            <AppSidebar />
+            <div className="flex flex-col flex-1 min-w-0">
+              {/* Global Header */}
+              <header className="flex items-center justify-between p-3 border-b border-border/40 bg-card/50 backdrop-blur-sm z-20 sticky top-0">
+                <div className="flex items-center gap-4">
+                  <SidebarTrigger 
+                    className="text-muted-foreground hover:text-foreground hover:bg-accent transition-colors rounded-lg" 
+                  />
+                  <div className="md:hidden font-serif font-bold text-lg text-primary">
+                    Lumina
+                  </div>
+                </div>
+                <div className="flex items-center">
+                  <ThemeToggle />
+                </div>
+              </header>
+              
+              {/* Main Content Area */}
+              <main className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background">
+                <Router />
+              </main>
+            </div>
+          </div>
+        </SidebarProvider>
         <Toaster />
-        <Router />
       </TooltipProvider>
     </QueryClientProvider>
   );
