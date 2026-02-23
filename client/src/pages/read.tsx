@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs } from "@/hooks/use-reference";
 import { parseDefinition } from "@/lib/strongs-utils";
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -28,22 +28,170 @@ function normaliseWord(raw: string) {
   return raw.replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, "").toLowerCase();
 }
 
-function WordToken({ word, onClick }: { word: string; onClick: (w: string) => void }) {
+// Small floating popup showing the original Hebrew/Greek word on single tap
+function WordPopup({
+  word,
+  position,
+  onOpenConcordance,
+  onClose,
+}: {
+  word: string;
+  position: { x: number; y: number };
+  onOpenConcordance: () => void;
+  onClose: () => void;
+}) {
+  const { data: results, isLoading } = useSearchStrongs(word);
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  // Adjust position so popup stays in viewport
+  const POPUP_W = 260;
+  const POPUP_H = 130;
+  const left = Math.max(8, Math.min(position.x - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
+  const top = position.y > window.innerHeight / 2
+    ? Math.max(8, position.y - POPUP_H - 16)
+    : position.y + 24;
+
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent | TouchEvent) => {
+      if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    setTimeout(() => {
+      document.addEventListener("mousedown", handler);
+      document.addEventListener("touchstart", handler);
+    }, 0);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
+  }, [onClose]);
+
+  const firstEntry = results?.[0];
+  const isHebrew = firstEntry?.strongsNumber?.startsWith("H");
+  const { gloss } = firstEntry ? parseDefinition(firstEntry.definition) : { gloss: "" };
+
+  return (
+    <div
+      ref={popupRef}
+      data-testid="word-popup"
+      style={{ position: "fixed", left, top, width: POPUP_W, zIndex: 9999 }}
+      className="bg-card border border-border shadow-2xl rounded-2xl p-3 animate-in fade-in zoom-in-95 duration-150"
+    >
+      {isLoading ? (
+        <div className="space-y-2 py-1">
+          <Skeleton className="h-7 w-28" />
+          <Skeleton className="h-3 w-40" />
+          <Skeleton className="h-3 w-32" />
+        </div>
+      ) : !firstEntry ? (
+        <div className="py-2 text-center">
+          <p className="text-xs font-sans text-muted-foreground">No original word found for <em>{word}</em></p>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <Badge
+              variant="outline"
+              className={`text-[10px] font-sans font-bold shrink-0 ${isHebrew ? "border-amber-600/40 text-amber-700 dark:text-amber-400" : "border-blue-600/40 text-blue-700 dark:text-blue-400"}`}
+            >
+              {isHebrew ? "Hebrew" : "Greek"} · {firstEntry.strongsNumber}
+            </Badge>
+          </div>
+          <p className="font-serif text-2xl text-foreground leading-none" dir={isHebrew ? "rtl" : "ltr"}>
+            {firstEntry.originalWord}
+          </p>
+          {gloss && (
+            <p className="font-sans text-[11px] text-muted-foreground leading-snug line-clamp-2">{gloss}</p>
+          )}
+        </div>
+      )}
+      <button
+        data-testid="popup-open-concordance"
+        onClick={onOpenConcordance}
+        className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium text-primary hover:text-primary/80 transition-colors border-t border-border/50 pt-2"
+      >
+        <BookOpen className="h-3 w-3" />
+        Hold to open full concordance
+      </button>
+    </div>
+  );
+}
+
+function WordToken({
+  word,
+  onTap,
+  onLongPress,
+}: {
+  word: string;
+  onTap: (w: string, x: number, y: number) => void;
+  onLongPress: (w: string) => void;
+}) {
   const clean = normaliseWord(word);
   if (!clean) return <>{word} </>;
 
-  // Split on the clean word to preserve surrounding punctuation
   const idx = word.toLowerCase().indexOf(clean);
   const before = word.slice(0, idx);
   const after = word.slice(idx + clean.length);
+
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const didLongPress = useRef(false);
+  const startPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  const startPress = (x: number, y: number) => {
+    didLongPress.current = false;
+    startPos.current = { x, y };
+    timerRef.current = setTimeout(() => {
+      didLongPress.current = true;
+      onLongPress(clean);
+    }, 450);
+  };
+
+  const cancelPress = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    startPress(e.clientX, e.clientY);
+  };
+
+  const handleMouseUp = (e: React.MouseEvent) => {
+    cancelPress();
+    if (!didLongPress.current) {
+      onTap(clean, e.clientX, e.clientY);
+    }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    startPress(t.clientX, t.clientY);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    cancelPress();
+    if (!didLongPress.current) {
+      const t = e.changedTouches[0];
+      onTap(clean, t.clientX, t.clientY);
+    }
+    e.preventDefault();
+  };
 
   return (
     <>
       {before}
       <button
-        onClick={() => onClick(clean)}
-        className="hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm"
-        title={`Look up "${clean}" in Strong's`}
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={cancelPress}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={cancelPress}
+        className="hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none"
+        title={`Tap for original word · Hold for concordance`}
       >
         {word.slice(idx, idx + clean.length)}
       </button>
@@ -152,6 +300,8 @@ export default function ReadPage() {
   const [selectedChapter, setSelectedChapter] = useState<number>(1);
   const [clickedWord, setClickedWord] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [popupWord, setPopupWord] = useState<string | null>(null);
+  const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   useEffect(() => {
     if (books && books.length > 0 && !selectedBookId) {
@@ -165,7 +315,14 @@ export default function ReadPage() {
   const chapterCount = selectedBook?.chapterCount ?? 50;
   const chapters = Array.from({ length: chapterCount }, (_, i) => i + 1);
 
-  const handleWordClick = useCallback((word: string) => {
+  const handleWordTap = useCallback((word: string, x: number, y: number) => {
+    setPopupWord(word);
+    setPopupPos({ x, y });
+    setPanelOpen(false);
+  }, []);
+
+  const handleWordLongPress = useCallback((word: string) => {
+    setPopupWord(null);
     setClickedWord(word);
     setPanelOpen(true);
   }, []);
@@ -332,7 +489,7 @@ export default function ReadPage() {
                   {selectedBook?.name} {selectedChapter}
                 </h1>
                 <p className="text-xs font-sans text-muted-foreground mb-8 italic">
-                  Tap any word to look it up in Strong's concordance
+                  Tap any word to see the original Hebrew or Greek · Hold for full concordance
                 </p>
 
                 <div
@@ -345,7 +502,7 @@ export default function ReadPage() {
                         {verse.verse}
                       </sup>
                       {verse.text.split(" ").map((word, wi) => (
-                        <WordToken key={wi} word={word} onClick={handleWordClick} />
+                        <WordToken key={wi} word={word} onTap={handleWordTap} onLongPress={handleWordLongPress} />
                       ))}
                     </span>
                   ))}
@@ -357,6 +514,20 @@ export default function ReadPage() {
           <div className="h-32" />
         </div>
       </div>
+
+      {/* Single-tap word popup */}
+      {popupWord && !panelOpen && (
+        <WordPopup
+          word={popupWord}
+          position={popupPos}
+          onOpenConcordance={() => {
+            setClickedWord(popupWord);
+            setPopupWord(null);
+            setPanelOpen(true);
+          }}
+          onClose={() => setPopupWord(null)}
+        />
+      )}
 
       {/* Strong's Lookup Sheet */}
       <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
