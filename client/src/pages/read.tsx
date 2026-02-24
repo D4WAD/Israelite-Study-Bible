@@ -536,9 +536,39 @@ export default function ReadPage() {
                 <h1 className="font-sans text-3xl sm:text-4xl mb-2 font-bold text-primary tracking-tight">
                   {selectedBook?.name} {selectedChapter}
                 </h1>
-                <p className="text-xs font-sans text-muted-foreground mb-8 italic">
-                  Tap any word to see the original Hebrew or Greek · Hold for full concordance
-                </p>
+
+                {/* Source text attribution */}
+                {selectedBook && (
+                  <div className="mb-6 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {selectedBook.testament === "OT" && (
+                        <>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/20">
+                            Masoretic Text
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-amber-400/30 text-amber-600/80 dark:text-amber-500/80 bg-amber-50/40 dark:bg-amber-950/10">
+                            Confirmed by Dead Sea Scrolls
+                          </span>
+                        </>
+                      )}
+                      {selectedBook.testament === "NT" && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-blue-500/40 text-blue-700 dark:text-blue-400 bg-blue-50/60 dark:bg-blue-950/20">
+                          Textus Receptus
+                        </span>
+                      )}
+                      {selectedBook.testament === "Apocrypha" && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-violet-500/40 text-violet-700 dark:text-violet-400 bg-violet-50/60 dark:bg-violet-950/20">
+                          Septuagint (LXX)
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs font-sans text-muted-foreground italic">
+                      {selectedBook.testament === "OT" && "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance"}
+                      {selectedBook.testament === "NT" && "Tap any word to see the original Greek · Hold for full concordance"}
+                      {selectedBook.testament === "Apocrypha" && "Tap any word to see the original Greek · Hold for full concordance"}
+                    </p>
+                  </div>
+                )}
 
                 <div
                   className="font-serif text-lg sm:text-xl leading-relaxed text-foreground text-justify"

@@ -1,8 +1,9 @@
-import { BookOpen, BookText, Search, Library, BookMarked } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, ScrollText } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -64,6 +65,41 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border/50 p-4">
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5 text-sidebar-foreground/50">
+            <ScrollText className="w-3 h-3" />
+            <span className="text-[10px] font-sans font-semibold uppercase tracking-widest">
+              Textual Sources
+            </span>
+          </div>
+          <div className="space-y-1.5 pl-0.5">
+            <div className="flex items-start gap-2">
+              <span className="text-[10px] font-sans font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide leading-tight min-w-[24px]">OT</span>
+              <div>
+                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">Masoretic Text</p>
+                <p className="text-[10px] font-sans text-sidebar-foreground/40 leading-tight">Confirmed by Dead Sea Scrolls</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-[10px] font-sans font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wide leading-tight min-w-[24px]">APO</span>
+              <div>
+                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">Septuagint (LXX)</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-[10px] font-sans font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wide leading-tight min-w-[24px]">NT</span>
+              <div>
+                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">Textus Receptus</p>
+              </div>
+            </div>
+          </div>
+          <p className="text-[9px] font-sans text-sidebar-foreground/30 leading-tight pt-0.5">
+            King James Version (1611)
+          </p>
+        </div>
+      </SidebarFooter>
     </Sidebar>
   );
 }
