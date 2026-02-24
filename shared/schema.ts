@@ -21,6 +21,10 @@ export const strongs = pgTable("strongs", {
   strongsNumber: text("strongs_number").notNull().unique(),
   originalWord: text("original_word").notNull(),
   definition: text("definition").notNull(),
+  gloss: text("gloss"),
+  partOfSpeech: text("part_of_speech"),
+  pronunciation: text("pronunciation"),
+  etymology: text("etymology"),
 });
 
 export const dictionary = pgTable("dictionary", {

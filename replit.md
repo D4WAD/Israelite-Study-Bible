@@ -5,7 +5,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 
 ## Features
 - **80 books**: 66 canonical KJV + 14 Apocrypha (KJVA), 36,819 total verses
-- **14,197 Strong's entries**: 8,674 Hebrew + 5,523 Greek from openscriptures
+- **14,197 Strong's entries**: 8,674 Hebrew (enriched with Gesenius' Hebrew-Chaldee Lexicon via openscriptures) + 5,523 Greek (enriched with Strong's Greek Dictionary via morphgnt)
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
 - **Full-text verse search**
@@ -39,7 +39,12 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - KJV Bible: `kjv` npm package
 - Apocrypha: scrollmapper/bible_databases KJVA.json
 - Strong's concordance: openscriptures GitHub repository
+- Hebrew lexicon: openscriptures/HebrewLexicon (HebrewStrong.xml) — Gesenius' Hebrew-Chaldee Lexicon derivative
+- Greek lexicon: morphgnt/strongs-dictionary-xml (strongsgreek.xml) — Strong's Greek Dictionary
 - Dictionary/Cruden's: hand-curated reference entries
+
+## Strong's Enrichment
+The strongs table has 4 enriched columns (gloss, part_of_speech, pronunciation, etymology) populated by `scripts/enrich-strongs.mjs`. Re-run this script to refresh if needed. Hebrew entries are attributed to Gesenius' Hebrew-Chaldee Lexicon; Greek entries to Strong's Greek Dictionary.
 
 ## Running
 Workflow: `npm run dev` → starts Express + Vite on port 5000

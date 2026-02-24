@@ -29,17 +29,44 @@ function normaliseWord(raw: string) {
   return raw.replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, "").toLowerCase();
 }
 
+type VerseRef = { bookName: string; chapter: number; verseNum: number; text: string };
+
+// Highlight a single word within verse text
+function VerseContext({ text, highlight }: { text: string; highlight: string }) {
+  const clean = text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1");
+  if (!highlight || highlight.length < 2) return <span>{clean}</span>;
+  // Use case-insensitive match; avoid \b since words may have punctuation attached
+  const escaped = highlight.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`(${escaped})`, "gi");
+  const parts = clean.split(re);
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.toLowerCase() === highlight.toLowerCase() ? (
+          <mark key={i} className="bg-primary/25 text-foreground rounded px-0.5 not-italic font-medium">
+            {p}
+          </mark>
+        ) : (
+          <span key={i}>{p}</span>
+        )
+      )}
+    </>
+  );
+}
+
 // Small floating popup showing the original Hebrew/Greek word on single tap
 function WordPopup({
   word,
   position,
   testament,
+  verseRef,
   onOpenConcordance,
   onClose,
 }: {
   word: string;
   position: { x: number; y: number };
   testament?: string;
+  verseRef?: VerseRef | null;
   onOpenConcordance: () => void;
   onClose: () => void;
 }) {
@@ -52,8 +79,8 @@ function WordPopup({
   const popupRef = useRef<HTMLDivElement>(null);
 
   // Adjust position so popup stays in viewport
-  const POPUP_W = 270;
-  const POPUP_H = 180;
+  const POPUP_W = 290;
+  const POPUP_H = 230;
   const left = Math.max(8, Math.min(position.x - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
   const top = position.y > window.innerHeight / 2
     ? Math.max(8, position.y - POPUP_H - 16)
@@ -80,7 +107,7 @@ function WordPopup({
   const lang = firstEntry ? getLanguage(firstEntry.strongsNumber, firstEntry.definition) : null;
   const langStyle = lang ? LANG_STYLES[lang] : null;
   const isRTL = lang === "Hebrew" || lang === "Aramaic";
-  const { gloss } = firstEntry ? parseDefinition(firstEntry.definition) : { gloss: "" };
+  const displayGloss = firstEntry?.gloss || (firstEntry ? parseDefinition(firstEntry.definition).gloss : "");
   const translit = firstEntry
     ? transliterate(firstEntry.originalWord, firstEntry.strongsNumber)
     : "";
@@ -113,19 +140,39 @@ function WordPopup({
               {firstEntry.originalWord}
             </p>
             {translit && (
-              <p className="font-sans text-sm text-primary italic mt-1">
+              <p className="font-sans text-sm text-primary italic mt-0.5">
                 {translit}
               </p>
             )}
-            <Badge
-              variant="outline"
-              className={`text-[10px] font-sans font-bold mt-2 ${langStyle.badge}`}
-            >
-              {lang} · {firstEntry.strongsNumber}
-            </Badge>
+            {firstEntry.pronunciation && (
+              <p className="font-sans text-[11px] text-foreground/40 mt-0.5">
+                /{firstEntry.pronunciation}/
+              </p>
+            )}
+            <div className="flex items-center gap-1.5 mt-2 flex-wrap justify-center">
+              <Badge variant="outline" className={`text-[10px] font-sans font-bold ${langStyle.badge}`}>
+                {lang} · {firstEntry.strongsNumber}
+              </Badge>
+              {firstEntry.partOfSpeech && (
+                <Badge variant="outline" className="text-[10px] font-sans text-muted-foreground border-border/50">
+                  {firstEntry.partOfSpeech}
+                </Badge>
+              )}
+            </div>
           </div>
-          {gloss && (
-            <p className="font-sans text-[11px] text-muted-foreground leading-snug line-clamp-2 px-1">{gloss}</p>
+          {displayGloss && (
+            <p className="font-sans text-[11px] text-foreground/80 leading-snug line-clamp-2 px-1 mb-1.5">{displayGloss}</p>
+          )}
+          {/* Verse context */}
+          {verseRef && (
+            <div className="mt-1 mb-0.5 px-1 py-1.5 rounded-lg bg-muted/40 border border-border/30">
+              <p className="text-[9px] font-sans font-bold text-primary/70 uppercase tracking-widest mb-0.5">
+                {verseRef.bookName} {verseRef.chapter}:{verseRef.verseNum}
+              </p>
+              <p className="font-serif text-[11px] text-foreground/75 leading-snug italic line-clamp-2">
+                <VerseContext text={verseRef.text} highlight={word} />
+              </p>
+            </div>
           )}
         </div>
       )}
@@ -275,11 +322,13 @@ function StrongsPanel({
             </div>
           ) : (
             results.map((entry) => {
-              const { gloss, kjv, derivation } = parseDefinition(entry.definition);
+              const { kjv, derivation } = parseDefinition(entry.definition);
+              const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
               const lang = getLanguage(entry.strongsNumber, entry.definition);
               const langStyle = LANG_STYLES[lang];
               const isRTL = lang === "Hebrew" || lang === "Aramaic";
               const translit = transliterate(entry.originalWord, entry.strongsNumber);
+              const isHebrew = lang === "Hebrew" || lang === "Aramaic";
               return (
                 <div
                   key={entry.id}
@@ -299,13 +348,23 @@ function StrongsPanel({
                         {translit}
                       </span>
                     )}
-                    <div className="flex items-center gap-2 mt-3">
+                    {entry.pronunciation && (
+                      <span className="font-sans text-xs text-foreground/40 mt-0.5">
+                        /{entry.pronunciation}/
+                      </span>
+                    )}
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3">
                       <span className="text-sm font-sans font-bold text-foreground/60">
                         {entry.strongsNumber}
                       </span>
                       <Badge variant="outline" className={`text-xs font-sans ${langStyle.badge}`}>
                         {lang}
                       </Badge>
+                      {entry.partOfSpeech && (
+                        <Badge variant="outline" className="text-xs font-sans text-muted-foreground border-border/50">
+                          {entry.partOfSpeech}
+                        </Badge>
+                      )}
                     </div>
                   </div>
                   {/* Definition */}
@@ -320,16 +379,24 @@ function StrongsPanel({
                         </p>
                       </div>
                     )}
-                    {gloss && (
-                      <p className="font-sans text-xs text-foreground/80 leading-relaxed">
-                        {gloss}
-                      </p>
+                    {primaryGloss && (
+                      <div>
+                        <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
+                          Definition
+                        </p>
+                        <p className="font-sans text-xs text-foreground/80 leading-relaxed">
+                          {primaryGloss}
+                        </p>
+                      </div>
                     )}
-                    {derivation && (
+                    {(entry.etymology || derivation) && (
                       <p className="font-sans text-xs text-muted-foreground leading-relaxed italic">
-                        {derivation}
+                        {entry.etymology || derivation}
                       </p>
                     )}
+                    <p className="text-[9px] font-sans text-muted-foreground/40 italic">
+                      Source: {isHebrew ? "Gesenius' Hebrew-Chaldee Lexicon" : "Strong's Greek Dictionary"}
+                    </p>
                   </div>
                 </div>
               );
@@ -350,6 +417,7 @@ export default function ReadPage() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [popupWord, setPopupWord] = useState<string | null>(null);
   const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [popupVerseRef, setPopupVerseRef] = useState<VerseRef | null>(null);
 
   useEffect(() => {
     if (books && books.length > 0 && !selectedBookId) {
@@ -363,11 +431,15 @@ export default function ReadPage() {
   const chapterCount = selectedBook?.chapterCount ?? 50;
   const chapters = Array.from({ length: chapterCount }, (_, i) => i + 1);
 
-  const handleWordTap = useCallback((word: string, x: number, y: number) => {
-    setPopupWord(word);
-    setPopupPos({ x, y });
-    setPanelOpen(false);
-  }, []);
+  const handleWordTap = useCallback(
+    (word: string, x: number, y: number, vRef?: VerseRef) => {
+      setPopupWord(word);
+      setPopupPos({ x, y });
+      setPopupVerseRef(vRef ?? null);
+      setPanelOpen(false);
+    },
+    []
+  );
 
   const handleWordLongPress = useCallback((word: string) => {
     setPopupWord(null);
@@ -580,7 +652,19 @@ export default function ReadPage() {
                         {verse.verse}
                       </sup>
                       {verse.text.split(" ").map((word, wi) => (
-                        <WordToken key={wi} word={word} onTap={handleWordTap} onLongPress={handleWordLongPress} />
+                        <WordToken
+                          key={wi}
+                          word={word}
+                          onTap={(w, x, y) =>
+                            handleWordTap(w, x, y, {
+                              bookName: selectedBook?.name ?? "",
+                              chapter: selectedChapter,
+                              verseNum: verse.verse,
+                              text: verse.text,
+                            })
+                          }
+                          onLongPress={handleWordLongPress}
+                        />
                       ))}
                     </span>
                   ))}
@@ -599,6 +683,7 @@ export default function ReadPage() {
           word={popupWord}
           position={popupPos}
           testament={selectedBook?.testament}
+          verseRef={popupVerseRef}
           onOpenConcordance={() => {
             setClickedWord(popupWord);
             setPopupWord(null);

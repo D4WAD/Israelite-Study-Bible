@@ -106,15 +106,28 @@ function VerseList({ searchWord, limit = 8 }: { searchWord: string; limit?: numb
 }
 
 function StrongsCard({ entry, searchWord }: {
-  entry: { strongsNumber: string; originalWord: string; definition: string };
+  entry: {
+    strongsNumber: string;
+    originalWord: string;
+    definition: string;
+    gloss?: string | null;
+    partOfSpeech?: string | null;
+    pronunciation?: string | null;
+    etymology?: string | null;
+  };
   searchWord?: string;
 }) {
   const lang = getLanguage(entry.strongsNumber, entry.definition);
   const style = LANG_STYLES[lang];
-  const { gloss, kjv, derivation } = parseDefinition(entry.definition);
+  const { kjv, derivation } = parseDefinition(entry.definition);
+  const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
   const verseWord = searchWord || primaryKjvWord(kjv);
   const translit = transliterate(entry.originalWord, entry.strongsNumber);
   const isRTL = lang === "Hebrew" || lang === "Aramaic";
+  const isHebrew = lang === "Hebrew" || lang === "Aramaic";
+  const lexiconSource = isHebrew
+    ? "Gesenius' Hebrew-Chaldee Lexicon"
+    : "Strong's Greek Dictionary";
 
   return (
     <div className="bg-card border border-border/60 rounded-2xl shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300 overflow-hidden">
@@ -132,13 +145,23 @@ function StrongsCard({ entry, searchWord }: {
             {translit}
           </span>
         )}
-        <div className="flex items-center gap-2 mt-4">
+        {entry.pronunciation && (
+          <span className="font-sans text-sm text-foreground/50 mt-0.5">
+            /{entry.pronunciation}/
+          </span>
+        )}
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
           <span className="text-xl font-sans font-bold text-foreground/70 tracking-tight">
             {entry.strongsNumber}
           </span>
           <Badge variant="outline" className={cn("text-xs font-sans font-medium", style.badge)}>
             {style.label}
           </Badge>
+          {entry.partOfSpeech && (
+            <Badge variant="outline" className="text-xs font-sans text-muted-foreground border-border/60">
+              {entry.partOfSpeech}
+            </Badge>
+          )}
         </div>
       </div>
 
@@ -154,26 +177,32 @@ function StrongsCard({ entry, searchWord }: {
             </p>
           </div>
         )}
-        {gloss && (
+        {primaryGloss && (
           <div>
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-              Meaning
+              Definition
             </p>
             <p className="font-sans text-sm text-foreground/90 leading-relaxed">
-              {gloss}
+              {primaryGloss}
             </p>
           </div>
         )}
-        {derivation && (
+        {(entry.etymology || derivation) && (
           <div>
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-              Derivation
+              Etymology
             </p>
             <p className="font-sans text-sm text-muted-foreground leading-relaxed">
-              {derivation}
+              {entry.etymology || derivation}
             </p>
           </div>
         )}
+
+        <div className="flex items-center gap-1.5 pt-1">
+          <span className="text-[10px] font-sans text-muted-foreground/50 italic">
+            Source: {lexiconSource}
+          </span>
+        </div>
 
         {verseWord && (
           <div className="border-t border-border/40 pt-4">
