@@ -302,10 +302,19 @@ export function transliterateHebrew(word: string): string {
   return result;
 }
 
+// ── OVERRIDES ─────────────────────────────────────────────────────────────────
+const TRANSLITERATION_OVERRIDES: Record<string, string> = {
+  H3068: "Yahawah",
+  H3069: "Yahawah",
+};
+
 // ── PUBLIC API ────────────────────────────────────────────────────────────────
 
 export function transliterate(word: string, strongsNumber: string): string {
   if (!word) return "";
+  if (TRANSLITERATION_OVERRIDES[strongsNumber]) {
+    return TRANSLITERATION_OVERRIDES[strongsNumber];
+  }
   const isHebrew = strongsNumber.startsWith("H");
   try {
     const result = isHebrew
