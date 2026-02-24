@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { db, pool } from "./db";
 import {
   books, verses, strongs, dictionary, crudens,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
@@ -62,11 +62,40 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchStrongs(query: string): Promise<StrongsEntry[]> {
-    return await db.select().from(strongs)
-      .where(
-        sql`${strongs.strongsNumber} ILIKE ${`%${query}%`} OR ${strongs.originalWord} ILIKE ${`%${query}%`} OR ${strongs.definition} ILIKE ${`%${query}%`}`
-      )
-      .limit(50);
+    const q = query.toLowerCase();
+    let stem = query;
+    if (q.endsWith("ies") && q.length > 4)    stem = query.slice(0, -3) + "y";
+    else if (q.endsWith("es") && q.length > 3) stem = query.slice(0, -2);
+    else if (q.endsWith("s")  && q.length > 3) stem = query.slice(0, -1);
+
+    const escRe = (s: string) => s.replace(/[\\^$.|?*+(){}[\]]/g, "\\$&");
+    const kjvExact = `(?i)KJV:[^\\n]*\\y${escRe(query)}\\y`;
+    const kjvStem  = `(?i)KJV:[^\\n]*\\y${escRe(stem)}\\y`;
+
+    const result = await pool.query<StrongsEntry>(
+      `SELECT id, strongs_number AS "strongsNumber", original_word AS "originalWord",
+              definition, gloss, part_of_speech AS "partOfSpeech",
+              pronunciation, etymology
+       FROM strongs
+       WHERE  strongs_number ILIKE $1
+           OR original_word  ILIKE $1
+           OR definition     ILIKE $1
+           OR definition     ILIKE $2
+       ORDER BY
+         CASE
+           WHEN strongs_number ILIKE $1 THEN 1
+           WHEN definition     ~    $3  THEN 2
+           WHEN definition     ~    $4  THEN 3
+           WHEN gloss          ILIKE $1 THEN 4
+           WHEN gloss          ILIKE $2 THEN 5
+           WHEN definition     ILIKE $1 THEN 6
+           ELSE 7
+         END,
+         strongs_number
+       LIMIT 50`,
+      [`%${query}%`, `%${stem}%`, kjvExact, kjvStem]
+    );
+    return result.rows;
   }
 
   async getDictionaryEntry(word: string): Promise<DictionaryEntry | undefined> {
