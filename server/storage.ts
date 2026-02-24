@@ -69,8 +69,21 @@ export class DatabaseStorage implements IStorage {
     else if (q.endsWith("s")  && q.length > 3) stem = query.slice(0, -1);
 
     const escRe = (s: string) => s.replace(/[\\^$.|?*+(){}[\]]/g, "\\$&");
-    const kjvExact = `(?i)KJV:[^\\n]*\\y${escRe(query)}\\y`;
-    const kjvStem  = `(?i)KJV:[^\\n]*\\y${escRe(stem)}\\y`;
+    const eq = escRe(query);
+    const es = escRe(stem);
+
+    // KJV-field patterns
+    const kjvExact     = `(?i)KJV:[^\\n]*\\y${eq}\\y`;
+    const kjvStem      = `(?i)KJV:[^\\n]*\\y${es}\\y`;
+    // Phrase-match: word is preceded by a plain lowercase letter + space (embedded in multi-word phrase)
+    const kjvPhraseQ   = `(?i)KJV:[^\\n]*[a-z] ${eq}\\y`;
+    const kjvPhraseS   = `(?i)KJV:[^\\n]*[a-z] ${es}\\y`;
+    // Idiomatic-match: word appears right after [idiom] tag (no comma between)
+    const kjvIdiomQ    = `(?i)\\[idiom\\][^\\n,]*\\y${eq}\\y`;
+    const kjvIdiomS    = `(?i)\\[idiom\\][^\\n,]*\\y${es}\\y`;
+
+    // Pronoun POS values — deprioritised for content-word searches
+    const pronounPos = `('p','dp','np','pronoun')`;
 
     const result = await pool.query<StrongsEntry>(
       `SELECT id, strongs_number AS "strongsNumber", original_word AS "originalWord",
@@ -83,17 +96,35 @@ export class DatabaseStorage implements IStorage {
            OR definition     ILIKE $2
        ORDER BY
          CASE
+           -- Tier 1: Strong's number match
            WHEN strongs_number ILIKE $1 THEN 1
-           WHEN definition     ~    $3  THEN 2
-           WHEN definition     ~    $4  THEN 3
-           WHEN gloss          ILIKE $1 THEN 4
-           WHEN gloss          ILIKE $2 THEN 5
-           WHEN definition     ILIKE $1 THEN 6
-           ELSE 7
+           -- Tier 2: KJV exact, standalone (not phrase/idiom), not a pronoun
+           WHEN definition ~ $3
+            AND NOT definition ~ $5 AND NOT definition ~ $6
+            AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 2
+           -- Tier 3: KJV exact, phrase/idiom, not a pronoun
+           WHEN definition ~ $3
+            AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 3
+           -- Tier 4: KJV exact, pronoun
+           WHEN definition ~ $3                                        THEN 4
+           -- Tier 5: KJV stem, standalone (not phrase/idiom), not a pronoun
+           WHEN definition ~ $4
+            AND NOT definition ~ $7 AND NOT definition ~ $8
+            AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 5
+           -- Tier 6: KJV stem, phrase/idiom, not a pronoun
+           WHEN definition ~ $4
+            AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 6
+           -- Tier 7: KJV stem, pronoun
+           WHEN definition ~ $4                                        THEN 7
+           WHEN gloss      ILIKE $1                                    THEN 8
+           WHEN gloss      ILIKE $2                                    THEN 9
+           WHEN definition ILIKE $1                                    THEN 10
+           ELSE 11
          END,
          strongs_number
        LIMIT 50`,
-      [`%${query}%`, `%${stem}%`, kjvExact, kjvStem]
+      [`%${query}%`, `%${stem}%`, kjvExact, kjvStem,
+       kjvPhraseQ, kjvIdiomQ, kjvPhraseS, kjvIdiomS]
     );
     return result.rows;
   }
