@@ -306,6 +306,8 @@ export function transliterateHebrew(word: string): string {
 const TRANSLITERATION_OVERRIDES: Record<string, string> = {
   H3068: "Yahawah",
   H3069: "Yahawah",
+  H3091: "Yahawashi",
+  G2424: "Yahawashi",
 };
 
 // ── PUBLIC API ────────────────────────────────────────────────────────────────
