@@ -7,6 +7,10 @@ const APOCRYPHA_NAMES = [
   "1 Maccabees", "2 Maccabees", "3 Maccabees", "4 Maccabees",
 ];
 
+const BOOK_RENAMES: Record<string, string> = {
+  "Genesis": "Genesis (Bara'ahshayath)",
+};
+
 export async function fixApocryphaTestament() {
   const client = await pool.connect();
   try {
@@ -16,6 +20,16 @@ export async function fixApocryphaTestament() {
     );
     if (result.rowCount && result.rowCount > 0) {
       console.log(`Fixed testament for ${result.rowCount} apocrypha books: ${result.rows.map((r: any) => r.name).join(", ")}`);
+    }
+
+    for (const [oldName, newName] of Object.entries(BOOK_RENAMES)) {
+      const rename = await client.query(
+        "UPDATE books SET name = $1 WHERE name = $2 RETURNING id, name",
+        [newName, oldName]
+      );
+      if (rename.rowCount && rename.rowCount > 0) {
+        console.log(`Renamed "${oldName}" → "${newName}"`);
+      }
     }
   } catch (err) {
     console.error("Apocrypha migration error:", err);
