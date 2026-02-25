@@ -1,4 +1,4 @@
-import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ const items = [
   { title: "Cruden's", url: "/crudens", icon: BookMarked },
   { title: "Kings", url: "/kings", icon: Crown },
   { title: "Prophets", url: "/prophets", icon: Scroll },
+  { title: "Maps", url: "/maps", icon: Globe },
 ];
 
 export function BottomNav() {

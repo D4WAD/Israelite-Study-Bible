@@ -1,4 +1,4 @@
-import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
@@ -21,6 +21,7 @@ const items = [
   { title: "Cruden's Concordance", url: "/crudens", icon: BookMarked },
   { title: "Kings of Israel & Judah", url: "/kings", icon: Crown },
   { title: "Prophets of Scripture", url: "/prophets", icon: Scroll },
+  { title: "Biblical Maps", url: "/maps", icon: Globe },
 ];
 
 export function AppSidebar() {
