@@ -97,6 +97,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "Israel Under King Solomon",
     period: "c. 970–931 BC",
     scriptures: ["1 Kings 1–11", "2 Chronicles 1–9"],
+    images: ["https://static.wixstatic.com/media/8a74fb_eaae5146ee774670af7441335b81dfcd~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_eaae5146ee774670af7441335b81dfcd~mv2.jpg"],
     description: "Solomon's kingdom reached its greatest territorial extent, from the Euphrates River to the border of Egypt. He built the Temple in Jerusalem, established a vast trade network, and maintained peace through alliances. His kingdom was divided into twelve administrative districts.",
     keyLocations: ["Jerusalem (Temple)", "Megiddo", "Hazor", "Gezer", "Ezion-geber (navy)", "Tadmor (Palmyra)", "Tiphsah (Euphrates)", "River of Egypt", "Ophir (gold trade)", "Tarshish", "Lebanon (timber)", "Beth-horon"],
     notes: "Solomon's kingdom most closely matched the boundaries promised to Abraham; his 12 districts each supplied the court one month per year",
