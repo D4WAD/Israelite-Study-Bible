@@ -204,6 +204,13 @@ function WordPopup({
   );
 }
 
+const PRONUNCIATIONS: Record<string, string> = {
+  "Yahawashi": "Ya-how-ah-shy",
+  "YAHAWASHI": "YA-HOW-AH-SHY",
+  "Yahawah": "Ya-how-ah",
+  "HaMashiach": "Ha-Ma-shy-ach",
+};
+
 function WordToken({
   word,
   onTap,
@@ -280,6 +287,9 @@ function WordToken({
     }
   };
 
+  const displayWord = word.slice(idx, idx + clean.length);
+  const pronunciation = PRONUNCIATIONS[displayWord];
+
   return (
     <>
       {before}
@@ -292,9 +302,18 @@ function WordToken({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={cancelPress}
         className="hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none"
-        title={`Tap for original word · Hold for concordance`}
+        title={pronunciation ? `${pronunciation} · Tap for original word · Hold for concordance` : `Tap for original word · Hold for concordance`}
       >
-        {word.slice(idx, idx + clean.length)}
+        {pronunciation ? (
+          <ruby className="inline">
+            {displayWord}
+            <rp>(</rp>
+            <rt className="text-[9px] font-sans font-normal text-primary/70 tracking-wide">{pronunciation}</rt>
+            <rp>)</rp>
+          </ruby>
+        ) : (
+          displayWord
+        )}
       </button>
       {after}{" "}
     </>
