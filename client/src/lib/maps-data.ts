@@ -197,6 +197,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "Israel During the Time of Yahawashi",
     period: "c. 4 BC – 30 AD",
     scriptures: ["Matthew 1–28", "Mark 1–16", "Luke 1–24", "John 1–21"],
+    images: ["https://static.wixstatic.com/media/8a74fb_94a3e4d3bf1d48ffa3a835b6659120cd~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_94a3e4d3bf1d48ffa3a835b6659120cd~mv2.jpg"],
     description: "The land of Israel during the ministry of Yahawashi HaMashiach was divided into several regions: Galilee (ruled by Herod Antipas), Judea and Samaria (under Roman governor Pontius Pilate), and territories beyond the Jordan. Yahawashi ministered primarily in Galilee and Judea.",
     keyLocations: ["Bethlehem (birth)", "Nazareth (childhood)", "Jordan River (baptism)", "Capernaum (ministry base)", "Sea of Galilee", "Cana", "Mount of Transfiguration", "Samaria (Jacob's well)", "Jericho (Zacchaeus)", "Bethany", "Jerusalem (crucifixion/resurrection)", "Mount of Olives", "Golgotha", "Garden of Gethsemane", "Caesarea Philippi"],
     notes: "Yahawashi fulfilled over 300 prophecies from the Hebrew scriptures; He was crucified, buried, and rose again the third day",
