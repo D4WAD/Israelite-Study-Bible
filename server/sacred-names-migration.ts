@@ -1,0 +1,93 @@
+import { pool } from "./db";
+
+export async function applySacredNameReplacements() {
+  const client = await pool.connect();
+  try {
+    const check = await client.query(
+      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha')))"
+    );
+    const remaining = parseInt(check.rows[0].cnt, 10);
+    if (remaining === 0) {
+      return;
+    }
+
+    console.log(`[sacred-names] Applying sacred name replacements to ${remaining} verses...`);
+
+    await client.query("BEGIN");
+
+    const otIds = await client.query("SELECT id FROM books WHERE testament = 'OT'");
+    const otBookIds = otIds.rows.map((r: any) => r.id);
+
+    const ntIds = await client.query("SELECT id FROM books WHERE testament = 'NT'");
+    const ntBookIds = ntIds.rows.map((r: any) => r.id);
+
+    const apoIds = await client.query("SELECT id FROM books WHERE testament = 'Apocrypha'");
+    const apoBookIds = apoIds.rows.map((r: any) => r.id);
+
+    const allIds = [...otBookIds, ...ntBookIds, ...apoBookIds];
+
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'the LORD God', 'Yahawah ahlahayam') WHERE book_id = ANY($1) AND text LIKE '%the LORD God%'",
+      [otBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'the Lord GOD', 'the Lord Yahawah') WHERE book_id = ANY($1) AND text LIKE '%the Lord GOD%'",
+      [otBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'The LORD', 'Yahawah') WHERE book_id = ANY($1) AND text LIKE '%The LORD%'",
+      [otBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'the LORD', 'Yahawah') WHERE book_id = ANY($1) AND text LIKE '%the LORD%'",
+      [otBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'LORD', 'Yahawah') WHERE book_id = ANY($1) AND text LIKE '%LORD%'",
+      [otBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'the Lord', 'Yahawah') WHERE book_id = ANY($1) AND text LIKE '%the Lord%'",
+      [otBookIds]
+    );
+
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'God', 'Yahawah') WHERE book_id = ANY($1) AND text LIKE '%God%'",
+      [otBookIds]
+    );
+
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'JESUS', 'YAHAWASHI') WHERE book_id = ANY($1) AND text LIKE '%JESUS%'",
+      [ntBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Jesus', 'Yahawashi') WHERE book_id = ANY($1) AND text LIKE '%Jesus%'",
+      [ntBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Christ', 'HaMashiach') WHERE book_id = ANY($1) AND text LIKE '%Christ%'",
+      [ntBookIds]
+    );
+
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'JESUS', 'YAHAWASHI') WHERE book_id = ANY($1) AND text LIKE '%JESUS%'",
+      [apoBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Jesus', 'Yahawashi') WHERE book_id = ANY($1) AND text LIKE '%Jesus%'",
+      [apoBookIds]
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Christ', 'HaMashiach') WHERE book_id = ANY($1) AND text LIKE '%Christ%'",
+      [apoBookIds]
+    );
+
+    await client.query("COMMIT");
+    console.log("[sacred-names] Replacements applied successfully.");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error("[sacred-names] Error applying replacements:", err);
+  } finally {
+    client.release();
+  }
+}
