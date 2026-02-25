@@ -8,7 +8,7 @@ export type BibleMap = {
   description: string;
   keyLocations: string[];
   notes?: string;
-  image?: string;
+  images?: string[];
 };
 
 export const BIBLE_MAPS: BibleMap[] = [
@@ -20,14 +20,16 @@ export const BIBLE_MAPS: BibleMap[] = [
     description: "The descendants of Noah's three sons — Shem, Ham, and Japheth — spread across the ancient Near East, Africa, and Europe. This map shows the distribution of the 70 nations that arose after the flood, tracing the origins of peoples from the sons of Noah.",
     keyLocations: ["Shinar (Babylon)", "Canaan", "Cush (Ethiopia)", "Mizraim (Egypt)", "Put (Libya)", "Asshur (Assyria)", "Aram (Syria)", "Elam (Persia)", "Javan (Greece)", "Tarshish (Spain)", "Gomer (Asia Minor)", "Madai (Media)"],
     notes: "Japheth's descendants settled in Europe and Asia Minor; Ham's in Africa, Canaan, and southern Arabia; Shem's in the Near East including the line of Abraham",
-    image: "https://i0.wp.com/theypsilonblog.com/wp-content/uploads/2022/04/Map-of-Nations-Descendend-from-Noah-Genesis-10.png?resize=768%2C573&ssl=1",
+    images: [
+      "https://static.wixstatic.com/media/8a74fb_73fe72a124664eb6831421058e095237~mv2.jpg/v1/fill/w_568,h_426,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_73fe72a124664eb6831421058e095237~mv2.jpg",
+    ],
   },
   {
     id: "canaan-patriarchs",
     title: "Canaan During the Patriarchs",
     period: "c. 2091–1876 BC",
     scriptures: ["Genesis 12–50"],
-    image: canaanPatriarchsImg,
+    images: [canaanPatriarchsImg],
     description: "The land of Canaan during the time of Abraham, Isaac, Jacob, and Joseph. Abraham journeyed from Ur of the Chaldees through Haran to Canaan, then to Egypt. Jacob traveled to Paddan-aram and returned. Joseph was sold into Egypt where Israel eventually settled.",
     keyLocations: ["Ur of the Chaldees", "Haran", "Shechem", "Bethel", "Hebron (Mamre)", "Beer-sheba", "Egypt (Goshen)", "Dothan", "Sodom & Gomorrah", "Salem (Jerusalem)", "Paddan-aram", "Peniel", "Moriah"],
     notes: "Yahawah's covenant with Abraham promised the land from the river of Egypt to the Euphrates (Genesis 15:18–21)",

@@ -121,17 +121,17 @@ function MapCard({ map, index }: { map: BibleMap; index: number }) {
 
       {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
-          {map.image && (
-            <div className="rounded-lg overflow-hidden border border-border/50">
+          {map.images && map.images.length > 0 && map.images.map((src, i) => (
+            <div key={i} className="rounded-lg overflow-hidden border border-border/50">
               <img
-                src={map.image}
-                alt={map.title}
-                data-testid={`map-image-${map.id}`}
+                src={src}
+                alt={`${map.title}${map.images!.length > 1 ? ` (${i + 1})` : ""}`}
+                data-testid={`map-image-${map.id}-${i}`}
                 className="w-full h-auto object-contain"
                 loading="lazy"
               />
             </div>
-          )}
+          ))}
 
           <p className="font-sans text-sm text-foreground/80 leading-relaxed">
             {map.description}
