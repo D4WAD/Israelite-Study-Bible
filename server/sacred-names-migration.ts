@@ -65,6 +65,26 @@ export async function applySacredNameReplacements() {
     await client.query("UPDATE verses SET text = replace(text, 'Yahawah his Yahawah', 'Yahawah his God') WHERE text LIKE '%Yahawah his Yahawah%'");
     await client.query("UPDATE verses SET text = replace(text, 'Yahawah their Yahawah', 'Yahawah their God') WHERE text LIKE '%Yahawah their Yahawah%'");
 
+    const descriptorFixes = [
+      ["is a Yahawah", "is a God"],
+      ["no Yahawah", "no God"],
+      ["other Yahawah", "other God"],
+      ["true Yahawah", "true God"],
+      ["living Yahawah", "living God"],
+      ["great Yahawah", "great God"],
+      ["mighty Yahawah", "mighty God"],
+      ["jealous Yahawah", "jealous God"],
+      ["merciful Yahawah", "merciful God"],
+      ["gracious Yahawah", "gracious God"],
+      ["faithful Yahawah", "faithful God"],
+      ["holy Yahawah", "holy God"],
+      ["one Yahawah", "one God"],
+      ["a Yahawah of", "a God of"],
+    ];
+    for (const [old, nw] of descriptorFixes) {
+      await client.query(`UPDATE verses SET text = replace(text, '${old}', '${nw}') WHERE text LIKE '%${old}%'`);
+    }
+
     await client.query(
       "UPDATE verses SET text = replace(text, 'JESUS', 'YAHAWASHI') WHERE book_id = ANY($1) AND text LIKE '%JESUS%'",
       [ntBookIds]
