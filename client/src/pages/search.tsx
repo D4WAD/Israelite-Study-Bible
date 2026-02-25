@@ -64,16 +64,18 @@ export default function SearchPage() {
             ) : (
               <div className="grid gap-4">
                 {verseResults?.map((result, i) => (
-                  <Card key={i} className="hover-elevate bg-card border-border/50 transition-all">
-                    <CardContent className="p-5">
-                      <div className="text-sm font-sans font-semibold text-primary mb-2 tracking-wide">
-                        {result.book.name} {result.verse.chapter}:{result.verse.verse}
-                      </div>
-                      <p className="font-serif text-foreground leading-relaxed text-lg">
-                        {result.verse.text}
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <Link key={i} href={`/?book=${result.verse.bookId}&chapter=${result.verse.chapter}&verse=${result.verse.verse}`}>
+                    <Card className="hover-elevate cursor-pointer bg-card border-border/50 transition-all">
+                      <CardContent className="p-5">
+                        <div className="text-sm font-sans font-semibold text-primary mb-2 tracking-wide">
+                          {result.book.name} {result.verse.chapter}:{result.verse.verse}
+                        </div>
+                        <p className="font-serif text-foreground leading-relaxed text-lg">
+                          {result.verse.text}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 ))}
               </div>
             )}

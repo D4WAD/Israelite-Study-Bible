@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2 } from "lucide-react";
 import { useTTS } from "@/hooks/use-tts";
+import { useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -275,7 +276,7 @@ function WordToken({
   );
 }
 
-function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string; onNavigate?: (bookId: number, chapter: number) => void }) {
+function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string; onNavigate?: (bookId: number, chapter: number, verse: number) => void }) {
   const [expanded, setExpanded] = useState(false);
   const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
   const limit = 8;
@@ -308,7 +309,7 @@ function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string
           <button
             key={verse.id}
             data-testid={`strongs-verse-${verse.id}`}
-            onClick={() => onNavigate?.(verse.bookId, verse.chapter)}
+            onClick={() => onNavigate?.(verse.bookId, verse.chapter, verse.verse)}
             className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2 group"
           >
             <span className="block text-[11px] font-sans font-semibold text-primary mb-0.5 group-hover:underline">
@@ -341,10 +342,12 @@ function StrongsPanel({
   word,
   testament,
   onClose,
+  onVerseNavigate,
 }: {
   word: string;
   testament?: string;
   onClose: () => void;
+  onVerseNavigate?: (bookId: number, chapter: number, verse: number) => void;
 }) {
   const { data: rawResults, isLoading } = useSearchStrongs(word);
 
@@ -471,7 +474,7 @@ function StrongsPanel({
                       Source: {isHebrew ? "Gesenius' Hebrew-Chaldee Lexicon" : "Strong's Greek Dictionary"}
                     </p>
                     <div className="border-t border-border/40 pt-3 mt-3">
-                      <StrongsVerseList strongsNumber={entry.strongsNumber} />
+                      <StrongsVerseList strongsNumber={entry.strongsNumber} onNavigate={onVerseNavigate} />
                     </div>
                   </div>
                 </div>
@@ -486,22 +489,37 @@ function StrongsPanel({
 
 export default function ReadPage() {
   const { data: books, isLoading: booksLoading } = useBooks();
+  const searchString = useSearch();
 
   const [selectedBookId, setSelectedBookId] = useState<number | undefined>();
   const [selectedChapter, setSelectedChapter] = useState<number>(1);
+  const [initialNavDone, setInitialNavDone] = useState(false);
   const [clickedWord, setClickedWord] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [popupWord, setPopupWord] = useState<string | null>(null);
   const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [popupVerseRef, setPopupVerseRef] = useState<VerseRef | null>(null);
   const [showTTSControls, setShowTTSControls] = useState(false);
+  const [scrollToVerse, setScrollToVerse] = useState<number | null>(null);
   const verseRefs = useRef<Map<number, HTMLSpanElement>>(new Map());
 
   useEffect(() => {
-    if (books && books.length > 0 && !selectedBookId) {
-      setSelectedBookId(books[0].id);
+    if (books && books.length > 0 && !initialNavDone) {
+      const params = new URLSearchParams(searchString);
+      const bookParam = params.get("book");
+      const chapterParam = params.get("chapter");
+      const verseParam = params.get("verse");
+
+      if (bookParam) {
+        setSelectedBookId(parseInt(bookParam, 10));
+        if (chapterParam) setSelectedChapter(parseInt(chapterParam, 10));
+        if (verseParam) setScrollToVerse(parseInt(verseParam, 10));
+        setInitialNavDone(true);
+      } else if (!selectedBookId) {
+        setSelectedBookId(books[0].id);
+      }
     }
-  }, [books, selectedBookId]);
+  }, [books, searchString, initialNavDone]);
 
   const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
 
@@ -515,6 +533,33 @@ export default function ReadPage() {
       }
     }
   }, [tts.currentVerseIndex]);
+
+  useEffect(() => {
+    if (scrollToVerse !== null && verses && verses.length > 0) {
+      const idx = verses.findIndex(v => v.verse === scrollToVerse);
+      if (idx >= 0) {
+        setTimeout(() => {
+          const el = verseRefs.current.get(idx);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.classList.add("ring-2", "ring-primary", "ring-offset-2", "ring-offset-background");
+            setTimeout(() => {
+              el.classList.remove("ring-2", "ring-primary", "ring-offset-2", "ring-offset-background");
+            }, 3000);
+          }
+        }, 200);
+      }
+      setScrollToVerse(null);
+    }
+  }, [scrollToVerse, verses]);
+
+  const handleVerseNavigate = useCallback((bookId: number, chapter: number, verse: number) => {
+    setSelectedBookId(bookId);
+    setSelectedChapter(chapter);
+    setScrollToVerse(verse);
+    setPanelOpen(false);
+    setPopupWord(null);
+  }, []);
 
   const selectedBook = books?.find((b) => b.id === selectedBookId);
   const chapterCount = selectedBook?.chapterCount ?? 50;
@@ -887,7 +932,7 @@ export default function ReadPage() {
       <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
         <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col" hideClose>
           {clickedWord && (
-            <StrongsPanel word={clickedWord} testament={selectedBook?.testament} onClose={() => setPanelOpen(false)} />
+            <StrongsPanel word={clickedWord} testament={selectedBook?.testament} onClose={() => setPanelOpen(false)} onVerseNavigate={handleVerseNavigate} />
           )}
         </SheetContent>
       </Sheet>

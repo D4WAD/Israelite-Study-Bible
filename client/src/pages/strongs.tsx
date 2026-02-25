@@ -47,7 +47,7 @@ function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?
           <button
             key={verse.id}
             data-testid={`verse-result-${verse.id}`}
-            onClick={() => navigate(`/read?book=${verse.bookId}&chapter=${verse.chapter}`)}
+            onClick={() => navigate(`/?book=${verse.bookId}&chapter=${verse.chapter}&verse=${verse.verse}`)}
             className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2.5 group"
           >
             <span className="block text-xs font-sans font-semibold text-primary mb-0.5 group-hover:underline">
