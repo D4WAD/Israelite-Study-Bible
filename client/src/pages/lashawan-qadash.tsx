@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Languages } from "lucide-react";
+import { Languages, Globe } from "lucide-react";
 import ancientHebrewImg from "@assets/image_1772038823962.jpeg";
 import paleoHebrewImg from "@assets/image_1772038855398.jpeg";
 import modernHebrewImg from "@assets/image_1772038873149.jpeg";
@@ -28,6 +28,27 @@ const ALPHABET = [
   { num: 20, name: "Rash", sound: "Ra", image: "Mands Head", meanings: "Captain, Authority, Chief, A Person, The Highest", strongs: "H7218/7217", value: 200 },
   { num: 21, name: "Shan", sound: "Sha", image: "Teeth", meanings: "Eat, Consume, Destroy, A Rock, AL Shaday", strongs: "H8127", value: 300 },
   { num: 22, name: "Taw", sound: "Tha", image: "Cross", meanings: "Last, Mark, Covenant, Sign, Seal, Ownership, Join", strongs: "H8420", value: 400 },
+];
+
+const TABLE_OF_NATIONS = [
+  { num: 1, modern: "ISRAEL", lashawan: "YASHARAHLA", biblical: "12 TRIBES" },
+  { num: 2, modern: "WHITE MAN", lashawan: "AH DAWAM", biblical: "EDOM" },
+  { num: 3, modern: "INDIA", lashawan: "IYALAM", biblical: "ELAM", note: "Persians & Medes Isaiah 21:2" },
+  { num: 4, modern: "ASSYRIA", lashawan: "AHSHAWAR", biblical: "ASSHUR", note: "Kurds & Azerbaijanis" },
+  { num: 5, modern: "SYRIA", lashawan: "AHRAM", biblical: "ARAM", note: "Arameans" },
+  { num: 6, modern: "ARABS", lashawan: "YASHAMIAHLA", biblical: "ISHMAEL" },
+  { num: 7, modern: "CHINESE", lashawan: "MAWAAHBA", biblical: "MOAB" },
+  { num: 8, modern: "JAPANESE", lashawan: "IMAWAN", biblical: "AMMON" },
+  { num: 9, modern: "ETHIOPIANS", lashawan: "KAWASH", biblical: "CUSH", note: "Sudan, Kenya, Somalia" },
+  { num: 10, modern: "EGYPTIANS", lashawan: "MATAZARYAM", biblical: "MIZRAIM" },
+  { num: 11, modern: "NORTH AFRICA", lashawan: "PAWAT", biblical: "PHUT" },
+  { num: 12, modern: "SOUTH AFRICANS", lashawan: "KANAIN", biblical: "CANAAN" },
+  { num: 13, modern: "TURKEY", lashawan: "GAMAR", biblical: "GOMER", note: "France & Italy initially" },
+  { num: 14, modern: "RUSSIAN", lashawan: "MAGAWAG", biblical: "MAGOG", note: "Scythians Colossians 3:11" },
+  { num: 15, modern: "GREEK", lashawan: "YAWAN", biblical: "JAVAN" },
+  { num: 16, modern: "GERMAN", lashawan: "ASHKANAZ", biblical: "ASHKENAZI" },
+  { num: 17, modern: "SPANISH", lashawan: "THARASHYASH", biblical: "TARSHISH" },
+  { num: 18, modern: "CYPRUS", lashawan: "KATHAYAM", biblical: "KITTIM" },
 ];
 
 export default function LashawanQadashPage() {
@@ -157,6 +178,46 @@ export default function LashawanQadashPage() {
                 })()}
               </div>
             )}
+          </section>
+
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Globe className="h-6 w-6 text-primary" />
+              <h2 className="font-serif text-2xl font-bold text-foreground">Table of Nations (Gen. 10)</h2>
+            </div>
+            <p className="text-sm text-muted-foreground font-sans mb-4">
+              The nations of the world identified through scripture — their modern names, Lashawan Qadash names, and biblical origins.
+            </p>
+            <div className="rounded-xl border border-border overflow-hidden shadow-md">
+              <div className="overflow-x-auto">
+                <table data-testid="table-nations" className="w-full text-sm font-sans">
+                  <thead>
+                    <tr className="bg-primary/10 border-b border-border">
+                      <th className="px-3 py-3 text-left font-semibold text-primary w-8">#</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">Modern</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">Lashawan Qadash</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">Biblical</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {TABLE_OF_NATIONS.map((nation) => (
+                      <tr
+                        key={nation.num}
+                        data-testid={`row-nation-${nation.num}`}
+                        className="border-b border-border/50 hover:bg-primary/5 transition-colors"
+                      >
+                        <td className="px-3 py-2.5 text-muted-foreground font-medium">{nation.num}</td>
+                        <td className="px-3 py-2.5 text-foreground font-medium">{nation.modern}</td>
+                        <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{nation.lashawan}</td>
+                        <td className="px-3 py-2.5 text-foreground">{nation.biblical}</td>
+                        <td className="px-3 py-2.5 text-muted-foreground text-xs italic">{nation.note || ""}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </section>
         </div>
       </div>
