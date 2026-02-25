@@ -16,6 +16,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [rate, setRate] = useState(1);
+  const [pitch, setPitch] = useState(0.85);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const versesRef = useRef(verses);
   const currentIndexRef = useRef(-1);
@@ -29,9 +30,14 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
       if (available.length > 0) {
         setVoices(available);
         const english = available.filter(v => v.lang.startsWith("en"));
-        const preferred = english.find(v => v.name.includes("Male")) ||
+        const preferred = english.find(v => v.name.includes("Aaron")) ||
+                          english.find(v => v.name.includes("James")) ||
+                          english.find(v => /\bMale\b/i.test(v.name) && /deep|bass|baritone/i.test(v.name)) ||
+                          english.find(v => /\bMale\b/i.test(v.name)) ||
                           english.find(v => v.name.includes("Daniel")) ||
-                          english.find(v => v.name.includes("Google")) ||
+                          english.find(v => v.name.includes("David")) ||
+                          english.find(v => v.name.includes("Fred")) ||
+                          english.find(v => v.name.includes("Google US English")) ||
                           english[0] ||
                           available[0];
         setSelectedVoice(prev => prev || preferred || null);
@@ -73,7 +79,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     const utter = new SpeechSynthesisUtterance(cleanText);
     if (selectedVoice) utter.voice = selectedVoice;
     utter.rate = rate;
-    utter.pitch = 1;
+    utter.pitch = pitch;
 
     utter.onend = () => {
       if (isPlayingRef.current) {
@@ -96,7 +102,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     setCurrentVerseIndex(index);
     currentIndexRef.current = index;
     speechSynthesis.speak(utter);
-  }, [selectedVoice, rate]);
+  }, [selectedVoice, rate, pitch]);
 
   const play = useCallback((fromIndex?: number) => {
     speechSynthesis.cancel();
@@ -150,8 +156,10 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     voices,
     selectedVoice,
     rate,
+    pitch,
     setSelectedVoice,
     setRate,
+    setPitch,
     play,
     pause,
     resume,

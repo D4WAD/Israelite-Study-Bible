@@ -738,6 +738,22 @@ export default function ReadPage() {
                 <option value={2}>2x</option>
               </select>
             </div>
+
+            <div className="flex items-center gap-1.5">
+              <label className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground whitespace-nowrap">Pitch</label>
+              <select
+                data-testid="select-pitch"
+                className="text-xs font-sans bg-background border border-border/60 rounded-md px-2 py-1 text-foreground"
+                value={tts.pitch}
+                onChange={(e) => tts.setPitch(Number(e.target.value))}
+              >
+                <option value={0.5}>Deep</option>
+                <option value={0.65}>Low</option>
+                <option value={0.85}>Default</option>
+                <option value={1}>Normal</option>
+                <option value={1.2}>High</option>
+              </select>
+            </div>
           </div>
         )}
 
