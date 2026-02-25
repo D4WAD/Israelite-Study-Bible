@@ -174,9 +174,10 @@ export const BIBLE_MAPS: BibleMap[] = [
   },
   {
     id: "herod-kingdom",
-    title: "Kingdom of Herod the Great",
+    title: "Kingdom of Herod I",
     period: "37–4 BC",
     scriptures: ["Matthew 2:1–22", "Luke 1:5"],
+    images: ["https://static.wixstatic.com/media/8a74fb_f8cddaea3510447a8cf0c9bdacd9acdc~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_f8cddaea3510447a8cf0c9bdacd9acdc~mv2.jpg"],
     description: "Herod the Great ruled as a client king under Rome over Judea, Samaria, Galilee, Perea, Idumea, and parts of the Decapolis. He rebuilt the Temple in magnificent style, constructed Caesarea Maritima, and fortified Masada. He is infamous for the massacre of infants in Bethlehem.",
     keyLocations: ["Jerusalem (Temple rebuilt)", "Bethlehem (Yahawashi born)", "Caesarea Maritima", "Jericho (winter palace)", "Masada", "Herodium", "Samaria (Sebaste)", "Tiberias", "Machaerus", "Ashkelon", "Gaza", "Paneas (Caesarea Philippi)"],
     notes: "Herod was an Idumean (Edomite) appointed king by Rome; he tried to kill the infant Yahawashi",
