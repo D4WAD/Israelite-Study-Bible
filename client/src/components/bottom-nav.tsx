@@ -1,5 +1,6 @@
-import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Languages } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Languages, ChevronsRight } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -17,6 +18,18 @@ const items = [
 
 export function BottomNav() {
   const [location] = useLocation();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showHint, setShowHint] = useState(true);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      if (el.scrollLeft > 20) setShowHint(false);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <nav
@@ -24,6 +37,7 @@ export function BottomNav() {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div
+        ref={scrollRef}
         className="flex items-stretch h-16 overflow-x-auto scrollbar-hide"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
@@ -55,6 +69,13 @@ export function BottomNav() {
           );
         })}
       </div>
+      {showHint && (
+        <div className="absolute right-0 top-0 bottom-0 flex items-center pointer-events-none" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+          <div className="flex items-center gap-0.5 pr-1.5 pl-4 h-full bg-gradient-to-l from-card via-card/90 to-transparent">
+            <ChevronsRight className="h-4 w-4 text-primary animate-pulse" />
+          </div>
+        </div>
+      )}
     </nav>
   );
 }
