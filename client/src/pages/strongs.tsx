@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
-import { transliterate } from "@/lib/transliterate";
+import { transliterate, PRONUNCIATION_GUIDES } from "@/lib/transliterate";
 import { useLocation } from "wouter";
 
 function isStrongsNumber(val: string) {
@@ -111,9 +111,14 @@ function StrongsCard({ entry }: {
         {translit && (
           <span className="font-sans text-lg text-primary italic mt-2">
             {translit}
+            {PRONUNCIATION_GUIDES[entry.strongsNumber] && (
+              <span className="text-sm text-primary/70 ml-2 not-italic">
+                ({PRONUNCIATION_GUIDES[entry.strongsNumber]})
+              </span>
+            )}
           </span>
         )}
-        {entry.pronunciation && (
+        {entry.pronunciation && !PRONUNCIATION_GUIDES[entry.strongsNumber] && (
           <span className="font-sans text-sm text-foreground/50 mt-0.5">
             /{entry.pronunciation}/
           </span>

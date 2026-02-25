@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
-import { transliterate } from "@/lib/transliterate";
+import { transliterate, PRONUNCIATION_GUIDES } from "@/lib/transliterate";
 import {
   Select,
   SelectContent,
@@ -143,9 +143,14 @@ function WordPopup({
             {translit && (
               <p className="font-sans text-sm text-primary italic mt-0.5">
                 {translit}
+                {PRONUNCIATION_GUIDES[firstEntry.strongsNumber] && (
+                  <span className="text-[11px] text-primary/70 ml-1.5 not-italic">
+                    ({PRONUNCIATION_GUIDES[firstEntry.strongsNumber]})
+                  </span>
+                )}
               </p>
             )}
-            {firstEntry.pronunciation && (
+            {firstEntry.pronunciation && !PRONUNCIATION_GUIDES[firstEntry.strongsNumber] && (
               <p className="font-sans text-[11px] text-foreground/40 mt-0.5">
                 /{firstEntry.pronunciation}/
               </p>
@@ -409,9 +414,14 @@ function StrongsPanel({
                     {translit && (
                       <span className="font-sans text-base text-primary italic mt-1.5">
                         {translit}
+                        {PRONUNCIATION_GUIDES[entry.strongsNumber] && (
+                          <span className="text-sm text-primary/70 ml-2 not-italic">
+                            ({PRONUNCIATION_GUIDES[entry.strongsNumber]})
+                          </span>
+                        )}
                       </span>
                     )}
-                    {entry.pronunciation && (
+                    {entry.pronunciation && !PRONUNCIATION_GUIDES[entry.strongsNumber] && (
                       <span className="font-sans text-xs text-foreground/40 mt-0.5">
                         /{entry.pronunciation}/
                       </span>

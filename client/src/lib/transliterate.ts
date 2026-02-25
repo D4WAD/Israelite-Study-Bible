@@ -311,6 +311,14 @@ const TRANSLITERATION_OVERRIDES: Record<string, string> = {
   G2424: "Yahawashi",
 };
 
+export const PRONUNCIATION_GUIDES: Record<string, string> = {
+  H430: "ah-lah-hay-am",
+  H3068: "Yah-How-ah",
+  H3069: "Yah-How-ah",
+  H3091: "Yah-How-ah-shi",
+  G2424: "Yah-How-ah-shi",
+};
+
 // ── PUBLIC API ────────────────────────────────────────────────────────────────
 
 export function transliterate(word: string, strongsNumber: string): string {
