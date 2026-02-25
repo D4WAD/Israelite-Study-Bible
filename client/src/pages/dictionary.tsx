@@ -7,7 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DictionaryPage() {
   const searchParams = new URLSearchParams(window.location.search);
-  const initialWord = searchParams.get("word") || "";
+  const urlWord = searchParams.get("word") || "";
+  const initialWord = urlWord || sessionStorage.getItem("lumina_dict_word") || "";
 
   const [inputVal, setInputVal] = useState(initialWord);
   const [searchWord, setSearchWord] = useState(initialWord);
@@ -18,6 +19,7 @@ export default function DictionaryPage() {
     e.preventDefault();
     if (inputVal.trim()) {
       setSearchWord(inputVal.trim());
+      sessionStorage.setItem("lumina_dict_word", inputVal.trim());
       window.history.pushState({}, '', `/dictionary?word=${encodeURIComponent(inputVal.trim())}`);
     }
   };

@@ -113,7 +113,8 @@ function VerseList({ searchWord, limit = 10 }: { searchWord: string; limit?: num
 
 export default function CrudensPage() {
   const searchParams = new URLSearchParams(window.location.search);
-  const initialWord = searchParams.get("word") || "";
+  const urlWord = searchParams.get("word") || "";
+  const initialWord = urlWord || sessionStorage.getItem("lumina_crudens_word") || "";
 
   const [inputVal, setInputVal] = useState(initialWord);
   const [searchWord, setSearchWord] = useState(initialWord);
@@ -124,6 +125,7 @@ export default function CrudensPage() {
     e.preventDefault();
     if (inputVal.trim()) {
       setSearchWord(inputVal.trim());
+      sessionStorage.setItem("lumina_crudens_word", inputVal.trim());
       window.history.pushState({}, '', `/crudens?word=${encodeURIComponent(inputVal.trim())}`);
     }
   };

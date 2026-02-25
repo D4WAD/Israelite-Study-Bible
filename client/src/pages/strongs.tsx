@@ -249,7 +249,8 @@ function WordSearch({ query }: { query: string }) {
 
 export default function StrongsPage() {
   const searchParams = new URLSearchParams(window.location.search);
-  const initialVal = searchParams.get("id") || searchParams.get("q") || "";
+  const urlVal = searchParams.get("id") || searchParams.get("q") || "";
+  const initialVal = urlVal || sessionStorage.getItem("lumina_strongs_query") || "";
 
   const [inputVal, setInputVal] = useState(initialVal);
   const [committed, setCommitted] = useState(initialVal);
@@ -261,6 +262,7 @@ export default function StrongsPage() {
     const val = inputVal.trim();
     if (!val) return;
     setCommitted(val);
+    sessionStorage.setItem("lumina_strongs_query", val);
     const param = isStrongsNumber(val)
       ? `id=${val.toUpperCase()}`
       : `q=${encodeURIComponent(val)}`;

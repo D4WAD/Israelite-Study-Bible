@@ -508,8 +508,14 @@ export default function ReadPage() {
   const { data: books, isLoading: booksLoading } = useBooks();
   const searchString = useSearch();
 
-  const [selectedBookId, setSelectedBookId] = useState<number | undefined>();
-  const [selectedChapter, setSelectedChapter] = useState<number>(1);
+  const [selectedBookId, setSelectedBookId] = useState<number | undefined>(() => {
+    const saved = sessionStorage.getItem("lumina_read_book");
+    return saved ? parseInt(saved, 10) : undefined;
+  });
+  const [selectedChapter, setSelectedChapter] = useState<number>(() => {
+    const saved = sessionStorage.getItem("lumina_read_chapter");
+    return saved ? parseInt(saved, 10) : 1;
+  });
   const [initialNavDone, setInitialNavDone] = useState(false);
   const [clickedWord, setClickedWord] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -537,6 +543,14 @@ export default function ReadPage() {
       }
     }
   }, [books, searchString, initialNavDone]);
+
+  useEffect(() => {
+    if (selectedBookId !== undefined) sessionStorage.setItem("lumina_read_book", String(selectedBookId));
+  }, [selectedBookId]);
+
+  useEffect(() => {
+    sessionStorage.setItem("lumina_read_chapter", String(selectedChapter));
+  }, [selectedChapter]);
 
   const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
 
