@@ -426,6 +426,13 @@ export default function NameTranslatorPage() {
                   </button>
                 </div>
 
+                {strongsMatch && (
+                  <div data-testid="text-name-meaning" className="mb-6 p-4 rounded-lg bg-primary/5 border border-primary/20 text-center">
+                    <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-1">Meaning of {inputName}</span>
+                    <span className="text-xl font-serif font-bold text-foreground italic">"{strongsMatch.meaning}"</span>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
                   <div className="p-4 rounded-lg bg-background border border-border">
                     <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">English</span>
