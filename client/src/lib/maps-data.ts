@@ -147,6 +147,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Persian Empire",
     period: "c. 539–331 BC",
     scriptures: ["2 Chronicles 36:22–23", "Ezra 1–6", "Nehemiah 1–13", "Esther 1–10", "Daniel 6; 10–12"],
+    images: ["https://static.wixstatic.com/media/8a74fb_b4505b888b834420a28dd28b2496cf99~mv2.jpg/v1/fill/w_568,h_320,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_b4505b888b834420a28dd28b2496cf99~mv2.jpg"],
     description: "The Persian Empire under Cyrus the Great conquered Babylon in 539 BC and issued a decree allowing the Jewish exiles to return and rebuild the Temple. The empire stretched from India to Ethiopia, encompassing 127 provinces under Darius and his successors.",
     keyLocations: ["Persepolis (ceremonial capital)", "Susa (Shushan, Esther's palace)", "Ecbatana", "Pasargadae", "Babylon", "Jerusalem (Temple rebuilt)", "Sardis", "Memphis (Egypt)", "Taxila (India)", "Elephantine (Jewish colony)", "Damascus", "Tyre"],
     notes: "Isaiah called Cyrus by name 150 years before his birth (Isaiah 44:28; 45:1); the Second Temple was completed in 516 BC",
