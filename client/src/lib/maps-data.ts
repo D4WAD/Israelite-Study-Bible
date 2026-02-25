@@ -77,6 +77,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "Israel During the Judges",
     period: "c. 1375–1050 BC",
     scriptures: ["Judges 1–21", "Ruth 1–4"],
+    images: ["https://static.wixstatic.com/media/8a74fb_7bbe872b6cdc410aae20d4b55fbfb761~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_7bbe872b6cdc410aae20d4b55fbfb761~mv2.jpg"],
     description: "A period of cyclical apostasy, oppression, and deliverance. Various judges rose in different regions to deliver Israel from enemies including the Moabites, Canaanites, Midianites, Ammonites, and Philistines. 'Every man did that which was right in his own eyes.'",
     keyLocations: ["Shiloh (Tabernacle)", "Ophrah (Gideon)", "Ramah (Deborah)", "Timnah (Samson)", "Gaza", "Bethlehem (Ruth)", "Mizpah", "Shechem (Abimelech)", "Gilead (Jephthah)", "Dan (migration)", "Hazor", "Valley of Jezreel"],
     notes: "Major judges: Othniel, Ehud, Deborah, Gideon, Jephthah, Samson; Samuel was the last judge",
