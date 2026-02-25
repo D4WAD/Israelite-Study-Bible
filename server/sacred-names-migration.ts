@@ -56,6 +56,13 @@ export async function applySacredNameReplacements() {
       [otBookIds]
     );
 
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah thy Yahawah', 'Yahawah thy God') WHERE text LIKE '%Yahawah thy Yahawah%'");
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah your Yahawah', 'Yahawah your God') WHERE text LIKE '%Yahawah your Yahawah%'");
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah my Yahawah', 'Yahawah my God') WHERE text LIKE '%Yahawah my Yahawah%'");
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah our Yahawah', 'Yahawah our God') WHERE text LIKE '%Yahawah our Yahawah%'");
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah his Yahawah', 'Yahawah his God') WHERE text LIKE '%Yahawah his Yahawah%'");
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah their Yahawah', 'Yahawah their God') WHERE text LIKE '%Yahawah their Yahawah%'");
+
     await client.query(
       "UPDATE verses SET text = replace(text, 'JESUS', 'YAHAWASHI') WHERE book_id = ANY($1) AND text LIKE '%JESUS%'",
       [ntBookIds]
