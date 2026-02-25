@@ -319,6 +319,18 @@ export const PRONUNCIATION_GUIDES: Record<string, string> = {
   G2424: "Yah-How-ah-shy",
 };
 
+export const SACRED_NAME_TO_STRONGS: Record<string, string[]> = {
+  yahawah: ["H3068", "H3069"],
+  ahlahayam: ["H430"],
+  yahawashi: ["H3091", "G2424"],
+  hamashiach: ["G5547"],
+};
+
+export function getSacredNameStrongsNumbers(word: string): string[] | null {
+  const clean = word.replace(/[^a-zA-Z]/g, "").toLowerCase();
+  return SACRED_NAME_TO_STRONGS[clean] || null;
+}
+
 // ── PUBLIC API ────────────────────────────────────────────────────────────────
 
 export function transliterate(word: string, strongsNumber: string): string {

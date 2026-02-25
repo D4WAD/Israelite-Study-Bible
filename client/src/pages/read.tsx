@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
-import { useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
+import { useSearchStrongs, useStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
-import { transliterate, PRONUNCIATION_GUIDES } from "@/lib/transliterate";
+import { transliterate, PRONUNCIATION_GUIDES, getSacredNameStrongsNumbers } from "@/lib/transliterate";
 import {
   Select,
   SelectContent,
@@ -72,12 +72,21 @@ function WordPopup({
   onOpenConcordance: () => void;
   onClose: () => void;
 }) {
-  const { data: rawResults, isLoading } = useSearchStrongs(word);
-  const results = rawResults?.filter((e) => {
-    if (testament === "OT") return e.strongsNumber.startsWith("H");
-    if (testament === "NT") return e.strongsNumber.startsWith("G");
-    return true;
-  });
+  const sacredNums = getSacredNameStrongsNumbers(word);
+  const primarySacredNum = sacredNums?.[0] ?? undefined;
+
+  const { data: sacredEntry, isLoading: sacredLoading } = useStrongs(primarySacredNum);
+  const { data: rawResults, isLoading: searchLoading } = useSearchStrongs(sacredNums ? "" : word);
+
+  const isLoading = sacredNums ? sacredLoading : searchLoading;
+
+  const results = sacredNums
+    ? (sacredEntry ? [sacredEntry] : [])
+    : rawResults?.filter((e) => {
+        if (testament === "OT") return e.strongsNumber.startsWith("H");
+        if (testament === "NT") return e.strongsNumber.startsWith("G");
+        return true;
+      });
   const popupRef = useRef<HTMLDivElement>(null);
 
   // Adjust position so popup stays in viewport
@@ -349,13 +358,21 @@ function StrongsPanel({
   onClose: () => void;
   onVerseNavigate?: (bookId: number, chapter: number, verse: number) => void;
 }) {
-  const { data: rawResults, isLoading } = useSearchStrongs(word);
+  const sacredNums = getSacredNameStrongsNumbers(word);
+  const primarySacredNum = sacredNums?.[0] ?? undefined;
 
-  const results = rawResults?.filter((e) => {
-    if (testament === "OT") return e.strongsNumber.startsWith("H");
-    if (testament === "NT") return e.strongsNumber.startsWith("G");
-    return true;
-  });
+  const { data: sacredEntry, isLoading: sacredLoading } = useStrongs(primarySacredNum);
+  const { data: rawResults, isLoading: searchLoading } = useSearchStrongs(sacredNums ? "" : word);
+
+  const isLoading = sacredNums ? sacredLoading : searchLoading;
+
+  const results = sacredNums
+    ? (sacredEntry ? [sacredEntry] : [])
+    : rawResults?.filter((e) => {
+        if (testament === "OT") return e.strongsNumber.startsWith("H");
+        if (testament === "NT") return e.strongsNumber.startsWith("G");
+        return true;
+      });
 
   return (
     <div className="flex flex-col h-full">
