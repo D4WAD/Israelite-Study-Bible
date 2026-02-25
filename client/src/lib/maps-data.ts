@@ -187,6 +187,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Roman Empire",
     period: "1–45 AD",
     scriptures: ["Luke 2:1; 3:1", "John 19:15", "Acts 1–12"],
+    images: ["https://static.wixstatic.com/media/8a74fb_962ec3f925434610a1c08d7fcbd5d676~mv2.jpg/v1/fill/w_568,h_320,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_962ec3f925434610a1c08d7fcbd5d676~mv2.jpg"],
     description: "The Roman Empire at the time of Yahawashi and the early church encompassed the entire Mediterranean world. Rome controlled Judea through governors (Pontius Pilate) and client kings. Roman roads, common language (Greek), and the Pax Romana facilitated the spread of the gospel.",
     keyLocations: ["Rome (capital)", "Jerusalem", "Caesarea", "Antioch (Syria)", "Alexandria", "Ephesus", "Corinth", "Athens", "Thessalonica", "Philippi", "Tarsus", "Damascus", "Cyprus", "Crete", "Malta", "Spain (western limit)", "Britannia"],
     notes: "Caesar Augustus ordered the census that brought Joseph and Mary to Bethlehem (Luke 2:1); Tiberius was emperor during Yahawashi's ministry",
