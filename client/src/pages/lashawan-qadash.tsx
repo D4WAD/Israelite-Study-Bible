@@ -32,18 +32,42 @@ const ALPHABET = [
 ];
 
 const TWELVE_TRIBES = [
-  { num: 1, lashawan: "RAAHWABAN", ancient: "𐤓𐤀𐤅𐤁𐤍", modern: "ראובן", english: "REUBEN", mother: "Leah", meaning: "Behold, a son" },
-  { num: 2, lashawan: "SHAMAIWAN", ancient: "𐤔𐤌𐤏𐤅𐤍", modern: "שמעון", english: "SIMEON", mother: "Leah", meaning: "Heard" },
-  { num: 3, lashawan: "LAWAYA", ancient: "𐤋𐤅𐤉", modern: "לוי", english: "LEVI", mother: "Leah", meaning: "Joined, Attached" },
-  { num: 4, lashawan: "YAHAWADAH", ancient: "𐤉𐤄𐤅𐤃𐤄", modern: "יהודה", english: "JUDAH", mother: "Leah", meaning: "Praised" },
-  { num: 5, lashawan: "DAN", ancient: "𐤃𐤍", modern: "דן", english: "DAN", mother: "Bilhah", meaning: "Judge" },
-  { num: 6, lashawan: "NAPATHALAYA", ancient: "𐤍𐤐𐤕𐤋𐤉", modern: "נפתלי", english: "NAPHTALI", mother: "Bilhah", meaning: "My wrestling" },
-  { num: 7, lashawan: "GAD", ancient: "𐤂𐤃", modern: "גד", english: "GAD", mother: "Zilpah", meaning: "Fortune, Troop" },
-  { num: 8, lashawan: "AHSHAR", ancient: "𐤀𐤔𐤓", modern: "אשר", english: "ASHER", mother: "Zilpah", meaning: "Happy, Blessed" },
-  { num: 9, lashawan: "YASHASHAKAR", ancient: "𐤉𐤔𐤔𐤊𐤓", modern: "יששכר", english: "ISSACHAR", mother: "Leah", meaning: "Reward, Wages" },
-  { num: 10, lashawan: "ZABAWALAN", ancient: "𐤆𐤁𐤅𐤋𐤍", modern: "זבולן", english: "ZEBULUN", mother: "Leah", meaning: "Dwelling, Honor" },
-  { num: 11, lashawan: "YAWASAP", ancient: "𐤉𐤅𐤎𐤐", modern: "יוסף", english: "JOSEPH", mother: "Rachel", meaning: "He will add" },
-  { num: 12, lashawan: "BANYAMAN", ancient: "𐤁𐤍𐤉𐤌𐤍", modern: "בנימן", english: "BENJAMIN", mother: "Rachel", meaning: "Son of the right hand" },
+  { num: 1, lashawan: "RAAHWABAN", ancient: "𐤓𐤀𐤅𐤁𐤍", modern: "ראובן", english: "REUBEN", mother: "Leah", meaning: "Behold, a son",
+    prophecy: "Reuben, thou art my firstborn, my might, and the beginning of my strength, the excellency of dignity, and the excellency of power: Unstable as water, thou shalt not excel; because thou wentest up to thy father's bed; then defiledst thou it: he went up to my couch.",
+    verses: "Genesis 49:3-4" },
+  { num: 2, lashawan: "SHAMAIWAN", ancient: "𐤔𐤌𐤏𐤅𐤍", modern: "שמעון", english: "SIMEON", mother: "Leah", meaning: "Heard",
+    prophecy: "Simeon and Levi are brethren; instruments of cruelty are in their habitations. O my soul, come not thou into their secret; unto their assembly, mine honour, be not thou united: for in their anger they slew a man, and in their selfwill they digged down a wall. Cursed be their anger, for it was fierce; and their wrath, for it was cruel: I will divide them in Jacob, and scatter them in Israel.",
+    verses: "Genesis 49:5-7" },
+  { num: 3, lashawan: "LAWAYA", ancient: "𐤋𐤅𐤉", modern: "לוי", english: "LEVI", mother: "Leah", meaning: "Joined, Attached",
+    prophecy: "Simeon and Levi are brethren; instruments of cruelty are in their habitations. O my soul, come not thou into their secret; unto their assembly, mine honour, be not thou united: for in their anger they slew a man, and in their selfwill they digged down a wall. Cursed be their anger, for it was fierce; and their wrath, for it was cruel: I will divide them in Jacob, and scatter them in Israel.",
+    verses: "Genesis 49:5-7" },
+  { num: 4, lashawan: "YAHAWADAH", ancient: "𐤉𐤄𐤅𐤃𐤄", modern: "יהודה", english: "JUDAH", mother: "Leah", meaning: "Praised",
+    prophecy: "Judah, thou art he whom thy brethren shall praise: thy hand shall be in the neck of thine enemies; thy father's children shall bow down before thee. Judah is a lion's whelp: from the prey, my son, thou art gone up: he stooped down, he couched as a lion, and as an old lion; who shall rouse him up? The sceptre shall not depart from Judah, nor a lawgiver from between his feet, until Shiloh come; and unto him shall the gathering of the people be.",
+    verses: "Genesis 49:8-10" },
+  { num: 5, lashawan: "DAN", ancient: "𐤃𐤍", modern: "דן", english: "DAN", mother: "Bilhah", meaning: "Judge",
+    prophecy: "Dan shall judge his people, as one of the tribes of Israel. Dan shall be a serpent by the way, an adder in the path, that biteth the horse heels, so that his rider shall fall backward. I have waited for thy salvation, O Yahawah.",
+    verses: "Genesis 49:16-18" },
+  { num: 6, lashawan: "NAPATHALAYA", ancient: "𐤍𐤐𐤕𐤋𐤉", modern: "נפתלי", english: "NAPHTALI", mother: "Bilhah", meaning: "My wrestling",
+    prophecy: "Naphtali is a hind let loose: he giveth goodly words.",
+    verses: "Genesis 49:21" },
+  { num: 7, lashawan: "GAD", ancient: "𐤂𐤃", modern: "גד", english: "GAD", mother: "Zilpah", meaning: "Fortune, Troop",
+    prophecy: "Gad, a troop shall overcome him: but he shall overcome at the last.",
+    verses: "Genesis 49:19" },
+  { num: 8, lashawan: "AHSHAR", ancient: "𐤀𐤔𐤓", modern: "אשר", english: "ASHER", mother: "Zilpah", meaning: "Happy, Blessed",
+    prophecy: "Out of Asher his bread shall be fat, and he shall yield royal dainties.",
+    verses: "Genesis 49:20" },
+  { num: 9, lashawan: "YASHASHAKAR", ancient: "𐤉𐤔𐤔𐤊𐤓", modern: "יששכר", english: "ISSACHAR", mother: "Leah", meaning: "Reward, Wages",
+    prophecy: "Issachar is a strong ass couching down between two burdens: And he saw that rest was good, and the land that it was pleasant; and bowed his shoulder to bear, and became a servant unto tribute.",
+    verses: "Genesis 49:14-15" },
+  { num: 10, lashawan: "ZABAWALAN", ancient: "𐤆𐤁𐤅𐤋𐤍", modern: "זבולן", english: "ZEBULUN", mother: "Leah", meaning: "Dwelling, Honor",
+    prophecy: "Zebulun shall dwell at the haven of the sea; and he shall be for an haven of ships; and his border shall be unto Zidon.",
+    verses: "Genesis 49:13" },
+  { num: 11, lashawan: "YAWASAP", ancient: "𐤉𐤅𐤎𐤐", modern: "יוסף", english: "JOSEPH", mother: "Rachel", meaning: "He will add",
+    prophecy: "Joseph is a fruitful bough, even a fruitful bough by a well; whose branches run over the wall: The archers have sorely grieved him, and shot at him, and hated him: But his bow abode in strength, and the arms of his hands were made strong by the hands of the mighty God of Jacob; (from thence is the shepherd, the stone of Israel:) Even by the God of thy father, who shall help thee; and by the Almighty, who shall bless thee with blessings of heaven above, blessings of the deep that lieth under, blessings of the breasts, and of the womb.",
+    verses: "Genesis 49:22-25" },
+  { num: 12, lashawan: "BANYAMAN", ancient: "𐤁𐤍𐤉𐤌𐤍", modern: "בנימן", english: "BENJAMIN", mother: "Rachel", meaning: "Son of the right hand",
+    prophecy: "Benjamin shall ravin as a wolf: in the morning he shall devour the prey, and at night he shall divide the spoil.",
+    verses: "Genesis 49:27" },
 ];
 
 const HALF_TRIBES = [
@@ -135,6 +159,7 @@ const TABLE_OF_NATIONS = [
 export default function LashawanQadashPage() {
   const [selectedLetter, setSelectedLetter] = useState<number | null>(null);
   const [expandedNation, setExpandedNation] = useState<number | null>(null);
+  const [expandedTribe, setExpandedTribe] = useState<number | null>(null);
 
   return (
     <div className="min-h-screen bg-background">
@@ -290,19 +315,42 @@ export default function LashawanQadashPage() {
                   </thead>
                   <tbody>
                     {TWELVE_TRIBES.map((tribe) => (
-                      <tr
-                        key={tribe.num}
-                        data-testid={`row-tribe-${tribe.num}`}
-                        className="border-b border-border/50 hover:bg-primary/5 transition-colors"
-                      >
-                        <td className="px-3 py-2.5 text-muted-foreground font-medium">{tribe.num}</td>
-                        <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{tribe.lashawan}</td>
-                        <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.ancient}</td>
-                        <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.modern}</td>
-                        <td className="px-3 py-2.5 text-foreground font-medium">{tribe.english}</td>
-                        <td className="px-3 py-2.5 text-muted-foreground text-xs">{tribe.mother}</td>
-                        <td className="px-3 py-2.5 text-muted-foreground text-xs italic">{tribe.meaning}</td>
-                      </tr>
+                      <Fragment key={tribe.num}>
+                        <tr
+                          data-testid={`row-tribe-${tribe.num}`}
+                          onClick={() => setExpandedTribe(expandedTribe === tribe.num ? null : tribe.num)}
+                          className="border-b border-border/50 hover:bg-primary/5 transition-colors cursor-pointer"
+                        >
+                          <td className="px-3 py-2.5 text-muted-foreground font-medium">{tribe.num}</td>
+                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{tribe.lashawan}</td>
+                          <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.ancient}</td>
+                          <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.modern}</td>
+                          <td className="px-3 py-2.5 text-foreground font-medium">{tribe.english}</td>
+                          <td className="px-3 py-2.5 text-muted-foreground text-xs">{tribe.mother}</td>
+                          <td className="px-3 py-2.5 text-muted-foreground text-xs italic">
+                            <div className="flex items-center justify-between gap-2">
+                              <span>{tribe.meaning}</span>
+                              {expandedTribe === tribe.num
+                                ? <ChevronUp className="h-4 w-4 text-primary shrink-0" />
+                                : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                        {expandedTribe === tribe.num && (
+                          <tr className="border-b border-border/50">
+                            <td colSpan={7} className="px-4 py-3 bg-primary/5">
+                              <div className="flex items-center gap-1.5 mb-2">
+                                <ScrollText className="h-4 w-4 text-primary" />
+                                <span className="text-xs font-sans font-semibold text-primary uppercase tracking-wider">Jacob's Blessing — {tribe.verses}</span>
+                              </div>
+                              <div className="pl-2 border-l-2 border-primary/30">
+                                <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{tribe.prophecy}</p>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
