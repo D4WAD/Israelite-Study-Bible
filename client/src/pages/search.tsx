@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchVerses } from "@/hooks/use-bible";
 import { useSearchStrongs, useSearchDictionary } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
@@ -6,19 +6,43 @@ import { Search as SearchIcon, BookOpen, Hash, Library } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
+
+function getSearchParams() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    q: params.get("q") || "",
+    tab: params.get("tab") || "verses",
+  };
+}
 
 export default function SearchPage() {
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("verses");
+  const searchString = useSearch();
+  const initial = getSearchParams();
+  const [query, setQuery] = useState(initial.q);
+  const [debouncedQuery, setDebouncedQuery] = useState(initial.q);
+  const [activeTab, setActiveTab] = useState(initial.tab);
+
+  const updateUrl = useCallback((q: string, tab: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (tab && tab !== "verses") params.set("tab", tab);
+    const newSearch = params.toString();
+    const newUrl = `/search${newSearch ? `?${newSearch}` : ""}`;
+    window.history.replaceState(null, "", newUrl);
+  }, []);
 
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedQuery(query);
+      updateUrl(query, activeTab);
     }, 500);
     return () => clearTimeout(handler);
   }, [query]);
+
+  useEffect(() => {
+    updateUrl(debouncedQuery, activeTab);
+  }, [activeTab]);
 
   const { data: verseResults, isLoading: versesLoading } = useSearchVerses(debouncedQuery);
   const { data: strongsResults, isLoading: strongsLoading } = useSearchStrongs(debouncedQuery);
