@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { TextSizeControl } from "@/components/text-size-control";
 import { BottomNav } from "@/components/bottom-nav";
 import NotFound from "@/pages/not-found";
 
@@ -66,7 +67,8 @@ function App() {
                     Israelite Study Bible
                   </div>
                 </div>
-                <div className="flex items-center">
+                <div className="flex items-center gap-1">
+                  <TextSizeControl />
                   <ThemeToggle />
                 </div>
               </header>
