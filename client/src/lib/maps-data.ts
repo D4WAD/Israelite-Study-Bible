@@ -57,6 +57,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Conquest of Canaan",
     period: "c. 1406–1399 BC",
     scriptures: ["Joshua 1–12"],
+    images: ["https://static.wixstatic.com/media/8a74fb_996eda498001406fa317203287808597~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_996eda498001406fa317203287808597~mv2.jpg"],
     description: "Joshua led Israel across the Jordan River and conducted three military campaigns to conquer the land: a central campaign (Jericho, Ai), a southern campaign (five Amorite kings), and a northern campaign (Hazor and allied kings).",
     keyLocations: ["Jordan River crossing (near Jericho)", "Gilgal (base camp)", "Jericho", "Ai", "Mount Ebal & Gerizim", "Gibeon", "Beth-horon", "Makkedah", "Lachish", "Eglon", "Debir", "Hazor", "Merom (Waters of)"],
     notes: "Yahawah fought for Israel; the sun stood still at Gibeon (Joshua 10:12–14)",
