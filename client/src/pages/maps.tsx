@@ -1,10 +1,54 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, BookOpen, MapPin, Search, Globe } from "lucide-react";
+import { ChevronDown, ChevronUp, BookOpen, MapPin, Search, Globe, ZoomIn } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import { BIBLE_MAPS, type BibleMap } from "@/lib/maps-data";
+
+import tableOfNationsImg from "@/assets/maps/table-of-nations.png";
+import canaanPatriarchsImg from "@/assets/maps/canaan-patriarchs.png";
+import promisedLandCovenantImg from "@/assets/maps/promised-land-covenant.png";
+import wildernessWanderingsImg from "@/assets/maps/wilderness-wanderings.png";
+import canaanConquestImg from "@/assets/maps/canaan-conquest.png";
+import tribalAllotmentsImg from "@/assets/maps/tribal-allotments.png";
+import judgesPeriodImg from "@/assets/maps/judges-period.png";
+import davidKingdomImg from "@/assets/maps/david-kingdom.png";
+import solomonKingdomImg from "@/assets/maps/solomon-kingdom.png";
+import dividedKingdomImg from "@/assets/maps/divided-kingdom.png";
+import assyrianEmpireImg from "@/assets/maps/assyrian-empire.png";
+import babylonianEmpireImg from "@/assets/maps/babylonian-empire.png";
+import medianEmpireImg from "@/assets/maps/median-empire.png";
+import persianEmpireImg from "@/assets/maps/persian-empire.png";
+import judahPostExileImg from "@/assets/maps/judah-post-exile.png";
+import greekEmpireImg from "@/assets/maps/greek-empire.png";
+import herodKingdomImg from "@/assets/maps/herod-kingdom.png";
+import romanEmpireImg from "@/assets/maps/roman-empire.png";
+import israelYahawashiImg from "@/assets/maps/israel-yahawashi.png";
+import judahActsImg from "@/assets/maps/judah-acts.png";
+
+const MAP_IMAGES: Record<string, string> = {
+  "table-of-nations": tableOfNationsImg,
+  "canaan-patriarchs": canaanPatriarchsImg,
+  "promised-land-covenant": promisedLandCovenantImg,
+  "wilderness-wanderings": wildernessWanderingsImg,
+  "canaan-conquest": canaanConquestImg,
+  "tribal-allotments": tribalAllotmentsImg,
+  "judges-period": judgesPeriodImg,
+  "david-kingdom": davidKingdomImg,
+  "solomon-kingdom": solomonKingdomImg,
+  "divided-kingdom": dividedKingdomImg,
+  "assyrian-empire": assyrianEmpireImg,
+  "babylonian-empire": babylonianEmpireImg,
+  "median-empire": medianEmpireImg,
+  "persian-empire": persianEmpireImg,
+  "judah-post-exile": judahPostExileImg,
+  "greek-empire": greekEmpireImg,
+  "herod-kingdom": herodKingdomImg,
+  "roman-empire": romanEmpireImg,
+  "israel-yahawashi": israelYahawashiImg,
+  "judah-acts": judahActsImg,
+};
 
 const BOOK_NAME_TO_ID: Record<string, number> = {
   "Genesis": 1, "Exodus": 2, "Leviticus": 3, "Numbers": 4, "Deuteronomy": 5,
@@ -61,14 +105,35 @@ function ScriptureLink({ reference }: { reference: string }) {
   );
 }
 
-function MapCard({ map, index }: { map: BibleMap; index: number }) {
+function MapCard({ map, index, onViewImage }: { map: BibleMap; index: number; onViewImage: (src: string, title: string) => void }) {
   const [expanded, setExpanded] = useState(false);
+  const imageSrc = MAP_IMAGES[map.id];
 
   return (
     <div
       data-testid={`map-card-${index}`}
       className="bg-card border border-border/50 rounded-xl overflow-hidden border-l-4 border-l-sky-500 transition-all hover:shadow-md"
     >
+      {imageSrc && (
+        <button
+          data-testid={`map-image-${index}`}
+          onClick={() => onViewImage(imageSrc, map.title)}
+          className="w-full relative group cursor-pointer"
+        >
+          <img
+            src={imageSrc}
+            alt={map.title}
+            className="w-full h-40 sm:h-48 object-cover"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+            <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 rounded-full p-2">
+              <ZoomIn className="w-5 h-5 text-white" />
+            </div>
+          </div>
+        </button>
+      )}
+
       <button
         data-testid={`map-toggle-${index}`}
         onClick={() => setExpanded(!expanded)}
@@ -176,8 +241,35 @@ function TimelineBar() {
   );
 }
 
+function ImageLightbox({ src, title, onClose }: { src: string; title: string; onClose: () => void }) {
+  return (
+    <div
+      data-testid="map-lightbox"
+      className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <button
+        data-testid="lightbox-close"
+        onClick={onClose}
+        className="absolute top-4 right-4 text-white/80 hover:text-white bg-black/50 rounded-full w-10 h-10 flex items-center justify-center text-xl font-sans z-10"
+      >
+        ✕
+      </button>
+      <div className="max-w-5xl w-full" onClick={(e) => e.stopPropagation()}>
+        <img
+          src={src}
+          alt={title}
+          className="w-full h-auto max-h-[85vh] object-contain rounded-lg"
+        />
+        <p className="text-center text-white/80 font-serif text-lg mt-3">{title}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function MapsPage() {
   const [filter, setFilter] = useState("");
+  const [lightbox, setLightbox] = useState<{ src: string; title: string } | null>(null);
 
   const filtered = BIBLE_MAPS.filter((m) => {
     if (!filter) return true;
@@ -223,7 +315,12 @@ export default function MapsPage() {
 
         <div className="space-y-3">
           {filtered.map((map, i) => (
-            <MapCard key={map.id} map={map} index={i} />
+            <MapCard
+              key={map.id}
+              map={map}
+              index={i}
+              onViewImage={(src, title) => setLightbox({ src, title })}
+            />
           ))}
           {filtered.length === 0 && (
             <div className="text-center py-12 text-muted-foreground font-sans">
@@ -233,6 +330,14 @@ export default function MapsPage() {
           )}
         </div>
       </div>
+
+      {lightbox && (
+        <ImageLightbox
+          src={lightbox.src}
+          title={lightbox.title}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </div>
   );
 }

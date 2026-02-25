@@ -6,6 +6,7 @@ export type BibleMap = {
   description: string;
   keyLocations: string[];
   notes?: string;
+  image?: string;
 };
 
 export const BIBLE_MAPS: BibleMap[] = [
