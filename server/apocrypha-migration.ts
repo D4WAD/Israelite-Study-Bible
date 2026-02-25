@@ -27,6 +27,7 @@ const BOOK_RENAMES: Record<string, string> = {
   "Esther": "Esther (Asathar)",
   "Job": "Job (Ayawab)",
   "Psalms": "Psalms (Zamayar)",
+  "Proverbs": "Proverbs (Mashayawa)",
 };
 
 export async function fixApocryphaTestament() {
