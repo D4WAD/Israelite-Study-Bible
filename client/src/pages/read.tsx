@@ -222,14 +222,19 @@ function WordToken({
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLongPress = useRef(false);
+  const didScroll = useRef(false);
   const startPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const SCROLL_THRESHOLD = 10;
 
   const startPress = (x: number, y: number) => {
     didLongPress.current = false;
+    didScroll.current = false;
     startPos.current = { x, y };
     timerRef.current = setTimeout(() => {
-      didLongPress.current = true;
-      onLongPress(clean);
+      if (!didScroll.current) {
+        didLongPress.current = true;
+        onLongPress(clean);
+      }
     }, 450);
   };
 
@@ -256,13 +261,23 @@ function WordToken({
     startPress(t.clientX, t.clientY);
   };
 
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    const dx = t.clientX - startPos.current.x;
+    const dy = t.clientY - startPos.current.y;
+    if (Math.abs(dx) > SCROLL_THRESHOLD || Math.abs(dy) > SCROLL_THRESHOLD) {
+      didScroll.current = true;
+      cancelPress();
+    }
+  };
+
   const handleTouchEnd = (e: React.TouchEvent) => {
     cancelPress();
-    if (!didLongPress.current) {
+    if (!didLongPress.current && !didScroll.current) {
       const t = e.changedTouches[0];
       onTap(clean, t.clientX, t.clientY);
+      e.preventDefault();
     }
-    e.preventDefault();
   };
 
   return (
@@ -273,6 +288,7 @@ function WordToken({
         onMouseUp={handleMouseUp}
         onMouseLeave={cancelPress}
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={cancelPress}
         className="hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none"
