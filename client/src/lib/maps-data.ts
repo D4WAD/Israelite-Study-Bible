@@ -127,6 +127,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Babylonian Empire",
     period: "c. 626–539 BC",
     scriptures: ["2 Kings 24–25", "2 Chronicles 36", "Jeremiah 25; 39; 52", "Daniel 1–5"],
+    images: ["https://static.wixstatic.com/media/8a74fb_2f2ca035e7dc4d9cbf33a26572ea0d10~mv2.jpg/v1/fill/w_568,h_426,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_2f2ca035e7dc4d9cbf33a26572ea0d10~mv2.jpg"],
     description: "The Neo-Babylonian Empire under Nebuchadnezzar conquered Jerusalem in three stages (605, 597, 586 BC), destroyed Solomon's Temple, and exiled the people of Judah. The empire stretched from Egypt to the Persian Gulf.",
     keyLocations: ["Babylon (capital)", "Jerusalem (destroyed 586 BC)", "Carchemish (battle 605 BC)", "Riblah (Zedekiah blinded)", "Ur", "Nippur", "Susa", "Tema", "Harran", "Tyre (besieged)", "Egypt (invaded)", "Tel-abib (exiles)"],
     notes: "Jeremiah prophesied a 70-year captivity; Babylon fell to the Persians under Cyrus in 539 BC; Daniel interpreted the handwriting on the wall the night Babylon fell",
