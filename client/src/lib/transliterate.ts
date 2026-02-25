@@ -304,6 +304,7 @@ export function transliterateHebrew(word: string): string {
 
 // ── OVERRIDES ─────────────────────────────────────────────────────────────────
 const TRANSLITERATION_OVERRIDES: Record<string, string> = {
+  H430: "ahlahayam",
   H3068: "Yahawah",
   H3069: "Yahawah",
   H3091: "Yahawashi",
