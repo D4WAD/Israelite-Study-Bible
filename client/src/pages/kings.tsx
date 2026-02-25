@@ -169,6 +169,28 @@ function KingCard({ king, index }: { king: King; index: number }) {
             </div>
           )}
 
+          {king.priests.length > 0 && (
+            <div>
+              <div className="flex items-center gap-1.5 mb-2">
+                <Shield className="w-3.5 h-3.5 text-muted-foreground" />
+                <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
+                  Priests
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {king.priests.map((priest) => (
+                  <Badge
+                    key={priest}
+                    variant="outline"
+                    className="text-xs font-sans text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/25"
+                  >
+                    {priest}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
             <div className="flex items-center gap-1.5 mb-2">
               <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />

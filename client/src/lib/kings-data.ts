@@ -5,6 +5,7 @@ export type King = {
   reignLength: string;
   character: "good" | "evil" | "mixed";
   prophets: string[];
+  priests: string[];
   scriptures: string[];
   notes?: string;
 };
@@ -17,6 +18,7 @@ export const UNITED_KINGDOM: King[] = [
     reignLength: "40 years",
     character: "mixed",
     prophets: ["Samuel"],
+    priests: ["Ahijah (son of Ahitub)", "Ahimelech", "Abiathar"],
     scriptures: ["1 Samuel 9–31", "1 Chronicles 10"],
     notes: "First king of Israel, anointed by Samuel",
   },
@@ -27,6 +29,7 @@ export const UNITED_KINGDOM: King[] = [
     reignLength: "40 years",
     character: "good",
     prophets: ["Nathan", "Gad"],
+    priests: ["Abiathar", "Zadok"],
     scriptures: ["2 Samuel 1–24", "1 Kings 1–2", "1 Chronicles 11–29"],
     notes: "Man after Yahawah's own heart; established Jerusalem",
   },
@@ -37,6 +40,7 @@ export const UNITED_KINGDOM: King[] = [
     reignLength: "40 years",
     character: "mixed",
     prophets: ["Ahijah"],
+    priests: ["Zadok", "Azariah (son of Zadok)"],
     scriptures: ["1 Kings 1–11", "2 Chronicles 1–9"],
     notes: "Built the First Temple; kingdom divided after his death",
   },
@@ -50,6 +54,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "17 years",
     character: "evil",
     prophets: ["Shemaiah"],
+    priests: ["Azariah (son of Zadok)"],
     scriptures: ["1 Kings 12:1–24; 14:21–31", "2 Chronicles 10–12"],
     notes: "Son of Solomon; kingdom split under his rule",
   },
@@ -60,6 +65,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "3 years",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["1 Kings 15:1–8", "2 Chronicles 13"],
   },
   {
@@ -69,6 +75,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "41 years",
     character: "good",
     prophets: ["Azariah", "Hanani"],
+    priests: ["Azariah (son of Oded)"],
     scriptures: ["1 Kings 15:9–24", "2 Chronicles 14–16"],
   },
   {
@@ -78,6 +85,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "25 years",
     character: "good",
     prophets: ["Jehu (son of Hanani)", "Eliezer", "Jahaziel"],
+    priests: ["Amariah (chief priest)"],
     scriptures: ["1 Kings 22:41–50", "2 Chronicles 17–20"],
   },
   {
@@ -87,6 +95,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "8 years",
     character: "evil",
     prophets: ["Elijah"],
+    priests: [],
     scriptures: ["2 Kings 8:16–24", "2 Chronicles 21"],
     notes: "Married Athaliah, daughter of Ahab",
   },
@@ -97,6 +106,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "1 year",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["2 Kings 8:25–29; 9:27–29", "2 Chronicles 22:1–9"],
   },
   {
@@ -106,8 +116,9 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "6 years",
     character: "evil",
     prophets: [],
+    priests: ["Jehoiada"],
     scriptures: ["2 Kings 11", "2 Chronicles 22:10–23:21"],
-    notes: "Only queen to rule Judah; usurped the throne",
+    notes: "Only queen to rule Judah; usurped the throne; overthrown by Jehoiada the priest",
   },
   {
     name: "Joash (Jehoash)",
@@ -116,8 +127,9 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "40 years",
     character: "mixed",
     prophets: ["Zechariah (son of Jehoiada)"],
+    priests: ["Jehoiada"],
     scriptures: ["2 Kings 12", "2 Chronicles 24"],
-    notes: "Good while Jehoiada the priest lived",
+    notes: "Good while Jehoiada the priest lived; repaired the Temple",
   },
   {
     name: "Amaziah",
@@ -126,6 +138,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "29 years",
     character: "mixed",
     prophets: [],
+    priests: [],
     scriptures: ["2 Kings 14:1–22", "2 Chronicles 25"],
   },
   {
@@ -135,6 +148,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "52 years",
     character: "good",
     prophets: ["Isaiah", "Zechariah"],
+    priests: ["Azariah (who opposed Uzziah)"],
     scriptures: ["2 Kings 15:1–7", "2 Chronicles 26"],
     notes: "Struck with leprosy for burning incense in the temple",
   },
@@ -145,6 +159,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "16 years",
     character: "good",
     prophets: ["Isaiah", "Micah"],
+    priests: [],
     scriptures: ["2 Kings 15:32–38", "2 Chronicles 27"],
   },
   {
@@ -154,8 +169,9 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "16 years",
     character: "evil",
     prophets: ["Isaiah", "Micah"],
+    priests: ["Urijah"],
     scriptures: ["2 Kings 16", "2 Chronicles 28", "Isaiah 7"],
-    notes: "Practiced child sacrifice; appealed to Assyria for help",
+    notes: "Practiced child sacrifice; appealed to Assyria for help; Urijah built a pagan altar at his command",
   },
   {
     name: "Hezekiah",
@@ -164,6 +180,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "29 years",
     character: "good",
     prophets: ["Isaiah", "Micah"],
+    priests: ["Azariah (son of Johanan)", "Levites who cleansed the Temple"],
     scriptures: ["2 Kings 18–20", "2 Chronicles 29–32", "Isaiah 36–39"],
     notes: "Great reformer; Yahawah added 15 years to his life",
   },
@@ -174,6 +191,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "55 years",
     character: "evil",
     prophets: ["Nahum"],
+    priests: [],
     scriptures: ["2 Kings 21:1–18", "2 Chronicles 33:1–20"],
     notes: "Most wicked king; later repented in captivity",
   },
@@ -184,6 +202,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "2 years",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["2 Kings 21:19–26", "2 Chronicles 33:21–25"],
   },
   {
@@ -193,8 +212,9 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "31 years",
     character: "good",
     prophets: ["Jeremiah", "Zephaniah", "Huldah"],
+    priests: ["Hilkiah"],
     scriptures: ["2 Kings 22–23", "2 Chronicles 34–35"],
-    notes: "Greatest reformer; found the Book of the Law",
+    notes: "Greatest reformer; Hilkiah found the Book of the Law in the Temple",
   },
   {
     name: "Jehoahaz (Shallum)",
@@ -203,6 +223,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "3 months",
     character: "evil",
     prophets: ["Jeremiah"],
+    priests: [],
     scriptures: ["2 Kings 23:31–34", "2 Chronicles 36:1–4"],
   },
   {
@@ -212,6 +233,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "11 years",
     character: "evil",
     prophets: ["Jeremiah", "Habakkuk", "Daniel"],
+    priests: [],
     scriptures: ["2 Kings 23:34–24:7", "2 Chronicles 36:5–8", "Jeremiah 36"],
     notes: "Burned Jeremiah's scroll",
   },
@@ -222,6 +244,7 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "3 months",
     character: "evil",
     prophets: ["Jeremiah", "Ezekiel"],
+    priests: [],
     scriptures: ["2 Kings 24:8–17", "2 Chronicles 36:9–10"],
     notes: "Taken captive to Babylon",
   },
@@ -232,8 +255,9 @@ export const KINGS_OF_JUDAH: King[] = [
     reignLength: "11 years",
     character: "evil",
     prophets: ["Jeremiah", "Ezekiel"],
+    priests: ["Seraiah (chief priest)", "Zephaniah (second priest)"],
     scriptures: ["2 Kings 24:18–25:21", "2 Chronicles 36:11–21", "Jeremiah 37–39; 52"],
-    notes: "Last king of Judah; Jerusalem and Temple destroyed",
+    notes: "Last king of Judah; Jerusalem and Temple destroyed; Seraiah executed by Nebuchadnezzar",
   },
 ];
 
@@ -245,8 +269,9 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "22 years",
     character: "evil",
     prophets: ["Ahijah", "Man of God from Judah"],
+    priests: ["Non-Levitical priests appointed by Jeroboam"],
     scriptures: ["1 Kings 12:25–14:20"],
-    notes: "Set up golden calves at Dan and Bethel",
+    notes: "Set up golden calves at Dan and Bethel; appointed his own priests",
   },
   {
     name: "Nadab",
@@ -255,6 +280,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "2 years",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["1 Kings 15:25–32"],
   },
   {
@@ -264,6 +290,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "24 years",
     character: "evil",
     prophets: ["Jehu (son of Hanani)"],
+    priests: [],
     scriptures: ["1 Kings 15:33–16:7"],
   },
   {
@@ -273,6 +300,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "2 years",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["1 Kings 16:8–14"],
   },
   {
@@ -282,6 +310,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "7 days",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["1 Kings 16:15–20"],
   },
   {
@@ -291,6 +320,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "12 years",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["1 Kings 16:21–28"],
     notes: "Founded Samaria as the capital",
   },
@@ -301,6 +331,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "22 years",
     character: "evil",
     prophets: ["Elijah", "Micaiah", "Elisha"],
+    priests: ["450 prophets of Baal", "400 prophets of Asherah"],
     scriptures: ["1 Kings 16:29–22:40"],
     notes: "Married Jezebel; confronted by Elijah on Mt. Carmel",
   },
@@ -311,6 +342,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "2 years",
     character: "evil",
     prophets: ["Elijah"],
+    priests: [],
     scriptures: ["1 Kings 22:51–53", "2 Kings 1"],
   },
   {
@@ -320,6 +352,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "12 years",
     character: "evil",
     prophets: ["Elisha"],
+    priests: [],
     scriptures: ["2 Kings 3:1–9:26"],
   },
   {
@@ -329,6 +362,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "28 years",
     character: "mixed",
     prophets: ["Elisha"],
+    priests: [],
     scriptures: ["2 Kings 9–10"],
     notes: "Anointed by Elisha's servant; destroyed house of Ahab and Baal worship",
   },
@@ -339,6 +373,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "17 years",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["2 Kings 13:1–9"],
   },
   {
@@ -348,6 +383,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "16 years",
     character: "evil",
     prophets: ["Elisha"],
+    priests: [],
     scriptures: ["2 Kings 13:10–25; 14:8–16"],
     notes: "Elisha died during his reign",
   },
@@ -358,8 +394,9 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "41 years",
     character: "evil",
     prophets: ["Jonah", "Amos", "Hosea"],
+    priests: ["Amaziah (priest of Bethel)"],
     scriptures: ["2 Kings 14:23–29"],
-    notes: "Longest-reigning king of Israel; great prosperity but spiritual decline",
+    notes: "Longest-reigning king of Israel; Amaziah the priest opposed Amos at Bethel",
   },
   {
     name: "Zechariah",
@@ -368,6 +405,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "6 months",
     character: "evil",
     prophets: ["Hosea", "Amos"],
+    priests: [],
     scriptures: ["2 Kings 15:8–12"],
     notes: "Last of Jehu's dynasty",
   },
@@ -378,6 +416,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "1 month",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["2 Kings 15:13–16"],
   },
   {
@@ -387,6 +426,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "10 years",
     character: "evil",
     prophets: ["Hosea"],
+    priests: [],
     scriptures: ["2 Kings 15:17–22"],
   },
   {
@@ -396,6 +436,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "2 years",
     character: "evil",
     prophets: [],
+    priests: [],
     scriptures: ["2 Kings 15:23–26"],
   },
   {
@@ -405,6 +446,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "20 years",
     character: "evil",
     prophets: ["Isaiah", "Hosea"],
+    priests: [],
     scriptures: ["2 Kings 15:27–31", "Isaiah 7:1–9"],
   },
   {
@@ -414,6 +456,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignLength: "9 years",
     character: "evil",
     prophets: ["Hosea"],
+    priests: [],
     scriptures: ["2 Kings 17:1–41"],
     notes: "Last king of Israel; Samaria fell to Assyria",
   },
