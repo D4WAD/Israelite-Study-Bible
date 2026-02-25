@@ -47,6 +47,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Wilderness Wanderings",
     period: "c. 1446–1406 BC",
     scriptures: ["Exodus 12–40", "Numbers 10–36", "Deuteronomy 1–3"],
+    images: ["https://static.wixstatic.com/media/8a74fb_62df7673a2e945e2b0ac6e6bdd5a793d~mv2.jpg/v1/fill/w_568,h_426,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_62df7673a2e945e2b0ac6e6bdd5a793d~mv2.jpg"],
     description: "The route of the Israelites from Egypt through the wilderness to the edge of the Promised Land. After crossing the Red Sea, Israel traveled to Mount Sinai where they received the Law, then wandered 40 years in the wilderness before arriving at the plains of Moab.",
     keyLocations: ["Rameses (departure)", "Succoth", "Red Sea crossing", "Marah", "Elim", "Wilderness of Sin", "Rephidim", "Mount Sinai (Horeb)", "Kadesh-barnea", "Wilderness of Paran", "Ezion-geber", "Plains of Moab", "Mount Nebo", "Wilderness of Zin"],
     notes: "The 40-year journey was judgment for the unbelief of the generation that refused to enter at Kadesh-barnea (Numbers 14)",
