@@ -1,5 +1,5 @@
 import { useState, Fragment } from "react";
-import { Languages, Globe, ChevronDown, ChevronUp, ScrollText, PenLine } from "lucide-react";
+import { Languages, Globe, ChevronDown, ChevronUp, ScrollText, PenLine, Shield } from "lucide-react";
 import { Link } from "wouter";
 import ancientHebrewImg from "@assets/image_1772038823962.jpeg";
 import paleoHebrewImg from "@assets/image_1772038855398.jpeg";
@@ -29,6 +29,26 @@ const ALPHABET = [
   { num: 20, name: "Rash", sound: "Ra", image: "Mands Head", meanings: "Captain, Authority, Chief, A Person, The Highest", strongs: "H7218/7217", value: 200 },
   { num: 21, name: "Shan", sound: "Sha", image: "Teeth", meanings: "Eat, Consume, Destroy, A Rock, AL Shaday", strongs: "H8127", value: 300 },
   { num: 22, name: "Taw", sound: "Tha", image: "Cross", meanings: "Last, Mark, Covenant, Sign, Seal, Ownership, Join", strongs: "H8420", value: 400 },
+];
+
+const TWELVE_TRIBES = [
+  { num: 1, lashawan: "RAAHWABAN", ancient: "𐤓𐤀𐤅𐤁𐤍", modern: "ראובן", english: "REUBEN", mother: "Leah", meaning: "Behold, a son" },
+  { num: 2, lashawan: "SHAMAIWAN", ancient: "𐤔𐤌𐤏𐤅𐤍", modern: "שמעון", english: "SIMEON", mother: "Leah", meaning: "Heard" },
+  { num: 3, lashawan: "LAWAYA", ancient: "𐤋𐤅𐤉", modern: "לוי", english: "LEVI", mother: "Leah", meaning: "Joined, Attached" },
+  { num: 4, lashawan: "YAHAWADAH", ancient: "𐤉𐤄𐤅𐤃𐤄", modern: "יהודה", english: "JUDAH", mother: "Leah", meaning: "Praised" },
+  { num: 5, lashawan: "DAN", ancient: "𐤃𐤍", modern: "דן", english: "DAN", mother: "Bilhah", meaning: "Judge" },
+  { num: 6, lashawan: "NAPATHALAYA", ancient: "𐤍𐤐𐤕𐤋𐤉", modern: "נפתלי", english: "NAPHTALI", mother: "Bilhah", meaning: "My wrestling" },
+  { num: 7, lashawan: "GAD", ancient: "𐤂𐤃", modern: "גד", english: "GAD", mother: "Zilpah", meaning: "Fortune, Troop" },
+  { num: 8, lashawan: "AHSHAR", ancient: "𐤀𐤔𐤓", modern: "אשר", english: "ASHER", mother: "Zilpah", meaning: "Happy, Blessed" },
+  { num: 9, lashawan: "YASHASHAKAR", ancient: "𐤉𐤔𐤔𐤊𐤓", modern: "יששכר", english: "ISSACHAR", mother: "Leah", meaning: "Reward, Wages" },
+  { num: 10, lashawan: "ZABAWALAN", ancient: "𐤆𐤁𐤅𐤋𐤍", modern: "זבולן", english: "ZEBULUN", mother: "Leah", meaning: "Dwelling, Honor" },
+  { num: 11, lashawan: "YAWASAP", ancient: "𐤉𐤅𐤎𐤐", modern: "יוסף", english: "JOSEPH", mother: "Rachel", meaning: "He will add" },
+  { num: 12, lashawan: "BANYAMAN", ancient: "𐤁𐤍𐤉𐤌𐤍", modern: "בנימן", english: "BENJAMIN", mother: "Rachel", meaning: "Son of the right hand" },
+];
+
+const HALF_TRIBES = [
+  { lashawan: "AHPARYAM", ancient: "𐤀𐤐𐤓𐤉𐤌", modern: "אפרים", english: "EPHRAIM", father: "Joseph", meaning: "Doubly fruitful" },
+  { lashawan: "MANASHAH", ancient: "𐤌𐤍𐤔𐤄", modern: "מנשה", english: "MANASSEH", father: "Joseph", meaning: "Causing to forget" },
 ];
 
 const TABLE_OF_NATIONS = [
@@ -244,6 +264,87 @@ export default function LashawanQadashPage() {
                 })()}
               </div>
             )}
+          </section>
+
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Shield className="h-6 w-6 text-primary" />
+              <h2 className="font-serif text-2xl font-bold text-foreground">Nation of Yasharahla — The 12 Tribes</h2>
+            </div>
+            <p className="text-sm text-muted-foreground font-sans mb-4">
+              The twelve sons of Jacob (Ya'aqob) and their tribes, ordered by birth — in Lashawan Qadash, Ancient Hebrew, and Modern Hebrew.
+            </p>
+            <div className="rounded-xl border border-border overflow-hidden shadow-md">
+              <div className="overflow-x-auto">
+                <table data-testid="table-tribes" className="w-full text-sm font-sans">
+                  <thead>
+                    <tr className="bg-primary/10 border-b border-border">
+                      <th className="px-3 py-3 text-left font-semibold text-primary w-8">#</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">Lashawan Qadash</th>
+                      <th className="px-3 py-3 text-center font-semibold text-primary">Ancient Hebrew</th>
+                      <th className="px-3 py-3 text-center font-semibold text-primary">Modern Hebrew</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">English</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">Mother</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">Meaning</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {TWELVE_TRIBES.map((tribe) => (
+                      <tr
+                        key={tribe.num}
+                        data-testid={`row-tribe-${tribe.num}`}
+                        className="border-b border-border/50 hover:bg-primary/5 transition-colors"
+                      >
+                        <td className="px-3 py-2.5 text-muted-foreground font-medium">{tribe.num}</td>
+                        <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{tribe.lashawan}</td>
+                        <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.ancient}</td>
+                        <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.modern}</td>
+                        <td className="px-3 py-2.5 text-foreground font-medium">{tribe.english}</td>
+                        <td className="px-3 py-2.5 text-muted-foreground text-xs">{tribe.mother}</td>
+                        <td className="px-3 py-2.5 text-muted-foreground text-xs italic">{tribe.meaning}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="mt-4 p-4 rounded-xl border border-border/50 bg-card">
+              <h3 className="font-serif text-lg font-bold text-foreground mb-3">Half Tribes of Joseph (Yawasap)</h3>
+              <p className="text-xs text-muted-foreground font-sans mb-3">
+                Joseph's inheritance was divided between his two sons, Ephraim and Manasseh, forming two half-tribes.
+              </p>
+              <div className="overflow-x-auto">
+                <table data-testid="table-half-tribes" className="w-full text-sm font-sans">
+                  <thead>
+                    <tr className="bg-primary/5 border-b border-border">
+                      <th className="px-3 py-2.5 text-left font-semibold text-primary">Lashawan Qadash</th>
+                      <th className="px-3 py-2.5 text-center font-semibold text-primary">Ancient Hebrew</th>
+                      <th className="px-3 py-2.5 text-center font-semibold text-primary">Modern Hebrew</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-primary">English</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-primary">Father</th>
+                      <th className="px-3 py-2.5 text-left font-semibold text-primary">Meaning</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {HALF_TRIBES.map((tribe) => (
+                      <tr
+                        key={tribe.english}
+                        data-testid={`row-halftribe-${tribe.english.toLowerCase()}`}
+                        className="border-b border-border/50 hover:bg-primary/5 transition-colors"
+                      >
+                        <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{tribe.lashawan}</td>
+                        <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.ancient}</td>
+                        <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.modern}</td>
+                        <td className="px-3 py-2.5 text-foreground font-medium">{tribe.english}</td>
+                        <td className="px-3 py-2.5 text-muted-foreground text-xs">{tribe.father}</td>
+                        <td className="px-3 py-2.5 text-muted-foreground text-xs italic">{tribe.meaning}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </section>
 
           <section>
