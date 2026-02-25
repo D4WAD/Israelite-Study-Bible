@@ -42,7 +42,10 @@ export class DatabaseStorage implements IStorage {
           WHEN 'NT'         THEN 3
           ELSE 4
         END,
-        b.id
+        CASE
+          WHEN b.id = 66 THEN 21.5
+          ELSE b.id::float
+        END
     `);
     return rows.rows as BookWithChapterCount[];
   }
