@@ -21,6 +21,7 @@ import MapsPage from "@/pages/maps";
 import FeastsPage from "@/pages/feasts";
 import LawsPage from "@/pages/laws";
 import LashawanQadashPage from "@/pages/lashawan-qadash";
+import NameTranslatorPage from "@/pages/name-translator";
 
 function Router() {
   return (
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/feasts" component={FeastsPage} />
       <Route path="/laws" component={LawsPage} />
       <Route path="/lashawan-qadash" component={LashawanQadashPage} />
+      <Route path="/name-translator" component={NameTranslatorPage} />
       <Route component={NotFound} />
     </Switch>
   );

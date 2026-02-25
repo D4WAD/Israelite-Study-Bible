@@ -1,4 +1,4 @@
-import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale, PenLine } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
@@ -25,6 +25,7 @@ const items = [
   { title: "Feast Days", url: "/feasts", icon: CalendarDays },
   { title: "Laws of Moses", url: "/laws", icon: Scale },
   { title: "Learn Lashawan Qadash", url: "/lashawan-qadash", icon: Languages },
+  { title: "Name Translator", url: "/name-translator", icon: PenLine },
 ];
 
 export function AppSidebar() {

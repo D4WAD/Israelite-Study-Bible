@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Languages, Globe, ChevronDown, ChevronUp, ScrollText } from "lucide-react";
+import { useState, Fragment } from "react";
+import { Languages, Globe, ChevronDown, ChevronUp, ScrollText, PenLine } from "lucide-react";
+import { Link } from "wouter";
 import ancientHebrewImg from "@assets/image_1772038823962.jpeg";
 import paleoHebrewImg from "@assets/image_1772038855398.jpeg";
 import modernHebrewImg from "@assets/image_1772038873149.jpeg";
@@ -128,6 +129,10 @@ export default function LashawanQadashPage() {
           <p className="text-muted-foreground font-sans max-w-2xl mx-auto">
             The Holy Tongue — the original language of the scriptures. Study the Ancient Hebrew, Paleo Hebrew, and Modern Hebrew letter forms, their sounds, pictographic meanings, and numerical values.
           </p>
+          <Link href="/name-translator" className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-primary/10 border border-primary/30 text-primary font-sans text-sm font-medium hover:bg-primary/20 transition-colors">
+            <PenLine className="h-4 w-4" />
+            Translate Names to Lashawan Qadash
+          </Link>
         </div>
 
         <div className="space-y-8">
@@ -263,9 +268,8 @@ export default function LashawanQadashPage() {
                   </thead>
                   <tbody>
                     {TABLE_OF_NATIONS.map((nation) => (
-                      <>
+                      <Fragment key={nation.num}>
                         <tr
-                          key={nation.num}
                           data-testid={`row-nation-${nation.num}`}
                           onClick={() => setExpandedNation(expandedNation === nation.num ? null : nation.num)}
                           className="border-b border-border/50 hover:bg-primary/5 transition-colors cursor-pointer"
@@ -302,7 +306,7 @@ export default function LashawanQadashPage() {
                             </td>
                           </tr>
                         )}
-                      </>
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
