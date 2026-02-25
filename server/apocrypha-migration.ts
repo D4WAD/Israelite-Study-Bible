@@ -16,6 +16,8 @@ const BOOK_RENAMES: Record<string, string> = {
   "Joshua": "Joshua (Yahawashi)",
   "Judges": "Judges (Palayal)",
   "Ruth": "Ruth (Raiwath)",
+  "1 Samuel": "1 Samuel (Shamawa'al)",
+  "2 Samuel": "2 Samuel (Shamawa'al)",
 };
 
 export async function fixApocryphaTestament() {
