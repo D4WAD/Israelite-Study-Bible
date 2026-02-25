@@ -67,6 +67,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Tribal Allotments of Israel",
     period: "c. 1399–1375 BC",
     scriptures: ["Joshua 13–19"],
+    images: ["https://static.wixstatic.com/media/8a74fb_fdc730d18b824c1a98e2fe047767c2ae~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_fdc730d18b824c1a98e2fe047767c2ae~mv2.jpg"],
     description: "The division of the Promised Land among the twelve tribes of Israel. Reuben, Gad, and half of Manasseh received territory east of the Jordan. The remaining tribes received their inheritance west of the Jordan by lot at Shiloh.",
     keyLocations: ["Dan (northern)", "Naphtali", "Asher", "Zebulun", "Issachar", "Manasseh (east & west)", "Ephraim", "Benjamin", "Judah", "Simeon", "Gad", "Reuben", "Shiloh (Tabernacle)", "Cities of Refuge"],
     notes: "Levi received no land inheritance but was given 48 cities with pasturelands throughout the tribes",
