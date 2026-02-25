@@ -1,3 +1,5 @@
+import canaanPatriarchsImg from "@assets/image_1772010570232.gif";
+
 export type BibleMap = {
   id: string;
   title: string;
@@ -25,6 +27,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "Canaan During the Patriarchs",
     period: "c. 2091–1876 BC",
     scriptures: ["Genesis 12–50"],
+    image: canaanPatriarchsImg,
     description: "The land of Canaan during the time of Abraham, Isaac, Jacob, and Joseph. Abraham journeyed from Ur of the Chaldees through Haran to Canaan, then to Egypt. Jacob traveled to Paddan-aram and returned. Joseph was sold into Egypt where Israel eventually settled.",
     keyLocations: ["Ur of the Chaldees", "Haran", "Shechem", "Bethel", "Hebron (Mamre)", "Beer-sheba", "Egypt (Goshen)", "Dothan", "Sodom & Gomorrah", "Salem (Jerusalem)", "Paddan-aram", "Peniel", "Moriah"],
     notes: "Yahawah's covenant with Abraham promised the land from the river of Egypt to the Euphrates (Genesis 15:18–21)",
