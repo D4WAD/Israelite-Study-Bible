@@ -1,4 +1,4 @@
-import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import {
   Sidebar,
@@ -23,6 +23,7 @@ const items = [
   { title: "Prophets of Scripture", url: "/prophets", icon: Scroll },
   { title: "Biblical Maps", url: "/maps", icon: Globe },
   { title: "Feast Days", url: "/feasts", icon: CalendarDays },
+  { title: "Laws of Moses", url: "/laws", icon: Scale },
   { title: "Learn Lashawan Qadash", url: "/lashawan-qadash", icon: Languages },
 ];
 
