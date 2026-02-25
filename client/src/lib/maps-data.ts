@@ -137,6 +137,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Median Empire",
     period: "c. 678–549 BC",
     scriptures: ["2 Kings 17:6; 18:11", "Isaiah 13:17; 21:2", "Jeremiah 25:25; 51:11, 28", "Daniel 5:28; 8:20"],
+    images: ["https://static.wixstatic.com/media/8a74fb_20670daeb0944a6997f70a87fbe2b6e5~mv2.jpg/v1/fill/w_568,h_320,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_20670daeb0944a6997f70a87fbe2b6e5~mv2.jpg"],
     description: "The Median Empire rose as a major power in the ancient Near East, centered in modern-day Iran. The Medes allied with Babylon to destroy the Assyrian Empire in 612 BC. Later, the Medes were conquered by Cyrus the Persian, merging into the Medo-Persian Empire.",
     keyLocations: ["Ecbatana (capital, modern Hamadan)", "Rhagae (Ray)", "Nineveh (conquered with Babylon)", "Assur", "Harran", "Halah", "Cities of the Medes (Israelite exiles)", "Parsua (Persia)", "Urartu (Ararat)", "Elam"],
     notes: "The Israelites of the northern kingdom were deported to 'the cities of the Medes' (2 Kings 17:6)",
