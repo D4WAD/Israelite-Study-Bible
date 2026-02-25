@@ -1,21 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="90" fill="#F6F4F0"/>
-  <!-- Flame -->
-  <path d="M256 95 C280 120 288 155 265 175 C282 145 260 130 256 95Z" fill="#9B6B52" opacity="0.85"/>
-  <path d="M256 95 C232 120 224 155 247 175 C230 145 252 130 256 95Z" fill="#9B6B52" opacity="0.85"/>
-  <ellipse cx="256" cy="178" rx="14" ry="18" fill="#9B6B52"/>
-  <!-- Open book left page -->
-  <path d="M256 210 L135 200 L120 370 L256 370 Z" fill="none" stroke="#9B6B52" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
-  <!-- Open book right page -->
-  <path d="M256 210 L377 200 L392 370 L256 370 Z" fill="none" stroke="#9B6B52" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
-  <!-- Spine -->
-  <line x1="256" y1="210" x2="256" y2="370" stroke="#9B6B52" stroke-width="18" stroke-linecap="round"/>
-  <!-- Lines left page -->
-  <line x1="152" y1="275" x2="232" y2="278" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
-  <line x1="148" y1="305" x2="228" y2="308" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
-  <line x1="145" y1="335" x2="224" y2="338" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
-  <!-- Lines right page -->
-  <line x1="280" y1="278" x2="360" y2="275" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
-  <line x1="284" y1="308" x2="364" y2="305" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
-  <line x1="288" y1="338" x2="367" y2="335" stroke="#9B6B52" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2D1810"/>
+      <stop offset="100%" stop-color="#4A2C1A"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2D28C"/>
+      <stop offset="50%" stop-color="#C9983A"/>
+      <stop offset="100%" stop-color="#F2D28C"/>
+    </linearGradient>
+    <linearGradient id="goldBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C9983A"/>
+      <stop offset="100%" stop-color="#A67B2E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="url(#goldBorder)" stroke-width="3" opacity="0.5"/>
+  <rect x="36" y="36" width="440" height="440" rx="66" fill="none" stroke="url(#goldBorder)" stroke-width="1.5" opacity="0.3"/>
+  <line x1="100" y1="160" x2="412" y2="160" stroke="url(#gold)" stroke-width="2" opacity="0.6"/>
+  <line x1="100" y1="165" x2="412" y2="165" stroke="url(#gold)" stroke-width="0.8" opacity="0.35"/>
+  <line x1="100" y1="352" x2="412" y2="352" stroke="url(#gold)" stroke-width="0.8" opacity="0.35"/>
+  <line x1="100" y1="357" x2="412" y2="357" stroke="url(#gold)" stroke-width="2" opacity="0.6"/>
+  <text x="256" y="298" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="160" font-weight="bold" letter-spacing="18" fill="url(#gold)">ISB</text>
+  <text x="256" y="140" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" letter-spacing="12" fill="url(#gold)" opacity="0.7">ISRAELITE</text>
+  <text x="256" y="396" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" letter-spacing="14" fill="url(#gold)" opacity="0.7">STUDY BIBLE</text>
+  <circle cx="256" cy="160" r="4" fill="url(#gold)" opacity="0.6"/>
+  <circle cx="256" cy="355" r="4" fill="url(#gold)" opacity="0.6"/>
+  <circle cx="100" cy="160" r="2.5" fill="url(#gold)" opacity="0.5"/>
+  <circle cx="412" cy="160" r="2.5" fill="url(#gold)" opacity="0.5"/>
+  <circle cx="100" cy="355" r="2.5" fill="url(#gold)" opacity="0.5"/>
+  <circle cx="412" cy="355" r="2.5" fill="url(#gold)" opacity="0.5"/>
 </svg>
