@@ -227,6 +227,7 @@ function VerseAnnotationMenu({
   note,
   position,
   onClose,
+  onReadAloud,
 }: {
   bookId: number;
   chapter: number;
@@ -235,6 +236,7 @@ function VerseAnnotationMenu({
   note?: Note;
   position: { x: number; y: number };
   onClose: () => void;
+  onReadAloud: () => void;
 }) {
   const setHighlight = useSetHighlight();
   const removeHighlight = useRemoveHighlight();
@@ -301,6 +303,15 @@ function VerseAnnotationMenu({
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      <button
+        onClick={() => { onReadAloud(); onClose(); }}
+        data-testid="button-read-verse-aloud"
+        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-sans text-sm font-medium transition-colors"
+      >
+        <Volume2 className="w-4 h-4" />
+        Read verse aloud
+      </button>
 
       <div>
         <div className="flex items-center gap-1.5 mb-1.5">
@@ -1198,6 +1209,10 @@ export default function ReadPage() {
           note={noteMap.get(annotationMenu.verse)}
           position={{ x: annotationMenu.x, y: annotationMenu.y }}
           onClose={() => setAnnotationMenu(null)}
+          onReadAloud={() => {
+            const idx = verses?.findIndex(v => v.verse === annotationMenu.verse) ?? -1;
+            if (idx >= 0) tts.speakSingle(idx);
+          }}
         />
       )}
 

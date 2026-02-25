@@ -149,6 +149,46 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     }
   }, [isPlaying, isPaused, play, pause, resume]);
 
+  const speakSingle = useCallback((verseIndex: number) => {
+    speechSynthesis.cancel();
+    const v = versesRef.current;
+    if (!v || verseIndex < 0 || verseIndex >= v.length) return;
+
+    const cleanText = v[verseIndex].text
+      .replace(/^#\s*/, "")
+      .replace(/\[([^\]]+)\]/g, "$1");
+
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    if (selectedVoice) utter.voice = selectedVoice;
+    utter.rate = rate;
+    utter.pitch = pitch;
+
+    setIsPlaying(true);
+    setIsPaused(false);
+    isPlayingRef.current = false;
+    setCurrentVerseIndex(verseIndex);
+    currentIndexRef.current = verseIndex;
+
+    utter.onend = () => {
+      setIsPlaying(false);
+      setIsPaused(false);
+      setCurrentVerseIndex(-1);
+      isPlayingRef.current = false;
+      currentIndexRef.current = -1;
+    };
+
+    utter.onerror = (e) => {
+      if (e.error !== "canceled") {
+        setIsPlaying(false);
+        setIsPaused(false);
+        isPlayingRef.current = false;
+      }
+    };
+
+    utteranceRef.current = utter;
+    setTimeout(() => speechSynthesis.speak(utter), 50);
+  }, [selectedVoice, rate, pitch]);
+
   return {
     isPlaying,
     isPaused,
@@ -165,5 +205,6 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     resume,
     stop,
     togglePlayPause,
+    speakSingle,
   };
 }
