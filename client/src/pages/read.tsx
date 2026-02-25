@@ -654,7 +654,6 @@ export default function ReadPage() {
   };
 
   const otBooks = books?.filter((b) => b.testament === "OT") ?? [];
-  const apocryphaBooks = books?.filter((b) => b.testament === "Apocrypha") ?? [];
   const ntBooks = books?.filter((b) => b.testament === "NT") ?? [];
 
   return (
@@ -683,18 +682,6 @@ export default function ReadPage() {
                         Old Testament
                       </SelectLabel>
                       {otBooks.map((book) => (
-                        <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
-                          {book.name}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  )}
-                  {apocryphaBooks.length > 0 && (
-                    <SelectGroup>
-                      <SelectLabel className="font-sans text-xs uppercase tracking-wider text-muted-foreground">
-                        Apocrypha
-                      </SelectLabel>
-                      {apocryphaBooks.map((book) => (
                         <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
                           {book.name}
                         </SelectItem>
@@ -903,16 +890,16 @@ export default function ReadPage() {
                           Textus Receptus
                         </span>
                       )}
-                      {selectedBook.testament === "Apocrypha" && (
+                      {selectedBook.id >= 67 && selectedBook.id <= 82 && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-violet-500/40 text-violet-700 dark:text-violet-400 bg-violet-50/60 dark:bg-violet-950/20">
                           Septuagint (LXX)
                         </span>
                       )}
                     </div>
                     <p className="text-xs font-sans text-muted-foreground italic">
-                      {selectedBook.testament === "OT" && "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance"}
+                      {selectedBook.testament === "OT" && selectedBook.id < 67 && "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance"}
+                      {selectedBook.testament === "OT" && selectedBook.id >= 67 && "Tap any word to see the original Greek · Hold for full concordance"}
                       {selectedBook.testament === "NT" && "Tap any word to see the original Greek · Hold for full concordance"}
-                      {selectedBook.testament === "Apocrypha" && "Tap any word to see the original Greek · Hold for full concordance"}
                     </p>
                   </div>
                 )}

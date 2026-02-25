@@ -5,7 +5,7 @@ import { z } from "zod";
 export const books = pgTable("books", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  testament: text("testament").notNull(), // 'OT', 'NT', 'Apocrypha'
+  testament: text("testament").notNull(), // 'OT', 'NT'
 });
 
 export const verses = pgTable("verses", {

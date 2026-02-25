@@ -1,10 +1,10 @@
 # Israelite Study Bible (ISB) — Bible Study App
 
 ## Overview
-A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bible with Apocrypha, Strong's concordance, Zondervan Bible Dictionary, and Cruden's Concordance.
+A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bible with Septuagint canon (including Psalm 151, 3 & 4 Maccabees), Strong's concordance, Zondervan Bible Dictionary, and Cruden's Concordance.
 
 ## Features
-- **80 books**: 66 canonical KJV + 14 Apocrypha (KJVA), 36,819 total verses
+- **82 books**: 66 canonical KJV + 16 Septuagint/Deuterocanonical books (all canon), 36,819 total verses
 - **14,197 Strong's entries**: 8,674 Hebrew (enriched with Gesenius' Hebrew-Chaldee Lexicon via openscriptures) + 5,523 Greek (enriched with Strong's Greek Dictionary via morphgnt)
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
