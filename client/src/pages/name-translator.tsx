@@ -1,50 +1,51 @@
 import { useState, useMemo } from "react";
 import { Languages, ArrowRight, Sparkles, Copy, Check } from "lucide-react";
 
-const ENGLISH_TO_LASHAWAN: Record<string, { lashawan: string; hebrew: string; name: string; sound: string }> = {
-  a: { lashawan: "AL", hebrew: "א", name: "AL", sound: "Ah" },
-  b: { lashawan: "Bat", hebrew: "ב", name: "Bat", sound: "Ba" },
-  c: { lashawan: "Kap", hebrew: "כ", name: "Kap", sound: "Ka" },
-  d: { lashawan: "Dal", hebrew: "ד", name: "Dal", sound: "Da" },
-  e: { lashawan: "Hay", hebrew: "ה", name: "Hay", sound: "Ha" },
-  f: { lashawan: "Pay", hebrew: "פ", name: "Pay", sound: "Pa" },
-  g: { lashawan: "Gam", hebrew: "ג", name: "Gam", sound: "Ga" },
-  h: { lashawan: "Chat", hebrew: "ח", name: "Chat", sound: "Cha" },
-  i: { lashawan: "Yad", hebrew: "י", name: "Yad", sound: "Ya" },
-  j: { lashawan: "Yad", hebrew: "י", name: "Yad", sound: "Ya" },
-  k: { lashawan: "Kap", hebrew: "כ", name: "Kap", sound: "Ka" },
-  l: { lashawan: "Lam", hebrew: "ל", name: "Lam", sound: "La" },
-  m: { lashawan: "Mam", hebrew: "מ", name: "Mam", sound: "Ma" },
-  n: { lashawan: "Nan", hebrew: "נ", name: "Nan", sound: "Na" },
-  o: { lashawan: "Ayin", hebrew: "ע", name: "Ayin", sound: "I" },
-  p: { lashawan: "Pay", hebrew: "פ", name: "Pay", sound: "Pa" },
-  q: { lashawan: "Qwah", hebrew: "ק", name: "Qwah", sound: "Qa" },
-  r: { lashawan: "Rash", hebrew: "ר", name: "Rash", sound: "Ra" },
-  s: { lashawan: "Sam", hebrew: "ס", name: "Sam", sound: "Sa" },
-  t: { lashawan: "Taw", hebrew: "ת", name: "Taw", sound: "Tha" },
-  u: { lashawan: "Waw", hebrew: "ו", name: "Waw", sound: "Wa" },
-  v: { lashawan: "Waw", hebrew: "ו", name: "Waw", sound: "Wa" },
-  w: { lashawan: "Waw", hebrew: "ו", name: "Waw", sound: "Wa" },
-  x: { lashawan: "Sam", hebrew: "ס", name: "Sam", sound: "Sa" },
-  y: { lashawan: "Yad", hebrew: "י", name: "Yad", sound: "Ya" },
-  z: { lashawan: "Zan", hebrew: "ז", name: "Zan", sound: "Za" },
+const ENGLISH_TO_LASHAWAN: Record<string, { lashawan: string; ancient: string; name: string; sound: string; pictograph: string }> = {
+  a: { lashawan: "AL", ancient: "\u{10900}", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+  b: { lashawan: "Bat", ancient: "\u{10901}", name: "Bat", sound: "Ba", pictograph: "Tent" },
+  c: { lashawan: "Kap", ancient: "\u{1090A}", name: "Kap", sound: "Ka", pictograph: "Open Palm" },
+  d: { lashawan: "Dal", ancient: "\u{10903}", name: "Dal", sound: "Da", pictograph: "Door" },
+  e: { lashawan: "Hay", ancient: "\u{10904}", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+  f: { lashawan: "Pay", ancient: "\u{10910}", name: "Pay", sound: "Pa", pictograph: "Mouth" },
+  g: { lashawan: "Gam", ancient: "\u{10902}", name: "Gam", sound: "Ga", pictograph: "Foot" },
+  h: { lashawan: "Chat", ancient: "\u{10907}", name: "Chat", sound: "Cha", pictograph: "Wall" },
+  i: { lashawan: "Yad", ancient: "\u{10909}", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+  j: { lashawan: "Yad", ancient: "\u{10909}", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+  k: { lashawan: "Kap", ancient: "\u{1090A}", name: "Kap", sound: "Ka", pictograph: "Open Palm" },
+  l: { lashawan: "Lam", ancient: "\u{1090B}", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
+  m: { lashawan: "Mam", ancient: "\u{1090C}", name: "Mam", sound: "Ma", pictograph: "Water" },
+  n: { lashawan: "Nan", ancient: "\u{1090D}", name: "Nan", sound: "Na", pictograph: "Seed" },
+  o: { lashawan: "Ayin", ancient: "\u{1090F}", name: "Ayin", sound: "I", pictograph: "Eye" },
+  p: { lashawan: "Pay", ancient: "\u{10910}", name: "Pay", sound: "Pa", pictograph: "Mouth" },
+  q: { lashawan: "Qwah", ancient: "\u{10912}", name: "Qwah", sound: "Qa", pictograph: "Sun On Horizon" },
+  r: { lashawan: "Rash", ancient: "\u{10913}", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+  s: { lashawan: "Sam", ancient: "\u{1090E}", name: "Sam", sound: "Sa", pictograph: "Thorn" },
+  t: { lashawan: "Taw", ancient: "\u{10915}", name: "Taw", sound: "Tha", pictograph: "Cross" },
+  u: { lashawan: "Waw", ancient: "\u{10905}", name: "Waw", sound: "Wa", pictograph: "Nail" },
+  v: { lashawan: "Waw", ancient: "\u{10905}", name: "Waw", sound: "Wa", pictograph: "Nail" },
+  w: { lashawan: "Waw", ancient: "\u{10905}", name: "Waw", sound: "Wa", pictograph: "Nail" },
+  x: { lashawan: "Sam", ancient: "\u{1090E}", name: "Sam", sound: "Sa", pictograph: "Thorn" },
+  y: { lashawan: "Yad", ancient: "\u{10909}", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+  z: { lashawan: "Zan", ancient: "\u{10906}", name: "Zan", sound: "Za", pictograph: "Weapon" },
 };
 
-const DIGRAPH_MAP: Record<string, { lashawan: string; hebrew: string; name: string; sound: string }> = {
-  sh: { lashawan: "Shan", hebrew: "ש", name: "Shan", sound: "Sha" },
-  th: { lashawan: "Taw", hebrew: "ת", name: "Taw", sound: "Tha" },
-  ch: { lashawan: "Chat", hebrew: "ח", name: "Chat", sound: "Cha" },
-  tz: { lashawan: "Taz", hebrew: "צ", name: "Taz", sound: "Taza" },
-  ts: { lashawan: "Taz", hebrew: "צ", name: "Taz", sound: "Taza" },
-  ph: { lashawan: "Pay", hebrew: "פ", name: "Pay", sound: "Pa" },
+const DIGRAPH_MAP: Record<string, { lashawan: string; ancient: string; name: string; sound: string; pictograph: string }> = {
+  sh: { lashawan: "Shan", ancient: "\u{10914}", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+  th: { lashawan: "Taw", ancient: "\u{10915}", name: "Taw", sound: "Tha", pictograph: "Cross" },
+  ch: { lashawan: "Chat", ancient: "\u{10907}", name: "Chat", sound: "Cha", pictograph: "Wall" },
+  tz: { lashawan: "Taz", ancient: "\u{10911}", name: "Taz", sound: "Taza", pictograph: "Man On Side" },
+  ts: { lashawan: "Taz", ancient: "\u{10911}", name: "Taz", sound: "Taza", pictograph: "Man On Side" },
+  ph: { lashawan: "Pay", ancient: "\u{10910}", name: "Pay", sound: "Pa", pictograph: "Mouth" },
 };
 
 interface LetterBreakdown {
   original: string;
   lashawan: string;
-  hebrew: string;
+  ancient: string;
   name: string;
   sound: string;
+  pictograph: string;
   isSpace: boolean;
 }
 
@@ -55,7 +56,7 @@ function transliterateName(name: string): LetterBreakdown[] {
 
   while (i < lower.length) {
     if (lower[i] === " ") {
-      result.push({ original: " ", lashawan: " ", hebrew: " ", name: "", sound: "", isSpace: true });
+      result.push({ original: " ", lashawan: " ", ancient: " ", name: "", sound: "", pictograph: "", isSpace: true });
       i++;
       continue;
     }
@@ -67,9 +68,10 @@ function transliterateName(name: string): LetterBreakdown[] {
         result.push({
           original: name.slice(i, i + 2),
           lashawan: entry.lashawan,
-          hebrew: entry.hebrew,
+          ancient: entry.ancient,
           name: entry.name,
           sound: entry.sound,
+          pictograph: entry.pictograph,
           isSpace: false,
         });
         i += 2;
@@ -83,9 +85,10 @@ function transliterateName(name: string): LetterBreakdown[] {
       result.push({
         original: name[i],
         lashawan: entry.lashawan,
-        hebrew: entry.hebrew,
+        ancient: entry.ancient,
         name: entry.name,
         sound: entry.sound,
+        pictograph: entry.pictograph,
         isSpace: false,
       });
     }
@@ -115,14 +118,14 @@ export default function NameTranslatorPage() {
       .join("");
   }, [breakdown]);
 
-  const hebrewName = useMemo(() => {
+  const ancientName = useMemo(() => {
     return breakdown
-      .map((b) => (b.isSpace ? " " : b.hebrew))
+      .map((b) => (b.isSpace ? " " : b.ancient))
       .join("");
   }, [breakdown]);
 
   const handleCopy = () => {
-    const text = `${inputName} → ${lashawanName} → ${hebrewName}`;
+    const text = `${inputName} → ${lashawanName} → ${ancientName}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -139,7 +142,7 @@ export default function NameTranslatorPage() {
             </h1>
           </div>
           <p className="text-muted-foreground font-sans max-w-2xl mx-auto">
-            Translate any name into Lashawan Qadash (the Holy Tongue) and see the corresponding Modern Hebrew letters. Enter a name to see the letter-by-letter breakdown.
+            Translate any name into Lashawan Qadash (the Holy Tongue) and see the corresponding Ancient Hebrew letters with their pictographic meanings. Enter a name to see the letter-by-letter breakdown.
           </p>
         </div>
 
@@ -203,8 +206,8 @@ export default function NameTranslatorPage() {
                   </div>
                   <div className="p-4 rounded-lg bg-background border border-border relative">
                     <ArrowRight className="hidden sm:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">Modern Hebrew</span>
-                    <span data-testid="text-hebrew-name" className="text-3xl font-bold text-foreground" dir="rtl">{hebrewName}</span>
+                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ancient Hebrew</span>
+                    <span data-testid="text-ancient-name" className="text-3xl font-bold text-foreground" dir="rtl">{ancientName}</span>
                   </div>
                 </div>
               </section>
@@ -218,7 +221,8 @@ export default function NameTranslatorPage() {
                         <th className="px-3 py-3 text-left font-semibold text-primary">English</th>
                         <th className="px-3 py-3 text-left font-semibold text-primary">Letter Name</th>
                         <th className="px-3 py-3 text-left font-semibold text-primary">Sound</th>
-                        <th className="px-3 py-3 text-center font-semibold text-primary">Hebrew</th>
+                        <th className="px-3 py-3 text-left font-semibold text-primary">Pictograph</th>
+                        <th className="px-3 py-3 text-center font-semibold text-primary">Ancient Hebrew</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -227,7 +231,8 @@ export default function NameTranslatorPage() {
                           <td className="px-3 py-2.5 text-foreground font-bold text-lg">{b.original}</td>
                           <td className="px-3 py-2.5 text-primary font-medium">{b.name}</td>
                           <td className="px-3 py-2.5 text-foreground">{b.sound}</td>
-                          <td className="px-3 py-2.5 text-center text-2xl">{b.hebrew}</td>
+                          <td className="px-3 py-2.5 text-muted-foreground text-xs">{b.pictograph}</td>
+                          <td className="px-3 py-2.5 text-center text-3xl">{b.ancient}</td>
                         </tr>
                       ))}
                     </tbody>
