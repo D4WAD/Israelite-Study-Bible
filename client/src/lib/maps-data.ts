@@ -107,6 +107,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Divided Kingdom",
     period: "c. 931–722 BC",
     scriptures: ["1 Kings 12–22", "2 Kings 1–17"],
+    images: ["https://static.wixstatic.com/media/8a74fb_4ba97931838843718316c58e98372c77~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_4ba97931838843718316c58e98372c77~mv2.jpg"],
     description: "After Solomon's death, the kingdom split into the northern kingdom of Israel (ten tribes, capital Samaria) and the southern kingdom of Judah (two tribes, capital Jerusalem). Israel fell into idolatry with golden calves at Dan and Bethel. Judah had periods of reform and decline.",
     keyLocations: ["Jerusalem (Judah's capital)", "Samaria (Israel's capital)", "Dan (golden calf)", "Bethel (golden calf)", "Shechem (Jeroboam's first capital)", "Tirzah", "Jezreel", "Ramoth-gilead", "Karnaim", "Mount Carmel", "Dothan", "Lachish"],
     notes: "Israel fell to Assyria in 722 BC; the ten tribes were scattered and foreign peoples were settled in Samaria",
