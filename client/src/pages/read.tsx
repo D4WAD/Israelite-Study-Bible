@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2 } from "lucide-react";
+import { useTTS } from "@/hooks/use-tts";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -483,6 +484,8 @@ export default function ReadPage() {
   const [popupWord, setPopupWord] = useState<string | null>(null);
   const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [popupVerseRef, setPopupVerseRef] = useState<VerseRef | null>(null);
+  const [showTTSControls, setShowTTSControls] = useState(false);
+  const verseRefs = useRef<Map<number, HTMLSpanElement>>(new Map());
 
   useEffect(() => {
     if (books && books.length > 0 && !selectedBookId) {
@@ -491,6 +494,17 @@ export default function ReadPage() {
   }, [books, selectedBookId]);
 
   const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
+
+  const tts = useTTS(verses);
+
+  useEffect(() => {
+    if (tts.currentVerseIndex >= 0) {
+      const el = verseRefs.current.get(tts.currentVerseIndex);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }, [tts.currentVerseIndex]);
 
   const selectedBook = books?.find((b) => b.id === selectedBookId);
   const chapterCount = selectedBook?.chapterCount ?? 50;
@@ -620,6 +634,16 @@ export default function ReadPage() {
 
           <div className="flex items-center gap-1">
             <Button
+              data-testid="button-audio-toggle"
+              variant={tts.isPlaying ? "default" : "ghost"}
+              size="icon"
+              onClick={() => setShowTTSControls(v => !v)}
+              className={tts.isPlaying ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}
+              title="Audio read-along"
+            >
+              <Volume2 className="h-5 w-5" />
+            </Button>
+            <Button
               data-testid="button-prev-chapter"
               variant="ghost"
               size="icon"
@@ -648,6 +672,74 @@ export default function ReadPage() {
             </Button>
           </div>
         </div>
+
+        {/* Audio Controls Bar */}
+        {showTTSControls && (
+          <div className="bg-card/90 backdrop-blur-sm border-b border-border/50 px-4 sm:px-8 py-2.5 flex items-center gap-3 animate-in slide-in-from-top-2 duration-200">
+            <div className="flex items-center gap-1.5">
+              <Button
+                data-testid="button-play-pause"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={tts.togglePlayPause}
+              >
+                {tts.isPlaying && !tts.isPaused ? (
+                  <Pause className="h-4 w-4" />
+                ) : (
+                  <Play className="h-4 w-4" />
+                )}
+              </Button>
+              {tts.isPlaying && (
+                <Button
+                  data-testid="button-stop"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={tts.stop}
+                >
+                  <Square className="h-3.5 w-3.5" />
+                </Button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <label className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground whitespace-nowrap">Voice</label>
+              <select
+                data-testid="select-voice"
+                className="text-xs font-sans bg-background border border-border/60 rounded-md px-2 py-1 max-w-[160px] truncate text-foreground"
+                value={tts.selectedVoice?.name ?? ""}
+                onChange={(e) => {
+                  const voice = tts.voices.find(v => v.name === e.target.value);
+                  if (voice) tts.setSelectedVoice(voice);
+                }}
+              >
+                {tts.voices.map(v => (
+                  <option key={v.name} value={v.name}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <label className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground whitespace-nowrap">Speed</label>
+              <select
+                data-testid="select-speed"
+                className="text-xs font-sans bg-background border border-border/60 rounded-md px-2 py-1 text-foreground"
+                value={tts.rate}
+                onChange={(e) => tts.setRate(Number(e.target.value))}
+              >
+                <option value={0.5}>0.5x</option>
+                <option value={0.75}>0.75x</option>
+                <option value={1}>1x</option>
+                <option value={1.25}>1.25x</option>
+                <option value={1.5}>1.5x</option>
+                <option value={2}>2x</option>
+              </select>
+            </div>
+          </div>
+        )}
 
         {/* Reading Area */}
         <div className="flex-1 overflow-y-auto">
@@ -711,9 +803,16 @@ export default function ReadPage() {
                   className="font-serif text-lg sm:text-xl leading-relaxed text-foreground text-justify"
                   style={{ textIndent: "1.5em" }}
                 >
-                  {verses.map((verse) => (
-                    <span key={verse.id} className="inline group">
-                      <sup className="text-muted-foreground ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none group-hover:text-primary transition-colors">
+                  {verses.map((verse, verseIdx) => (
+                    <span
+                      key={verse.id}
+                      ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
+                      className={`inline group transition-colors duration-300 ${tts.currentVerseIndex === verseIdx ? "bg-primary/15 rounded-sm" : ""}`}
+                      data-testid={`verse-span-${verse.verse}`}
+                    >
+                      <sup
+                        className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors ${tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
+                      >
                         {verse.verse}
                       </sup>
                       {verse.text.split(" ").map((word, wi) => (
