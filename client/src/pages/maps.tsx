@@ -17,6 +17,17 @@ const BOOK_NAME_TO_ID: Record<string, number> = {
   "Nahum": 33, "Habakkuk": 34, "Zephaniah": 35, "Haggai": 36,
   "Zechariah": 37, "Malachi": 38, "Matthew": 39, "Mark": 40,
   "Luke": 41, "John": 42, "Acts": 43, "Romans": 44,
+  "1 Corinthians": 45, "2 Corinthians": 46, "Galatians": 47,
+  "Ephesians": 48, "Philippians": 49, "Colossians": 50,
+  "1 Thessalonians": 51, "2 Thessalonians": 52, "1 Timothy": 53,
+  "2 Timothy": 54, "Titus": 55, "Philemon": 56, "Hebrews": 57,
+  "James": 58, "1 Peter": 59, "2 Peter": 60, "1 John": 61,
+  "2 John": 62, "3 John": 63, "Jude": 64, "Revelation": 65,
+  "Solomon's Song": 66, "1 Esdras": 67, "2 Esdras": 68, "Tobit": 69,
+  "Judith": 70, "Additions to Esther": 71, "Wisdom of Solomon": 72,
+  "Sirach": 73, "Baruch": 74, "Prayer of Azariah": 75, "Susanna": 76,
+  "Bel and the Dragon": 77, "Prayer of Manasseh": 78,
+  "1 Maccabees": 79, "2 Maccabees": 80, "3 Maccabees": 81, "4 Maccabees": 82,
 };
 
 function parseScriptureRef(ref: string): { bookId: number; chapter: number; verse?: number } | null {
