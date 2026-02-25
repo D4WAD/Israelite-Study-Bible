@@ -19,6 +19,7 @@ import KingsPage from "@/pages/kings";
 import ProphetsPage from "@/pages/prophets";
 import MapsPage from "@/pages/maps";
 import FeastsPage from "@/pages/feasts";
+import LashawanQadashPage from "@/pages/lashawan-qadash";
 
 function Router() {
   return (
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/prophets" component={ProphetsPage} />
       <Route path="/maps" component={MapsPage} />
       <Route path="/feasts" component={FeastsPage} />
+      <Route path="/lashawan-qadash" component={LashawanQadashPage} />
       <Route component={NotFound} />
     </Switch>
   );
