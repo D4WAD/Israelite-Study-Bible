@@ -25,13 +25,13 @@ function CharacterBadge({ character }: { character: King["character"] }) {
   );
 }
 
-function ScriptureLink({ ref }: { ref: string }) {
+function ScriptureLink({ reference }: { reference: string }) {
   return (
     <span
-      data-testid={`scripture-ref-${ref}`}
+      data-testid={`scripture-ref-${reference}`}
       className="inline-block text-xs font-sans text-primary hover:underline cursor-default bg-primary/5 border border-primary/15 rounded-md px-2 py-0.5"
     >
-      {ref}
+      {reference}
     </span>
   );
 }
@@ -130,7 +130,7 @@ function KingCard({ king, index }: { king: King; index: number }) {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {king.scriptures.map((ref, i) => (
-                <ScriptureLink key={i} ref={ref} />
+                <ScriptureLink key={i} reference={ref} />
               ))}
             </div>
           </div>
