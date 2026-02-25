@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useSearchVerses } from "@/hooks/use-bible";
 import { useSearchStrongs, useSearchDictionary } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
@@ -6,42 +6,26 @@ import { Search as SearchIcon, BookOpen, Hash, Library } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link, useSearch } from "wouter";
+import { Link } from "wouter";
 
-function getSearchParams() {
-  const params = new URLSearchParams(window.location.search);
-  return {
-    q: params.get("q") || "",
-    tab: params.get("tab") || "verses",
-  };
-}
+const SEARCH_KEY = "lumina_search_query";
+const TAB_KEY = "lumina_search_tab";
 
 export default function SearchPage() {
-  const searchString = useSearch();
-  const initial = getSearchParams();
-  const [query, setQuery] = useState(initial.q);
-  const [debouncedQuery, setDebouncedQuery] = useState(initial.q);
-  const [activeTab, setActiveTab] = useState(initial.tab);
-
-  const updateUrl = useCallback((q: string, tab: string) => {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (tab && tab !== "verses") params.set("tab", tab);
-    const newSearch = params.toString();
-    const newUrl = `/search${newSearch ? `?${newSearch}` : ""}`;
-    window.history.replaceState(null, "", newUrl);
-  }, []);
+  const [query, setQuery] = useState(() => sessionStorage.getItem(SEARCH_KEY) || "");
+  const [debouncedQuery, setDebouncedQuery] = useState(() => sessionStorage.getItem(SEARCH_KEY) || "");
+  const [activeTab, setActiveTab] = useState(() => sessionStorage.getItem(TAB_KEY) || "verses");
 
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedQuery(query);
-      updateUrl(query, activeTab);
+      sessionStorage.setItem(SEARCH_KEY, query);
     }, 500);
     return () => clearTimeout(handler);
   }, [query]);
 
   useEffect(() => {
-    updateUrl(debouncedQuery, activeTab);
+    sessionStorage.setItem(TAB_KEY, activeTab);
   }, [activeTab]);
 
   const { data: verseResults, isLoading: versesLoading } = useSearchVerses(debouncedQuery);
