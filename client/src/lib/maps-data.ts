@@ -157,6 +157,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "Judah After Returning from Exile",
     period: "c. 538–430 BC",
     scriptures: ["Ezra 1–10", "Nehemiah 1–13", "Haggai 1–2", "Zechariah 1–14", "Malachi 1–4"],
+    images: ["https://static.wixstatic.com/media/8a74fb_613dee6286e44d61abaf7f2cab6c345f~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_613dee6286e44d61abaf7f2cab6c345f~mv2.jpg"],
     description: "Three waves of exiles returned to Judah: under Zerubbabel (538 BC) to rebuild the Temple, under Ezra (458 BC) to restore the Law, and under Nehemiah (445 BC) to rebuild Jerusalem's walls. The province of Yehud was small, centered on Jerusalem.",
     keyLocations: ["Jerusalem (Temple & walls rebuilt)", "Bethlehem", "Jericho", "Mizpah", "Lod", "Ono", "Beth-horon", "Tekoa", "Hebron", "Beer-sheba", "Ashdod (Philistine)", "Samaria (opposition)"],
     notes: "Nehemiah rebuilt Jerusalem's walls in 52 days despite opposition from Sanballat, Tobiah, and Geshem",
