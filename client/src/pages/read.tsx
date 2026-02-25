@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs, useStrongs, useStrongsVerses } from "@/hooks/use-reference";
+import { useHighlights, useSetHighlight, useRemoveHighlight, useNotes, useAddNote, useUpdateNote, useDeleteNote } from "@/hooks/use-annotations";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate, PRONUNCIATION_GUIDES, getSacredNameStrongsNumbers } from "@/lib/transliterate";
 import {
@@ -20,11 +21,12 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil } from "lucide-react";
 import { useTTS } from "@/hooks/use-tts";
 import { useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import type { Highlight, Note } from "@shared/schema";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -200,6 +202,191 @@ function WordPopup({
         <BookOpen className="h-3 w-3" />
         Hold to open full concordance
       </button>
+    </div>
+  );
+}
+
+const HIGHLIGHT_COLORS = [
+  { name: "Yellow", value: "yellow", bg: "bg-yellow-200/50 dark:bg-yellow-400/20", ring: "ring-yellow-400" },
+  { name: "Green", value: "green", bg: "bg-green-200/50 dark:bg-green-400/20", ring: "ring-green-400" },
+  { name: "Blue", value: "blue", bg: "bg-blue-200/50 dark:bg-blue-400/20", ring: "ring-blue-400" },
+  { name: "Pink", value: "pink", bg: "bg-pink-200/50 dark:bg-pink-400/20", ring: "ring-pink-400" },
+  { name: "Orange", value: "orange", bg: "bg-orange-200/50 dark:bg-orange-400/20", ring: "ring-orange-400" },
+  { name: "Purple", value: "purple", bg: "bg-purple-200/50 dark:bg-purple-400/20", ring: "ring-purple-400" },
+];
+
+function getHighlightBg(color: string): string {
+  return HIGHLIGHT_COLORS.find(c => c.value === color)?.bg ?? "bg-yellow-200/50 dark:bg-yellow-400/20";
+}
+
+function VerseAnnotationMenu({
+  bookId,
+  chapter,
+  verseNum,
+  highlight,
+  note,
+  position,
+  onClose,
+}: {
+  bookId: number;
+  chapter: number;
+  verseNum: number;
+  highlight?: Highlight;
+  note?: Note;
+  position: { x: number; y: number };
+  onClose: () => void;
+}) {
+  const setHighlight = useSetHighlight();
+  const removeHighlight = useRemoveHighlight();
+  const addNote = useAddNote();
+  const updateNote = useUpdateNote();
+  const deleteNote = useDeleteNote();
+  const [noteMode, setNoteMode] = useState<"view" | "edit">(note ? "view" : "edit");
+  const [noteText, setNoteText] = useState(note?.content ?? "");
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setNoteText(note?.content ?? "");
+    setNoteMode(note ? "view" : "edit");
+  }, [note]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [onClose]);
+
+  const menuStyle: React.CSSProperties = {
+    position: "fixed",
+    left: Math.min(position.x, window.innerWidth - 280),
+    top: Math.min(position.y + 10, window.innerHeight - 300),
+    zIndex: 100,
+  };
+
+  const handleHighlight = (color: string) => {
+    setHighlight.mutate({ bookId, chapter, verse: verseNum, color });
+  };
+
+  const handleRemoveHighlight = () => {
+    removeHighlight.mutate({ bookId, chapter, verse: verseNum });
+  };
+
+  const handleSaveNote = () => {
+    if (!noteText.trim()) return;
+    if (note) {
+      updateNote.mutate({ id: note.id, content: noteText.trim(), bookId, chapter });
+    } else {
+      addNote.mutate({ bookId, chapter, verse: verseNum, content: noteText.trim() });
+    }
+    setNoteMode("view");
+  };
+
+  const handleDeleteNote = () => {
+    if (note) {
+      deleteNote.mutate({ id: note.id, bookId, chapter });
+    }
+    setNoteText("");
+    setNoteMode("edit");
+  };
+
+  return (
+    <div ref={menuRef} style={menuStyle} className="w-64 rounded-xl border border-border bg-card shadow-xl p-3 space-y-3 animate-in fade-in zoom-in-95 duration-150" data-testid="verse-annotation-menu">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-sans font-semibold uppercase tracking-wider text-muted-foreground">Verse {verseNum}</span>
+        <button onClick={onClose} className="text-muted-foreground hover:text-foreground" data-testid="button-close-annotation">
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      <div>
+        <div className="flex items-center gap-1.5 mb-1.5">
+          <Highlighter className="w-3.5 h-3.5 text-muted-foreground" />
+          <span className="text-xs font-sans font-medium text-muted-foreground">Highlight</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {HIGHLIGHT_COLORS.map(c => (
+            <button
+              key={c.value}
+              data-testid={`highlight-color-${c.value}`}
+              onClick={() => handleHighlight(c.value)}
+              className={`w-7 h-7 rounded-full border-2 transition-all ${c.bg} ${highlight?.color === c.value ? "border-foreground scale-110" : "border-transparent hover:border-muted-foreground/50"}`}
+              title={c.name}
+            />
+          ))}
+          {highlight && (
+            <button
+              onClick={handleRemoveHighlight}
+              data-testid="button-remove-highlight"
+              className="w-7 h-7 rounded-full border border-dashed border-muted-foreground/40 flex items-center justify-center hover:border-destructive hover:text-destructive transition-colors"
+              title="Remove highlight"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="border-t border-border/50 pt-2">
+        <div className="flex items-center gap-1.5 mb-1.5">
+          <StickyNote className="w-3.5 h-3.5 text-muted-foreground" />
+          <span className="text-xs font-sans font-medium text-muted-foreground">Note</span>
+        </div>
+
+        {noteMode === "view" && note ? (
+          <div className="space-y-1.5">
+            <p className="text-sm font-serif text-foreground bg-muted/50 rounded-lg px-3 py-2 whitespace-pre-wrap" data-testid="text-note-content">{note.content}</p>
+            <div className="flex gap-1">
+              <button
+                onClick={() => setNoteMode("edit")}
+                data-testid="button-edit-note"
+                className="flex items-center gap-1 text-xs text-primary hover:underline"
+              >
+                <Pencil className="w-3 h-3" /> Edit
+              </button>
+              <button
+                onClick={handleDeleteNote}
+                data-testid="button-delete-note"
+                className="flex items-center gap-1 text-xs text-destructive hover:underline ml-2"
+              >
+                <Trash2 className="w-3 h-3" /> Delete
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <textarea
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              placeholder="Write a note..."
+              data-testid="input-note-text"
+              className="w-full min-h-[60px] rounded-lg border border-border bg-background px-3 py-2 text-sm font-serif resize-none focus:outline-none focus:ring-1 focus:ring-primary"
+              autoFocus
+            />
+            <div className="flex gap-1.5">
+              <button
+                onClick={handleSaveNote}
+                disabled={!noteText.trim()}
+                data-testid="button-save-note"
+                className="px-3 py-1 rounded-md bg-primary text-primary-foreground text-xs font-sans font-medium hover:bg-primary/90 disabled:opacity-40 transition-colors"
+              >
+                {note ? "Update" : "Save"}
+              </button>
+              {note && (
+                <button
+                  onClick={() => { setNoteMode("view"); setNoteText(note.content); }}
+                  className="px-3 py-1 rounded-md bg-muted text-muted-foreground text-xs font-sans hover:bg-muted/80 transition-colors"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -588,6 +775,14 @@ export default function ReadPage() {
   }, [selectedChapter]);
 
   const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
+  const { data: chapterHighlights } = useHighlights(selectedBookId, selectedChapter);
+  const { data: chapterNotes } = useNotes(selectedBookId, selectedChapter);
+  const [annotationMenu, setAnnotationMenu] = useState<{ verse: number; x: number; y: number } | null>(null);
+
+  const highlightMap = new Map<number, Highlight>();
+  chapterHighlights?.forEach(h => highlightMap.set(h.verse, h));
+  const noteMap = new Map<number, Note>();
+  chapterNotes?.forEach(n => noteMap.set(n.verse, n));
 
   const tts = useTTS(verses);
 
@@ -625,6 +820,7 @@ export default function ReadPage() {
     setScrollToVerse(verse);
     setPanelOpen(false);
     setPopupWord(null);
+    setAnnotationMenu(null);
   }, []);
 
   const selectedBook = books?.find((b) => b.id === selectedBookId);
@@ -932,6 +1128,7 @@ export default function ReadPage() {
                       {selectedBook.testament === "OT" && "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance"}
                       {selectedBook.testament === "Apocrypha" && "Tap any word to see the original Greek · Hold for full concordance"}
                       {selectedBook.testament === "NT" && "Tap any word to see the original Greek · Hold for full concordance"}
+                      {" · Tap verse number to highlight or add notes"}
                     </p>
                   </div>
                 )}
@@ -940,35 +1137,49 @@ export default function ReadPage() {
                   className="font-serif text-lg sm:text-xl leading-relaxed text-foreground text-justify"
                   style={{ textIndent: "1.5em" }}
                 >
-                  {verses.map((verse, verseIdx) => (
-                    <span
-                      key={verse.id}
-                      ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
-                      className={`inline group transition-colors duration-300 ${tts.currentVerseIndex === verseIdx ? "bg-primary/15 rounded-sm" : ""}`}
-                      data-testid={`verse-span-${verse.verse}`}
-                    >
-                      <sup
-                        className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors ${tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
+                  {verses.map((verse, verseIdx) => {
+                    const hl = highlightMap.get(verse.verse);
+                    const nt = noteMap.get(verse.verse);
+                    const hlClass = hl ? getHighlightBg(hl.color) : "";
+                    return (
+                      <span
+                        key={verse.id}
+                        ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
+                        className={`inline group transition-colors duration-300 rounded-sm ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/15" : ""}`}
+                        data-testid={`verse-span-${verse.verse}`}
                       >
-                        {verse.verse}
-                      </sup>
-                      {verse.text.split(" ").map((word, wi) => (
-                        <WordToken
-                          key={wi}
-                          word={word}
-                          onTap={(w, x, y) =>
-                            handleWordTap(w, x, y, {
-                              bookName: selectedBook?.name ?? "",
-                              chapter: selectedChapter,
-                              verseNum: verse.verse,
-                              text: verse.text,
-                            })
-                          }
-                          onLongPress={handleWordLongPress}
-                        />
-                      ))}
-                    </span>
-                  ))}
+                        <sup
+                          className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors cursor-pointer hover:scale-110 ${tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPopupWord(null);
+                            setAnnotationMenu(
+                              annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
+                            );
+                          }}
+                          data-testid={`verse-number-${verse.verse}`}
+                        >
+                          {verse.verse}
+                          {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
+                        </sup>
+                        {verse.text.split(" ").map((word, wi) => (
+                          <WordToken
+                            key={wi}
+                            word={word}
+                            onTap={(w, x, y) =>
+                              handleWordTap(w, x, y, {
+                                bookName: selectedBook?.name ?? "",
+                                chapter: selectedChapter,
+                                verseNum: verse.verse,
+                                text: verse.text,
+                              })
+                            }
+                            onLongPress={handleWordLongPress}
+                          />
+                        ))}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -977,6 +1188,18 @@ export default function ReadPage() {
           <div className="h-32" />
         </div>
       </div>
+
+      {annotationMenu && selectedBookId && (
+        <VerseAnnotationMenu
+          bookId={selectedBookId}
+          chapter={selectedChapter}
+          verseNum={annotationMenu.verse}
+          highlight={highlightMap.get(annotationMenu.verse)}
+          note={noteMap.get(annotationMenu.verse)}
+          position={{ x: annotationMenu.x, y: annotationMenu.y }}
+          onClose={() => setAnnotationMenu(null)}
+        />
+      )}
 
       {/* Single-tap word popup */}
       {popupWord && !panelOpen && (

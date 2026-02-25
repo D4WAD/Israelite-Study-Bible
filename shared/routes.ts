@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { books, verses, strongs, dictionary, crudens, type VerseWithBook, type BookWithChapterCount } from './schema';
+import { books, verses, strongs, dictionary, crudens, highlights, notes, type VerseWithBook, type BookWithChapterCount, type Highlight, type Note } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -87,6 +87,66 @@ export const api = {
       }).optional(),
       responses: {
         200: z.array(z.custom<typeof dictionary.$inferSelect>()),
+      }
+    }
+  },
+  highlights: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/highlights/:bookId/:chapter' as const,
+      responses: {
+        200: z.array(z.custom<Highlight>()),
+      }
+    },
+    set: {
+      method: 'POST' as const,
+      path: '/api/highlights' as const,
+      responses: {
+        200: z.custom<Highlight>(),
+      }
+    },
+    remove: {
+      method: 'DELETE' as const,
+      path: '/api/highlights/:bookId/:chapter/:verse' as const,
+      responses: {
+        200: z.object({ success: z.boolean() }),
+      }
+    }
+  },
+  notes: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/notes/:bookId/:chapter' as const,
+      responses: {
+        200: z.array(z.custom<Note>()),
+      }
+    },
+    all: {
+      method: 'GET' as const,
+      path: '/api/notes' as const,
+      responses: {
+        200: z.array(z.custom<Note & { bookName: string }>()),
+      }
+    },
+    add: {
+      method: 'POST' as const,
+      path: '/api/notes' as const,
+      responses: {
+        200: z.custom<Note>(),
+      }
+    },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/notes/:id' as const,
+      responses: {
+        200: z.custom<Note>(),
+      }
+    },
+    remove: {
+      method: 'DELETE' as const,
+      path: '/api/notes/:id' as const,
+      responses: {
+        200: z.object({ success: z.boolean() }),
       }
     }
   },

@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -39,12 +39,31 @@ export const crudens = pgTable("crudens", {
   references: text("references").notNull(),
 });
 
+export const highlights = pgTable("highlights", {
+  id: serial("id").primaryKey(),
+  bookId: integer("book_id").notNull(),
+  chapter: integer("chapter").notNull(),
+  verse: integer("verse").notNull(),
+  color: text("color").notNull(),
+});
+
+export const notes = pgTable("notes", {
+  id: serial("id").primaryKey(),
+  bookId: integer("book_id").notNull(),
+  chapter: integer("chapter").notNull(),
+  verse: integer("verse").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // === BASE SCHEMAS ===
 export const insertBookSchema = createInsertSchema(books).omit({ id: true });
 export const insertVerseSchema = createInsertSchema(verses).omit({ id: true });
 export const insertStrongsSchema = createInsertSchema(strongs).omit({ id: true });
 export const insertDictionarySchema = createInsertSchema(dictionary).omit({ id: true });
 export const insertCrudensSchema = createInsertSchema(crudens).omit({ id: true });
+export const insertHighlightSchema = createInsertSchema(highlights).omit({ id: true });
+export const insertNoteSchema = createInsertSchema(notes).omit({ id: true, createdAt: true });
 
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
@@ -53,6 +72,11 @@ export type Verse = typeof verses.$inferSelect;
 export type StrongsEntry = typeof strongs.$inferSelect;
 export type DictionaryEntry = typeof dictionary.$inferSelect;
 export type CrudensEntry = typeof crudens.$inferSelect;
+
+export type Highlight = typeof highlights.$inferSelect;
+export type InsertHighlight = z.infer<typeof insertHighlightSchema>;
+export type Note = typeof notes.$inferSelect;
+export type InsertNote = z.infer<typeof insertNoteSchema>;
 
 export type VerseWithBook = {
   verse: Verse;

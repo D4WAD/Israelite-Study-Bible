@@ -8,6 +8,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **14,197 Strong's entries**: 8,674 Hebrew (enriched with Gesenius' Hebrew-Chaldee Lexicon via openscriptures) + 5,523 Greek (enriched with Strong's Greek Dictionary via morphgnt)
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
+- **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes
 - **Full-text verse search**
 - **PWA**: installable on iOS/Android, offline-capable service worker, bottom navigation bar
 
@@ -19,7 +20,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **Design**: Sepia color scheme, serif fonts (Lora/Merriweather) for Bible text
 
 ## Architecture
-- `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens tables
+- `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens, highlights, notes tables
 - `server/storage.ts` — Storage interface and all DB queries
 - `server/routes.ts` — Express API routes
 - `client/src/pages/` — Read, Search, Strongs, Dictionary, Crudens, Kings, Prophets, Maps, Feasts, Lashawan Qadash pages

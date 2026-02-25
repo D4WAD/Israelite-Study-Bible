@@ -1,7 +1,8 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens,
+  books, verses, strongs, dictionary, crudens, highlights, notes,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
+  type Highlight, type InsertHighlight, type Note, type InsertNote,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count } from "drizzle-orm";
 
@@ -16,6 +17,14 @@ export interface IStorage {
   searchDictionary(query: string): Promise<DictionaryEntry[]>;
   getCrudensEntry(word: string): Promise<CrudensEntry | undefined>;
   searchCrudens(query: string): Promise<CrudensEntry[]>;
+  getHighlights(bookId: number, chapter: number): Promise<Highlight[]>;
+  setHighlight(data: InsertHighlight): Promise<Highlight>;
+  removeHighlight(bookId: number, chapter: number, verse: number): Promise<void>;
+  getNotes(bookId: number, chapter: number): Promise<Note[]>;
+  getAllNotes(): Promise<(Note & { bookName: string })[]>;
+  addNote(data: InsertNote): Promise<Note>;
+  updateNote(id: number, content: string): Promise<Note | undefined>;
+  deleteNote(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -234,6 +243,53 @@ export class DatabaseStorage implements IStorage {
         sql`${crudens.word} ILIKE ${`%${query}%`} OR ${crudens.references} ILIKE ${`%${query}%`}`
       )
       .limit(50);
+  }
+  async getHighlights(bookId: number, chapter: number): Promise<Highlight[]> {
+    return await db.select().from(highlights)
+      .where(and(eq(highlights.bookId, bookId), eq(highlights.chapter, chapter)));
+  }
+
+  async setHighlight(data: InsertHighlight): Promise<Highlight> {
+    await db.delete(highlights).where(
+      and(eq(highlights.bookId, data.bookId), eq(highlights.chapter, data.chapter), eq(highlights.verse, data.verse))
+    );
+    const [row] = await db.insert(highlights).values(data).returning();
+    return row;
+  }
+
+  async removeHighlight(bookId: number, chapter: number, verse: number): Promise<void> {
+    await db.delete(highlights).where(
+      and(eq(highlights.bookId, bookId), eq(highlights.chapter, chapter), eq(highlights.verse, verse))
+    );
+  }
+
+  async getNotes(bookId: number, chapter: number): Promise<Note[]> {
+    return await db.select().from(notes)
+      .where(and(eq(notes.bookId, bookId), eq(notes.chapter, chapter)));
+  }
+
+  async getAllNotes(): Promise<(Note & { bookName: string })[]> {
+    const rows = await db.execute(sql`
+      SELECT n.*, b.name AS "bookName"
+      FROM notes n
+      JOIN books b ON b.id = n.book_id
+      ORDER BY n.created_at DESC
+    `);
+    return rows.rows as (Note & { bookName: string })[];
+  }
+
+  async addNote(data: InsertNote): Promise<Note> {
+    const [row] = await db.insert(notes).values(data).returning();
+    return row;
+  }
+
+  async updateNote(id: number, content: string): Promise<Note | undefined> {
+    const [row] = await db.update(notes).set({ content }).where(eq(notes.id, id)).returning();
+    return row;
+  }
+
+  async deleteNote(id: number): Promise<void> {
+    await db.delete(notes).where(eq(notes.id, id));
   }
 }
 

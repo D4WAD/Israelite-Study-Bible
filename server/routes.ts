@@ -2,6 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
+import { insertHighlightSchema, insertNoteSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -69,6 +70,56 @@ export async function registerRoutes(
     if (!query.trim()) return res.json([]);
     const results = await storage.searchCrudens(query);
     res.json(results);
+  });
+
+  app.get(api.highlights.list.path, async (req, res) => {
+    const bookId = Number(req.params.bookId);
+    const chapter = Number(req.params.chapter);
+    res.json(await storage.getHighlights(bookId, chapter));
+  });
+
+  app.post(api.highlights.set.path, async (req, res) => {
+    const parsed = insertHighlightSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid highlight data" });
+    res.json(await storage.setHighlight(parsed.data));
+  });
+
+  app.delete(api.highlights.remove.path, async (req, res) => {
+    const bookId = Number(req.params.bookId);
+    const chapter = Number(req.params.chapter);
+    const verse = Number(req.params.verse);
+    await storage.removeHighlight(bookId, chapter, verse);
+    res.json({ success: true });
+  });
+
+  app.get(api.notes.all.path, async (_req, res) => {
+    res.json(await storage.getAllNotes());
+  });
+
+  app.get(api.notes.list.path, async (req, res) => {
+    const bookId = Number(req.params.bookId);
+    const chapter = Number(req.params.chapter);
+    res.json(await storage.getNotes(bookId, chapter));
+  });
+
+  app.post(api.notes.add.path, async (req, res) => {
+    const parsed = insertNoteSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid note data" });
+    res.json(await storage.addNote(parsed.data));
+  });
+
+  app.patch(api.notes.update.path, async (req, res) => {
+    const id = Number(req.params.id);
+    const { content } = req.body;
+    if (!content) return res.status(400).json({ message: "Content is required" });
+    const note = await storage.updateNote(id, content);
+    if (!note) return res.status(404).json({ message: "Note not found" });
+    res.json(note);
+  });
+
+  app.delete(api.notes.remove.path, async (req, res) => {
+    await storage.deleteNote(Number(req.params.id));
+    res.json({ success: true });
   });
 
   return httpServer;
