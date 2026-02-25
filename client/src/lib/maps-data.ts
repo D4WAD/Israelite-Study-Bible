@@ -117,6 +117,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Assyrian Empire & Districts",
     period: "c. 900–612 BC",
     scriptures: ["2 Kings 15–19", "Isaiah 7–8; 10; 36–37", "Nahum 1–3"],
+    images: ["https://static.wixstatic.com/media/8a74fb_ad0e3d022706408f8bb47965c06af70e~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_ad0e3d022706408f8bb47965c06af70e~mv2.jpg"],
     description: "The Assyrian Empire dominated the ancient Near East, conquering the northern kingdom of Israel in 722 BC and deporting its people. Under Sennacherib, Assyria invaded Judah but failed to take Jerusalem when the angel of Yahawah destroyed 185,000 Assyrian soldiers.",
     keyLocations: ["Nineveh (capital)", "Assur (ancient capital)", "Calah (Nimrud)", "Carchemish", "Samaria (conquered 722 BC)", "Lachish (besieged)", "Jerusalem (spared)", "Harran", "Arbela", "Damascus (conquered)", "Babylon (vassal)", "Elam"],
     notes: "Nineveh fell to the Medes and Babylonians in 612 BC, fulfilling Nahum's prophecy",
