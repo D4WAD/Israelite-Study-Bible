@@ -154,7 +154,7 @@ const STRONGS_NAMES: Record<string, StrongsName> = {
       { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
       { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
     ]},
-  joshua: { hebrew: "יְהוֹשֻׁעַ", strongs: "H3091", meaning: "Yahawah is salvation", lashawan: "YaHaWaShaI",
+  joshua: { hebrew: "יְהוֹשֻׁעַ", strongs: "H3091", meaning: "Yahawah is salvation", lashawan: "YaHaWaShI",
     letterBreakdown: [
       { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
       { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
@@ -170,7 +170,7 @@ const STRONGS_NAMES: Record<string, StrongsName> = {
       { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
       { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
     ]},
-  isaiah: { hebrew: "יְשַׁעְיָהוּ", strongs: "H3470", meaning: "Salvation of Yahawah", lashawan: "YaShaIYaHaWa",
+  isaiah: { hebrew: "יְשַׁעְיָהוּ", strongs: "H3470", meaning: "Salvation of Yahawah", lashawan: "YaShIYaHaWa",
     letterBreakdown: [
       { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
       { letter: "שׁ", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
