@@ -475,7 +475,7 @@ export const LAWS: Law[] = [
   {
     id: "fringes-law",
     title: "Wear Fringes (Tzitzit)",
-    category: "ceremonial",
+    category: "moral",
     summary: "Ye shall make fringes in the borders of your garments with a ribband of blue, that ye may look upon it and remember all the commandments of Yahawah.",
     scriptures: ["Numbers 15:37–41", "Deuteronomy 22:12"],
   },
