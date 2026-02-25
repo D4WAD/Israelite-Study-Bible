@@ -37,6 +37,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "The Promised Land of the Covenant",
     period: "c. 2081 BC (Covenant given)",
     scriptures: ["Genesis 15"],
+    images: ["https://static.wixstatic.com/media/8a74fb_46f435a780a3477ca68f308d7280b168~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_46f435a780a3477ca68f308d7280b168~mv2.jpg"],
     description: "The boundaries of the land Yahawah promised to Abraham and his seed — from the river of Egypt to the great river Euphrates. This covenant land encompassed the territories of ten nations: the Kenites, Kenizzites, Kadmonites, Hittites, Perizzites, Rephaims, Amorites, Canaanites, Girgashites, and Jebusites.",
     keyLocations: ["River of Egypt (Wadi el-Arish)", "The Great River Euphrates", "Land of the Kenites", "Land of the Hittites", "Land of the Amorites", "Land of the Canaanites", "Land of the Jebusites", "Land of the Rephaims", "Damascus", "Hebron"],
     notes: "The full extent of this promise has never been completely fulfilled; Solomon's kingdom came closest",
