@@ -689,24 +689,24 @@ export default function ReadPage() {
                       ))}
                     </SelectGroup>
                   )}
-                  {ntBooks.length > 0 && (
-                    <SelectGroup>
-                      <SelectLabel className="font-sans text-xs uppercase tracking-wider text-muted-foreground">
-                        New Testament
-                      </SelectLabel>
-                      {ntBooks.map((book) => (
-                        <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
-                          {book.name}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  )}
                   {apocryphaBooks.length > 0 && (
                     <SelectGroup>
                       <SelectLabel className="font-sans text-xs uppercase tracking-wider text-muted-foreground">
                         Apocrypha / Deuterocanon
                       </SelectLabel>
                       {apocryphaBooks.map((book) => (
+                        <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
+                          {book.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  )}
+                  {ntBooks.length > 0 && (
+                    <SelectGroup>
+                      <SelectLabel className="font-sans text-xs uppercase tracking-wider text-muted-foreground">
+                        New Testament
+                      </SelectLabel>
+                      {ntBooks.map((book) => (
                         <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
                           {book.name}
                         </SelectItem>
