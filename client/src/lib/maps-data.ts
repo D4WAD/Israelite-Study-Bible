@@ -207,6 +207,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "Judah During the Book of Acts",
     period: "c. 30–62 AD",
     scriptures: ["Acts 1–28"],
+    images: ["https://static.wixstatic.com/media/8a74fb_44008081f3cc4b92a6b66d2599adae75~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_44008081f3cc4b92a6b66d2599adae75~mv2.jpg"],
     description: "The early church spread from Jerusalem throughout Judea and Samaria, and then to the ends of the known world. Key events include the day of Pentecost, the stoning of Stephen, the conversion of Paul on the Damascus road, Peter's vision in Joppa, and Paul's missionary journeys.",
     keyLocations: ["Jerusalem (Pentecost)", "Judea", "Samaria (Philip)", "Damascus (Paul's conversion)", "Joppa (Peter's vision)", "Caesarea (Cornelius)", "Antioch (church base)", "Cyprus", "Galatia", "Philippi", "Thessalonica", "Athens", "Corinth", "Ephesus", "Malta (shipwreck)", "Rome (Paul's arrival)"],
     notes: "The gospel spread according to Yahawashi's command: 'Jerusalem, Judea, Samaria, and the uttermost part of the earth' (Acts 1:8)",
