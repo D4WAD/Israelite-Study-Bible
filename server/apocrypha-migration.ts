@@ -24,6 +24,7 @@ const BOOK_RENAMES: Record<string, string> = {
   "2 Chronicles": "2 Chronicles (Yawam)",
   "Ezra": "Ezra (Izara)",
   "Nehemiah": "Nehemiah (Nachamayah)",
+  "Esther": "Esther (Asathar)",
 };
 
 export async function fixApocryphaTestament() {
