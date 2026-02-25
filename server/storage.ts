@@ -11,6 +11,7 @@ export interface IStorage {
   searchVerses(query: string): Promise<VerseWithBook[]>;
   getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined>;
   searchStrongs(query: string): Promise<StrongsEntry[]>;
+  getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]>;
   getDictionaryEntry(word: string): Promise<DictionaryEntry | undefined>;
   searchDictionary(query: string): Promise<DictionaryEntry[]>;
   getCrudensEntry(word: string): Promise<CrudensEntry | undefined>;
@@ -141,6 +142,70 @@ export class DatabaseStorage implements IStorage {
        kjvCompoundQ, kjvCompoundS]
     );
     return result.rows;
+  }
+
+  async getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]> {
+    const [entry] = await db.select().from(strongs)
+      .where(eq(strongs.strongsNumber, strongsNumber));
+    if (!entry) return [];
+
+    const kjvMatch = entry.definition.match(/KJV:\s*([^\n]+)/i);
+    if (!kjvMatch) return [];
+
+    const kjvLine = kjvMatch[1];
+    const words = kjvLine
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/\[[^\]]*\]/g, " ")
+      .split(/[,;.]+/)
+      .map(s => s.trim())
+      .filter(s => s.length > 0)
+      .flatMap(phrase => {
+        const parts = phrase.split(/\s+/).filter(w => /^[a-zA-Z'-]+$/.test(w) && w.length > 1);
+        return parts;
+      });
+
+    const uniqueWords = [...new Set(words.map(w => w.toLowerCase()))];
+    if (uniqueWords.length === 0) return [];
+
+    const skipWords = new Set([
+      "the", "of", "to", "in", "for", "and", "or", "be", "is", "it",
+      "an", "as", "at", "by", "on", "up", "so", "if", "no", "do",
+      "own", "one", "but", "not", "all", "may", "can", "has", "had",
+      "was", "are", "did", "his", "her", "its", "our", "thy", "my",
+      "who", "how", "any", "out", "yet", "too", "nor", "per", "let",
+      "also", "been", "each", "from", "have", "into", "more", "most",
+      "much", "only", "over", "some", "such", "than", "that", "them",
+      "then", "they", "this", "very", "well", "what", "when", "will",
+      "with", "your", "self", "make", "like"
+    ]);
+
+    const meaningfulWords = uniqueWords.filter(w => !skipWords.has(w));
+    const searchWords = meaningfulWords.length > 0 ? meaningfulWords : uniqueWords.slice(0, 3);
+
+    if (searchWords.length === 0) return [];
+
+    const isOT = strongsNumber.startsWith("H");
+    const testamentCondition = isOT ? "b.testament IN ('OT','Apocrypha')" : "b.testament = 'NT'";
+
+    const wordConditions = searchWords.map((_, i) => `v.text ~* $${i + 1}`).join(" OR ");
+    const params = searchWords.map(w => `\\m${w.replace(/[\\^$.|?*+(){}[\]]/g, "\\$&")}\\M`);
+
+    const result = await pool.query(
+      `SELECT v.id, v.book_id AS "bookId", v.chapter, v.verse, v.text,
+              b.id AS "bid", b.name, b.testament
+       FROM verses v
+       JOIN books b ON b.id = v.book_id
+       WHERE ${testamentCondition}
+         AND (${wordConditions})
+       ORDER BY v.book_id, v.chapter, v.verse
+       LIMIT 200`,
+      params
+    );
+
+    return result.rows.map((r: any) => ({
+      verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: r.text },
+      book: { id: r.bid, name: r.name, testament: r.testament },
+    }));
   }
 
   async getDictionaryEntry(word: string): Promise<DictionaryEntry | undefined> {

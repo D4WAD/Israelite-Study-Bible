@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useStrongs, useSearchStrongs, useVerseSearch } from "@/hooks/use-reference";
+import { useStrongs, useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Hash, BookText, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
@@ -14,39 +14,12 @@ function isStrongsNumber(val: string) {
   return /^[HhGg]\d+$/.test(val.trim());
 }
 
-function primaryKjvWord(kjv: string | null): string {
-  if (!kjv) return "";
-  const cleaned = kjv.replace(/\([^)]*\)/g, "").trim();
-  const firstSeg = cleaned.split(/[,;.]/)[0].trim();
-  const word = firstSeg.split(/\s+/).find((w) => w.length > 2 && /^[a-zA-Z]+$/.test(w));
-  return word || "";
-}
 
-function highlightWord(text: string, word: string) {
-  if (!word || word.length < 2) return <span>{text}</span>;
-  const regex = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
-  const parts = text.split(regex);
-  return (
-    <>
-      {parts.map((part, i) =>
-        regex.test(part) ? (
-          <mark key={i} className="bg-primary/20 text-foreground rounded px-0.5 font-medium not-italic">
-            {part}
-          </mark>
-        ) : (
-          <span key={i}>{part}</span>
-        )
-      )}
-    </>
-  );
-}
-
-function VerseList({ searchWord, limit = 8 }: { searchWord: string; limit?: number }) {
+function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?: number }) {
   const [expanded, setExpanded] = useState(false);
   const [, navigate] = useLocation();
-  const { data: verses, isLoading } = useVerseSearch(searchWord, searchWord.length > 1);
+  const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
 
-  if (!searchWord || searchWord.length < 2) return null;
   if (isLoading) {
     return (
       <div className="space-y-2 animate-pulse pt-2">
@@ -67,7 +40,7 @@ function VerseList({ searchWord, limit = 8 }: { searchWord: string; limit?: numb
     <div className="pt-2">
       <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
         <BookOpen className="w-3.5 h-3.5" />
-        Bible Verses — &ldquo;{searchWord}&rdquo; ({verses.length})
+        Verses ({verses.length})
       </p>
       <div className="space-y-2">
         {shown.map(({ verse, book }) => (
@@ -80,11 +53,8 @@ function VerseList({ searchWord, limit = 8 }: { searchWord: string; limit?: numb
             <span className="block text-xs font-sans font-semibold text-primary mb-0.5 group-hover:underline">
               {book.name} {verse.chapter}:{verse.verse}
             </span>
-            <span className="font-serif text-sm text-foreground/85 leading-snug italic">
-              {highlightWord(
-                verse.text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1"),
-                searchWord
-              )}
+            <span className="font-serif text-sm text-foreground/85 leading-snug italic line-clamp-2">
+              {verse.text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1")}
             </span>
           </button>
         ))}
@@ -105,7 +75,7 @@ function VerseList({ searchWord, limit = 8 }: { searchWord: string; limit?: numb
   );
 }
 
-function StrongsCard({ entry, searchWord }: {
+function StrongsCard({ entry }: {
   entry: {
     strongsNumber: string;
     originalWord: string;
@@ -115,13 +85,11 @@ function StrongsCard({ entry, searchWord }: {
     pronunciation?: string | null;
     etymology?: string | null;
   };
-  searchWord?: string;
 }) {
   const lang = getLanguage(entry.strongsNumber, entry.definition);
   const style = LANG_STYLES[lang];
   const { kjv, derivation } = parseDefinition(entry.definition);
   const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
-  const verseWord = searchWord || primaryKjvWord(kjv);
   const translit = transliterate(entry.originalWord, entry.strongsNumber);
   const isRTL = lang === "Hebrew" || lang === "Aramaic";
   const isHebrew = lang === "Hebrew" || lang === "Aramaic";
@@ -204,11 +172,9 @@ function StrongsCard({ entry, searchWord }: {
           </span>
         </div>
 
-        {verseWord && (
-          <div className="border-t border-border/40 pt-4">
-            <VerseList searchWord={verseWord} />
-          </div>
-        )}
+        <div className="border-t border-border/40 pt-4">
+          <VerseList strongsNumber={entry.strongsNumber} />
+        </div>
       </div>
     </div>
   );
@@ -270,7 +236,7 @@ function WordSearch({ query }: { query: string }) {
         {results.length} {results.length === 1 ? "result" : "results"} for &ldquo;{query}&rdquo;
       </p>
       {results.map((entry) => (
-        <StrongsCard key={entry.strongsNumber} entry={entry} searchWord={query} />
+        <StrongsCard key={entry.strongsNumber} entry={entry} />
       ))}
     </div>
   );

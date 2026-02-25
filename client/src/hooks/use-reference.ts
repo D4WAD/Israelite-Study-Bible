@@ -30,6 +30,20 @@ export function useSearchStrongs(query: string) {
   });
 }
 
+export function useStrongsVerses(strongsNumber?: string) {
+  return useQuery({
+    queryKey: ['/api/strongs/verses', strongsNumber],
+    queryFn: async () => {
+      if (!strongsNumber) return [];
+      const url = buildUrl(api.strongs.verses.path, { strongsNumber });
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch strongs verses");
+      return api.strongs.verses.responses[200].parse(await res.json());
+    },
+    enabled: !!strongsNumber,
+  });
+}
+
 export function useDictionary(word?: string) {
   return useQuery({
     queryKey: [api.dictionary.get.path, word],

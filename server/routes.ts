@@ -40,6 +40,11 @@ export async function registerRoutes(
     res.json(results);
   });
 
+  app.get(api.strongs.verses.path, async (req, res) => {
+    const results = await storage.getStrongsVerses(req.params.strongsNumber);
+    res.json(results);
+  });
+
   app.get(api.dictionary.get.path, async (req, res) => {
     const entry = await storage.getDictionaryEntry(req.params.word);
     if (!entry) return res.status(404).json({ message: "Dictionary entry not found" });

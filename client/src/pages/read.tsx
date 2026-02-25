@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
-import { useSearchStrongs } from "@/hooks/use-reference";
+import { useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate } from "@/lib/transliterate";
 import {
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, X, BookOpen } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -269,6 +269,68 @@ function WordToken({
   );
 }
 
+function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string; onNavigate?: (bookId: number, chapter: number) => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
+  const limit = 8;
+
+  if (isLoading) {
+    return (
+      <div className="space-y-2 animate-pulse pt-2">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="rounded-lg bg-card/60 border border-border/40 p-3 space-y-1">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-3 w-full" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (!verses || verses.length === 0) return null;
+
+  const shown = expanded ? verses : verses.slice(0, limit);
+
+  return (
+    <div className="pt-2">
+      <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
+        <BookOpen className="w-3.5 h-3.5" />
+        Verses ({verses.length})
+      </p>
+      <div className="space-y-1.5">
+        {shown.map(({ verse, book }) => (
+          <button
+            key={verse.id}
+            data-testid={`strongs-verse-${verse.id}`}
+            onClick={() => onNavigate?.(verse.bookId, verse.chapter)}
+            className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2 group"
+          >
+            <span className="block text-[11px] font-sans font-semibold text-primary mb-0.5 group-hover:underline">
+              {book.name} {verse.chapter}:{verse.verse}
+            </span>
+            <span className="font-serif text-xs text-foreground/85 leading-snug italic line-clamp-2">
+              {verse.text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1")}
+            </span>
+          </button>
+        ))}
+      </div>
+      {verses.length > limit && (
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          data-testid="button-toggle-verses"
+          className="mt-2 text-xs font-sans text-primary hover:underline flex items-center gap-1"
+        >
+          {expanded ? (
+            <><ChevronUp className="w-3 h-3" /> Show fewer</>
+          ) : (
+            <><ChevronDown className="w-3 h-3" /> Show all {verses.length} verses</>
+          )}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function StrongsPanel({
   word,
   testament,
@@ -397,6 +459,9 @@ function StrongsPanel({
                     <p className="text-[9px] font-sans text-muted-foreground/40 italic">
                       Source: {isHebrew ? "Gesenius' Hebrew-Chaldee Lexicon" : "Strong's Greek Dictionary"}
                     </p>
+                    <div className="border-t border-border/40 pt-3 mt-3">
+                      <StrongsVerseList strongsNumber={entry.strongsNumber} />
+                    </div>
                   </div>
                 </div>
               );

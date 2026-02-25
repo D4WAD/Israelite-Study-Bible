@@ -61,6 +61,13 @@ export const api = {
       responses: {
         200: z.array(z.custom<typeof strongs.$inferSelect>()),
       }
+    },
+    verses: {
+      method: 'GET' as const,
+      path: '/api/strongs/:strongsNumber/verses' as const,
+      responses: {
+        200: z.array(z.custom<VerseWithBook>()),
+      }
     }
   },
   dictionary: {
