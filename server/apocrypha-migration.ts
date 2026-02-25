@@ -9,6 +9,7 @@ const APOCRYPHA_NAMES = [
 
 const BOOK_RENAMES: Record<string, string> = {
   "Genesis": "Genesis (Bara'ahshayath)",
+  "Exodus": "Exodus (Shamawath)",
 };
 
 export async function fixApocryphaTestament() {
