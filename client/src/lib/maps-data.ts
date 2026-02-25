@@ -186,7 +186,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     id: "roman-empire",
     title: "The Roman Empire",
     period: "1–45 AD",
-    scriptures: ["Luke 2:1; 3:1", "John 19:15", "Acts 1–12"],
+    scriptures: ["Luke 2:1; 3:1", "John 19:15", "Acts 1–12", "Romans 1:7", "1 Corinthians 1:2", "2 Corinthians 1:1", "Galatians 1:2", "Ephesians 1:1", "Philippians 1:1", "Colossians 1:2", "1 Thessalonians 1:1", "2 Thessalonians 1:1", "1 Timothy 1:2", "2 Timothy 1:2", "Titus 1:4", "Philemon 1:1", "Hebrews 1:1", "James 1:1", "1 Peter 1:1", "2 Peter 1:1", "1 John 1:1", "2 John 1:1", "3 John 1:1", "Jude 1:1", "Revelation 1:4, 11"],
     images: ["https://static.wixstatic.com/media/8a74fb_962ec3f925434610a1c08d7fcbd5d676~mv2.jpg/v1/fill/w_568,h_320,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_962ec3f925434610a1c08d7fcbd5d676~mv2.jpg"],
     description: "The Roman Empire at the time of Yahawashi and the early church encompassed the entire Mediterranean world. Rome controlled Judea through governors (Pontius Pilate) and client kings. Roman roads, common language (Greek), and the Pax Romana facilitated the spread of the gospel.",
     keyLocations: ["Rome (capital)", "Jerusalem", "Caesarea", "Antioch (Syria)", "Alexandria", "Ephesus", "Corinth", "Athens", "Thessalonica", "Philippi", "Tarsus", "Damascus", "Cyprus", "Crete", "Malta", "Spain (western limit)", "Britannia"],
