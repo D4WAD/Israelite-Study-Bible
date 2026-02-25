@@ -22,8 +22,10 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens tables
 - `server/storage.ts` — Storage interface and all DB queries
 - `server/routes.ts` — Express API routes
-- `client/src/pages/` — Read, Search, Strongs, Dictionary, Crudens, Kings pages
+- `client/src/pages/` — Read, Search, Strongs, Dictionary, Crudens, Kings, Prophets, Maps, Feasts pages
 - `client/src/lib/kings-data.ts` — Static data: Kings of Israel & Judah with reign years, prophets, scriptures
+- `client/src/lib/feasts-data.ts` — Static data: Appointed feasts, holy days, sabbaths with scriptures and prophetic significance
+- `client/src/lib/maps-data.ts` — Static data: Biblical maps with images, key locations, and scriptures
 - `client/src/components/app-sidebar.tsx` — Desktop sidebar navigation
 - `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
 - `client/public/sw.js` — Service worker (cache-first for assets, network-first for API)
