@@ -1,48 +1,242 @@
 import { useState, useMemo } from "react";
-import { Languages, ArrowRight, Sparkles, Copy, Check } from "lucide-react";
+import { Languages, ArrowRight, Sparkles, Copy, Check, BookOpen } from "lucide-react";
 
-const ENGLISH_TO_LASHAWAN: Record<string, { lashawan: string; ancient: string; name: string; sound: string; pictograph: string }> = {
-  a: { lashawan: "AL", ancient: "\u{10900}", name: "AL", sound: "Ah", pictograph: "Ox Head" },
-  b: { lashawan: "Bat", ancient: "\u{10901}", name: "Bat", sound: "Ba", pictograph: "Tent" },
-  c: { lashawan: "Kap", ancient: "\u{1090A}", name: "Kap", sound: "Ka", pictograph: "Open Palm" },
-  d: { lashawan: "Dal", ancient: "\u{10903}", name: "Dal", sound: "Da", pictograph: "Door" },
-  e: { lashawan: "Hay", ancient: "\u{10904}", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
-  f: { lashawan: "Pay", ancient: "\u{10910}", name: "Pay", sound: "Pa", pictograph: "Mouth" },
-  g: { lashawan: "Gam", ancient: "\u{10902}", name: "Gam", sound: "Ga", pictograph: "Foot" },
-  h: { lashawan: "Chat", ancient: "\u{10907}", name: "Chat", sound: "Cha", pictograph: "Wall" },
-  i: { lashawan: "Yad", ancient: "\u{10909}", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
-  j: { lashawan: "Yad", ancient: "\u{10909}", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
-  k: { lashawan: "Kap", ancient: "\u{1090A}", name: "Kap", sound: "Ka", pictograph: "Open Palm" },
-  l: { lashawan: "Lam", ancient: "\u{1090B}", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
-  m: { lashawan: "Mam", ancient: "\u{1090C}", name: "Mam", sound: "Ma", pictograph: "Water" },
-  n: { lashawan: "Nan", ancient: "\u{1090D}", name: "Nan", sound: "Na", pictograph: "Seed" },
-  o: { lashawan: "Ayin", ancient: "\u{1090F}", name: "Ayin", sound: "I", pictograph: "Eye" },
-  p: { lashawan: "Pay", ancient: "\u{10910}", name: "Pay", sound: "Pa", pictograph: "Mouth" },
-  q: { lashawan: "Qwah", ancient: "\u{10912}", name: "Qwah", sound: "Qa", pictograph: "Sun On Horizon" },
-  r: { lashawan: "Rash", ancient: "\u{10913}", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
-  s: { lashawan: "Sam", ancient: "\u{1090E}", name: "Sam", sound: "Sa", pictograph: "Thorn" },
-  t: { lashawan: "Taw", ancient: "\u{10915}", name: "Taw", sound: "Tha", pictograph: "Cross" },
-  u: { lashawan: "Waw", ancient: "\u{10905}", name: "Waw", sound: "Wa", pictograph: "Nail" },
-  v: { lashawan: "Waw", ancient: "\u{10905}", name: "Waw", sound: "Wa", pictograph: "Nail" },
-  w: { lashawan: "Waw", ancient: "\u{10905}", name: "Waw", sound: "Wa", pictograph: "Nail" },
-  x: { lashawan: "Sam", ancient: "\u{1090E}", name: "Sam", sound: "Sa", pictograph: "Thorn" },
-  y: { lashawan: "Yad", ancient: "\u{10909}", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
-  z: { lashawan: "Zan", ancient: "\u{10906}", name: "Zan", sound: "Za", pictograph: "Weapon" },
+interface LetterEntry {
+  lashawan: string;
+  ancient: string;
+  modern: string;
+  name: string;
+  sound: string;
+  pictograph: string;
+}
+
+const LETTER_MAP: Record<string, LetterEntry> = {
+  a: { lashawan: "AL", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+  b: { lashawan: "Bat", ancient: "\u{10901}", modern: "ב", name: "Bat", sound: "Ba", pictograph: "Tent" },
+  c: { lashawan: "Kap", ancient: "\u{1090A}", modern: "כ", name: "Kap", sound: "Ka", pictograph: "Open Palm" },
+  d: { lashawan: "Dal", ancient: "\u{10903}", modern: "ד", name: "Dal", sound: "Da", pictograph: "Door" },
+  e: { lashawan: "Hay", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+  f: { lashawan: "Pay", ancient: "\u{10910}", modern: "פ", name: "Pay", sound: "Pa", pictograph: "Mouth" },
+  g: { lashawan: "Gam", ancient: "\u{10902}", modern: "ג", name: "Gam", sound: "Ga", pictograph: "Foot" },
+  h: { lashawan: "Chat", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },
+  i: { lashawan: "Yad", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+  j: { lashawan: "Yad", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+  k: { lashawan: "Kap", ancient: "\u{1090A}", modern: "כ", name: "Kap", sound: "Ka", pictograph: "Open Palm" },
+  l: { lashawan: "Lam", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
+  m: { lashawan: "Mam", ancient: "\u{1090C}", modern: "מ", name: "Mam", sound: "Ma", pictograph: "Water" },
+  n: { lashawan: "Nan", ancient: "\u{1090D}", modern: "נ", name: "Nan", sound: "Na", pictograph: "Seed" },
+  o: { lashawan: "Ayin", ancient: "\u{1090F}", modern: "ע", name: "Ayin", sound: "I", pictograph: "Eye" },
+  p: { lashawan: "Pay", ancient: "\u{10910}", modern: "פ", name: "Pay", sound: "Pa", pictograph: "Mouth" },
+  q: { lashawan: "Qwah", ancient: "\u{10912}", modern: "ק", name: "Qwah", sound: "Qa", pictograph: "Sun On Horizon" },
+  r: { lashawan: "Rash", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+  s: { lashawan: "Sam", ancient: "\u{1090E}", modern: "ס", name: "Sam", sound: "Sa", pictograph: "Thorn" },
+  t: { lashawan: "Taw", ancient: "\u{10915}", modern: "ת", name: "Taw", sound: "Tha", pictograph: "Cross" },
+  u: { lashawan: "Waw", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+  v: { lashawan: "Waw", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+  w: { lashawan: "Waw", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+  x: { lashawan: "Sam", ancient: "\u{1090E}", modern: "ס", name: "Sam", sound: "Sa", pictograph: "Thorn" },
+  y: { lashawan: "Yad", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+  z: { lashawan: "Zan", ancient: "\u{10906}", modern: "ז", name: "Zan", sound: "Za", pictograph: "Weapon" },
 };
 
-const DIGRAPH_MAP: Record<string, { lashawan: string; ancient: string; name: string; sound: string; pictograph: string }> = {
-  sh: { lashawan: "Shan", ancient: "\u{10914}", name: "Shan", sound: "Sha", pictograph: "Teeth" },
-  th: { lashawan: "Taw", ancient: "\u{10915}", name: "Taw", sound: "Tha", pictograph: "Cross" },
-  ch: { lashawan: "Chat", ancient: "\u{10907}", name: "Chat", sound: "Cha", pictograph: "Wall" },
-  tz: { lashawan: "Taz", ancient: "\u{10911}", name: "Taz", sound: "Taza", pictograph: "Man On Side" },
-  ts: { lashawan: "Taz", ancient: "\u{10911}", name: "Taz", sound: "Taza", pictograph: "Man On Side" },
-  ph: { lashawan: "Pay", ancient: "\u{10910}", name: "Pay", sound: "Pa", pictograph: "Mouth" },
+const DIGRAPH_MAP: Record<string, LetterEntry> = {
+  sh: { lashawan: "Shan", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+  th: { lashawan: "Taw", ancient: "\u{10915}", modern: "ת", name: "Taw", sound: "Tha", pictograph: "Cross" },
+  ch: { lashawan: "Chat", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },
+  tz: { lashawan: "Taz", ancient: "\u{10911}", modern: "צ", name: "Taz", sound: "Taza", pictograph: "Man On Side" },
+  ts: { lashawan: "Taz", ancient: "\u{10911}", modern: "צ", name: "Taz", sound: "Taza", pictograph: "Man On Side" },
+  ph: { lashawan: "Pay", ancient: "\u{10910}", modern: "פ", name: "Pay", sound: "Pa", pictograph: "Mouth" },
+};
+
+interface StrongsName {
+  hebrew: string;
+  strongs: string;
+  meaning: string;
+  lashawan: string;
+  letterBreakdown: { letter: string; ancient: string; modern: string; name: string; sound: string; pictograph: string }[];
+}
+
+const STRONGS_NAMES: Record<string, StrongsName> = {
+  adam: { hebrew: "אָדָם", strongs: "H120", meaning: "Man, Mankind, Ruddy", lashawan: "AhDahMa",
+    letterBreakdown: [
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "ד", ancient: "\u{10903}", modern: "ד", name: "Dal", sound: "Da", pictograph: "Door" },
+      { letter: "מ", ancient: "\u{1090C}", modern: "מ", name: "Mam", sound: "Ma", pictograph: "Water" },
+    ]},
+  abraham: { hebrew: "אַבְרָהָם", strongs: "H85", meaning: "Father of a multitude", lashawan: "AhBaRahHahMa",
+    letterBreakdown: [
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "ב", ancient: "\u{10901}", modern: "ב", name: "Bat", sound: "Ba", pictograph: "Tent" },
+      { letter: "ר", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+      { letter: "מ", ancient: "\u{1090C}", modern: "מ", name: "Mam", sound: "Ma", pictograph: "Water" },
+    ]},
+  david: { hebrew: "דָּוִד", strongs: "H1732", meaning: "Beloved", lashawan: "DaWaDa",
+    letterBreakdown: [
+      { letter: "ד", ancient: "\u{10903}", modern: "ד", name: "Dal", sound: "Da", pictograph: "Door" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+      { letter: "ד", ancient: "\u{10903}", modern: "ד", name: "Dal", sound: "Da", pictograph: "Door" },
+    ]},
+  moses: { hebrew: "מֹשֶׁה", strongs: "H4872", meaning: "Drawing out", lashawan: "MaShaHa",
+    letterBreakdown: [
+      { letter: "מ", ancient: "\u{1090C}", modern: "מ", name: "Mam", sound: "Ma", pictograph: "Water" },
+      { letter: "שׁ", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+    ]},
+  sarah: { hebrew: "שָׂרָה", strongs: "H8283", meaning: "Princess, Noblewoman", lashawan: "ShaRahHa",
+    letterBreakdown: [
+      { letter: "שׂ", ancient: "\u{10914}", modern: "שׂ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+      { letter: "ר", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+    ]},
+  israel: { hebrew: "יִשְׂרָאֵל", strongs: "H3478", meaning: "He will rule as God", lashawan: "YaShaRahAhLa",
+    letterBreakdown: [
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "שׂ", ancient: "\u{10914}", modern: "שׂ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+      { letter: "ר", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
+    ]},
+  daniel: { hebrew: "דָּנִיֵּאל", strongs: "H1840", meaning: "God is my judge", lashawan: "DahNaYaAhLa",
+    letterBreakdown: [
+      { letter: "ד", ancient: "\u{10903}", modern: "ד", name: "Dal", sound: "Da", pictograph: "Door" },
+      { letter: "נ", ancient: "\u{1090D}", modern: "נ", name: "Nan", sound: "Na", pictograph: "Seed" },
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
+    ]},
+  solomon: { hebrew: "שְׁלֹמֹה", strongs: "H8010", meaning: "Peaceable", lashawan: "ShaLaMaHa",
+    letterBreakdown: [
+      { letter: "שׁ", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+      { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
+      { letter: "מ", ancient: "\u{1090C}", modern: "מ", name: "Mam", sound: "Ma", pictograph: "Water" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+    ]},
+  ezra: { hebrew: "עֶזְרָא", strongs: "H5830", meaning: "Help", lashawan: "IZaRahAh",
+    letterBreakdown: [
+      { letter: "ע", ancient: "\u{1090F}", modern: "ע", name: "Ayin", sound: "I", pictograph: "Eye" },
+      { letter: "ז", ancient: "\u{10906}", modern: "ז", name: "Zan", sound: "Za", pictograph: "Weapon" },
+      { letter: "ר", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+    ]},
+  ruth: { hebrew: "רוּת", strongs: "H7327", meaning: "Friend, Companion", lashawan: "RaWaTha",
+    letterBreakdown: [
+      { letter: "ר", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+      { letter: "ת", ancient: "\u{10915}", modern: "ת", name: "Taw", sound: "Tha", pictograph: "Cross" },
+    ]},
+  esther: { hebrew: "אֶסְתֵּר", strongs: "H635", meaning: "Star", lashawan: "AhSaThaRa",
+    letterBreakdown: [
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "ס", ancient: "\u{1090E}", modern: "ס", name: "Sam", sound: "Sa", pictograph: "Thorn" },
+      { letter: "ת", ancient: "\u{10915}", modern: "ת", name: "Taw", sound: "Tha", pictograph: "Cross" },
+      { letter: "ר", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+    ]},
+  jacob: { hebrew: "יַעֲקֹב", strongs: "H3290", meaning: "Supplanter, Heel-catcher", lashawan: "YaAhQaBa",
+    letterBreakdown: [
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ע", ancient: "\u{1090F}", modern: "ע", name: "Ayin", sound: "Ah", pictograph: "Eye" },
+      { letter: "ק", ancient: "\u{10912}", modern: "ק", name: "Qwah", sound: "Qa", pictograph: "Sun On Horizon" },
+      { letter: "ב", ancient: "\u{10901}", modern: "ב", name: "Bat", sound: "Ba", pictograph: "Tent" },
+    ]},
+  joseph: { hebrew: "יוֹסֵף", strongs: "H3130", meaning: "He will add", lashawan: "YaWaSaPa",
+    letterBreakdown: [
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+      { letter: "ס", ancient: "\u{1090E}", modern: "ס", name: "Sam", sound: "Sa", pictograph: "Thorn" },
+      { letter: "פ", ancient: "\u{10910}", modern: "פ", name: "Pay", sound: "Pa", pictograph: "Mouth" },
+    ]},
+  samuel: { hebrew: "שְׁמוּאֵל", strongs: "H8050", meaning: "Heard of God", lashawan: "ShaMaWaAhLa",
+    letterBreakdown: [
+      { letter: "שׁ", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+      { letter: "מ", ancient: "\u{1090C}", modern: "מ", name: "Mam", sound: "Ma", pictograph: "Water" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
+    ]},
+  joshua: { hebrew: "יְהוֹשֻׁעַ", strongs: "H3091", meaning: "Yahawah is salvation", lashawan: "YaHaWaShaAh",
+    letterBreakdown: [
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+      { letter: "שׁ", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+      { letter: "ע", ancient: "\u{1090F}", modern: "ע", name: "Ayin", sound: "Ah", pictograph: "Eye" },
+    ]},
+  elijah: { hebrew: "אֵלִיָּהוּ", strongs: "H452", meaning: "My God is Yahawah", lashawan: "AhLaYaHaWa",
+    letterBreakdown: [
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+    ]},
+  isaiah: { hebrew: "יְשַׁעְיָהוּ", strongs: "H3470", meaning: "Salvation of Yahawah", lashawan: "YaShaAhYaHaWa",
+    letterBreakdown: [
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "שׁ", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
+      { letter: "ע", ancient: "\u{1090F}", modern: "ע", name: "Ayin", sound: "Ah", pictograph: "Eye" },
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+    ]},
+  jeremiah: { hebrew: "יִרְמְיָהוּ", strongs: "H3414", meaning: "Yahawah will exalt", lashawan: "YaRaMaYaHaWa",
+    letterBreakdown: [
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ר", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
+      { letter: "מ", ancient: "\u{1090C}", modern: "מ", name: "Mam", sound: "Ma", pictograph: "Water" },
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+    ]},
+  ezekiel: { hebrew: "יְחֶזְקֵאל", strongs: "H3168", meaning: "God will strengthen", lashawan: "YaChaZaQaAhLa",
+    letterBreakdown: [
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ח", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },
+      { letter: "ז", ancient: "\u{10906}", modern: "ז", name: "Zan", sound: "Za", pictograph: "Weapon" },
+      { letter: "ק", ancient: "\u{10912}", modern: "ק", name: "Qwah", sound: "Qa", pictograph: "Sun On Horizon" },
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
+    ]},
+  noah: { hebrew: "נֹחַ", strongs: "H5146", meaning: "Rest, Comfort", lashawan: "NaCha",
+    letterBreakdown: [
+      { letter: "נ", ancient: "\u{1090D}", modern: "נ", name: "Nan", sound: "Na", pictograph: "Seed" },
+      { letter: "ח", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },
+    ]},
+  eve: { hebrew: "חַוָּה", strongs: "H2332", meaning: "Life-giver, Living", lashawan: "ChaWaHa",
+    letterBreakdown: [
+      { letter: "ח", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+    ]},
+  isaac: { hebrew: "יִצְחָק", strongs: "H3327", meaning: "He will laugh", lashawan: "YaTazaChaQa",
+    letterBreakdown: [
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "צ", ancient: "\u{10911}", modern: "צ", name: "Taz", sound: "Taza", pictograph: "Man On Side" },
+      { letter: "ח", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },
+      { letter: "ק", ancient: "\u{10912}", modern: "ק", name: "Qwah", sound: "Qa", pictograph: "Sun On Horizon" },
+    ]},
+  nehemiah: { hebrew: "נְחֶמְיָה", strongs: "H5166", meaning: "Comfort of Yahawah", lashawan: "NaChaMyaHa",
+    letterBreakdown: [
+      { letter: "נ", ancient: "\u{1090D}", modern: "נ", name: "Nan", sound: "Na", pictograph: "Seed" },
+      { letter: "ח", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },
+      { letter: "מ", ancient: "\u{1090C}", modern: "מ", name: "Mam", sound: "Ma", pictograph: "Water" },
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
+    ]},
+  job: { hebrew: "אִיּוֹב", strongs: "H347", meaning: "Persecuted, Hated", lashawan: "AhYaWaBa",
+    letterBreakdown: [
+      { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
+      { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
+      { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
+      { letter: "ב", ancient: "\u{10901}", modern: "ב", name: "Bat", sound: "Ba", pictograph: "Tent" },
+    ]},
 };
 
 interface LetterBreakdown {
   original: string;
   lashawan: string;
   ancient: string;
+  modern: string;
   name: string;
   sound: string;
   pictograph: string;
@@ -56,7 +250,7 @@ function transliterateName(name: string): LetterBreakdown[] {
 
   while (i < lower.length) {
     if (lower[i] === " ") {
-      result.push({ original: " ", lashawan: " ", ancient: " ", name: "", sound: "", pictograph: "", isSpace: true });
+      result.push({ original: " ", lashawan: " ", ancient: " ", modern: " ", name: "", sound: "", pictograph: "", isSpace: true });
       i++;
       continue;
     }
@@ -69,6 +263,7 @@ function transliterateName(name: string): LetterBreakdown[] {
           original: name.slice(i, i + 2),
           lashawan: entry.lashawan,
           ancient: entry.ancient,
+          modern: entry.modern,
           name: entry.name,
           sound: entry.sound,
           pictograph: entry.pictograph,
@@ -80,12 +275,13 @@ function transliterateName(name: string): LetterBreakdown[] {
     }
 
     const ch = lower[i];
-    const entry = ENGLISH_TO_LASHAWAN[ch];
+    const entry = LETTER_MAP[ch];
     if (entry) {
       result.push({
         original: name[i],
         lashawan: entry.lashawan,
         ancient: entry.ancient,
+        modern: entry.modern,
         name: entry.name,
         sound: entry.sound,
         pictograph: entry.pictograph,
@@ -99,33 +295,52 @@ function transliterateName(name: string): LetterBreakdown[] {
 }
 
 const EXAMPLE_NAMES = [
-  "David", "Moses", "Abraham", "Sarah", "Israel",
-  "Daniel", "Solomon", "Ezra", "Ruth", "Esther",
-  "Jacob", "Joseph", "Samuel", "Joshua", "Elijah",
+  "Adam", "Eve", "Noah", "Abraham", "Isaac", "Jacob",
+  "Moses", "Joshua", "David", "Solomon", "Samuel",
+  "Elijah", "Isaiah", "Jeremiah", "Ezekiel", "Daniel",
+  "Ruth", "Esther", "Ezra", "Nehemiah", "Sarah", "Joseph", "Job",
 ];
 
 export default function NameTranslatorPage() {
   const [inputName, setInputName] = useState("");
   const [copied, setCopied] = useState(false);
 
-  const breakdown = useMemo(() => {
-    return inputName.trim() ? transliterateName(inputName.trim()) : [];
+  const strongsMatch = useMemo(() => {
+    const key = inputName.trim().toLowerCase();
+    return STRONGS_NAMES[key] || null;
   }, [inputName]);
 
+  const breakdown = useMemo(() => {
+    if (strongsMatch) {
+      return strongsMatch.letterBreakdown.map((b) => ({
+        original: b.letter,
+        lashawan: b.name,
+        ancient: b.ancient,
+        modern: b.modern,
+        name: b.name,
+        sound: b.sound,
+        pictograph: b.pictograph,
+        isSpace: false,
+      }));
+    }
+    return inputName.trim() ? transliterateName(inputName.trim()) : [];
+  }, [inputName, strongsMatch]);
+
   const lashawanName = useMemo(() => {
-    return breakdown
-      .map((b) => (b.isSpace ? " " : b.sound))
-      .join("");
-  }, [breakdown]);
+    if (strongsMatch) return strongsMatch.lashawan;
+    return breakdown.map((b) => (b.isSpace ? " " : b.sound)).join("");
+  }, [breakdown, strongsMatch]);
 
   const ancientName = useMemo(() => {
-    return breakdown
-      .map((b) => (b.isSpace ? " " : b.ancient))
-      .join("");
+    return breakdown.map((b) => (b.isSpace ? " " : b.ancient)).join("");
+  }, [breakdown]);
+
+  const modernName = useMemo(() => {
+    return breakdown.map((b) => (b.isSpace ? " " : b.modern)).join("");
   }, [breakdown]);
 
   const handleCopy = () => {
-    const text = `${inputName} → ${lashawanName} → ${ancientName}`;
+    const text = `${inputName} → ${lashawanName} | Ancient: ${ancientName} | Modern: ${modernName}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -133,7 +348,7 @@ export default function NameTranslatorPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 mb-4">
             <Languages className="h-8 w-8 text-primary" />
@@ -142,7 +357,7 @@ export default function NameTranslatorPage() {
             </h1>
           </div>
           <p className="text-muted-foreground font-sans max-w-2xl mx-auto">
-            Translate any name into Lashawan Qadash (the Holy Tongue) and see the corresponding Ancient Hebrew letters with their pictographic meanings. Enter a name to see the letter-by-letter breakdown.
+            Translate names into Lashawan Qadash based on the Strong's Concordance Hebrew spellings. See each name in Ancient Hebrew and Modern Hebrew with a letter-by-letter breakdown.
           </p>
         </div>
 
@@ -168,7 +383,11 @@ export default function NameTranslatorPage() {
                   key={name}
                   data-testid={`button-example-${name.toLowerCase()}`}
                   onClick={() => setInputName(name)}
-                  className="px-2.5 py-1 text-xs font-sans rounded-full border border-border bg-background hover:bg-primary/10 hover:border-primary/40 text-foreground transition-colors"
+                  className={`px-2.5 py-1 text-xs font-sans rounded-full border transition-colors ${
+                    inputName.toLowerCase() === name.toLowerCase()
+                      ? "border-primary bg-primary/10 text-primary font-medium"
+                      : "border-border bg-background hover:bg-primary/10 hover:border-primary/40 text-foreground"
+                  }`}
                 >
                   {name}
                 </button>
@@ -178,6 +397,19 @@ export default function NameTranslatorPage() {
 
           {breakdown.length > 0 && (
             <>
+              {strongsMatch && (
+                <div data-testid="badge-strongs" className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 border border-primary/20">
+                  <BookOpen className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-sans">
+                    <span className="font-semibold text-primary">Strong's {strongsMatch.strongs}</span>
+                    <span className="text-muted-foreground"> — </span>
+                    <span className="text-foreground font-medium">{strongsMatch.hebrew}</span>
+                    <span className="text-muted-foreground"> — </span>
+                    <span className="text-muted-foreground italic">"{strongsMatch.meaning}"</span>
+                  </span>
+                </div>
+              )}
+
               <section className="bg-card rounded-xl border border-border p-6 shadow-md">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-2">
@@ -194,35 +426,47 @@ export default function NameTranslatorPage() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
                   <div className="p-4 rounded-lg bg-background border border-border">
                     <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">English</span>
                     <span data-testid="text-english-name" className="text-2xl font-serif font-bold text-foreground">{inputName}</span>
                   </div>
                   <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 relative">
-                    <ArrowRight className="hidden sm:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                    <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                     <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">Lashawan Qadash</span>
                     <span data-testid="text-lashawan-name" className="text-2xl font-serif font-bold text-primary">{lashawanName}</span>
                   </div>
                   <div className="p-4 rounded-lg bg-background border border-border relative">
-                    <ArrowRight className="hidden sm:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                    <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                     <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ancient Hebrew</span>
                     <span data-testid="text-ancient-name" className="text-3xl font-bold text-foreground" dir="rtl">{ancientName}</span>
+                  </div>
+                  <div className="p-4 rounded-lg bg-background border border-border relative">
+                    <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">Modern Hebrew</span>
+                    <span data-testid="text-modern-name" className="text-3xl font-bold text-foreground" dir="rtl">{modernName}</span>
                   </div>
                 </div>
               </section>
 
               <section className="bg-card rounded-xl border border-border p-6 shadow-md">
-                <h2 className="font-serif text-xl font-bold text-foreground mb-4">Letter-by-Letter Breakdown</h2>
+                <h2 className="font-serif text-xl font-bold text-foreground mb-1">Letter-by-Letter Breakdown</h2>
+                {strongsMatch && (
+                  <p className="text-xs text-muted-foreground font-sans mb-4">Based on Strong's Concordance ({strongsMatch.strongs}) Hebrew spelling</p>
+                )}
+                {!strongsMatch && (
+                  <p className="text-xs text-muted-foreground font-sans mb-4">General transliteration — try a biblical name for Strong's Concordance spelling</p>
+                )}
                 <div className="overflow-x-auto">
                   <table data-testid="table-breakdown" className="w-full text-sm font-sans">
                     <thead>
                       <tr className="bg-primary/10 border-b border-border">
-                        <th className="px-3 py-3 text-left font-semibold text-primary">English</th>
+                        <th className="px-3 py-3 text-left font-semibold text-primary">{strongsMatch ? "Hebrew" : "English"}</th>
                         <th className="px-3 py-3 text-left font-semibold text-primary">Letter Name</th>
                         <th className="px-3 py-3 text-left font-semibold text-primary">Sound</th>
                         <th className="px-3 py-3 text-left font-semibold text-primary">Pictograph</th>
-                        <th className="px-3 py-3 text-center font-semibold text-primary">Ancient Hebrew</th>
+                        <th className="px-3 py-3 text-center font-semibold text-primary">Ancient</th>
+                        <th className="px-3 py-3 text-center font-semibold text-primary">Modern</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -233,6 +477,7 @@ export default function NameTranslatorPage() {
                           <td className="px-3 py-2.5 text-foreground">{b.sound}</td>
                           <td className="px-3 py-2.5 text-muted-foreground text-xs">{b.pictograph}</td>
                           <td className="px-3 py-2.5 text-center text-3xl">{b.ancient}</td>
+                          <td className="px-3 py-2.5 text-center text-2xl">{b.modern}</td>
                         </tr>
                       ))}
                     </tbody>
