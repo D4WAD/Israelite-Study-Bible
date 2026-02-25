@@ -85,12 +85,12 @@ async function seedDatabase() {
   }
 
   // Seed individual missing pieces without clearing existing data
-  if (apocryphaCount === 0) {
-    console.log("Apocrypha missing — seeding now...");
+  if (apocryphaCount === 0 || bookCount < 80) {
+    console.log(`Apocrypha missing or incomplete (${apocryphaCount} apocrypha, ${bookCount} total books) — seeding now...`);
     execSync("node scripts/seed-apocrypha.mjs", { stdio: "inherit" });
     console.log("Apocrypha seeding complete.");
   } else {
-    console.log("Apocrypha already present, skipping.");
+    console.log(`Apocrypha already present (${apocryphaCount} books), skipping.`);
   }
 
   if (strongsCount < 14000) {

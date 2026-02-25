@@ -38,6 +38,12 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - Bottom nav uses `env(safe-area-inset-bottom)` for safe area padding
 - Theme color: `#9B6B52` (warm earthy brown)
 
+## Database Notes
+- Books 1-38 = Old Testament (testament='OT'), 39-65 = New Testament (testament='NT')
+- Book 66 = Solomon's Song (testament='OT', canonical Song of Solomon)
+- Books 67-82 = Apocrypha/Deuterocanon (testament='Apocrypha')
+- The seed-apocrypha.mjs script detects books by name and fixes testament values if wrongly labeled
+
 ## Data Sources
 - KJV Bible: `kjv` npm package
 - Apocrypha: scrollmapper/bible_databases KJVA.json

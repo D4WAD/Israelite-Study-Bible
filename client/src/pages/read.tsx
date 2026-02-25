@@ -84,7 +84,7 @@ function WordPopup({
     ? (sacredEntry ? [sacredEntry] : [])
     : rawResults?.filter((e) => {
         if (testament === "OT") return e.strongsNumber.startsWith("H");
-        if (testament === "NT") return e.strongsNumber.startsWith("G");
+        if (testament === "NT" || testament === "Apocrypha") return e.strongsNumber.startsWith("G");
         return true;
       });
   const popupRef = useRef<HTMLDivElement>(null);
@@ -386,7 +386,7 @@ function StrongsPanel({
     ? (sacredEntry ? [sacredEntry] : [])
     : rawResults?.filter((e) => {
         if (testament === "OT") return e.strongsNumber.startsWith("H");
-        if (testament === "NT") return e.strongsNumber.startsWith("G");
+        if (testament === "NT" || testament === "Apocrypha") return e.strongsNumber.startsWith("G");
         return true;
       });
 
@@ -655,6 +655,7 @@ export default function ReadPage() {
 
   const otBooks = books?.filter((b) => b.testament === "OT") ?? [];
   const ntBooks = books?.filter((b) => b.testament === "NT") ?? [];
+  const apocryphaBooks = books?.filter((b) => b.testament === "Apocrypha") ?? [];
 
   return (
     <>
@@ -694,6 +695,18 @@ export default function ReadPage() {
                         New Testament
                       </SelectLabel>
                       {ntBooks.map((book) => (
+                        <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
+                          {book.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  )}
+                  {apocryphaBooks.length > 0 && (
+                    <SelectGroup>
+                      <SelectLabel className="font-sans text-xs uppercase tracking-wider text-muted-foreground">
+                        Apocrypha / Deuterocanon
+                      </SelectLabel>
+                      {apocryphaBooks.map((book) => (
                         <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
                           {book.name}
                         </SelectItem>
@@ -890,15 +903,15 @@ export default function ReadPage() {
                           Textus Receptus
                         </span>
                       )}
-                      {selectedBook.id >= 67 && selectedBook.id <= 82 && (
+                      {selectedBook.testament === "Apocrypha" && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-violet-500/40 text-violet-700 dark:text-violet-400 bg-violet-50/60 dark:bg-violet-950/20">
                           Septuagint (LXX)
                         </span>
                       )}
                     </div>
                     <p className="text-xs font-sans text-muted-foreground italic">
-                      {selectedBook.testament === "OT" && selectedBook.id < 67 && "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance"}
-                      {selectedBook.testament === "OT" && selectedBook.id >= 67 && "Tap any word to see the original Greek · Hold for full concordance"}
+                      {selectedBook.testament === "OT" && "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance"}
+                      {selectedBook.testament === "Apocrypha" && "Tap any word to see the original Greek · Hold for full concordance"}
                       {selectedBook.testament === "NT" && "Tap any word to see the original Greek · Hold for full concordance"}
                     </p>
                   </div>

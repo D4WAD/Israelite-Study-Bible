@@ -14,18 +14,30 @@ async function seed() {
   try {
     const dataPath = join(__dirname, "data", "apocrypha.json");
     const { books: apocryphaBooks } = require(dataPath);
-    console.log("Apocrypha books to add:", apocryphaBooks.map((b) => b.name).join(", "));
+    const apocryphaNames = apocryphaBooks.map((b) => b.name);
+    console.log("Apocrypha books to add:", apocryphaNames.join(", "));
 
     const existing = await client.query(
-      "SELECT name FROM books WHERE testament = 'Apocrypha'"
+      "SELECT id, name, testament FROM books WHERE name = ANY($1)",
+      [apocryphaNames]
     );
-    const existingNames = new Set(existing.rows.map((r) => r.name));
-    console.log("Existing Apocrypha books:", existingNames.size);
+    const existingByName = new Map(existing.rows.map((r) => [r.name, r]));
+    console.log("Existing matching books:", existingByName.size);
+
+    const wrongTestament = existing.rows.filter((r) => r.testament !== "Apocrypha");
+    if (wrongTestament.length > 0) {
+      const ids = wrongTestament.map((r) => r.id);
+      await client.query(
+        "UPDATE books SET testament = 'Apocrypha' WHERE id = ANY($1)",
+        [ids]
+      );
+      console.log(`Fixed testament for ${wrongTestament.length} books: ${wrongTestament.map((r) => r.name).join(", ")}`);
+    }
 
     for (const book of apocryphaBooks) {
       const name = book.name;
 
-      if (existingNames.has(name)) {
+      if (existingByName.has(name)) {
         console.log(`Skipping "${name}" — already exists`);
         continue;
       }
