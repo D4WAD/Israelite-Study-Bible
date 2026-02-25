@@ -87,6 +87,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     title: "Israel Under King David",
     period: "c. 1010–970 BC",
     scriptures: ["2 Samuel 1–24", "1 Chronicles 11–29"],
+    images: ["https://static.wixstatic.com/media/8a74fb_6493d75e709d45558242e7c225dfb6e4~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_6493d75e709d45558242e7c225dfb6e4~mv2.jpg"],
     description: "David united the twelve tribes, conquered Jerusalem and made it his capital, subdued the Philistines, and expanded Israel's borders through military victories over Moab, Ammon, Edom, Syria, and Zobah. Israel became the dominant power in the region.",
     keyLocations: ["Jerusalem (City of David)", "Hebron (first capital)", "Bethlehem", "Ziklag", "Rabbah (Ammon)", "Damascus (garrison)", "Edom", "Moab", "Philistia", "Zobah", "Gath", "En-gedi", "Mahanaim"],
     notes: "Yahawah's covenant with David promised an eternal throne; David brought the Ark to Jerusalem",
