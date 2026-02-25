@@ -12,6 +12,7 @@ const BOOK_RENAMES: Record<string, string> = {
   "Exodus": "Exodus (Shamawath)",
   "Leviticus": "Leviticus (Wayaqara)",
   "Numbers": "Numbers (Bamadabar)",
+  "Deuteronomy": "Deuteronomy (Dabarayam)",
 };
 
 export async function fixApocryphaTestament() {
