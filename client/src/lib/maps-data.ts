@@ -6,6 +6,7 @@ export type BibleMap = {
   description: string;
   keyLocations: string[];
   notes?: string;
+  image?: string;
 };
 
 export const BIBLE_MAPS: BibleMap[] = [
@@ -17,6 +18,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     description: "The descendants of Noah's three sons — Shem, Ham, and Japheth — spread across the ancient Near East, Africa, and Europe. This map shows the distribution of the 70 nations that arose after the flood, tracing the origins of peoples from the sons of Noah.",
     keyLocations: ["Shinar (Babylon)", "Canaan", "Cush (Ethiopia)", "Mizraim (Egypt)", "Put (Libya)", "Asshur (Assyria)", "Aram (Syria)", "Elam (Persia)", "Javan (Greece)", "Tarshish (Spain)", "Gomer (Asia Minor)", "Madai (Media)"],
     notes: "Japheth's descendants settled in Europe and Asia Minor; Ham's in Africa, Canaan, and southern Arabia; Shem's in the Near East including the line of Abraham",
+    image: "https://i0.wp.com/theypsilonblog.com/wp-content/uploads/2022/04/Map-of-Nations-Descendend-from-Noah-Genesis-10.png?resize=768%2C573&ssl=1",
   },
   {
     id: "canaan-patriarchs",
