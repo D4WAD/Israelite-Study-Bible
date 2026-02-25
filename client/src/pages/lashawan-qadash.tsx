@@ -1,6 +1,7 @@
 import { useState, Fragment } from "react";
 import { Languages, Globe, ChevronDown, ChevronUp, ScrollText, PenLine, Shield } from "lucide-react";
 import { Link } from "wouter";
+import { ScriptureLink } from "@/components/scripture-link";
 import ancientHebrewImg from "@assets/image_1772038823962.jpeg";
 import paleoHebrewImg from "@assets/image_1772038855398.jpeg";
 import modernHebrewImg from "@assets/image_1772038873149.jpeg";
@@ -342,7 +343,8 @@ export default function LashawanQadashPage() {
                             <td colSpan={7} className="px-4 py-3 bg-primary/5">
                               <div className="flex items-center gap-1.5 mb-2">
                                 <ScrollText className="h-4 w-4 text-primary" />
-                                <span className="text-xs font-sans font-semibold text-primary uppercase tracking-wider">Jacob's Blessing — {tribe.verses}</span>
+                                <span className="text-xs font-sans font-semibold text-primary uppercase tracking-wider">Jacob's Blessing</span>
+                                <ScriptureLink reference={tribe.verses} />
                               </div>
                               <div className="pl-2 border-l-2 border-primary/30">
                                 <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{tribe.prophecy}</p>
@@ -447,8 +449,8 @@ export default function LashawanQadashPage() {
                               <div className="space-y-2">
                                 {nation.prophecies.map((p) => (
                                   <div key={p.ref} className="pl-2 border-l-2 border-primary/30">
-                                    <span className="text-xs font-sans font-bold text-primary">{p.ref}</span>
-                                    <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{p.text}</p>
+                                    <ScriptureLink reference={p.ref} />
+                                    <p className="text-sm font-serif text-foreground/90 italic leading-relaxed mt-1">{p.text}</p>
                                   </div>
                                 ))}
                               </div>
