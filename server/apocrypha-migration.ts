@@ -15,6 +15,7 @@ const BOOK_RENAMES: Record<string, string> = {
   "Deuteronomy": "Deuteronomy (Dabarayam)",
   "Joshua": "Joshua (Yahawashi)",
   "Judges": "Judges (Palayal)",
+  "Ruth": "Ruth (Raiwath)",
 };
 
 export async function fixApocryphaTestament() {
