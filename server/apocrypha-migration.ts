@@ -20,6 +20,8 @@ const BOOK_RENAMES: Record<string, string> = {
   "2 Samuel": "2 Samuel (Shamawala)",
   "1 Kings": "1 Kings (Malakyam)",
   "2 Kings": "2 Kings (Malakyam)",
+  "1 Chronicles": "1 Chronicles (Yawam)",
+  "2 Chronicles": "2 Chronicles (Yawam)",
 };
 
 export async function fixApocryphaTestament() {
