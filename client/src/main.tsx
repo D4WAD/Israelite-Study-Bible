@@ -9,10 +9,10 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker
       .register("/sw.js")
       .then((reg) => {
-        console.log("[Lumina] Service worker registered:", reg.scope);
+        console.log("[ISB] Service worker registered:", reg.scope);
       })
       .catch((err) => {
-        console.warn("[Lumina] Service worker registration failed:", err);
+        console.warn("[ISB] Service worker registration failed:", err);
       });
   });
 }

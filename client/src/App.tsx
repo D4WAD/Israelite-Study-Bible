@@ -55,7 +55,7 @@ function App() {
                     className="text-muted-foreground hover:text-foreground hover:bg-accent transition-colors rounded-lg" 
                   />
                   <div className="md:hidden font-serif font-bold text-lg text-primary">
-                    Lumina
+                    Israelite Study Bible
                   </div>
                 </div>
                 <div className="flex items-center">

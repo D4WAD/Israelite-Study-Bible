@@ -1,4 +1,4 @@
-# Lumina — Bible Study App
+# Israelite Study Bible (ISB) — Bible Study App
 
 ## Overview
 A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bible with Apocrypha, Strong's concordance, Zondervan Bible Dictionary, and Cruden's Concordance.

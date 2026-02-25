@@ -1,6 +1,6 @@
 {
-  "name": "Lumina Bible",
-  "short_name": "Lumina",
+  "name": "Israelite Study Bible",
+  "short_name": "ISB",
   "description": "Read the Bible with Strong's concordance, dictionary, and reference tools",
   "start_url": "/",
   "display": "standalone",

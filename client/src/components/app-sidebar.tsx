@@ -33,7 +33,7 @@ export function AppSidebar() {
         <div className="flex items-center gap-2 px-2">
           <BookOpen className="w-6 h-6 text-sidebar-primary" />
           <span className="font-serif font-bold text-xl tracking-tight text-sidebar-foreground">
-            Lumina
+            Israelite Study Bible
           </span>
         </div>
       </SidebarHeader>
