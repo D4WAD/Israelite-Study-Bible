@@ -83,7 +83,11 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Joshua', 'Joshua (Yahawashi)') WHERE text LIKE '%Joshua%' AND text NOT LIKE '%Joshua (Yahawashi)%'"
+      "UPDATE verses SET text = replace(text, 'Joshua', 'Joshua (Yahawashi, Yah-how-ah-shy)') WHERE text LIKE '%Joshua%' AND text NOT LIKE '%Yahawashi%'"
+    );
+
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Yahawashi', 'Yahawashi (Yah-how-ah-shy)') WHERE text LIKE '%Yahawashi%' AND text NOT LIKE '%Yah-how-ah-shy%'"
     );
 
     await client.query("COMMIT");
