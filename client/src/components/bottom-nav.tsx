@@ -23,7 +23,10 @@ export function BottomNav() {
       className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border/50 bg-card/95 backdrop-blur-md"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="flex items-stretch h-16">
+      <div
+        className="flex items-stretch h-16 overflow-x-auto scrollbar-hide"
+        style={{ WebkitOverflowScrolling: "touch" }}
+      >
         {items.map((item) => {
           const isActive =
             location === item.url ||
@@ -34,7 +37,7 @@ export function BottomNav() {
               key={item.title}
               href={item.url}
               className={cn(
-                "flex flex-1 flex-col items-center justify-center gap-1 text-[10px] font-sans font-medium transition-colors",
+                "flex flex-col items-center justify-center gap-1 text-[10px] font-sans font-medium transition-colors px-4 min-w-[4.5rem] shrink-0",
                 isActive
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -47,7 +50,7 @@ export function BottomNav() {
                 )}
                 strokeWidth={isActive ? 2.5 : 1.75}
               />
-              <span>{item.title}</span>
+              <span className="whitespace-nowrap">{item.title}</span>
             </Link>
           );
         })}

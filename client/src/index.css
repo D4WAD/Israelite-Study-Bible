@@ -121,4 +121,12 @@
   .reading-container {
     @apply max-w-[65ch] mx-auto px-4 sm:px-8 py-12;
   }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 }
