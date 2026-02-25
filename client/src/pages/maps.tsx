@@ -61,6 +61,27 @@ function ScriptureLink({ reference }: { reference: string }) {
   );
 }
 
+function LocationBadge({ location }: { location: string }) {
+  const [, navigate] = useLocation();
+
+  const handleClick = () => {
+    const searchTerm = location.replace(/\s*\(.*?\)\s*/g, "").trim();
+    sessionStorage.setItem("lumina_search_query", searchTerm);
+    sessionStorage.setItem("lumina_search_tab", "verses");
+    navigate("/search");
+  };
+
+  return (
+    <button
+      data-testid={`location-${location}`}
+      onClick={handleClick}
+      className="inline-flex items-center text-xs font-sans text-sky-700 dark:text-sky-400 bg-sky-500/10 border border-sky-500/25 rounded-full px-2.5 py-0.5 hover:bg-sky-500/20 hover:border-sky-500/40 cursor-pointer transition-colors"
+    >
+      {location}
+    </button>
+  );
+}
+
 function MapCard({ map, index }: { map: BibleMap; index: number }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -119,13 +140,7 @@ function MapCard({ map, index }: { map: BibleMap; index: number }) {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {map.keyLocations.map((loc) => (
-                <Badge
-                  key={loc}
-                  variant="outline"
-                  className="text-xs font-sans text-sky-700 dark:text-sky-400 bg-sky-500/10 border-sky-500/25"
-                >
-                  {loc}
-                </Badge>
+                <LocationBadge key={loc} location={loc} />
               ))}
             </div>
           </div>
