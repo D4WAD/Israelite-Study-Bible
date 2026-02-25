@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Languages, Globe } from "lucide-react";
+import { Languages, Globe, ChevronDown, ChevronUp, ScrollText } from "lucide-react";
 import ancientHebrewImg from "@assets/image_1772038823962.jpeg";
 import paleoHebrewImg from "@assets/image_1772038855398.jpeg";
 import modernHebrewImg from "@assets/image_1772038873149.jpeg";
@@ -31,28 +31,89 @@ const ALPHABET = [
 ];
 
 const TABLE_OF_NATIONS = [
-  { num: 1, modern: "ISRAEL", lashawan: "YASHARAHLA", biblical: "12 TRIBES" },
-  { num: 2, modern: "WHITE MAN", lashawan: "AH DAWAM", biblical: "EDOM" },
-  { num: 3, modern: "INDIA", lashawan: "IYALAM", biblical: "ELAM", note: "Persians & Medes Isaiah 21:2" },
-  { num: 4, modern: "ASSYRIA", lashawan: "AHSHAWAR", biblical: "ASSHUR", note: "Kurds & Azerbaijanis" },
-  { num: 5, modern: "SYRIA", lashawan: "AHRAM", biblical: "ARAM", note: "Arameans" },
-  { num: 6, modern: "ARABS", lashawan: "YASHAMIAHLA", biblical: "ISHMAEL" },
-  { num: 7, modern: "CHINESE", lashawan: "MAWAAHBA", biblical: "MOAB" },
-  { num: 8, modern: "JAPANESE", lashawan: "IMAWAN", biblical: "AMMON" },
-  { num: 9, modern: "ETHIOPIANS", lashawan: "KAWASH", biblical: "CUSH", note: "Sudan, Kenya, Somalia" },
-  { num: 10, modern: "EGYPTIANS", lashawan: "MATAZARYAM", biblical: "MIZRAIM" },
-  { num: 11, modern: "NORTH AFRICA", lashawan: "PAWAT", biblical: "PHUT" },
-  { num: 12, modern: "SOUTH AFRICANS", lashawan: "KANAIN", biblical: "CANAAN" },
-  { num: 13, modern: "TURKEY", lashawan: "GAMAR", biblical: "GOMER", note: "France & Italy initially" },
-  { num: 14, modern: "RUSSIAN", lashawan: "MAGAWAG", biblical: "MAGOG", note: "Scythians Colossians 3:11" },
-  { num: 15, modern: "GREEK", lashawan: "YAWAN", biblical: "JAVAN" },
-  { num: 16, modern: "GERMAN", lashawan: "ASHKANAZ", biblical: "ASHKENAZI" },
-  { num: 17, modern: "SPANISH", lashawan: "THARASHYASH", biblical: "TARSHISH" },
-  { num: 18, modern: "CYPRUS", lashawan: "KATHAYAM", biblical: "KITTIM" },
+  { num: 1, modern: "ISRAEL", lashawan: "YASHARAHLA", biblical: "12 TRIBES", note: "", prophecies: [
+    { ref: "Deuteronomy 28:64", text: "Yahawah shall scatter thee among all people, from the one end of the earth even unto the other." },
+    { ref: "Isaiah 11:12", text: "He shall set up an ensign for the nations, and shall assemble the outcasts of Israel." },
+    { ref: "Jeremiah 30:10", text: "I will save thee from afar, and thy seed from the land of their captivity." },
+  ]},
+  { num: 2, modern: "WHITE MAN", lashawan: "AH DAWAM", biblical: "EDOM", note: "", prophecies: [
+    { ref: "Obadiah 1:18", text: "The house of Jacob shall be a fire, and the house of Joseph a flame, and the house of Esau for stubble." },
+    { ref: "Malachi 1:3-4", text: "I hated Esau, and laid his mountains and his heritage waste." },
+    { ref: "Ezekiel 35:9", text: "I will make thee perpetual desolations, and thy cities shall not return." },
+  ]},
+  { num: 3, modern: "INDIA", lashawan: "IYALAM", biblical: "ELAM", note: "Persians & Medes Isaiah 21:2", prophecies: [
+    { ref: "Jeremiah 49:36-39", text: "I will bring the four winds upon Elam, and will scatter them toward all those winds... I will set my throne in Elam." },
+    { ref: "Isaiah 21:2", text: "Go up, O Elam: besiege, O Media; all the sighing thereof have I made to cease." },
+  ]},
+  { num: 4, modern: "ASSYRIA", lashawan: "AHSHAWAR", biblical: "ASSHUR", note: "Kurds & Azerbaijanis", prophecies: [
+    { ref: "Isaiah 10:12", text: "I will punish the fruit of the stout heart of the king of Assyria, and the glory of his high looks." },
+    { ref: "Nahum 3:19", text: "There is no healing of thy bruise; thy wound is grievous." },
+    { ref: "Zephaniah 2:13", text: "He will stretch out his hand against the north, and destroy Assyria." },
+  ]},
+  { num: 5, modern: "SYRIA", lashawan: "AHRAM", biblical: "ARAM", note: "Arameans", prophecies: [
+    { ref: "Isaiah 17:1", text: "The burden of Damascus. Behold, Damascus is taken away from being a city, and it shall be a ruinous heap." },
+    { ref: "Jeremiah 49:27", text: "I will kindle a fire in the wall of Damascus, and it shall consume the palaces of Benhadad." },
+  ]},
+  { num: 6, modern: "ARABS", lashawan: "YASHAMIAHLA", biblical: "ISHMAEL", note: "", prophecies: [
+    { ref: "Genesis 16:12", text: "He will be a wild man; his hand will be against every man, and every man's hand against him." },
+    { ref: "Genesis 21:18", text: "I will make him a great nation." },
+  ]},
+  { num: 7, modern: "CHINESE", lashawan: "MAWAAHBA", biblical: "MOAB", note: "", prophecies: [
+    { ref: "Isaiah 15:1", text: "The burden of Moab. Because in the night Ar of Moab is laid waste, and brought to silence." },
+    { ref: "Jeremiah 48:42", text: "Moab shall be destroyed from being a people, because he hath magnified himself against Yahawah." },
+    { ref: "Zephaniah 2:9", text: "Surely Moab shall be as Sodom... a perpetual desolation." },
+  ]},
+  { num: 8, modern: "JAPANESE", lashawan: "IMAWAN", biblical: "AMMON", note: "", prophecies: [
+    { ref: "Jeremiah 49:2", text: "I will cause an alarm of war to be heard in Rabbah of the Ammonites." },
+    { ref: "Ezekiel 25:7", text: "I will stretch out mine hand upon thee, and will deliver thee for a spoil to the heathen." },
+    { ref: "Zephaniah 2:9", text: "The children of Ammon as Gomorrah, even the breeding of nettles, and saltpits." },
+  ]},
+  { num: 9, modern: "ETHIOPIANS", lashawan: "KAWASH", biblical: "CUSH", note: "Sudan, Kenya, Somalia", prophecies: [
+    { ref: "Isaiah 18:1-2", text: "Woe to the land shadowing with wings, which is beyond the rivers of Ethiopia." },
+    { ref: "Zephaniah 2:12", text: "Ye Ethiopians also, ye shall be slain by my sword." },
+    { ref: "Daniel 11:43", text: "The Libyans and the Ethiopians shall be at his steps." },
+  ]},
+  { num: 10, modern: "EGYPTIANS", lashawan: "MATAZARYAM", biblical: "MIZRAIM", note: "", prophecies: [
+    { ref: "Ezekiel 29:15", text: "It shall be the basest of the kingdoms; neither shall it exalt itself any more above the nations." },
+    { ref: "Isaiah 19:2", text: "I will set the Egyptians against the Egyptians: and they shall fight every one against his brother." },
+    { ref: "Jeremiah 46:25-26", text: "I will punish the multitude of No, and Pharaoh, and Egypt." },
+  ]},
+  { num: 11, modern: "NORTH AFRICA", lashawan: "PAWAT", biblical: "PHUT", note: "", prophecies: [
+    { ref: "Ezekiel 30:5", text: "Ethiopia, and Libya, and Lydia, and all the mingled people... shall fall with them by the sword." },
+    { ref: "Nahum 3:9", text: "Ethiopia and Egypt were her strength, and it was infinite; Put and Lubim were thy helpers." },
+  ]},
+  { num: 12, modern: "SOUTH AFRICANS", lashawan: "KANAIN", biblical: "CANAAN", note: "", prophecies: [
+    { ref: "Genesis 9:25", text: "Cursed be Canaan; a servant of servants shall he be unto his brethren." },
+    { ref: "Zephaniah 2:5", text: "Woe unto the inhabitants of the sea coast... I will even destroy thee, that there shall be no inhabitant." },
+  ]},
+  { num: 13, modern: "TURKEY", lashawan: "GAMAR", biblical: "GOMER", note: "France & Italy initially", prophecies: [
+    { ref: "Ezekiel 38:6", text: "Gomer, and all his bands; the house of Togarmah of the north quarters, and all his bands." },
+  ]},
+  { num: 14, modern: "RUSSIAN", lashawan: "MAGAWAG", biblical: "MAGOG", note: "Scythians Colossians 3:11", prophecies: [
+    { ref: "Ezekiel 38:2-3", text: "Set thy face against Gog, the land of Magog... I am against thee, O Gog." },
+    { ref: "Ezekiel 39:6", text: "I will send a fire on Magog, and among them that dwell carelessly in the isles." },
+    { ref: "Revelation 20:8", text: "Gog and Magog, to gather them together to battle: the number of whom is as the sand of the sea." },
+  ]},
+  { num: 15, modern: "GREEK", lashawan: "YAWAN", biblical: "JAVAN", note: "", prophecies: [
+    { ref: "Zechariah 9:13", text: "I have raised up thy sons, O Zion, against thy sons, O Greece." },
+    { ref: "Daniel 8:21", text: "The rough goat is the king of Grecia." },
+  ]},
+  { num: 16, modern: "GERMAN", lashawan: "ASHKANAZ", biblical: "ASHKENAZI", note: "", prophecies: [
+    { ref: "Jeremiah 51:27", text: "Call together against her the kingdoms of Ararat, Minni, and Ashchenaz." },
+  ]},
+  { num: 17, modern: "SPANISH", lashawan: "THARASHYASH", biblical: "TARSHISH", note: "", prophecies: [
+    { ref: "Isaiah 60:9", text: "Surely the isles shall wait for me, and the ships of Tarshish first." },
+    { ref: "Ezekiel 38:13", text: "Sheba, and Dedan, and the merchants of Tarshish... shall say unto thee, Art thou come to take a spoil?" },
+  ]},
+  { num: 18, modern: "CYPRUS", lashawan: "KATHAYAM", biblical: "KITTIM", note: "", prophecies: [
+    { ref: "Numbers 24:24", text: "Ships shall come from the coast of Chittim, and shall afflict Asshur, and shall afflict Eber." },
+    { ref: "Daniel 11:30", text: "For the ships of Chittim shall come against him." },
+  ]},
 ];
 
 export default function LashawanQadashPage() {
   const [selectedLetter, setSelectedLetter] = useState<number | null>(null);
+  const [expandedNation, setExpandedNation] = useState<number | null>(null);
 
   return (
     <div className="min-h-screen bg-background">
@@ -202,17 +263,46 @@ export default function LashawanQadashPage() {
                   </thead>
                   <tbody>
                     {TABLE_OF_NATIONS.map((nation) => (
-                      <tr
-                        key={nation.num}
-                        data-testid={`row-nation-${nation.num}`}
-                        className="border-b border-border/50 hover:bg-primary/5 transition-colors"
-                      >
-                        <td className="px-3 py-2.5 text-muted-foreground font-medium">{nation.num}</td>
-                        <td className="px-3 py-2.5 text-foreground font-medium">{nation.modern}</td>
-                        <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{nation.lashawan}</td>
-                        <td className="px-3 py-2.5 text-foreground">{nation.biblical}</td>
-                        <td className="px-3 py-2.5 text-muted-foreground text-xs italic">{nation.note || ""}</td>
-                      </tr>
+                      <>
+                        <tr
+                          key={nation.num}
+                          data-testid={`row-nation-${nation.num}`}
+                          onClick={() => setExpandedNation(expandedNation === nation.num ? null : nation.num)}
+                          className="border-b border-border/50 hover:bg-primary/5 transition-colors cursor-pointer"
+                        >
+                          <td className="px-3 py-2.5 text-muted-foreground font-medium">{nation.num}</td>
+                          <td className="px-3 py-2.5 text-foreground font-medium">{nation.modern}</td>
+                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{nation.lashawan}</td>
+                          <td className="px-3 py-2.5 text-foreground">{nation.biblical}</td>
+                          <td className="px-3 py-2.5 text-muted-foreground text-xs italic">
+                            <div className="flex items-center justify-between gap-2">
+                              <span>{nation.note || ""}</span>
+                              {expandedNation === nation.num
+                                ? <ChevronUp className="h-4 w-4 text-primary shrink-0" />
+                                : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                        {expandedNation === nation.num && (
+                          <tr key={`prophecy-${nation.num}`} className="border-b border-border/50">
+                            <td colSpan={5} className="px-4 py-3 bg-primary/5">
+                              <div className="flex items-center gap-1.5 mb-2">
+                                <ScrollText className="h-4 w-4 text-primary" />
+                                <span className="text-xs font-sans font-semibold text-primary uppercase tracking-wider">Prophecies</span>
+                              </div>
+                              <div className="space-y-2">
+                                {nation.prophecies.map((p) => (
+                                  <div key={p.ref} className="pl-2 border-l-2 border-primary/30">
+                                    <span className="text-xs font-sans font-bold text-primary">{p.ref}</span>
+                                    <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{p.text}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </>
                     ))}
                   </tbody>
                 </table>
