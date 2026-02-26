@@ -7,8 +7,10 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TextSizeControl } from "@/components/text-size-control";
+import { VersionToggle } from "@/components/version-toggle";
 import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
+import { VersionProvider } from "@/lib/version-context";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -55,6 +57,7 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <VersionProvider>
       <TooltipProvider>
         <SidebarProvider style={style as React.CSSProperties}>
           <div className="flex h-screen w-full bg-background overflow-hidden selection:bg-primary/20 selection:text-primary">
@@ -70,6 +73,7 @@ function App() {
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
+                  <VersionToggle />
                   <TextSizeControl />
                   <ThemeToggle />
                 </div>
@@ -84,6 +88,7 @@ function App() {
         </SidebarProvider>
         <Toaster />
       </TooltipProvider>
+      </VersionProvider>
     </QueryClientProvider>
   );
 }

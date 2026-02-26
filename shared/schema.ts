@@ -14,6 +14,7 @@ export const verses = pgTable("verses", {
   chapter: integer("chapter").notNull(),
   verse: integer("verse").notNull(),
   text: text("text").notNull(),
+  originalText: text("original_text"),
 });
 
 export const strongs = pgTable("strongs", {

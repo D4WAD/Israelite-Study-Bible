@@ -8,6 +8,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **14,197 Strong's entries**: 8,674 Hebrew (enriched with Gesenius' Hebrew-Chaldee Lexicon via openscriptures) + 5,523 Greek (enriched with Strong's Greek Dictionary via morphgnt)
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
+- **Version Toggle**: Switch between ISB Edition (sacred names: Yahawah, Yahawashi, Yasharahla) and original KJV with Apocrypha text
 - **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations (no API key needed, billed to Replit credits)
 - **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes
 - **Scroll Memory**: Scroll positions preserved per page — navigate away and back without losing your place
@@ -32,6 +33,9 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - `client/src/lib/maps-data.ts` — Static data: Biblical maps with images, key locations, and scriptures
 - `client/src/components/app-sidebar.tsx` — Desktop sidebar navigation
 - `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
+- `client/src/lib/version-context.tsx` — Bible version toggle context (ISB vs KJV)
+- `client/src/components/version-toggle.tsx` — Version selector dropdown UI
+- `scripts/populate-original-text.mjs` — Populates original_text column from KJV/Apocrypha sources
 - `client/public/sw.js` — Service worker (cache-first for assets, network-first for API)
 - `client/public/manifest.json` — PWA manifest
 

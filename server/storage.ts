@@ -8,8 +8,8 @@ import { eq, ilike, sql, and, count } from "drizzle-orm";
 
 export interface IStorage {
   getBooks(): Promise<BookWithChapterCount[]>;
-  getChapter(bookId: number, chapter: number): Promise<Verse[]>;
-  searchVerses(query: string): Promise<VerseWithBook[]>;
+  getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]>;
+  searchVerses(query: string, version?: string): Promise<VerseWithBook[]>;
   getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined>;
   searchStrongs(query: string): Promise<StrongsEntry[]>;
   getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]>;
@@ -50,22 +50,35 @@ export class DatabaseStorage implements IStorage {
     return rows.rows as BookWithChapterCount[];
   }
 
-  async getChapter(bookId: number, chapter: number): Promise<Verse[]> {
+  async getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]> {
+    if (version === "kjv") {
+      const rows = await pool.query(
+        `SELECT id, book_id AS "bookId", chapter, verse, COALESCE(original_text, text) AS text FROM verses WHERE book_id = $1 AND chapter = $2 ORDER BY verse`,
+        [bookId, chapter]
+      );
+      return rows.rows as Verse[];
+    }
     return await db.select().from(verses)
       .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
       .orderBy(verses.verse);
   }
 
-  async searchVerses(query: string): Promise<VerseWithBook[]> {
-    const results = await db.select({
-      verse: verses,
-      book: books,
-    })
-      .from(verses)
-      .innerJoin(books, eq(verses.bookId, books.id))
-      .where(ilike(verses.text, `%${query}%`))
-      .limit(50);
-    return results;
+  async searchVerses(query: string, version?: string): Promise<VerseWithBook[]> {
+    const textCol = version === "kjv" ? "COALESCE(v.original_text, v.text)" : "v.text";
+    const result = await pool.query(
+      `SELECT v.id, v.book_id AS "bookId", v.chapter, v.verse, ${textCol} AS text,
+              b.id AS bid, b.name, b.testament
+       FROM verses v
+       JOIN books b ON b.id = v.book_id
+       WHERE ${textCol} ILIKE $1
+       ORDER BY v.book_id, v.chapter, v.verse
+       LIMIT 50`,
+      [`%${query}%`]
+    );
+    return result.rows.map((r: any) => ({
+      verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: r.text },
+      book: { id: r.bid, name: r.name, testament: r.testament },
+    }));
   }
 
   async getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined> {
