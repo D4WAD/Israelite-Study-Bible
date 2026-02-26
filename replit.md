@@ -8,7 +8,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **14,197 Strong's entries**: 8,674 Hebrew (enriched with Gesenius' Hebrew-Chaldee Lexicon via openscriptures) + 5,523 Greek (enriched with Strong's Greek Dictionary via morphgnt)
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
-- **3 Bible Versions**: ISB Edition (sacred names), KJV with Apocrypha (original KJV text), and Good News Translation (GNT via bolls.life API) — toggle in header
+- **2 Bible Versions**: ISB Edition (sacred names) and Good News Translation (GNT via bolls.life GNTD API with apocrypha) — toggle in header
 - **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations (no API key needed, billed to Replit credits)
 - **User Authentication**: Sign in with Replit Auth (Google, GitHub, Apple, email) — user-scoped highlights and notes
 - **Profile Editing**: Click avatar to edit display name (first/last name) and upload profile picture (resized to 200x200, stored as base64)
@@ -42,8 +42,8 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - `client/src/components/user-menu.tsx` — Header user menu with avatar (clickable for profile edit) and logout
 - `client/src/components/app-sidebar.tsx` — Desktop sidebar navigation
 - `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
-- `client/src/lib/version-context.tsx` — Bible version context (ISB/KJV/GNT) with `displayBookName()` helper and localStorage persistence
-- `client/src/components/version-toggle.tsx` — Version toggle dropdown (ISB, KJV, GNT) in header
+- `client/src/lib/version-context.tsx` — Bible version context (ISB/GNT) with `displayBookName()` helper and localStorage persistence
+- `client/src/components/version-toggle.tsx` — Version toggle dropdown (ISB, GNT) in header
 
 - `client/public/sw.js` — Service worker (cache-first for assets, network-first for API)
 - `client/public/manifest.json` — PWA manifest

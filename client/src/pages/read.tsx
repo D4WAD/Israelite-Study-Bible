@@ -701,7 +701,7 @@ function StrongsPanel({
                     {kjv && (
                       <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
                         <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary/60 mb-0.5">
-                          English (KJV)
+                          English
                         </p>
                         <p className="font-sans text-sm font-medium text-foreground">
                           {kjv}
@@ -1080,7 +1080,7 @@ export default function ReadPage() {
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <p className="text-xl font-serif text-muted-foreground">
                   {version === "gnt" && selectedBook?.testament === "Apocrypha"
-                    ? "This book is not available in the Good News Translation. Switch to ISB or KJV to read it."
+                    ? "This book is not available in the Good News Translation. Switch to ISB to read it."
                     : "This chapter appears to be empty or does not exist."}
                 </p>
               </div>
@@ -1096,10 +1096,6 @@ export default function ReadPage() {
                       {version === "gnt" ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/20">
                           Good News Translation
-                        </span>
-                      ) : version === "kjv" ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-sky-500/40 text-sky-700 dark:text-sky-400 bg-sky-50/60 dark:bg-sky-950/20">
-                          King James Version (1611)
                         </span>
                       ) : (
                         <>

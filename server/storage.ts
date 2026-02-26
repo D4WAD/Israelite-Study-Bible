@@ -72,17 +72,9 @@ export class DatabaseStorage implements IStorage {
     if (version === "gnt") {
       return this.getGntChapter(bookId, chapter);
     }
-    const rows = await db.select().from(verses)
+    return await db.select().from(verses)
       .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
       .orderBy(verses.verse);
-
-    if (version === "kjv") {
-      return rows.map(row => ({
-        ...row,
-        text: row.originalText || row.text,
-      }));
-    }
-    return rows;
   }
 
   async getGntChapter(bookId: number, chapter: number): Promise<Verse[]> {
