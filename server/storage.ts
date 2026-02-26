@@ -1,10 +1,11 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
+  type SharedPost, type InsertSharedPost, type SharedPostWithUser,
 } from "@shared/schema";
-import { eq, ilike, sql, and, count } from "drizzle-orm";
+import { eq, ilike, sql, and, count, desc } from "drizzle-orm";
 
 export interface IStorage {
   getBooks(): Promise<BookWithChapterCount[]>;
@@ -17,14 +18,18 @@ export interface IStorage {
   searchDictionary(query: string): Promise<DictionaryEntry[]>;
   getCrudensEntry(word: string): Promise<CrudensEntry | undefined>;
   searchCrudens(query: string): Promise<CrudensEntry[]>;
-  getHighlights(bookId: number, chapter: number): Promise<Highlight[]>;
+  getHighlights(bookId: number, chapter: number, userId?: string): Promise<Highlight[]>;
   setHighlight(data: InsertHighlight): Promise<Highlight>;
-  removeHighlight(bookId: number, chapter: number, verse: number): Promise<void>;
-  getNotes(bookId: number, chapter: number): Promise<Note[]>;
-  getAllNotes(): Promise<(Note & { bookName: string })[]>;
+  removeHighlight(bookId: number, chapter: number, verse: number, userId?: string): Promise<void>;
+  getNotes(bookId: number, chapter: number, userId?: string): Promise<Note[]>;
+  getAllNotes(userId?: string): Promise<(Note & { bookName: string })[]>;
   addNote(data: InsertNote): Promise<Note>;
-  updateNote(id: number, content: string): Promise<Note | undefined>;
-  deleteNote(id: number): Promise<void>;
+  updateNote(id: number, content: string, userId?: string): Promise<Note | undefined>;
+  deleteNote(id: number, userId?: string): Promise<void>;
+  getSharedPosts(currentUserId?: string): Promise<SharedPostWithUser[]>;
+  createSharedPost(data: InsertSharedPost): Promise<SharedPost>;
+  deleteSharedPost(id: number, userId: string): Promise<void>;
+  toggleLike(postId: number, userId: string): Promise<{ liked: boolean; likes: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -260,37 +265,80 @@ export class DatabaseStorage implements IStorage {
       )
       .limit(50);
   }
-  async getHighlights(bookId: number, chapter: number): Promise<Highlight[]> {
-    return await db.select().from(highlights)
-      .where(and(eq(highlights.bookId, bookId), eq(highlights.chapter, chapter)));
+  async getHighlights(bookId: number, chapter: number, userId?: string): Promise<Highlight[]> {
+    let rows;
+    if (userId) {
+      rows = await pool.query(
+        `SELECT * FROM highlights WHERE book_id = $1 AND chapter = $2 AND user_id = $3`,
+        [bookId, chapter, userId]
+      );
+    } else {
+      rows = await pool.query(
+        `SELECT * FROM highlights WHERE book_id = $1 AND chapter = $2 AND user_id IS NULL`,
+        [bookId, chapter]
+      );
+    }
+    return rows.rows.map((r: any) => ({ id: r.id, userId: r.user_id, bookId: r.book_id, chapter: r.chapter, verse: r.verse, color: r.color }));
   }
 
   async setHighlight(data: InsertHighlight): Promise<Highlight> {
-    await db.delete(highlights).where(
-      and(eq(highlights.bookId, data.bookId), eq(highlights.chapter, data.chapter), eq(highlights.verse, data.verse))
-    );
+    if (data.userId) {
+      await pool.query(
+        `DELETE FROM highlights WHERE book_id = $1 AND chapter = $2 AND verse = $3 AND user_id = $4`,
+        [data.bookId, data.chapter, data.verse, data.userId]
+      );
+    } else {
+      await pool.query(
+        `DELETE FROM highlights WHERE book_id = $1 AND chapter = $2 AND verse = $3 AND user_id IS NULL`,
+        [data.bookId, data.chapter, data.verse]
+      );
+    }
     const [row] = await db.insert(highlights).values(data).returning();
     return row;
   }
 
-  async removeHighlight(bookId: number, chapter: number, verse: number): Promise<void> {
-    await db.delete(highlights).where(
-      and(eq(highlights.bookId, bookId), eq(highlights.chapter, chapter), eq(highlights.verse, verse))
-    );
+  async removeHighlight(bookId: number, chapter: number, verse: number, userId?: string): Promise<void> {
+    if (userId) {
+      await pool.query(
+        `DELETE FROM highlights WHERE book_id = $1 AND chapter = $2 AND verse = $3 AND user_id = $4`,
+        [bookId, chapter, verse, userId]
+      );
+    } else {
+      await pool.query(
+        `DELETE FROM highlights WHERE book_id = $1 AND chapter = $2 AND verse = $3 AND user_id IS NULL`,
+        [bookId, chapter, verse]
+      );
+    }
   }
 
-  async getNotes(bookId: number, chapter: number): Promise<Note[]> {
-    return await db.select().from(notes)
-      .where(and(eq(notes.bookId, bookId), eq(notes.chapter, chapter)));
+  async getNotes(bookId: number, chapter: number, userId?: string): Promise<Note[]> {
+    let rows;
+    if (userId) {
+      rows = await pool.query(
+        `SELECT * FROM notes WHERE book_id = $1 AND chapter = $2 AND user_id = $3 ORDER BY created_at DESC`,
+        [bookId, chapter, userId]
+      );
+    } else {
+      rows = await pool.query(
+        `SELECT * FROM notes WHERE book_id = $1 AND chapter = $2 AND user_id IS NULL ORDER BY created_at DESC`,
+        [bookId, chapter]
+      );
+    }
+    return rows.rows.map((r: any) => ({ id: r.id, userId: r.user_id, bookId: r.book_id, chapter: r.chapter, verse: r.verse, content: r.content, createdAt: r.created_at }));
   }
 
-  async getAllNotes(): Promise<(Note & { bookName: string })[]> {
-    const rows = await db.execute(sql`
-      SELECT n.*, b.name AS "bookName"
-      FROM notes n
-      JOIN books b ON b.id = n.book_id
-      ORDER BY n.created_at DESC
-    `);
+  async getAllNotes(userId?: string): Promise<(Note & { bookName: string })[]> {
+    let rows;
+    if (userId) {
+      rows = await pool.query(
+        `SELECT n.*, b.name AS "bookName" FROM notes n JOIN books b ON b.id = n.book_id WHERE n.user_id = $1 ORDER BY n.created_at DESC`,
+        [userId]
+      );
+    } else {
+      rows = await pool.query(
+        `SELECT n.*, b.name AS "bookName" FROM notes n JOIN books b ON b.id = n.book_id WHERE n.user_id IS NULL ORDER BY n.created_at DESC`
+      );
+    }
     return rows.rows as (Note & { bookName: string })[];
   }
 
@@ -299,13 +347,73 @@ export class DatabaseStorage implements IStorage {
     return row;
   }
 
-  async updateNote(id: number, content: string): Promise<Note | undefined> {
-    const [row] = await db.update(notes).set({ content }).where(eq(notes.id, id)).returning();
+  async updateNote(id: number, content: string, userId?: string): Promise<Note | undefined> {
+    if (userId) {
+      const result = await pool.query(
+        `UPDATE notes SET content = $1 WHERE id = $2 AND user_id = $3 RETURNING *`,
+        [content, id, userId]
+      );
+      return result.rows[0] ? { id: result.rows[0].id, userId: result.rows[0].user_id, bookId: result.rows[0].book_id, chapter: result.rows[0].chapter, verse: result.rows[0].verse, content: result.rows[0].content, createdAt: result.rows[0].created_at } : undefined;
+    }
+    const result = await pool.query(
+      `UPDATE notes SET content = $1 WHERE id = $2 AND user_id IS NULL RETURNING *`,
+      [content, id]
+    );
+    return result.rows[0] ? { id: result.rows[0].id, userId: result.rows[0].user_id, bookId: result.rows[0].book_id, chapter: result.rows[0].chapter, verse: result.rows[0].verse, content: result.rows[0].content, createdAt: result.rows[0].created_at } : undefined;
+  }
+
+  async deleteNote(id: number, userId?: string): Promise<void> {
+    if (userId) {
+      await pool.query(`DELETE FROM notes WHERE id = $1 AND user_id = $2`, [id, userId]);
+    } else {
+      await pool.query(`DELETE FROM notes WHERE id = $1 AND user_id IS NULL`, [id]);
+    }
+  }
+
+  async getSharedPosts(currentUserId?: string): Promise<SharedPostWithUser[]> {
+    const result = await pool.query(
+      `SELECT sp.*, 
+              COALESCE(u.first_name || ' ' || u.last_name, u.email, 'Anonymous') AS "userName",
+              u.profile_image_url AS "userImage",
+              b.name AS "bookName",
+              CASE WHEN pl.id IS NOT NULL THEN true ELSE false END AS "liked"
+       FROM shared_posts sp
+       LEFT JOIN users u ON u.id = sp.user_id
+       LEFT JOIN books b ON b.id = sp.book_id
+       LEFT JOIN post_likes pl ON pl.post_id = sp.id AND pl.user_id = $1
+       ORDER BY sp.created_at DESC
+       LIMIT 100`,
+      [currentUserId || null]
+    );
+    return result.rows;
+  }
+
+  async createSharedPost(data: InsertSharedPost): Promise<SharedPost> {
+    const [row] = await db.insert(sharedPosts).values(data).returning();
     return row;
   }
 
-  async deleteNote(id: number): Promise<void> {
-    await db.delete(notes).where(eq(notes.id, id));
+  async deleteSharedPost(id: number, userId: string): Promise<void> {
+    await db.delete(sharedPosts).where(and(eq(sharedPosts.id, id), eq(sharedPosts.userId, userId)));
+    await db.delete(postLikes).where(eq(postLikes.postId, id));
+  }
+
+  async toggleLike(postId: number, userId: string): Promise<{ liked: boolean; likes: number }> {
+    const existing = await pool.query(
+      `SELECT id FROM post_likes WHERE post_id = $1 AND user_id = $2`,
+      [postId, userId]
+    );
+    
+    if (existing.rows.length > 0) {
+      await pool.query(`DELETE FROM post_likes WHERE post_id = $1 AND user_id = $2`, [postId, userId]);
+      await pool.query(`UPDATE shared_posts SET likes = GREATEST(0, likes - 1) WHERE id = $1`, [postId]);
+    } else {
+      await pool.query(`INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2)`, [postId, userId]);
+      await pool.query(`UPDATE shared_posts SET likes = likes + 1 WHERE id = $1`, [postId]);
+    }
+    
+    const updated = await pool.query(`SELECT likes FROM shared_posts WHERE id = $1`, [postId]);
+    return { liked: existing.rows.length === 0, likes: updated.rows[0]?.likes || 0 };
   }
 }
 

@@ -2,13 +2,21 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { insertHighlightSchema, insertNoteSchema } from "@shared/schema";
+import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema } from "@shared/schema";
 import { textToSpeech } from "./replit_integrations/audio/client";
+import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+
+function getUserId(req: any): string | undefined {
+  return req.user?.claims?.sub;
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  await setupAuth(app);
+  registerAuthRoutes(app);
 
   app.get(api.books.list.path, async (_req, res) => {
     const allBooks = await storage.getBooks();
@@ -78,11 +86,13 @@ export async function registerRoutes(
   app.get(api.highlights.list.path, async (req, res) => {
     const bookId = Number(req.params.bookId);
     const chapter = Number(req.params.chapter);
-    res.json(await storage.getHighlights(bookId, chapter));
+    const userId = getUserId(req);
+    res.json(await storage.getHighlights(bookId, chapter, userId));
   });
 
   app.post(api.highlights.set.path, async (req, res) => {
-    const parsed = insertHighlightSchema.safeParse(req.body);
+    const userId = getUserId(req);
+    const parsed = insertHighlightSchema.safeParse({ ...req.body, userId });
     if (!parsed.success) return res.status(400).json({ message: "Invalid highlight data" });
     res.json(await storage.setHighlight(parsed.data));
   });
@@ -91,22 +101,26 @@ export async function registerRoutes(
     const bookId = Number(req.params.bookId);
     const chapter = Number(req.params.chapter);
     const verse = Number(req.params.verse);
-    await storage.removeHighlight(bookId, chapter, verse);
+    const userId = getUserId(req);
+    await storage.removeHighlight(bookId, chapter, verse, userId);
     res.json({ success: true });
   });
 
-  app.get(api.notes.all.path, async (_req, res) => {
-    res.json(await storage.getAllNotes());
+  app.get(api.notes.all.path, async (req, res) => {
+    const userId = getUserId(req);
+    res.json(await storage.getAllNotes(userId));
   });
 
   app.get(api.notes.list.path, async (req, res) => {
     const bookId = Number(req.params.bookId);
     const chapter = Number(req.params.chapter);
-    res.json(await storage.getNotes(bookId, chapter));
+    const userId = getUserId(req);
+    res.json(await storage.getNotes(bookId, chapter, userId));
   });
 
   app.post(api.notes.add.path, async (req, res) => {
-    const parsed = insertNoteSchema.safeParse(req.body);
+    const userId = getUserId(req);
+    const parsed = insertNoteSchema.safeParse({ ...req.body, userId });
     if (!parsed.success) return res.status(400).json({ message: "Invalid note data" });
     res.json(await storage.addNote(parsed.data));
   });
@@ -114,15 +128,43 @@ export async function registerRoutes(
   app.patch(api.notes.update.path, async (req, res) => {
     const id = Number(req.params.id);
     const { content } = req.body;
+    const userId = getUserId(req);
     if (!content) return res.status(400).json({ message: "Content is required" });
-    const note = await storage.updateNote(id, content);
+    const note = await storage.updateNote(id, content, userId);
     if (!note) return res.status(404).json({ message: "Note not found" });
     res.json(note);
   });
 
   app.delete(api.notes.remove.path, async (req, res) => {
-    await storage.deleteNote(Number(req.params.id));
+    const userId = getUserId(req);
+    await storage.deleteNote(Number(req.params.id), userId);
     res.json({ success: true });
+  });
+
+  app.get("/api/community/posts", async (req, res) => {
+    const userId = getUserId(req);
+    const posts = await storage.getSharedPosts(userId);
+    res.json(posts);
+  });
+
+  app.post("/api/community/posts", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const parsed = insertSharedPostSchema.safeParse({ ...req.body, userId });
+    if (!parsed.success) return res.status(400).json({ message: "Invalid post data" });
+    const post = await storage.createSharedPost(parsed.data);
+    res.json(post);
+  });
+
+  app.delete("/api/community/posts/:id", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    await storage.deleteSharedPost(Number(req.params.id), userId);
+    res.json({ success: true });
+  });
+
+  app.post("/api/community/posts/:id/like", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const result = await storage.toggleLike(Number(req.params.id), userId);
+    res.json(result);
   });
 
   app.post("/api/tts", async (req, res) => {

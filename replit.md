@@ -10,7 +10,9 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
 - **Version Toggle**: Switch between ISB Edition (sacred names: Yahawah, Yahawashi, Yasharahla) and original KJV with Apocrypha text
 - **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations (no API key needed, billed to Replit credits)
-- **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes
+- **User Authentication**: Sign in with Replit Auth (Google, GitHub, Apple, email) — user-scoped highlights and notes
+- **Community Sharing**: Share study notes, scripture reflections, and discussions with other users; like and interact with posts
+- **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes (per-user when signed in)
 - **Scroll Memory**: Scroll positions preserved per page — navigate away and back without losing your place
 - **Full-text verse search**
 - **Laws of Moses**: 322 comprehensive Torah commandments sorted by category and biblical book order
@@ -24,7 +26,9 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **Design**: Sepia color scheme, serif fonts (Lora/Merriweather) for Bible text
 
 ## Architecture
-- `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens, highlights, notes tables
+- `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes tables
+- `shared/models/auth.ts` — Users and sessions tables for Replit Auth
+- `server/replit_integrations/auth/` — Authentication module (OIDC with Replit, passport sessions)
 - `server/storage.ts` — Storage interface and all DB queries
 - `server/routes.ts` — Express API routes
 - `client/src/pages/` — Read, Search, Strongs, Dictionary, Crudens, Kings, Prophets, Maps, Feasts, Laws of Moses, Lashawan Qadash pages

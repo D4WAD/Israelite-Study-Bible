@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TextSizeControl } from "@/components/text-size-control";
 import { VersionToggle } from "@/components/version-toggle";
+import { UserMenu } from "@/components/user-menu";
 import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { VersionProvider } from "@/lib/version-context";
@@ -26,6 +27,7 @@ import FeastsPage from "@/pages/feasts";
 import LawsPage from "@/pages/laws";
 import LashawanQadashPage from "@/pages/lashawan-qadash";
 import NameTranslatorPage from "@/pages/name-translator";
+import CommunityPage from "@/pages/community";
 
 function Router() {
   return (
@@ -42,6 +44,7 @@ function Router() {
       <Route path="/laws" component={LawsPage} />
       <Route path="/lashawan-qadash" component={LashawanQadashPage} />
       <Route path="/name-translator" component={NameTranslatorPage} />
+      <Route path="/community" component={CommunityPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -76,6 +79,7 @@ function App() {
                   <VersionToggle />
                   <TextSizeControl />
                   <ThemeToggle />
+                  <UserMenu />
                 </div>
               </header>
               
