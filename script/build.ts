@@ -81,7 +81,6 @@ async function seedDatabase() {
     execSync("node scripts/seed-dictionary.mjs", { stdio: "inherit" });
 
     console.log("database seeding complete.");
-    return;
   }
 
   // Seed individual missing pieces without clearing existing data
@@ -107,6 +106,32 @@ async function seedDatabase() {
     console.log("Dictionary seeding complete.");
   } else {
     console.log(`Dictionary already present (${dictionaryCount} entries), skipping.`);
+  }
+
+  const pool2 = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  try {
+    const origCheck = await pool2.query("SELECT COUNT(*) as cnt FROM verses WHERE original_text IS NULL");
+    const missingOriginal = parseInt(origCheck.rows[0].cnt, 10);
+    if (missingOriginal > 0) {
+      console.log(`original_text missing for ${missingOriginal} verses — populating now...`);
+      execSync("node scripts/populate-original-text.mjs", { stdio: "inherit" });
+      console.log("original_text population complete.");
+    } else {
+      console.log("original_text already populated, skipping.");
+    }
+
+    const enrichCheck = await pool2.query("SELECT COUNT(*) as total, COUNT(gloss) as with_gloss FROM strongs");
+    const totalStrongs = parseInt(enrichCheck.rows[0].total, 10);
+    const withGloss = parseInt(enrichCheck.rows[0].with_gloss, 10);
+    if (totalStrongs > 0 && withGloss < totalStrongs * 0.9) {
+      console.log(`Strong's enrichment incomplete (${withGloss}/${totalStrongs} have gloss) — enriching now...`);
+      execSync("node scripts/enrich-strongs.mjs", { stdio: "inherit" });
+      console.log("Strong's enrichment complete.");
+    } else {
+      console.log(`Strong's enrichment already complete (${withGloss}/${totalStrongs}), skipping.`);
+    }
+  } finally {
+    await pool2.end();
   }
 }
 

@@ -72,5 +72,10 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 ## Strong's Enrichment
 The strongs table has 4 enriched columns (gloss, part_of_speech, pronunciation, etymology) populated by `scripts/enrich-strongs.mjs`. Re-run this script to refresh if needed. Hebrew entries are attributed to Gesenius' Hebrew-Chaldee Lexicon; Greek entries to Strong's Greek Dictionary.
 
+## Build & Deploy
+- Build script (`script/build.ts`) automatically seeds the production database including original_text population and Strong's enrichment
+- Runtime migrations (`server/original-text-migration.ts`, `server/strongs-migration.ts`) serve as safety nets if build-time seeding was incomplete
+- Migrations run in the background after the server starts listening, so healthchecks pass quickly
+
 ## Running
 Workflow: `npm run dev` → starts Express + Vite on port 5000
