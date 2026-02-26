@@ -129,10 +129,24 @@ export async function registerRoutes(
       if (!text || typeof text !== "string") {
         return res.status(400).json({ error: "Text is required" });
       }
-      const audioBuffer = await textToSpeech(text, "onyx", "mp3");
-      res.setHeader("Content-Type", "audio/mpeg");
-      res.setHeader("Content-Length", audioBuffer.length.toString());
-      res.send(audioBuffer);
+
+      let lastError: any;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const audioBuffer = await textToSpeech(text, "onyx", "mp3");
+          res.setHeader("Content-Type", "audio/mpeg");
+          res.setHeader("Content-Length", audioBuffer.length.toString());
+          return res.send(audioBuffer);
+        } catch (e) {
+          lastError = e;
+          if (attempt < 2) {
+            await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+          }
+        }
+      }
+
+      console.error("TTS error after 3 attempts:", lastError);
+      res.status(500).json({ error: "Failed to generate speech" });
     } catch (error) {
       console.error("TTS error:", error);
       res.status(500).json({ error: "Failed to generate speech" });
