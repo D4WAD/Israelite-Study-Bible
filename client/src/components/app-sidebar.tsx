@@ -1,5 +1,6 @@
-import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale, PenLine, Users } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale, PenLine, Users, Shield } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 import {
   Sidebar,
   SidebarContent,
@@ -31,6 +32,7 @@ const items = [
 
 export function AppSidebar() {
   const [location] = useLocation();
+  const { user } = useAuth();
 
   return (
     <Sidebar className="border-r border-sidebar-border">
@@ -69,6 +71,23 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 );
               })}
+              {user?.isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === "/admin"}
+                    className={`
+                      font-sans transition-all duration-200
+                      ${location === "/admin" ? 'bg-sidebar-primary text-sidebar-primary-foreground font-medium' : 'hover:bg-sidebar-accent'}
+                    `}
+                  >
+                    <Link href="/admin" className="flex items-center gap-3 py-2">
+                      <Shield className="w-4 h-4" />
+                      <span>Admin Panel</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

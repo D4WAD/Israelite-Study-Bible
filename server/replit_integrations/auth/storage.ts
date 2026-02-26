@@ -6,6 +6,8 @@ export interface IAuthStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateProfile(id: string, data: { firstName?: string; lastName?: string; profileImageUrl?: string }): Promise<User | undefined>;
+  getAllUsers(): Promise<User[]>;
+  setPremiumStatus(userId: string, isPremium: boolean): Promise<User | undefined>;
 }
 
 class AuthStorage implements IAuthStorage {
@@ -39,6 +41,15 @@ class AuthStorage implements IAuthStorage {
     if (data.lastName !== undefined) updateData.lastName = data.lastName;
     if (data.profileImageUrl !== undefined) updateData.profileImageUrl = data.profileImageUrl || null;
     const [user] = await db.update(users).set(updateData).where(eq(users.id, id)).returning();
+    return user;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return db.select().from(users).orderBy(users.createdAt);
+  }
+
+  async setPremiumStatus(userId: string, isPremium: boolean): Promise<User | undefined> {
+    const [user] = await db.update(users).set({ isPremium, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return user;
   }
 }

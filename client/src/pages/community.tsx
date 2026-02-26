@@ -4,7 +4,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import type { SharedPostWithUser, BookWithChapterCount } from "@shared/schema";
-import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn } from "lucide-react";
+import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -208,9 +208,14 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
             </div>
           )}
           <div className="min-w-0">
-            <p className="font-sans text-sm font-medium text-foreground truncate" data-testid={`text-username-${post.id}`}>
-              {post.userName}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <p className="font-sans text-sm font-medium text-foreground truncate" data-testid={`text-username-${post.id}`}>
+                {post.userName}
+              </p>
+              {post.userIsAdmin && (
+                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" data-testid={`icon-admin-star-${post.id}`} />
+              )}
+            </div>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               {typeIcon}
               <span>{typeLabel}</span>

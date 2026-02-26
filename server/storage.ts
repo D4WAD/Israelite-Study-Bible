@@ -375,6 +375,7 @@ export class DatabaseStorage implements IStorage {
       `SELECT sp.*, 
               COALESCE(u.first_name || ' ' || u.last_name, u.email, 'Anonymous') AS "userName",
               u.profile_image_url AS "userImage",
+              COALESCE(u.is_admin, false) AS "userIsAdmin",
               b.name AS "bookName",
               CASE WHEN pl.id IS NOT NULL THEN true ELSE false END AS "liked"
        FROM shared_posts sp

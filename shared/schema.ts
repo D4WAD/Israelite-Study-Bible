@@ -111,6 +111,7 @@ export type PostLike = typeof postLikes.$inferSelect;
 export type SharedPostWithUser = SharedPost & {
   userName: string;
   userImage: string | null;
+  userIsAdmin: boolean;
   bookName?: string;
   liked: boolean;
 };
