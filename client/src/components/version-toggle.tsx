@@ -11,12 +11,14 @@ import {
 const VERSIONS: { id: BibleVersion; name: string; desc: string }[] = [
   { id: "isb", name: "ISB Edition", desc: "Sacred names (Yahawah, Yahawashi)" },
   { id: "kjv", name: "KJV + Apocrypha", desc: "Clean King James Version" },
+  { id: "nlt", name: "NLT", desc: "New Living Translation" },
   { id: "gnt", name: "Good News", desc: "Good News Translation" },
 ];
 
 const SHORT_LABELS: Record<BibleVersion, string> = {
   isb: "ISB",
   kjv: "KJV",
+  nlt: "NLT",
   gnt: "GNT",
 };
 

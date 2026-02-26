@@ -102,6 +102,9 @@ export class DatabaseStorage implements IStorage {
     if (version === "gnt") {
       return this.getGntChapter(bookId, chapter);
     }
+    if (version === "nlt") {
+      return this.getApiChapter(bookId, chapter, "NLT");
+    }
     if (version === "kjv") {
       const rows = await db.select().from(verses)
         .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
@@ -118,12 +121,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getGntChapter(bookId: number, chapter: number): Promise<Verse[]> {
+    return this.getApiChapter(bookId, chapter, "GNTD");
+  }
+
+  async getApiChapter(bookId: number, chapter: number, translationCode: string): Promise<Verse[]> {
     const apiBookId = DB_BOOK_TO_GNT_API.get(bookId);
     if (!apiBookId) {
       return [];
     }
     try {
-      const resp = await fetch(`https://bolls.life/get-chapter/GNTD/${apiBookId}/${chapter}/`);
+      const resp = await fetch(`https://bolls.life/get-chapter/${translationCode}/${apiBookId}/${chapter}/`);
       if (!resp.ok) return [];
       const data = await resp.json();
       if (!Array.isArray(data) || data.length === 0) return [];
@@ -132,7 +139,7 @@ export class DatabaseStorage implements IStorage {
         bookId,
         chapter,
         verse: item.verse,
-        text: item.text?.replace(/<[^>]*>/g, "") || "",
+        text: item.text?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || "",
       }));
     } catch {
       return [];

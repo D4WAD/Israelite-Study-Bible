@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
 
-export type BibleVersion = "isb" | "kjv" | "gnt";
+export type BibleVersion = "isb" | "kjv" | "nlt" | "gnt";
 
 interface VersionContextType {
   version: BibleVersion;
@@ -16,6 +16,7 @@ function stripTransliteration(name: string): string {
 const VERSION_LABELS: Record<BibleVersion, string> = {
   isb: "ISB Edition",
   kjv: "KJV with Apocrypha",
+  nlt: "New Living Translation",
   gnt: "Good News Translation",
 };
 
@@ -29,7 +30,7 @@ const VersionContext = createContext<VersionContextType>({
 export function VersionProvider({ children }: { children: ReactNode }) {
   const [version, setVersionState] = useState<BibleVersion>(() => {
     const saved = localStorage.getItem("isb-bible-version");
-    if (saved === "kjv" || saved === "gnt") return saved;
+    if (saved === "kjv" || saved === "nlt" || saved === "gnt") return saved;
     return "isb";
   });
 
