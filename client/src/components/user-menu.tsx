@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { LogIn, LogOut, User } from "lucide-react";
+import { LogIn, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ProfileEditor } from "@/components/profile-editor";
 
 export function UserMenu() {
   const { user, isLoading, logout } = useAuth();
+  const [profileOpen, setProfileOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -27,32 +30,43 @@ export function UserMenu() {
   }
 
   return (
-    <div className="flex items-center gap-1">
-      {user.profileImageUrl ? (
-        <img
-          src={user.profileImageUrl}
-          alt={user.firstName || "User"}
-          className="w-7 h-7 rounded-full border border-border/50"
-          data-testid="img-user-avatar"
-        />
-      ) : (
-        <div
-          className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold"
-          data-testid="img-user-avatar"
+    <>
+      <div className="flex items-center gap-1">
+        <button
+          onClick={() => setProfileOpen(true)}
+          className="rounded-full transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+          title="Edit Profile"
+          data-testid="button-edit-profile"
         >
-          {(user.firstName?.[0] || user.email?.[0] || "U").toUpperCase()}
-        </div>
-      )}
-      <Button
-        data-testid="button-logout"
-        variant="ghost"
-        size="icon"
-        onClick={() => logout()}
-        className="text-muted-foreground hover:text-foreground h-8 w-8"
-        title="Sign Out"
-      >
-        <LogOut className="w-3.5 h-3.5" />
-      </Button>
-    </div>
+          {user.profileImageUrl ? (
+            <img
+              src={user.profileImageUrl}
+              alt={user.firstName || "User"}
+              className="w-7 h-7 rounded-full border border-border/50 object-cover"
+              data-testid="img-user-avatar"
+            />
+          ) : (
+            <div
+              className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold"
+              data-testid="img-user-avatar"
+            >
+              {(user.firstName?.[0] || user.email?.[0] || "U").toUpperCase()}
+            </div>
+          )}
+        </button>
+        <Button
+          data-testid="button-logout"
+          variant="ghost"
+          size="icon"
+          onClick={() => logout()}
+          className="text-muted-foreground hover:text-foreground h-8 w-8"
+          title="Sign Out"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+        </Button>
+      </div>
+
+      <ProfileEditor open={profileOpen} onOpenChange={setProfileOpen} />
+    </>
   );
 }

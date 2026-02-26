@@ -11,6 +11,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **Version Toggle**: Switch between ISB Edition (sacred names: Yahawah, Yahawashi, Yasharahla) and original KJV with Apocrypha text
 - **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations (no API key needed, billed to Replit credits)
 - **User Authentication**: Sign in with Replit Auth (Google, GitHub, Apple, email) — user-scoped highlights and notes
+- **Profile Editing**: Click avatar to edit display name (first/last name) and upload profile picture (resized to 200x200, stored as base64)
 - **Community Sharing**: Share study notes, scripture reflections, and discussions with other users; like and interact with posts
 - **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes (per-user when signed in)
 - **Scroll Memory**: Scroll positions preserved per page — navigate away and back without losing your place
@@ -35,6 +36,8 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - `client/src/lib/kings-data.ts` — Static data: Kings of Israel & Judah with reign years, prophets, scriptures
 - `client/src/lib/feasts-data.ts` — Static data: Appointed feasts, holy days, sabbaths with scriptures and prophetic significance
 - `client/src/lib/maps-data.ts` — Static data: Biblical maps with images, key locations, and scriptures
+- `client/src/components/profile-editor.tsx` — Profile editing dialog (name, photo upload)
+- `client/src/components/user-menu.tsx` — Header user menu with avatar (clickable for profile edit) and logout
 - `client/src/components/app-sidebar.tsx` — Desktop sidebar navigation
 - `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
 - `client/src/lib/version-context.tsx` — Bible version toggle context (ISB vs KJV)
