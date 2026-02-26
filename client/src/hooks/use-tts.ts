@@ -314,63 +314,9 @@ export function useTTS(
     }
   }, [isPlaying, isPaused, play, pause, resume]);
 
-  const speakSingle = useCallback(async (verseIndex: number) => {
-    abortRef.current?.abort();
-    cleanupBlobUrl();
-    cleanupPrefetch();
-    waitingForNextChapterRef.current = false;
-
-    const v = versesRef.current;
-    if (!v || verseIndex < 0 || verseIndex >= v.length) return;
-
-    const cleanText = cleanVerseText(v[verseIndex].text);
-
-    setIsPlaying(true);
-    setIsPaused(false);
-    isPlayingRef.current = false;
-    setCurrentVerseIndex(verseIndex);
-    currentIndexRef.current = verseIndex;
-
-    try {
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      const blob = await fetchTTSWithRetry(cleanText, controller.signal);
-      const url = URL.createObjectURL(blob);
-      currentBlobUrlRef.current = url;
-
-      const audio = getOrCreateAudio();
-      audio.playbackRate = rateRef.current;
-
-      const onEnded = () => {
-        audio.removeEventListener("ended", onEnded);
-        audio.removeEventListener("error", onErrorSingle);
-        cleanupBlobUrl();
-        setIsPlaying(false);
-        setIsPaused(false);
-        setCurrentVerseIndex(-1);
-        isPlayingRef.current = false;
-        currentIndexRef.current = -1;
-      };
-
-      const onErrorSingle = () => {
-        audio.removeEventListener("ended", onEnded);
-        audio.removeEventListener("error", onErrorSingle);
-        cleanupBlobUrl();
-        stopPlayback();
-      };
-
-      audio.addEventListener("ended", onEnded);
-      audio.addEventListener("error", onErrorSingle);
-
-      audio.src = url;
-      await audio.play();
-    } catch (e: any) {
-      if (e.name === "AbortError") return;
-      console.error("TTS error:", e);
-      stopPlayback();
-    }
-  }, [stopPlayback, getOrCreateAudio, cleanupBlobUrl, cleanupPrefetch]);
+  const speakSingle = useCallback((verseIndex: number) => {
+    play(verseIndex);
+  }, [play]);
 
   return {
     isPlaying,
