@@ -1,34 +1,26 @@
 export interface ParsedDefinition {
   gloss: string;
-  kjv: string | null;
+  englishUsage: string | null;
   derivation: string | null;
 }
 
 export function parseDefinition(definition: string): ParsedDefinition {
-  const kjvMatch = definition.match(/KJV:\s*([^\n]+)/);
+  const usageMatch = definition.match(/KJV:\s*([^\n]+)/);
   const derivMatch = definition.match(/Derivation:\s*([\s\S]+?)(?:\n[A-Z]|$)/);
-  const kjvStart = definition.indexOf("\nKJV:");
-  const gloss = (kjvStart >= 0 ? definition.slice(0, kjvStart) : definition)
+  const usageStart = definition.indexOf("\nKJV:");
+  const gloss = (usageStart >= 0 ? definition.slice(0, usageStart) : definition)
     .replace(/Derivation:[\s\S]*/i, "")
     .trim();
 
   return {
     gloss,
-    kjv: kjvMatch ? kjvMatch[1].trim() : null,
+    englishUsage: usageMatch ? usageMatch[1].trim() : null,
     derivation: derivMatch ? derivMatch[1].trim() : null,
   };
 }
 
-// ── Original language detection ──────────────────────────────────────────────
-
 export type OriginalLanguage = "Hebrew" | "Aramaic" | "Greek";
 
-/**
- * Determines the original language of a Strong's entry.
- * - G-numbers → Greek
- * - H-numbers with "(Aramaic)" in the definition → Aramaic
- * - H-numbers otherwise → Hebrew
- */
 export function getLanguage(strongsNumber: string, definition: string): OriginalLanguage {
   if (strongsNumber.startsWith("G")) return "Greek";
   if (definition.includes("(Aramaic)")) return "Aramaic";

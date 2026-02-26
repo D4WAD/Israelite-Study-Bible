@@ -123,7 +123,7 @@ export function AppSidebar() {
             </div>
           </div>
           <p className="text-[9px] font-sans text-sidebar-foreground/30 leading-tight pt-0.5">
-            King James Version (1611)
+            Israelite Study Bible
           </p>
         </div>
       </SidebarFooter>

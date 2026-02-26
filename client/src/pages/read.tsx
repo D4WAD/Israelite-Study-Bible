@@ -646,7 +646,7 @@ function StrongsPanel({
             </div>
           ) : (
             results.map((entry) => {
-              const { kjv, derivation } = parseDefinition(entry.definition);
+              const { englishUsage, derivation } = parseDefinition(entry.definition);
               const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
               const lang = getLanguage(entry.strongsNumber, entry.definition);
               const langStyle = LANG_STYLES[lang];
@@ -698,13 +698,13 @@ function StrongsPanel({
                   </div>
                   {/* Definition */}
                   <div className="p-4 space-y-3">
-                    {kjv && (
+                    {englishUsage && (
                       <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
                         <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary/60 mb-0.5">
                           English
                         </p>
                         <p className="font-sans text-sm font-medium text-foreground">
-                          {kjv}
+                          {englishUsage}
                         </p>
                       </div>
                     )}

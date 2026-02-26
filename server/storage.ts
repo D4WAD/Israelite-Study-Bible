@@ -93,7 +93,6 @@ export class DatabaseStorage implements IStorage {
         chapter,
         verse: item.verse,
         text: item.text?.replace(/<[^>]*>/g, "") || "",
-        originalText: null,
       }));
     } catch {
       return [];
@@ -134,19 +133,14 @@ export class DatabaseStorage implements IStorage {
     const eq = escRe(query);
     const es = escRe(stem);
 
-    // KJV-field patterns
-    const kjvExact     = `(?i)KJV:[^\\n]*\\y${eq}\\y`;
-    const kjvStem      = `(?i)KJV:[^\\n]*\\y${es}\\y`;
-    // Phrase-match: word preceded by a lowercase letter + space (embedded in multi-word phrase)
-    const kjvPhraseQ   = `(?i)KJV:[^\\n]*[a-z] ${eq}\\y`;
-    const kjvPhraseS   = `(?i)KJV:[^\\n]*[a-z] ${es}\\y`;
-    // Idiomatic-match: word appears right after [idiom] tag (no comma between)
-    const kjvIdiomQ    = `(?i)\\[idiom\\][^\\n,]*\\y${eq}\\y`;
-    const kjvIdiomS    = `(?i)\\[idiom\\][^\\n,]*\\y${es}\\y`;
-    // Compound-form match: word immediately followed by "(-" indicating it's the root
-    // translation with inflected/compound derivatives listed, e.g. many(-ifold, times)
-    const kjvCompoundQ = `(?i)KJV:[^\\n]*\\y${eq}\\(-`;
-    const kjvCompoundS = `(?i)KJV:[^\\n]*\\y${es}\\(-`;
+    const usageExact     = `(?i)KJV:[^\\n]*\\y${eq}\\y`;
+    const usageStem      = `(?i)KJV:[^\\n]*\\y${es}\\y`;
+    const usagePhraseQ   = `(?i)KJV:[^\\n]*[a-z] ${eq}\\y`;
+    const usagePhraseS   = `(?i)KJV:[^\\n]*[a-z] ${es}\\y`;
+    const usageIdiomQ    = `(?i)\\[idiom\\][^\\n,]*\\y${eq}\\y`;
+    const usageIdiomS    = `(?i)\\[idiom\\][^\\n,]*\\y${es}\\y`;
+    const usageCompoundQ = `(?i)KJV:[^\\n]*\\y${eq}\\(-`;
+    const usageCompoundS = `(?i)KJV:[^\\n]*\\y${es}\\(-`;
 
     // Pronoun POS values — deprioritised for content-word searches
     const pronounPos = `('p','dp','np','pronoun')`;
@@ -162,34 +156,24 @@ export class DatabaseStorage implements IStorage {
            OR definition     ILIKE $2
        ORDER BY
          CASE
-           -- Tier 1: Strong's number match
            WHEN strongs_number ILIKE $1 THEN 1
-           -- Tier 2: KJV exact, has compound derivatives word(-…), standalone, not pronoun
-           --         (marks it as the true root translation, e.g. many(-ifold, times))
            WHEN definition ~ $3 AND definition ~ $9
             AND NOT definition ~ $5 AND NOT definition ~ $6
             AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 2
-           -- Tier 3: KJV exact, standalone (not phrase/idiom), not a pronoun
            WHEN definition ~ $3
             AND NOT definition ~ $5 AND NOT definition ~ $6
             AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 3
-           -- Tier 4: KJV exact, phrase/idiom, not a pronoun
            WHEN definition ~ $3
             AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 4
-           -- Tier 5: KJV exact, pronoun
            WHEN definition ~ $3                                        THEN 5
-           -- Tier 6: KJV stem, has compound derivatives, standalone, not pronoun
            WHEN definition ~ $4 AND definition ~ $10
             AND NOT definition ~ $7 AND NOT definition ~ $8
             AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 6
-           -- Tier 7: KJV stem, standalone (not phrase/idiom), not a pronoun
            WHEN definition ~ $4
             AND NOT definition ~ $7 AND NOT definition ~ $8
             AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 7
-           -- Tier 8: KJV stem, phrase/idiom, not a pronoun
            WHEN definition ~ $4
             AND COALESCE(part_of_speech,'') NOT IN ${pronounPos}      THEN 8
-           -- Tier 9: KJV stem, pronoun
            WHEN definition ~ $4                                        THEN 9
            WHEN gloss      ILIKE $1                                    THEN 10
            WHEN gloss      ILIKE $2                                    THEN 11
@@ -198,9 +182,9 @@ export class DatabaseStorage implements IStorage {
          END,
          strongs_number
        LIMIT 50`,
-      [`%${query}%`, `%${stem}%`, kjvExact, kjvStem,
-       kjvPhraseQ, kjvIdiomQ, kjvPhraseS, kjvIdiomS,
-       kjvCompoundQ, kjvCompoundS]
+      [`%${query}%`, `%${stem}%`, usageExact, usageStem,
+       usagePhraseQ, usageIdiomQ, usagePhraseS, usageIdiomS,
+       usageCompoundQ, usageCompoundS]
     );
     return result.rows;
   }
@@ -210,11 +194,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(strongs.strongsNumber, strongsNumber));
     if (!entry) return [];
 
-    const kjvMatch = entry.definition.match(/KJV:\s*([^\n]+)/i);
-    if (!kjvMatch) return [];
+    const usageMatch = entry.definition.match(/KJV:\s*([^\n]+)/i);
+    if (!usageMatch) return [];
 
-    const kjvLine = kjvMatch[1];
-    const words = kjvLine
+    const usageLine = usageMatch[1];
+    const words = usageLine
       .replace(/\([^)]*\)/g, " ")
       .replace(/\[[^\]]*\]/g, " ")
       .split(/[,;.]+/)

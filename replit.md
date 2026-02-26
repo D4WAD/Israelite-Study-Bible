@@ -1,10 +1,10 @@
 # Israelite Study Bible (ISB) — Bible Study App
 
 ## Overview
-A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bible with Septuagint canon (including Psalm 151, 3 & 4 Maccabees), Strong's concordance, Zondervan Bible Dictionary, and Cruden's Concordance.
+A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Septuagint canon (including Psalm 151, 3 & 4 Maccabees), Strong's concordance, Zondervan Bible Dictionary, and Cruden's Concordance.
 
 ## Features
-- **82 books**: 66 canonical KJV + 16 Septuagint/Deuterocanonical books (all canon), 36,819 total verses
+- **82 books**: 66 canonical + 16 Septuagint/Deuterocanonical books (all canon), 36,819 total verses
 - **14,197 Strong's entries**: 8,674 Hebrew (enriched with Gesenius' Hebrew-Chaldee Lexicon via openscriptures) + 5,523 Greek (enriched with Strong's Greek Dictionary via morphgnt)
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
@@ -32,7 +32,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes tables
 - `shared/models/auth.ts` — Users and sessions tables for Replit Auth
 - `server/replit_integrations/auth/` — Authentication module (OIDC with Replit, passport sessions)
-- `server/storage.ts` — Storage interface and all DB queries
+- `server/storage.ts` — Storage interface and all DB queries; GNT fetched via bolls.life GNTD API with DB_BOOK_TO_GNT_API mapping
 - `server/routes.ts` — Express API routes
 - `client/src/pages/` — Read, Search, Strongs, Dictionary, Crudens, Kings, Prophets, Maps, Feasts, Laws of Moses, Lashawan Qadash pages
 - `client/src/lib/kings-data.ts` — Static data: Kings of Israel & Judah with reign years, prophets, scriptures
@@ -60,10 +60,12 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - Book 66 = Solomon's Song (testament='OT', canonical Song of Solomon)
 - Books 67-82 = Apocrypha/Deuterocanon (testament='Apocrypha')
 - The seed-apocrypha.mjs script detects books by name and fixes testament values if wrongly labeled
+- Note: `original_text` column still exists in the `verses` table but is no longer used by the app
 
 ## Data Sources
-- KJV Bible: `kjv` npm package (used by seed scripts and original-text-migration)
-- Apocrypha: scrollmapper/bible_databases KJVA.json
+- Bible text: ISB Edition with sacred name replacements (Yahawah, Yahawashi, Yasharahla)
+- Apocrypha: scrollmapper/bible_databases
+- Good News Translation: bolls.life GNTD API (fetched on demand, not stored locally)
 - Strong's concordance: openscriptures GitHub repository
 - Hebrew lexicon: openscriptures/HebrewLexicon (HebrewStrong.xml) — Gesenius' Hebrew-Chaldee Lexicon derivative
 - Greek lexicon: morphgnt/strongs-dictionary-xml (strongsgreek.xml) — Strong's Greek Dictionary

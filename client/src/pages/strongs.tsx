@@ -90,7 +90,7 @@ function StrongsCard({ entry }: {
 }) {
   const lang = getLanguage(entry.strongsNumber, entry.definition);
   const style = LANG_STYLES[lang];
-  const { kjv, derivation } = parseDefinition(entry.definition);
+  const { englishUsage, derivation } = parseDefinition(entry.definition);
   const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
   const translit = transliterate(entry.originalWord, entry.strongsNumber);
   const isRTL = lang === "Hebrew" || lang === "Aramaic";
@@ -142,13 +142,13 @@ function StrongsCard({ entry }: {
 
       {/* Definition body */}
       <div className="p-6 md:p-8 space-y-4">
-        {kjv && (
+        {englishUsage && (
           <div className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-3">
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-primary/70 mb-1">
-              English (KJV)
+              English
             </p>
             <p className="font-sans text-base font-medium text-foreground">
-              {kjv}
+              {englishUsage}
             </p>
           </div>
         )}
