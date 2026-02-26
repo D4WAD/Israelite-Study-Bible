@@ -51,13 +51,22 @@ function updateUserSession(
 }
 
 async function upsertUser(claims: any) {
-  await authStorage.upsertUser({
+  const userData: any = {
     id: claims["sub"],
     email: claims["email"],
     firstName: claims["first_name"],
     lastName: claims["last_name"],
     profileImageUrl: claims["profile_image_url"],
-  });
+  };
+
+  const adminIds = (process.env.ADMIN_USER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
+  const replOwnerId = process.env.REPL_OWNER_ID;
+  if (replOwnerId) adminIds.push(replOwnerId);
+  if (adminIds.includes(claims["sub"])) {
+    userData.isAdmin = true;
+  }
+
+  await authStorage.upsertUser(userData);
 }
 
 export async function setupAuth(app: Express) {

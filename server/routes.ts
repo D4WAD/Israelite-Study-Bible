@@ -157,7 +157,9 @@ export async function registerRoutes(
 
   app.delete("/api/community/posts/:id", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
-    await storage.deleteSharedPost(Number(req.params.id), userId);
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    await storage.deleteSharedPost(Number(req.params.id), userId, currentUser?.isAdmin);
     res.json({ success: true });
   });
 

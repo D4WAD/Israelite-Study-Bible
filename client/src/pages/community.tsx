@@ -220,7 +220,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
           </div>
         </div>
 
-        {user?.id === post.userId && (
+        {(user?.id === post.userId || user?.isAdmin) && (
           <Button
             data-testid={`button-delete-post-${post.id}`}
             variant="ghost"
@@ -228,6 +228,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
             className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
             onClick={() => deleteMutation.mutate()}
             disabled={deleteMutation.isPending}
+            title={user?.isAdmin && user?.id !== post.userId ? "Delete (Admin)" : "Delete"}
           >
             <Trash2 className="w-4 h-4" />
           </Button>

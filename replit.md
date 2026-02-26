@@ -12,6 +12,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations (no API key needed, billed to Replit credits)
 - **User Authentication**: Sign in with Replit Auth (Google, GitHub, Apple, email) — user-scoped highlights and notes
 - **Profile Editing**: Click avatar to edit display name (first/last name) and upload profile picture (resized to 200x200, stored as base64)
+- **Admin System**: Repl owner (dariuskey94 / "Dawad Yashiyah") is auto-admin — can delete any community post; admin identified via REPL_OWNER_ID or ADMIN_USER_IDS env var
 - **Community Sharing**: Share study notes, scripture reflections, and discussions with other users; like and interact with posts
 - **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes (per-user when signed in)
 - **Scroll Memory**: Scroll positions preserved per page — navigate away and back without losing your place

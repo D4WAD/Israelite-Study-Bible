@@ -28,7 +28,7 @@ export interface IStorage {
   deleteNote(id: number, userId?: string): Promise<void>;
   getSharedPosts(currentUserId?: string): Promise<SharedPostWithUser[]>;
   createSharedPost(data: InsertSharedPost): Promise<SharedPost>;
-  deleteSharedPost(id: number, userId: string): Promise<void>;
+  deleteSharedPost(id: number, userId: string, isAdmin?: boolean): Promise<void>;
   toggleLike(postId: number, userId: string): Promise<{ liked: boolean; likes: number }>;
 }
 
@@ -393,8 +393,12 @@ export class DatabaseStorage implements IStorage {
     return row;
   }
 
-  async deleteSharedPost(id: number, userId: string): Promise<void> {
-    await db.delete(sharedPosts).where(and(eq(sharedPosts.id, id), eq(sharedPosts.userId, userId)));
+  async deleteSharedPost(id: number, userId: string, isAdmin?: boolean): Promise<void> {
+    if (isAdmin) {
+      await db.delete(sharedPosts).where(eq(sharedPosts.id, id));
+    } else {
+      await db.delete(sharedPosts).where(and(eq(sharedPosts.id, id), eq(sharedPosts.userId, userId)));
+    }
     await db.delete(postLikes).where(eq(postLikes.postId, id));
   }
 
