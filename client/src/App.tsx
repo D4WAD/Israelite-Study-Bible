@@ -7,7 +7,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TextSizeControl } from "@/components/text-size-control";
-import { VersionToggle } from "@/components/version-toggle";
+
 import { UserMenu } from "@/components/user-menu";
 import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
@@ -78,7 +78,6 @@ function App() {
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
-                  <VersionToggle />
                   <TextSizeControl />
                   <ThemeToggle />
                   <UserMenu />

@@ -26,16 +26,14 @@ export async function registerRoutes(
   app.get(api.verses.list.path, async (req, res) => {
     const bookId = Number(req.params.bookId);
     const chapter = Number(req.params.chapter);
-    const version = (req.query.version as string) || "isb";
-    const chapterVerses = await storage.getChapter(bookId, chapter, version);
+    const chapterVerses = await storage.getChapter(bookId, chapter);
     res.json(chapterVerses);
   });
 
   app.get(api.verses.search.path, async (req, res) => {
     const query = (req.query.query as string) || "";
-    const version = (req.query.version as string) || "isb";
     if (!query.trim()) return res.json([]);
-    const results = await storage.searchVerses(query, version);
+    const results = await storage.searchVerses(query);
     res.json(results);
   });
 
