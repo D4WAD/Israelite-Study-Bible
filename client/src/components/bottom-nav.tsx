@@ -1,28 +1,12 @@
-import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, ChevronsRight, Users, Bell, Bookmark, Sparkles } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-
-const items = [
-  { title: "Read", url: "/", icon: BookOpen },
-  { title: "Search", url: "/search", icon: Search },
-  { title: "Strong's", url: "/strongs", icon: BookText },
-  { title: "Dictionary", url: "/dictionary", icon: Library },
-  { title: "Cruden's", url: "/crudens", icon: BookMarked },
-  { title: "Kings", url: "/kings", icon: Crown },
-  { title: "Prophets", url: "/prophets", icon: Scroll },
-  { title: "Maps", url: "/maps", icon: Globe },
-  { title: "Feasts", url: "/feasts", icon: CalendarDays },
-  { title: "Laws", url: "/laws", icon: Scale },
-  { title: "Yahawashi", url: "/yahawashi", icon: Sparkles },
-  { title: "Lashawan", url: "/lashawan-qadash", icon: Languages },
-  { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },
-  { title: "Community", url: "/community", icon: Users },
-  { title: "Notifications", url: "/notifications", icon: Bell },
-];
+import { ChevronsRight } from "lucide-react";
+import { useLayout } from "@/lib/layout-context";
 
 export function BottomNav() {
   const [location] = useLocation();
+  const { panels } = useLayout();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(true);
 
@@ -46,14 +30,14 @@ export function BottomNav() {
         className="flex items-stretch h-16 overflow-x-auto scrollbar-hide"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
-        {items.map((item) => {
+        {panels.map((item) => {
           const isActive =
             location === item.url ||
             (item.url !== "/" && location.startsWith(item.url));
 
           return (
             <Link
-              key={item.title}
+              key={item.id}
               href={item.url}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 text-[10px] font-sans font-medium transition-colors px-4 min-w-[4.5rem] shrink-0",
@@ -69,7 +53,7 @@ export function BottomNav() {
                 )}
                 strokeWidth={isActive ? 2.5 : 1.75}
               />
-              <span className="whitespace-nowrap">{item.title}</span>
+              <span className="whitespace-nowrap">{item.shortTitle}</span>
             </Link>
           );
         })}

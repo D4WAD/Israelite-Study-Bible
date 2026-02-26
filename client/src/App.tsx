@@ -14,6 +14,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { VersionProvider } from "@/lib/version-context";
 import { ThemeProvider } from "@/lib/theme-context";
+import { LayoutProvider } from "@/lib/layout-context";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -33,6 +34,7 @@ import YahawashiPage from "@/pages/yahawashi";
 import CommunityPage from "@/pages/community";
 import BookmarksPage from "@/pages/bookmarks";
 import NotificationsPage from "@/pages/notifications";
+import CustomizePage from "@/pages/customize";
 import AdminPage from "@/pages/admin";
 
 function Router() {
@@ -54,6 +56,7 @@ function Router() {
       <Route path="/community" component={CommunityPage} />
       <Route path="/bookmarks" component={BookmarksPage} />
       <Route path="/notifications" component={NotificationsPage} />
+      <Route path="/customize" component={CustomizePage} />
       <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
@@ -71,6 +74,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+      <LayoutProvider>
       <VersionProvider>
       <TooltipProvider>
         <SidebarProvider style={style as React.CSSProperties}>
@@ -105,6 +109,7 @@ function App() {
         <Toaster />
       </TooltipProvider>
       </VersionProvider>
+      </LayoutProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

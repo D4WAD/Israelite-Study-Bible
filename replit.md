@@ -16,6 +16,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - **Premium Users**: Admin can grant/revoke premium status to users via Admin Panel; isPremium flag stored in users table
 - **Notification System**: Bell icon in header with unread badge; users can send messages and share notes with others; admin gets notified of new user signups, can message any user with admin badge
 - **Community Sharing**: Share study notes, scripture reflections, and discussions with other users; like and interact with posts
+- **Layout Customization**: Reorder, show, or hide navigation panels via `/customize` page; preferences persist in localStorage; sidebar and bottom nav dynamically reflect layout choices
 - **Bookmarks**: Bookmark any chapter while reading (bookmark icon in nav bar); dedicated bookmarks page to view and jump to saved locations
 - **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes (per-user when signed in)
 - **Scroll Memory**: Scroll positions preserved per page — navigate away and back without losing your place
@@ -46,6 +47,8 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - `client/src/components/user-menu.tsx` — Header user menu with avatar (clickable for profile edit) and logout
 - `client/src/components/app-sidebar.tsx` — Desktop sidebar navigation
 - `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
+- `client/src/lib/layout-context.tsx` — Layout customization context: reorder/show/hide navigation panels; persisted in localStorage under `isb_layout` key
+- `client/src/pages/customize.tsx` — Layout customization page at `/customize`: drag-style reorder (up/down), visibility toggles, reset to default
 - `client/src/lib/version-context.tsx` — Bible version context (ISB/KJV/NLT/NIV/ESV/GNT) with `displayBookName()` helper and localStorage persistence
 - `client/src/components/version-toggle.tsx` — Version toggle dropdown (ISB, KJV, NLT, NIV, ESV, GNT) in header
 - `client/src/components/notification-bell.tsx` — Header bell icon with unread count badge (polls every 30s)

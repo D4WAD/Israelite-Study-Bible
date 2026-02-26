@@ -1,6 +1,7 @@
-import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale, PenLine, Users, Shield, Bell, Bookmark, Sparkles } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useLayout } from "@/lib/layout-context";
+import { BookOpen, ScrollText, Shield, Settings2 } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -14,28 +15,10 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-const items = [
-  { title: "Read Bible", url: "/", icon: BookOpen },
-  { title: "Search", url: "/search", icon: Search },
-  { title: "Strong's Concordance", url: "/strongs", icon: BookText },
-  { title: "Dictionary", url: "/dictionary", icon: Library },
-  { title: "Cruden's Concordance", url: "/crudens", icon: BookMarked },
-  { title: "Kings of Yasharahla/Ephraim (Ahparyam) & Judah (Yahawadah)", url: "/kings", icon: Crown },
-  { title: "Prophets of Scripture", url: "/prophets", icon: Scroll },
-  { title: "Biblical Maps", url: "/maps", icon: Globe },
-  { title: "Feast Days", url: "/feasts", icon: CalendarDays },
-  { title: "Laws of Moses", url: "/laws", icon: Scale },
-  { title: "Yahawashi", url: "/yahawashi", icon: Sparkles },
-  { title: "Learn Lashawan Qadash", url: "/lashawan-qadash", icon: Languages },
-  { title: "Name Translator", url: "/name-translator", icon: PenLine },
-  { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },
-  { title: "Community", url: "/community", icon: Users },
-  { title: "Notifications", url: "/notifications", icon: Bell },
-];
-
 export function AppSidebar() {
   const [location] = useLocation();
   const { user } = useAuth();
+  const { panels } = useLayout();
 
   return (
     <Sidebar className="border-r border-sidebar-border">
@@ -54,12 +37,12 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => {
+              {panels.map((item) => {
                 const isActive = location === item.url || (item.url !== "/" && location.startsWith(item.url));
                 return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton 
-                      asChild 
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      asChild
                       isActive={isActive}
                       className={`
                         font-sans transition-all duration-200
@@ -74,6 +57,21 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 );
               })}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={location === "/customize"}
+                  className={`
+                    font-sans transition-all duration-200
+                    ${location === "/customize" ? 'bg-sidebar-primary text-sidebar-primary-foreground font-medium' : 'hover:bg-sidebar-accent'}
+                  `}
+                >
+                  <Link href="/customize" className="flex items-center gap-3 py-2">
+                    <Settings2 className="w-4 h-4" />
+                    <span>Customize Layout</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {user?.isAdmin && (
                 <SidebarMenuItem>
                   <SidebarMenuButton

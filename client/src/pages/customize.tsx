@@ -1,0 +1,147 @@
+import { useLayout, ALL_PANELS, type PanelDef } from "@/lib/layout-context";
+import { ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export default function CustomizePage() {
+  const { order, hidden, moveUp, moveDown, toggleVisibility, resetLayout, isDefault } = useLayout();
+
+  const orderedPanels = order
+    .map((id) => ALL_PANELS.find((p) => p.id === id))
+    .filter((p): p is PanelDef => p !== undefined);
+
+  return (
+    <div className="max-w-2xl mx-auto p-5 md:p-10 space-y-6">
+      <div className="text-center space-y-3">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mx-auto">
+          <Settings2 className="w-8 h-8 text-primary" />
+        </div>
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground tracking-tight" data-testid="text-customize-title">
+          Customize Layout
+        </h1>
+        <p className="font-sans text-sm text-muted-foreground max-w-md mx-auto">
+          Reorder, show, or hide navigation panels. Your layout is saved automatically and persists across sessions.
+        </p>
+      </div>
+
+      {!isDefault && (
+        <div className="flex justify-center">
+          <Button
+            data-testid="button-reset-layout"
+            variant="outline"
+            size="sm"
+            onClick={resetLayout}
+            className="gap-2 text-muted-foreground"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset to Default
+          </Button>
+        </div>
+      )}
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between px-2 mb-2">
+          <p className="text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground">
+            Navigation Panels
+          </p>
+          <p className="text-xs font-sans text-muted-foreground">
+            {order.length - hidden.size} of {order.length} visible
+          </p>
+        </div>
+
+        {orderedPanels.map((panel, idx) => {
+          const isHidden = hidden.has(panel.id);
+          const Icon = panel.icon;
+          const isFirst = idx === 0;
+          const isLast = idx === orderedPanels.length - 1;
+
+          return (
+            <div
+              key={panel.id}
+              data-testid={`panel-item-${panel.id}`}
+              className={cn(
+                "flex items-center gap-3 p-3 rounded-lg border transition-all",
+                isHidden
+                  ? "border-border/30 bg-muted/30 opacity-60"
+                  : "border-border/50 bg-card",
+                panel.fixed && "border-primary/20 bg-primary/5"
+              )}
+            >
+              <div className="flex-shrink-0 text-muted-foreground/40">
+                {panel.fixed ? (
+                  <Lock className="w-4 h-4 text-primary/50" />
+                ) : (
+                  <Grip className="w-4 h-4" />
+                )}
+              </div>
+
+              <div className={cn(
+                "w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0",
+                isHidden ? "bg-muted" : "bg-primary/10"
+              )}>
+                <Icon className={cn("w-4 h-4", isHidden ? "text-muted-foreground" : "text-primary")} />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <p className={cn(
+                  "font-sans text-sm font-medium truncate",
+                  isHidden ? "text-muted-foreground line-through" : "text-foreground"
+                )} data-testid={`text-panel-title-${panel.id}`}>
+                  {panel.title}
+                </p>
+                {panel.fixed && (
+                  <p className="text-[10px] font-sans text-primary/60">Always visible</p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1 flex-shrink-0">
+                {!panel.fixed && (
+                  <>
+                    <Button
+                      data-testid={`button-move-up-${panel.id}`}
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                      onClick={() => moveUp(panel.id)}
+                      disabled={isFirst || orderedPanels[idx - 1]?.fixed}
+                    >
+                      <ChevronUp className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      data-testid={`button-move-down-${panel.id}`}
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                      onClick={() => moveDown(panel.id)}
+                      disabled={isLast || orderedPanels[idx + 1]?.fixed}
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      data-testid={`button-toggle-${panel.id}`}
+                      variant="ghost"
+                      size="icon"
+                      className={cn(
+                        "h-7 w-7",
+                        isHidden ? "text-muted-foreground hover:text-foreground" : "text-primary hover:text-primary/80"
+                      )}
+                      onClick={() => toggleVisibility(panel.id)}
+                    >
+                      {isHidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="text-center pt-2">
+        <p className="text-xs font-sans text-muted-foreground/60">
+          Changes are saved automatically to your device
+        </p>
+      </div>
+    </div>
+  );
+}
