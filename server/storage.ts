@@ -1,9 +1,10 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, notifications,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, bookmarks, notifications,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
+  type Bookmark, type InsertBookmark, type BookmarkWithBook,
   type Notification, type InsertNotification, type NotificationWithUser,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
@@ -505,6 +506,45 @@ export class DatabaseStorage implements IStorage {
     const updated = await pool.query(`SELECT likes FROM shared_posts WHERE id = $1`, [postId]);
     return { liked: existing.rows.length === 0, likes: updated.rows[0]?.likes || 0 };
   }
+  async getBookmarks(userId: string): Promise<BookmarkWithBook[]> {
+    const result = await pool.query(
+      `SELECT bm.id, bm.user_id AS "userId", bm.book_id AS "bookId",
+              bm.chapter, bm.verse, bm.label, bm.created_at AS "createdAt",
+              b.name AS "bookName"
+       FROM bookmarks bm
+       LEFT JOIN books b ON b.id = bm.book_id
+       WHERE bm.user_id = $1
+       ORDER BY bm.created_at DESC`,
+      [userId]
+    );
+    return result.rows;
+  }
+
+  async addBookmark(data: InsertBookmark): Promise<Bookmark> {
+    const [row] = await db.insert(bookmarks).values(data).returning();
+    return row;
+  }
+
+  async deleteBookmark(id: number, userId: string): Promise<void> {
+    await db.delete(bookmarks)
+      .where(and(eq(bookmarks.id, id), eq(bookmarks.userId, userId)));
+  }
+
+  async isBookmarked(userId: string, bookId: number, chapter: number, verse?: number): Promise<boolean> {
+    const conditions = [
+      eq(bookmarks.userId, userId),
+      eq(bookmarks.bookId, bookId),
+      eq(bookmarks.chapter, chapter),
+    ];
+    if (verse !== undefined && verse !== null) {
+      conditions.push(eq(bookmarks.verse, verse));
+    } else {
+      conditions.push(isNull(bookmarks.verse));
+    }
+    const result = await db.select({ cnt: count() }).from(bookmarks).where(and(...conditions));
+    return (result[0]?.cnt ?? 0) > 0;
+  }
+
   async getNotifications(userId: string): Promise<NotificationWithUser[]> {
     const result = await pool.query(
       `SELECT n.*,

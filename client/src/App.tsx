@@ -29,6 +29,7 @@ import LawsPage from "@/pages/laws";
 import LashawanQadashPage from "@/pages/lashawan-qadash";
 import NameTranslatorPage from "@/pages/name-translator";
 import CommunityPage from "@/pages/community";
+import BookmarksPage from "@/pages/bookmarks";
 import NotificationsPage from "@/pages/notifications";
 import AdminPage from "@/pages/admin";
 
@@ -48,6 +49,7 @@ function Router() {
       <Route path="/lashawan-qadash" component={LashawanQadashPage} />
       <Route path="/name-translator" component={NameTranslatorPage} />
       <Route path="/community" component={CommunityPage} />
+      <Route path="/bookmarks" component={BookmarksPage} />
       <Route path="/notifications" component={NotificationsPage} />
       <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />

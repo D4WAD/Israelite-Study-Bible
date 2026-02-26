@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertNotificationSchema } from "@shared/schema";
+import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertBookmarkSchema, insertNotificationSchema } from "@shared/schema";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 
@@ -166,6 +166,35 @@ export async function registerRoutes(
     const userId = getUserId(req)!;
     const result = await storage.toggleLike(Number(req.params.id), userId);
     res.json(result);
+  });
+
+  app.get("/api/bookmarks", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const bms = await storage.getBookmarks(userId);
+    res.json(bms);
+  });
+
+  app.post("/api/bookmarks", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const parsed = insertBookmarkSchema.safeParse({ ...req.body, userId });
+    if (!parsed.success) return res.status(400).json({ message: "Invalid bookmark data" });
+    const bm = await storage.addBookmark(parsed.data);
+    res.json(bm);
+  });
+
+  app.delete("/api/bookmarks/:id", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    await storage.deleteBookmark(Number(req.params.id), userId);
+    res.json({ success: true });
+  });
+
+  app.get("/api/bookmarks/check", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const bookId = Number(req.query.bookId);
+    const chapter = Number(req.query.chapter);
+    const verse = req.query.verse ? Number(req.query.verse) : undefined;
+    const exists = await storage.isBookmarked(userId, bookId, chapter, verse);
+    res.json({ bookmarked: exists });
   });
 
   app.get("/api/notifications", isAuthenticated, async (req, res) => {

@@ -81,6 +81,16 @@ export const postLikes = pgTable("post_likes", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const bookmarks = pgTable("bookmarks", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  bookId: integer("book_id").notNull(),
+  chapter: integer("chapter").notNull(),
+  verse: integer("verse"),
+  label: text("label"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const notifications = pgTable("notifications", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
@@ -103,6 +113,7 @@ export const insertHighlightSchema = createInsertSchema(highlights).omit({ id: t
 export const insertNoteSchema = createInsertSchema(notes).omit({ id: true, createdAt: true });
 export const insertSharedPostSchema = createInsertSchema(sharedPosts).omit({ id: true, likes: true, createdAt: true });
 export const insertPostLikeSchema = createInsertSchema(postLikes).omit({ id: true, createdAt: true });
+export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({ id: true, createdAt: true });
 export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, read: true, createdAt: true });
 
 // === EXPLICIT API CONTRACT TYPES ===
@@ -119,6 +130,9 @@ export type Note = typeof notes.$inferSelect;
 export type InsertNote = z.infer<typeof insertNoteSchema>;
 export type SharedPost = typeof sharedPosts.$inferSelect;
 export type InsertSharedPost = z.infer<typeof insertSharedPostSchema>;
+export type Bookmark = typeof bookmarks.$inferSelect;
+export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
+export type BookmarkWithBook = Bookmark & { bookName: string };
 export type PostLike = typeof postLikes.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;

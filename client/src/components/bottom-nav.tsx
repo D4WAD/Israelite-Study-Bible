@@ -1,4 +1,4 @@
-import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, ChevronsRight, Users, Bell } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, ChevronsRight, Users, Bell, Bookmark } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ const items = [
   { title: "Feasts", url: "/feasts", icon: CalendarDays },
   { title: "Laws", url: "/laws", icon: Scale },
   { title: "Lashawan", url: "/lashawan-qadash", icon: Languages },
+  { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },
   { title: "Community", url: "/community", icon: Users },
   { title: "Notifications", url: "/notifications", icon: Bell },
 ];

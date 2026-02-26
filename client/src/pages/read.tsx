@@ -22,12 +22,16 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck } from "lucide-react";
 import { useTTS } from "@/hooks/use-tts";
 import { useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Highlight, Note } from "@shared/schema";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useQuery as useTanQuery, useMutation } from "@tanstack/react-query";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -794,6 +798,43 @@ export default function ReadPage() {
   const { data: chapterNotes } = useNotes(selectedBookId, selectedChapter);
   const [annotationMenu, setAnnotationMenu] = useState<{ verse: number; x: number; y: number } | null>(null);
 
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const { data: bookmarkCheck } = useTanQuery<{ bookmarked: boolean }>({
+    queryKey: ["/api/bookmarks/check", selectedBookId, selectedChapter],
+    queryFn: async () => {
+      if (!selectedBookId || !user) return { bookmarked: false };
+      const res = await fetch(`/api/bookmarks/check?bookId=${selectedBookId}&chapter=${selectedChapter}`, { credentials: "include" });
+      if (!res.ok) return { bookmarked: false };
+      return res.json();
+    },
+    enabled: !!selectedBookId && !!user,
+  });
+
+  const isCurrentChapterBookmarked = bookmarkCheck?.bookmarked ?? false;
+
+  const toggleBookmark = useMutation({
+    mutationFn: async () => {
+      if (isCurrentChapterBookmarked) {
+        const allBms = await fetch("/api/bookmarks", { credentials: "include" }).then(r => r.json());
+        const match = allBms.find((b: any) => b.bookId === selectedBookId && b.chapter === selectedChapter && !b.verse);
+        if (match) await apiRequest("DELETE", `/api/bookmarks/${match.id}`);
+      } else {
+        await apiRequest("POST", "/api/bookmarks", {
+          bookId: selectedBookId,
+          chapter: selectedChapter,
+          label: `${displayBookName(selectedBook?.name ?? "")} ${selectedChapter}`,
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bookmarks/check", selectedBookId, selectedChapter] });
+      queryClient.invalidateQueries({ queryKey: ["/api/bookmarks"] });
+      toast({ title: isCurrentChapterBookmarked ? "Bookmark removed" : "Chapter bookmarked" });
+    },
+  });
+
   const highlightMap = new Map<number, Highlight>();
   chapterHighlights?.forEach(h => highlightMap.set(h.verse, h));
   const noteMap = new Map<number, Note>();
@@ -969,6 +1010,23 @@ export default function ReadPage() {
           </div>
 
           <div className="flex items-center gap-1">
+            {user && (
+              <Button
+                data-testid="button-bookmark-chapter"
+                variant="ghost"
+                size="icon"
+                onClick={() => toggleBookmark.mutate()}
+                disabled={toggleBookmark.isPending}
+                className={isCurrentChapterBookmarked ? "text-primary" : "text-muted-foreground hover:text-foreground"}
+                title={isCurrentChapterBookmarked ? "Remove bookmark" : "Bookmark this chapter"}
+              >
+                {isCurrentChapterBookmarked ? (
+                  <BookmarkCheck className="h-5 w-5" />
+                ) : (
+                  <Bookmark className="h-5 w-5" />
+                )}
+              </Button>
+            )}
             <Button
               data-testid="button-audio-toggle"
               variant={tts.isPlaying ? "default" : "ghost"}
