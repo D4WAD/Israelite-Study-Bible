@@ -62,12 +62,13 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - The seed-apocrypha.mjs script detects books by name and fixes testament values if wrongly labeled
 
 ## Data Sources
-- KJV Bible: `kjv` npm package
+- KJV Bible: `kjv` npm package (used by seed scripts and original-text-migration)
 - Apocrypha: scrollmapper/bible_databases KJVA.json
 - Strong's concordance: openscriptures GitHub repository
 - Hebrew lexicon: openscriptures/HebrewLexicon (HebrewStrong.xml) — Gesenius' Hebrew-Chaldee Lexicon derivative
 - Greek lexicon: morphgnt/strongs-dictionary-xml (strongsgreek.xml) — Strong's Greek Dictionary
 - Dictionary/Cruden's: hand-curated reference entries
+- Seed data JSON files: `scripts/data/` (apocrypha.json, dictionary.json, strongs.json)
 
 ## Strong's Enrichment
 The strongs table has 4 enriched columns (gloss, part_of_speech, pronunciation, etymology) populated by `scripts/enrich-strongs.mjs`. Re-run this script to refresh if needed. Hebrew entries are attributed to Gesenius' Hebrew-Chaldee Lexicon; Greek entries to Strong's Greek Dictionary.
