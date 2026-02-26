@@ -7,6 +7,11 @@ interface VersionContextType {
   setVersion: (v: BibleVersion) => void;
   toggleVersion: () => void;
   label: string;
+  displayBookName: (name: string) => string;
+}
+
+function stripTransliteration(name: string): string {
+  return name.replace(/\s*\([^)]+\)\s*$/, "").trim();
 }
 
 const VersionContext = createContext<VersionContextType>({
@@ -14,6 +19,7 @@ const VersionContext = createContext<VersionContextType>({
   setVersion: () => {},
   toggleVersion: () => {},
   label: "ISB Edition",
+  displayBookName: (n) => n,
 });
 
 export function VersionProvider({ children }: { children: ReactNode }) {
@@ -33,8 +39,13 @@ export function VersionProvider({ children }: { children: ReactNode }) {
 
   const label = version === "isb" ? "ISB Edition" : "KJV";
 
+  const displayBookName = useCallback((name: string) => {
+    if (version === "kjv") return stripTransliteration(name);
+    return name;
+  }, [version]);
+
   return (
-    <VersionContext.Provider value={{ version, setVersion, toggleVersion, label }}>
+    <VersionContext.Provider value={{ version, setVersion, toggleVersion, label, displayBookName }}>
       {children}
     </VersionContext.Provider>
   );

@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import type { SharedPostWithUser, BookWithChapterCount } from "@shared/schema";
 import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star } from "lucide-react";
+import { useVersion } from "@/lib/version-context";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -31,6 +32,7 @@ function TimeAgo({ date }: { date: string | Date }) {
 }
 
 function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
+  const { displayBookName } = useVersion();
   const { toast } = useToast();
   const [type, setType] = useState("note");
   const [title, setTitle] = useState("");
@@ -105,7 +107,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
           <SelectContent>
             {books.map((b) => (
               <SelectItem key={b.id} value={String(b.id)}>
-                {b.name.split(" (")[0]}
+                {displayBookName(b.name)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -152,6 +154,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
 
 function PostCard({ post }: { post: SharedPostWithUser }) {
   const { user } = useAuth();
+  const { displayBookName } = useVersion();
   const { toast } = useToast();
 
   const likeMutation = useMutation({
@@ -246,7 +249,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
         </h4>
         {post.bookName && (
           <p className="text-xs text-primary/80 font-sans mb-2" data-testid={`text-post-reference-${post.id}`}>
-            {post.bookName}
+            {displayBookName(post.bookName || "")}
             {post.chapter ? ` ${post.chapter}` : ""}
             {post.verse ? `:${post.verse}` : ""}
           </p>
@@ -281,6 +284,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
 
 export default function CommunityPage() {
   const { user, isLoading: authLoading } = useAuth();
+  const { displayBookName } = useVersion();
 
   const { data: posts = [], isLoading: postsLoading } = useQuery<SharedPostWithUser[]>({
     queryKey: ["/api/community/posts"],

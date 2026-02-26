@@ -42,7 +42,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - `client/src/components/user-menu.tsx` — Header user menu with avatar (clickable for profile edit) and logout
 - `client/src/components/app-sidebar.tsx` — Desktop sidebar navigation
 - `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
-- `client/src/lib/version-context.tsx` — Bible version toggle context (ISB vs KJV)
+- `client/src/lib/version-context.tsx` — Bible version toggle context (ISB vs KJV) with `displayBookName()` helper that strips parenthetical transliterations in KJV mode
 - `client/src/components/version-toggle.tsx` — Version selector dropdown UI
 - `scripts/populate-original-text.mjs` — Populates original_text column from KJV/Apocrypha sources
 - `client/public/sw.js` — Service worker (cache-first for assets, network-first for API)

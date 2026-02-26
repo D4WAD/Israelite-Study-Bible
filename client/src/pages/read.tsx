@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs, useStrongs, useStrongsVerses } from "@/hooks/use-reference";
+import { useVersion } from "@/lib/version-context";
 import { useHighlights, useSetHighlight, useRemoveHighlight, useNotes, useAddNote, useUpdateNote, useDeleteNote } from "@/hooks/use-annotations";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate, PRONUNCIATION_GUIDES, getSacredNameStrongsNumbers } from "@/lib/transliterate";
@@ -185,7 +186,7 @@ function WordPopup({
           {verseRef && (
             <div className="mt-1 mb-0.5 px-1 py-1.5 rounded-lg bg-muted/40 border border-border/30">
               <p className="text-[9px] font-sans font-bold text-primary/70 uppercase tracking-widest mb-0.5">
-                {verseRef.bookName} {verseRef.chapter}:{verseRef.verseNum}
+                {displayBookName(verseRef.bookName)} {verseRef.chapter}:{verseRef.verseNum}
               </p>
               <p className="font-serif text-[11px] text-foreground/75 leading-snug italic line-clamp-2">
                 <VerseContext text={verseRef.text} highlight={word} />
@@ -521,6 +522,7 @@ function WordToken({
 function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string; onNavigate?: (bookId: number, chapter: number, verse: number) => void }) {
   const [expanded, setExpanded] = useState(false);
   const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
+  const { displayBookName } = useVersion();
   const limit = 8;
 
   if (isLoading) {
@@ -555,7 +557,7 @@ function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string
             className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2 group"
           >
             <span className="block text-[11px] font-sans font-semibold text-primary mb-0.5 group-hover:underline">
-              {book.name} {verse.chapter}:{verse.verse}
+              {displayBookName(book.name)} {verse.chapter}:{verse.verse}
             </span>
             <span className="font-serif text-xs text-foreground/85 leading-snug italic line-clamp-2">
               {verse.text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1")}
@@ -738,6 +740,7 @@ function StrongsPanel({
 }
 
 export default function ReadPage() {
+  const { displayBookName } = useVersion();
   const { data: books, isLoading: booksLoading } = useBooks();
   const searchString = useSearch();
 
@@ -914,7 +917,7 @@ export default function ReadPage() {
                       </SelectLabel>
                       {otBooks.map((book) => (
                         <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
-                          {book.name}
+                          {displayBookName(book.name)}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -926,7 +929,7 @@ export default function ReadPage() {
                       </SelectLabel>
                       {apocryphaBooks.map((book) => (
                         <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
-                          {book.name}
+                          {displayBookName(book.name)}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -938,7 +941,7 @@ export default function ReadPage() {
                       </SelectLabel>
                       {ntBooks.map((book) => (
                         <SelectItem key={book.id} value={book.id.toString()} className="font-sans">
-                          {book.name}
+                          {displayBookName(book.name)}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -1081,7 +1084,7 @@ export default function ReadPage() {
             ) : (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
                 <h1 className="font-sans text-3xl sm:text-4xl mb-2 font-bold text-primary tracking-tight">
-                  {selectedBook?.name} {selectedChapter}
+                  {displayBookName(selectedBook?.name ?? "")} {selectedChapter}
                 </h1>
 
                 {/* Source text attribution */}
@@ -1153,7 +1156,7 @@ export default function ReadPage() {
                             word={word}
                             onTap={(w, x, y) =>
                               handleWordTap(w, x, y, {
-                                bookName: selectedBook?.name ?? "",
+                                bookName: displayBookName(selectedBook?.name ?? ""),
                                 chapter: selectedChapter,
                                 verseNum: verse.verse,
                                 text: verse.text,

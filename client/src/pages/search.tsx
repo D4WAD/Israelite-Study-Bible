@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchVerses } from "@/hooks/use-bible";
+import { useVersion } from "@/lib/version-context";
 import { useSearchStrongs, useSearchDictionary } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
 import { Search as SearchIcon, BookOpen, Hash, Library } from "lucide-react";
@@ -12,6 +13,7 @@ const SEARCH_KEY = "lumina_search_query";
 const TAB_KEY = "lumina_search_tab";
 
 export default function SearchPage() {
+  const { displayBookName } = useVersion();
   const [query, setQuery] = useState(() => sessionStorage.getItem(SEARCH_KEY) || "");
   const [debouncedQuery, setDebouncedQuery] = useState(() => sessionStorage.getItem(SEARCH_KEY) || "");
   const [activeTab, setActiveTab] = useState(() => sessionStorage.getItem(TAB_KEY) || "verses");
@@ -76,7 +78,7 @@ export default function SearchPage() {
                     <Card className="hover-elevate cursor-pointer bg-card border-border/50 transition-all">
                       <CardContent className="p-5">
                         <div className="text-sm font-sans font-semibold text-primary mb-2 tracking-wide">
-                          {result.book.name} {result.verse.chapter}:{result.verse.verse}
+                          {displayBookName(result.book.name)} {result.verse.chapter}:{result.verse.verse}
                         </div>
                         <p className="font-serif text-foreground leading-relaxed text-lg">
                           {result.verse.text}

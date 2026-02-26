@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
+import { useVersion } from "@/lib/version-context";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, BookMarked, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
@@ -46,6 +47,7 @@ function VerseList({ searchWord, limit = 10 }: { searchWord: string; limit?: num
   const [expanded, setExpanded] = useState(false);
   const [, navigate] = useLocation();
   const { data: verses, isLoading } = useVerseSearch(searchWord, searchWord.length > 1);
+  const { displayBookName } = useVersion();
 
   if (!searchWord || searchWord.length < 2) return null;
 
@@ -84,7 +86,7 @@ function VerseList({ searchWord, limit = 10 }: { searchWord: string; limit?: num
             className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-4 py-3 group"
           >
             <span className="block text-sm font-sans font-semibold text-primary mb-1 group-hover:underline">
-              {book.name} {verse.chapter}:{verse.verse}
+              {displayBookName(book.name)} {verse.chapter}:{verse.verse}
             </span>
             <span className="font-serif text-sm text-foreground/85 leading-relaxed italic">
               {highlightWord(

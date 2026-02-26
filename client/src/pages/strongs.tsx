@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useStrongs, useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
+import { useVersion } from "@/lib/version-context";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Hash, BookText, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
@@ -19,6 +20,7 @@ function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?
   const [expanded, setExpanded] = useState(false);
   const [, navigate] = useLocation();
   const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
+  const { displayBookName } = useVersion();
 
   if (isLoading) {
     return (
@@ -51,7 +53,7 @@ function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?
             className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2.5 group"
           >
             <span className="block text-xs font-sans font-semibold text-primary mb-0.5 group-hover:underline">
-              {book.name} {verse.chapter}:{verse.verse}
+              {displayBookName(book.name)} {verse.chapter}:{verse.verse}
             </span>
             <span className="font-serif text-sm text-foreground/85 leading-snug italic line-clamp-2">
               {verse.text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1")}
