@@ -20,6 +20,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes (per-user when signed in)
 - **Scroll Memory**: Scroll positions preserved per page — navigate away and back without losing your place
 - **Full-text verse search**
+- **Yahawashi HaMashiach Page**: Comprehensive study page with 4 sections — genealogy (42 generations from Abraham), 31 prophecies (fulfilled/unfulfilled with scripture links), 20 teachings & parables, and 35 recorded miracles; searchable and filterable by category
 - **Laws of Moses**: 322 comprehensive Torah commandments sorted by category and biblical book order
 - **PWA**: installable on iOS/Android, offline-capable service worker, bottom navigation bar
 

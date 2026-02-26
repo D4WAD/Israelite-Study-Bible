@@ -1,4 +1,4 @@
-import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale, PenLine, Users, Shield, Bell, Bookmark } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale, PenLine, Users, Shield, Bell, Bookmark, Sparkles } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -25,6 +25,7 @@ const items = [
   { title: "Biblical Maps", url: "/maps", icon: Globe },
   { title: "Feast Days", url: "/feasts", icon: CalendarDays },
   { title: "Laws of Moses", url: "/laws", icon: Scale },
+  { title: "Yahawashi", url: "/yahawashi", icon: Sparkles },
   { title: "Learn Lashawan Qadash", url: "/lashawan-qadash", icon: Languages },
   { title: "Name Translator", url: "/name-translator", icon: PenLine },
   { title: "Bookmarks", url: "/bookmarks", icon: Bookmark },

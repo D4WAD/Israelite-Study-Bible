@@ -1,0 +1,445 @@
+export type GenealogyPerson = {
+  name: string;
+  note?: string;
+};
+
+export type Prophecy = {
+  title: string;
+  prophecy: string;
+  fulfillment?: string;
+  status: "Fulfilled" | "Unfulfilled" | "Partially Fulfilled";
+  category: "Birth" | "Ministry" | "Suffering" | "Death" | "Resurrection" | "Second Coming" | "Kingdom";
+};
+
+export type Teaching = {
+  title: string;
+  scripture: string;
+  summary: string;
+  category: "Parable" | "Sermon" | "Discourse" | "Command" | "Prayer";
+};
+
+export type Miracle = {
+  title: string;
+  scripture: string;
+  category: "Healing" | "Nature" | "Resurrection" | "Deliverance" | "Provision";
+};
+
+export const GENEALOGY_MATTHEW: GenealogyPerson[] = [
+  { name: "Abraham (Abaraham)", note: "Father of many nations" },
+  { name: "Isaac (Yatsachaq)", note: "Son of promise" },
+  { name: "Jacob (Yaaqab)", note: "Renamed Yasharahla" },
+  { name: "Judah (Yahawadah)", note: "Tribe of the scepter" },
+  { name: "Perez (Parats)" },
+  { name: "Hezron (Chatsarawn)" },
+  { name: "Ram (Rawm)" },
+  { name: "Amminadab (Amaynadab)" },
+  { name: "Nahshon (Nachashawn)" },
+  { name: "Salmon (Salmawn)" },
+  { name: "Boaz (Baaz)", note: "Married Ruth the Moabitess" },
+  { name: "Obed (Awbad)" },
+  { name: "Jesse (Yashay)", note: "Father of David" },
+  { name: "King David (Dawad)", note: "The shepherd king" },
+  { name: "Solomon (Shalawmawn)", note: "Son of David and Bathsheba" },
+  { name: "Rehoboam (Rachabam)" },
+  { name: "Abijah (Abayah)" },
+  { name: "Asa (Asa)" },
+  { name: "Jehoshaphat (Yahawashapat)" },
+  { name: "Joram (Yawram)" },
+  { name: "Uzziah (Azayah)" },
+  { name: "Jotham (Yawtham)" },
+  { name: "Ahaz (Achaz)" },
+  { name: "Hezekiah (Chazaqayah)" },
+  { name: "Manasseh (Manashah)" },
+  { name: "Amon (Amawn)" },
+  { name: "Josiah (Yashayahaw)" },
+  { name: "Jeconiah (Yakanyah)", note: "Carried to Babylon" },
+  { name: "Shealtiel (Shalatayala)" },
+  { name: "Zerubbabel (Zarababala)" },
+  { name: "Abiud (Abayahad)" },
+  { name: "Eliakim (Ahlayaqaym)" },
+  { name: "Azor (Azawar)" },
+  { name: "Zadok (Tsadawq)" },
+  { name: "Achim (Akayam)" },
+  { name: "Eliud (Ahlayahad)" },
+  { name: "Eleazar (Ahlazar)" },
+  { name: "Matthan (Mathan)" },
+  { name: "Jacob (Yaaqab)" },
+  { name: "Joseph (Yawsaph)", note: "Husband of Mariam" },
+  { name: "Yahawashi HaMashiach", note: "The Anointed One" },
+];
+
+export const PROPHECIES: Prophecy[] = [
+  {
+    title: "Born of a virgin",
+    prophecy: "Isaiah 7:14",
+    fulfillment: "Matthew 1:18-23",
+    status: "Fulfilled",
+    category: "Birth",
+  },
+  {
+    title: "Born in Bethlehem",
+    prophecy: "Micah 5:2",
+    fulfillment: "Matthew 2:1-6",
+    status: "Fulfilled",
+    category: "Birth",
+  },
+  {
+    title: "Of the seed of Abraham",
+    prophecy: "Genesis 12:3; 22:18",
+    fulfillment: "Matthew 1:1; Galatians 3:16",
+    status: "Fulfilled",
+    category: "Birth",
+  },
+  {
+    title: "Of the tribe of Judah",
+    prophecy: "Genesis 49:10",
+    fulfillment: "Matthew 1:2-3; Luke 3:33",
+    status: "Fulfilled",
+    category: "Birth",
+  },
+  {
+    title: "Of the house of David",
+    prophecy: "2 Samuel 7:12-16; Jeremiah 23:5",
+    fulfillment: "Matthew 1:1; Luke 1:32-33",
+    status: "Fulfilled",
+    category: "Birth",
+  },
+  {
+    title: "Called out of Egypt",
+    prophecy: "Hosea 11:1",
+    fulfillment: "Matthew 2:14-15",
+    status: "Fulfilled",
+    category: "Birth",
+  },
+  {
+    title: "Massacre of innocents",
+    prophecy: "Jeremiah 31:15",
+    fulfillment: "Matthew 2:16-18",
+    status: "Fulfilled",
+    category: "Birth",
+  },
+  {
+    title: "Preceded by a messenger",
+    prophecy: "Isaiah 40:3; Malachi 3:1",
+    fulfillment: "Matthew 3:1-3; Mark 1:2-4",
+    status: "Fulfilled",
+    category: "Ministry",
+  },
+  {
+    title: "Ministry begins in Galilee",
+    prophecy: "Isaiah 9:1-2",
+    fulfillment: "Matthew 4:12-16",
+    status: "Fulfilled",
+    category: "Ministry",
+  },
+  {
+    title: "Speaks in parables",
+    prophecy: "Psalms 78:2",
+    fulfillment: "Matthew 13:34-35",
+    status: "Fulfilled",
+    category: "Ministry",
+  },
+  {
+    title: "A prophet like Moses",
+    prophecy: "Deuteronomy 18:15-19",
+    fulfillment: "Acts 3:20-22; John 6:14",
+    status: "Fulfilled",
+    category: "Ministry",
+  },
+  {
+    title: "Performs miracles",
+    prophecy: "Isaiah 35:5-6",
+    fulfillment: "Matthew 11:4-6; John 11:47",
+    status: "Fulfilled",
+    category: "Ministry",
+  },
+  {
+    title: "Enters Jerusalem on a donkey",
+    prophecy: "Zechariah 9:9",
+    fulfillment: "Matthew 21:1-9; John 12:12-16",
+    status: "Fulfilled",
+    category: "Suffering",
+  },
+  {
+    title: "Betrayed by a friend",
+    prophecy: "Psalms 41:9; Zechariah 11:12-13",
+    fulfillment: "Matthew 26:14-16, 47-50",
+    status: "Fulfilled",
+    category: "Suffering",
+  },
+  {
+    title: "Sold for 30 pieces of silver",
+    prophecy: "Zechariah 11:12",
+    fulfillment: "Matthew 26:15; 27:3-10",
+    status: "Fulfilled",
+    category: "Suffering",
+  },
+  {
+    title: "Silent before accusers",
+    prophecy: "Isaiah 53:7",
+    fulfillment: "Matthew 27:12-14; Mark 15:4-5",
+    status: "Fulfilled",
+    category: "Suffering",
+  },
+  {
+    title: "Wounded and bruised",
+    prophecy: "Isaiah 53:5",
+    fulfillment: "Matthew 27:26-30",
+    status: "Fulfilled",
+    category: "Suffering",
+  },
+  {
+    title: "Hands and feet pierced",
+    prophecy: "Psalms 22:16; Zechariah 12:10",
+    fulfillment: "John 19:34, 37; 20:25-27",
+    status: "Fulfilled",
+    category: "Death",
+  },
+  {
+    title: "Crucified with transgressors",
+    prophecy: "Isaiah 53:12",
+    fulfillment: "Matthew 27:38; Mark 15:27-28",
+    status: "Fulfilled",
+    category: "Death",
+  },
+  {
+    title: "Garments divided by lots",
+    prophecy: "Psalms 22:18",
+    fulfillment: "John 19:23-24",
+    status: "Fulfilled",
+    category: "Death",
+  },
+  {
+    title: "Given vinegar to drink",
+    prophecy: "Psalms 69:21",
+    fulfillment: "Matthew 27:34, 48; John 19:28-30",
+    status: "Fulfilled",
+    category: "Death",
+  },
+  {
+    title: "No bones broken",
+    prophecy: "Psalms 34:20; Exodus 12:46",
+    fulfillment: "John 19:32-36",
+    status: "Fulfilled",
+    category: "Death",
+  },
+  {
+    title: "Buried in a rich man's tomb",
+    prophecy: "Isaiah 53:9",
+    fulfillment: "Matthew 27:57-60",
+    status: "Fulfilled",
+    category: "Death",
+  },
+  {
+    title: "Resurrection from the dead",
+    prophecy: "Psalms 16:10; Isaiah 53:10-11",
+    fulfillment: "Matthew 28:5-9; Acts 2:31-32",
+    status: "Fulfilled",
+    category: "Resurrection",
+  },
+  {
+    title: "Ascension to the right hand of Yahawah",
+    prophecy: "Psalms 68:18; 110:1",
+    fulfillment: "Acts 1:9-11; Mark 16:19",
+    status: "Fulfilled",
+    category: "Resurrection",
+  },
+  {
+    title: "Returns in glory to judge the nations",
+    prophecy: "Daniel 7:13-14; Zechariah 14:4",
+    status: "Unfulfilled",
+    category: "Second Coming",
+  },
+  {
+    title: "Every knee shall bow",
+    prophecy: "Isaiah 45:23; Philippians 2:10-11",
+    status: "Unfulfilled",
+    category: "Second Coming",
+  },
+  {
+    title: "Gathers the scattered tribes of Yasharahla",
+    prophecy: "Isaiah 11:11-12; Ezekiel 37:21-22",
+    status: "Unfulfilled",
+    category: "Second Coming",
+  },
+  {
+    title: "Reigns as King forever on David's throne",
+    prophecy: "Isaiah 9:6-7; Luke 1:32-33",
+    status: "Unfulfilled",
+    category: "Kingdom",
+  },
+  {
+    title: "Establishes everlasting kingdom of peace",
+    prophecy: "Daniel 2:44; Isaiah 2:2-4",
+    status: "Unfulfilled",
+    category: "Kingdom",
+  },
+  {
+    title: "New covenant written on hearts",
+    prophecy: "Jeremiah 31:31-34",
+    fulfillment: "Hebrews 8:8-12",
+    status: "Partially Fulfilled",
+    category: "Kingdom",
+  },
+];
+
+export const TEACHINGS: Teaching[] = [
+  {
+    title: "The Sermon on the Mount",
+    scripture: "Matthew 5:1–7:29",
+    summary: "The foundational discourse on righteousness, including the Beatitudes, the law fulfilled, prayer, fasting, and the narrow gate.",
+    category: "Sermon",
+  },
+  {
+    title: "The Lord's Prayer",
+    scripture: "Matthew 6:9-13",
+    summary: "The model prayer taught to the disciples, addressing the Father's name, kingdom, will, provision, forgiveness, and deliverance.",
+    category: "Prayer",
+  },
+  {
+    title: "The Great Commandments",
+    scripture: "Matthew 22:36-40",
+    summary: "Love Yahawah with all your heart, soul, and mind; and love your neighbor as yourself. All the law hangs on these.",
+    category: "Command",
+  },
+  {
+    title: "The Great Commission",
+    scripture: "Matthew 28:18-20",
+    summary: "Go and teach all nations, baptizing them and teaching them to observe all commandments.",
+    category: "Command",
+  },
+  {
+    title: "Parable of the Sower",
+    scripture: "Matthew 13:3-23",
+    summary: "Four types of soil represent how people receive the word: wayside, stony, thorny, and good ground.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Wheat and Tares",
+    scripture: "Matthew 13:24-30, 36-43",
+    summary: "The righteous and wicked grow together until the harvest at the end of the world, when the angels separate them.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Mustard Seed",
+    scripture: "Matthew 13:31-32",
+    summary: "The kingdom of heaven is like a mustard seed — the smallest seed that grows into the greatest tree.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Lost Sheep",
+    scripture: "Luke 15:3-7",
+    summary: "A shepherd leaves ninety-nine sheep to find the one that is lost, rejoicing more over its recovery.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Prodigal Son",
+    scripture: "Luke 15:11-32",
+    summary: "A wayward son squanders his inheritance but returns to his father, who receives him with open arms and celebration.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Good Samaritan",
+    scripture: "Luke 10:25-37",
+    summary: "A Samaritan shows mercy to a beaten man ignored by a priest and Levite, teaching who is truly a neighbor.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Ten Virgins",
+    scripture: "Matthew 25:1-13",
+    summary: "Five wise virgins kept oil ready for the bridegroom; five foolish were unprepared and shut out. Watch and be ready.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Talents",
+    scripture: "Matthew 25:14-30",
+    summary: "A master entrusts servants with talents; those who multiply are rewarded, the one who buries his is cast out.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Rich Man and Lazarus",
+    scripture: "Luke 16:19-31",
+    summary: "A rich man suffers in torment while poor Lazarus rests in Abraham's bosom, with a great gulf fixed between them.",
+    category: "Parable",
+  },
+  {
+    title: "Parable of the Unforgiving Servant",
+    scripture: "Matthew 18:21-35",
+    summary: "A servant forgiven a great debt refuses to forgive a small one, and is delivered to tormentors by his master.",
+    category: "Parable",
+  },
+  {
+    title: "The Olivet Discourse",
+    scripture: "Matthew 24:1-51",
+    summary: "Prophecy of the destruction of the temple, signs of the end times, tribulation, and the coming of the Son of Man.",
+    category: "Discourse",
+  },
+  {
+    title: "The Bread of Life Discourse",
+    scripture: "John 6:26-59",
+    summary: "Yahawashi declares himself the bread of life — whoever comes to him shall never hunger, whoever believes shall never thirst.",
+    category: "Discourse",
+  },
+  {
+    title: "The Good Shepherd Discourse",
+    scripture: "John 10:1-18",
+    summary: "Yahawashi is the good shepherd who lays down his life for the sheep. He knows them and they know his voice.",
+    category: "Discourse",
+  },
+  {
+    title: "The Vine and the Branches",
+    scripture: "John 15:1-17",
+    summary: "Yahawashi is the true vine; branches that abide in him bear fruit, those that do not are cut off.",
+    category: "Discourse",
+  },
+  {
+    title: "Keeping the Commandments",
+    scripture: "Matthew 5:17-20",
+    summary: "He came not to destroy the law but to fulfill it. Not one jot or tittle shall pass until all is fulfilled.",
+    category: "Command",
+  },
+  {
+    title: "Parable of the Fig Tree",
+    scripture: "Luke 13:6-9",
+    summary: "A fruitless fig tree is given one more year to bear fruit before being cut down — a call to repentance.",
+    category: "Parable",
+  },
+];
+
+export const MIRACLES: Miracle[] = [
+  { title: "Water turned to wine", scripture: "John 2:1-11", category: "Provision" },
+  { title: "Healing of the nobleman's son", scripture: "John 4:46-54", category: "Healing" },
+  { title: "Healing of the man at Bethesda", scripture: "John 5:1-15", category: "Healing" },
+  { title: "First miraculous catch of fish", scripture: "Luke 5:1-11", category: "Provision" },
+  { title: "Casting out an unclean spirit", scripture: "Mark 1:23-28", category: "Deliverance" },
+  { title: "Healing Peter's mother-in-law", scripture: "Mark 1:29-31", category: "Healing" },
+  { title: "Cleansing a leper", scripture: "Mark 1:40-45", category: "Healing" },
+  { title: "Healing the paralytic", scripture: "Mark 2:1-12", category: "Healing" },
+  { title: "Healing the man with a withered hand", scripture: "Mark 3:1-6", category: "Healing" },
+  { title: "Calming the storm", scripture: "Mark 4:35-41", category: "Nature" },
+  { title: "Casting out Legion (Gadarene demoniac)", scripture: "Mark 5:1-20", category: "Deliverance" },
+  { title: "Healing the woman with the issue of blood", scripture: "Mark 5:25-34", category: "Healing" },
+  { title: "Raising Jairus' daughter", scripture: "Mark 5:21-43", category: "Resurrection" },
+  { title: "Feeding the five thousand", scripture: "Matthew 14:13-21", category: "Provision" },
+  { title: "Walking on water", scripture: "Matthew 14:22-33", category: "Nature" },
+  { title: "Healing the Syrophoenician woman's daughter", scripture: "Mark 7:24-30", category: "Deliverance" },
+  { title: "Healing the deaf and mute man", scripture: "Mark 7:31-37", category: "Healing" },
+  { title: "Feeding the four thousand", scripture: "Matthew 15:32-39", category: "Provision" },
+  { title: "Healing the blind man at Bethsaida", scripture: "Mark 8:22-26", category: "Healing" },
+  { title: "Healing the boy with an unclean spirit", scripture: "Mark 9:14-29", category: "Deliverance" },
+  { title: "Coin in the fish's mouth", scripture: "Matthew 17:24-27", category: "Provision" },
+  { title: "Healing the man born blind", scripture: "John 9:1-7", category: "Healing" },
+  { title: "Healing the woman bent over 18 years", scripture: "Luke 13:10-17", category: "Healing" },
+  { title: "Healing the man with dropsy", scripture: "Luke 14:1-6", category: "Healing" },
+  { title: "Healing the ten lepers", scripture: "Luke 17:11-19", category: "Healing" },
+  { title: "Raising of Lazarus", scripture: "John 11:1-44", category: "Resurrection" },
+  { title: "Healing blind Bartimaeus", scripture: "Mark 10:46-52", category: "Healing" },
+  { title: "Cursing the fig tree", scripture: "Mark 11:12-25", category: "Nature" },
+  { title: "Healing Malchus' ear", scripture: "Luke 22:50-51", category: "Healing" },
+  { title: "Second miraculous catch of fish", scripture: "John 21:1-14", category: "Provision" },
+  { title: "Raising the widow's son at Nain", scripture: "Luke 7:11-17", category: "Resurrection" },
+  { title: "Healing two blind men", scripture: "Matthew 9:27-31", category: "Healing" },
+  { title: "Casting out a mute spirit", scripture: "Matthew 9:32-34", category: "Deliverance" },
+  { title: "The Transfiguration", scripture: "Matthew 17:1-8", category: "Nature" },
+  { title: "His own resurrection from the dead", scripture: "Matthew 28:1-10", category: "Resurrection" },
+];
