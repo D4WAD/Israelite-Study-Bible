@@ -62,7 +62,8 @@ async function upsertUser(claims: any) {
   const adminIds = (process.env.ADMIN_USER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
   const replOwnerId = process.env.REPL_OWNER_ID;
   if (replOwnerId) adminIds.push(replOwnerId);
-  if (adminIds.includes(claims["sub"])) {
+  const adminEmails = (process.env.ADMIN_EMAILS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+  if (adminIds.includes(claims["sub"]) || (claims["email"] && adminEmails.includes(String(claims["email"]).toLowerCase()))) {
     userData.isAdmin = true;
   }
 
