@@ -28,6 +28,7 @@ function cleanVerseText(text: string): string {
   return text
     .replace(/^#\s*/, "")
     .replace(/\[([^\]]+)\]/g, "$1")
+    .replace(/Yahawashi/g, "Ya-how-ah-shy")
     .replace(/Yahawah/g, "Ya-how-ah");
 }
 
