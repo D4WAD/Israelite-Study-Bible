@@ -15,8 +15,6 @@ export async function applySacredNameReplacements() {
 
     await client.query("BEGIN");
 
-    await client.query("UPDATE verses SET original_text = text WHERE original_text IS NULL");
-
     const otIds = await client.query("SELECT id FROM books WHERE testament = 'OT'");
     const otBookIds = otIds.rows.map((r: any) => r.id);
 

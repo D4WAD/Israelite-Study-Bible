@@ -7,6 +7,36 @@ import {
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 
+function reverseSacredNames(text: string): string {
+  let t = text;
+  t = t.replace(/Joshua \(Yahawashi\)/g, "Joshua");
+  t = t.replace(/Ezra \(Izara\)/g, "Ezra");
+  t = t.replace(/Nehemiah \(Nachamayah\)/g, "Nehemiah");
+  t = t.replace(/Esther \(Asathar\)/g, "Esther");
+  t = t.replace(/Job \(Ayawab\)/g, "Job");
+  t = t.replace(/David \(Dawad\)/g, "David");
+  t = t.replace(/Psalm \(Zamayar\)/g, "Psalm");
+  t = t.replace(/Ephraim \(Ahparyam\)/g, "Ephraim");
+  t = t.replace(/Judah \(Yahawadah\)/g, "Judah");
+  t = t.replace(/Yasharahlites/g, "Israelites");
+  t = t.replace(/Yasharahlite/g, "Israelite");
+  t = t.replace(/Yasharahla/g, "Israel");
+  t = t.replace(/YAHAWASHI/g, "JESUS");
+  t = t.replace(/Yahawashi/g, "Jesus");
+  t = t.replace(/HaMashiach/g, "Christ");
+  t = t.replace(/Yahawah ahlahayam/g, "the LORD God");
+  t = t.replace(/the Lord Yahawah/g, "the Lord GOD");
+  t = t.replace(/Yahawah thy God/g, "the LORD thy God");
+  t = t.replace(/Yahawah your God/g, "the LORD your God");
+  t = t.replace(/Yahawah my God/g, "the LORD my God");
+  t = t.replace(/Yahawah our God/g, "the LORD our God");
+  t = t.replace(/Yahawah his God/g, "the LORD his God");
+  t = t.replace(/Yahawah their God/g, "the LORD their God");
+  t = t.replace(/Yahawah/g, "the LORD");
+  t = t.replace(/the the LORD/g, "the LORD");
+  return t;
+}
+
 const DB_BOOK_TO_GNT_API = new Map<number, number>([
   [1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,9],[10,10],
   [11,11],[12,12],[13,13],[14,14],[15,15],[16,16],[17,17],[18,18],[19,19],[20,20],
@@ -78,7 +108,7 @@ export class DatabaseStorage implements IStorage {
         .orderBy(verses.verse);
       return rows.map(r => ({
         ...r,
-        text: r.originalText ?? r.text,
+        text: r.originalText ?? reverseSacredNames(r.text),
         originalText: null,
       }));
     }

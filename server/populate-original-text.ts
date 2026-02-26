@@ -70,14 +70,15 @@ export async function populateOriginalText() {
     );
     const nullCount = parseInt(check.rows[0].cnt, 10);
     if (nullCount === 0) {
-      const sampleCheck = await client.query(
-        "SELECT original_text FROM verses WHERE id = 1",
+      const sacredInOriginal = await client.query(
+        "SELECT COUNT(*) as cnt FROM verses WHERE original_text LIKE '%Yahawah%' OR original_text LIKE '%Yahawashi%' OR original_text LIKE '%Yasharahla%'",
       );
-      const sample = sampleCheck.rows[0]?.original_text || "";
-      if (sample.includes("the LORD created")) {
+      const hasSacredNames = parseInt(sacredInOriginal.rows[0].cnt, 10) > 0;
+      if (hasSacredNames) {
         console.log(
-          "[original-text] Detected reverse-substituted text. Re-fetching from API...",
+          "[original-text] Detected sacred names in original_text. Clearing and re-fetching from API...",
         );
+        await client.query("UPDATE verses SET original_text = NULL");
       } else {
         return;
       }
