@@ -8,8 +8,11 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - **14,197 Strong's entries**: 8,674 Hebrew (enriched with Gesenius' Hebrew-Chaldee Lexicon via openscriptures) + 5,523 Greek (enriched with Strong's Greek Dictionary via morphgnt)
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
+- **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations (no API key needed, billed to Replit credits)
 - **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes
+- **Scroll Memory**: Scroll positions preserved per page — navigate away and back without losing your place
 - **Full-text verse search**
+- **Laws of Moses**: 322 comprehensive Torah commandments sorted by category and biblical book order
 - **PWA**: installable on iOS/Android, offline-capable service worker, bottom navigation bar
 
 ## Tech Stack

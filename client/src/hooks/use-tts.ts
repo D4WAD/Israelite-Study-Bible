@@ -4,8 +4,6 @@ export interface TTSState {
   isPlaying: boolean;
   isPaused: boolean;
   currentVerseIndex: number;
-  voices: SpeechSynthesisVoice[];
-  selectedVoice: SpeechSynthesisVoice | null;
   rate: number;
 }
 
@@ -13,47 +11,22 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [currentVerseIndex, setCurrentVerseIndex] = useState(-1);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [rate, setRate] = useState(1);
-  const [pitch, setPitch] = useState(0.85);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const versesRef = useRef(verses);
   const currentIndexRef = useRef(-1);
   const isPlayingRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   versesRef.current = verses;
 
   useEffect(() => {
-    const loadVoices = () => {
-      const available = speechSynthesis.getVoices();
-      if (available.length > 0) {
-        setVoices(available);
-        const english = available.filter(v => v.lang.startsWith("en"));
-        const preferred = english.find(v => v.name.includes("Aaron")) ||
-                          english.find(v => v.name.includes("James")) ||
-                          english.find(v => /\bMale\b/i.test(v.name) && /deep|bass|baritone/i.test(v.name)) ||
-                          english.find(v => /\bMale\b/i.test(v.name)) ||
-                          english.find(v => v.name.includes("Daniel")) ||
-                          english.find(v => v.name.includes("David")) ||
-                          english.find(v => v.name.includes("Fred")) ||
-                          english.find(v => v.name.includes("Google US English")) ||
-                          english[0] ||
-                          available[0];
-        setSelectedVoice(prev => prev || preferred || null);
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
       }
-    };
-
-    loadVoices();
-    speechSynthesis.addEventListener("voiceschanged", loadVoices);
-    return () => {
-      speechSynthesis.removeEventListener("voiceschanged", loadVoices);
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      speechSynthesis.cancel();
+      abortRef.current?.abort();
     };
   }, []);
 
@@ -61,7 +34,13 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     stop();
   }, [verses]);
 
-  const speakVerse = useCallback((index: number) => {
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = rate;
+    }
+  }, [rate]);
+
+  const speakVerse = useCallback(async (index: number) => {
     const v = versesRef.current;
     if (!v || index >= v.length || index < 0) {
       setIsPlaying(false);
@@ -76,62 +55,94 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
       .replace(/^#\s*/, "")
       .replace(/\[([^\]]+)\]/g, "$1");
 
-    const utter = new SpeechSynthesisUtterance(cleanText);
-    if (selectedVoice) utter.voice = selectedVoice;
-    utter.rate = rate;
-    utter.pitch = pitch;
+    try {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-    utter.onend = () => {
-      if (isPlayingRef.current) {
-        const next = currentIndexRef.current + 1;
-        currentIndexRef.current = next;
-        setCurrentVerseIndex(next);
-        speakVerse(next);
+      const response = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleanText }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) throw new Error("TTS request failed");
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+
+      if (audioRef.current) {
+        audioRef.current.pause();
       }
-    };
 
-    utter.onerror = (e) => {
-      if (e.error !== "canceled") {
+      const audio = new Audio(url);
+      audio.playbackRate = rate;
+      audioRef.current = audio;
+
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        if (isPlayingRef.current) {
+          const next = currentIndexRef.current + 1;
+          currentIndexRef.current = next;
+          setCurrentVerseIndex(next);
+          speakVerse(next);
+        }
+      };
+
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
         setIsPlaying(false);
         setIsPaused(false);
         isPlayingRef.current = false;
-      }
-    };
+      };
 
-    utteranceRef.current = utter;
-    setCurrentVerseIndex(index);
-    currentIndexRef.current = index;
-    speechSynthesis.speak(utter);
-  }, [selectedVoice, rate, pitch]);
+      setCurrentVerseIndex(index);
+      currentIndexRef.current = index;
+      await audio.play();
+    } catch (e: any) {
+      if (e.name === "AbortError") return;
+      console.error("TTS error:", e);
+      setIsPlaying(false);
+      setIsPaused(false);
+      isPlayingRef.current = false;
+    }
+  }, [rate]);
 
   const play = useCallback((fromIndex?: number) => {
-    speechSynthesis.cancel();
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
     const startIdx = fromIndex ?? 0;
     setIsPlaying(true);
     setIsPaused(false);
     isPlayingRef.current = true;
     currentIndexRef.current = startIdx;
     setCurrentVerseIndex(startIdx);
-
-    setTimeout(() => speakVerse(startIdx), 50);
+    speakVerse(startIdx);
   }, [speakVerse]);
 
   const pause = useCallback(() => {
-    if (speechSynthesis.speaking) {
-      speechSynthesis.pause();
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
       setIsPaused(true);
     }
   }, []);
 
   const resume = useCallback(() => {
-    if (speechSynthesis.paused) {
-      speechSynthesis.resume();
+    if (audioRef.current && audioRef.current.paused) {
+      audioRef.current.play();
       setIsPaused(false);
     }
   }, []);
 
   const stop = useCallback(() => {
-    speechSynthesis.cancel();
+    abortRef.current?.abort();
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
     setIsPlaying(false);
     setIsPaused(false);
     setCurrentVerseIndex(-1);
@@ -149,8 +160,13 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     }
   }, [isPlaying, isPaused, play, pause, resume]);
 
-  const speakSingle = useCallback((verseIndex: number) => {
-    speechSynthesis.cancel();
+  const speakSingle = useCallback(async (verseIndex: number) => {
+    abortRef.current?.abort();
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+
     const v = versesRef.current;
     if (!v || verseIndex < 0 || verseIndex >= v.length) return;
 
@@ -158,48 +174,63 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
       .replace(/^#\s*/, "")
       .replace(/\[([^\]]+)\]/g, "$1");
 
-    const utter = new SpeechSynthesisUtterance(cleanText);
-    if (selectedVoice) utter.voice = selectedVoice;
-    utter.rate = rate;
-    utter.pitch = pitch;
-
     setIsPlaying(true);
     setIsPaused(false);
     isPlayingRef.current = false;
     setCurrentVerseIndex(verseIndex);
     currentIndexRef.current = verseIndex;
 
-    utter.onend = () => {
-      setIsPlaying(false);
-      setIsPaused(false);
-      setCurrentVerseIndex(-1);
-      isPlayingRef.current = false;
-      currentIndexRef.current = -1;
-    };
+    try {
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-    utter.onerror = (e) => {
-      if (e.error !== "canceled") {
+      const response = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleanText }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) throw new Error("TTS request failed");
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.playbackRate = rate;
+      audioRef.current = audio;
+
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        setIsPlaying(false);
+        setIsPaused(false);
+        setCurrentVerseIndex(-1);
+        isPlayingRef.current = false;
+        currentIndexRef.current = -1;
+      };
+
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
         setIsPlaying(false);
         setIsPaused(false);
         isPlayingRef.current = false;
-      }
-    };
+      };
 
-    utteranceRef.current = utter;
-    setTimeout(() => speechSynthesis.speak(utter), 50);
-  }, [selectedVoice, rate, pitch]);
+      await audio.play();
+    } catch (e: any) {
+      if (e.name === "AbortError") return;
+      console.error("TTS error:", e);
+      setIsPlaying(false);
+      setIsPaused(false);
+      isPlayingRef.current = false;
+    }
+  }, [rate]);
 
   return {
     isPlaying,
     isPaused,
     currentVerseIndex,
-    voices,
-    selectedVoice,
     rate,
-    pitch,
-    setSelectedVoice,
     setRate,
-    setPitch,
     play,
     pause,
     resume,

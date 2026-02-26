@@ -8,22 +8,26 @@ export function useScrollMemory() {
   const mainRef = useRef<HTMLElement | null>(null);
   const locationRef = useRef<string>(location);
   const prevLocationRef = useRef<string>(location);
+  const scrollHandlerRef = useRef<(() => void) | null>(null);
+
+  if (!scrollHandlerRef.current) {
+    scrollHandlerRef.current = () => {
+      if (mainRef.current) {
+        scrollPositions.set(locationRef.current, mainRef.current.scrollTop);
+      }
+    };
+  }
 
   const setMainRef = useCallback((node: HTMLElement | null) => {
+    const handler = scrollHandlerRef.current!;
     if (mainRef.current) {
-      mainRef.current.removeEventListener("scroll", handleScroll);
+      mainRef.current.removeEventListener("scroll", handler);
     }
     mainRef.current = node;
     if (node) {
-      node.addEventListener("scroll", handleScroll, { passive: true });
+      node.addEventListener("scroll", handler, { passive: true });
     }
   }, []);
-
-  const handleScroll = () => {
-    if (mainRef.current) {
-      scrollPositions.set(locationRef.current, mainRef.current.scrollTop);
-    }
-  };
 
   useEffect(() => {
     const el = mainRef.current;
@@ -52,14 +56,6 @@ export function useScrollMemory() {
       el.scrollTop = 0;
     }
   }, [location]);
-
-  useEffect(() => {
-    return () => {
-      if (mainRef.current) {
-        mainRef.current.removeEventListener("scroll", handleScroll);
-      }
-    };
-  }, []);
 
   return { setMainRef };
 }

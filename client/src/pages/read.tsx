@@ -1032,22 +1032,8 @@ export default function ReadPage() {
             </div>
 
             <div className="flex items-center gap-2 flex-1 min-w-0">
-              <label className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground whitespace-nowrap">Voice</label>
-              <select
-                data-testid="select-voice"
-                className="text-xs font-sans bg-background border border-border/60 rounded-md px-2 py-1 max-w-[160px] truncate text-foreground"
-                value={tts.selectedVoice?.name ?? ""}
-                onChange={(e) => {
-                  const voice = tts.voices.find(v => v.name === e.target.value);
-                  if (voice) tts.setSelectedVoice(voice);
-                }}
-              >
-                {tts.voices.map(v => (
-                  <option key={v.name} value={v.name}>
-                    {v.name}
-                  </option>
-                ))}
-              </select>
+              <span className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground whitespace-nowrap">AI Voice</span>
+              <span className="text-xs font-sans text-foreground/70">Onyx</span>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -1064,22 +1050,6 @@ export default function ReadPage() {
                 <option value={1.25}>1.25x</option>
                 <option value={1.5}>1.5x</option>
                 <option value={2}>2x</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <label className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground whitespace-nowrap">Pitch</label>
-              <select
-                data-testid="select-pitch"
-                className="text-xs font-sans bg-background border border-border/60 rounded-md px-2 py-1 text-foreground"
-                value={tts.pitch}
-                onChange={(e) => tts.setPitch(Number(e.target.value))}
-              >
-                <option value={0.5}>Deep</option>
-                <option value={0.65}>Low</option>
-                <option value={0.85}>Default</option>
-                <option value={1}>Normal</option>
-                <option value={1.2}>High</option>
               </select>
             </div>
           </div>

@@ -3,6 +3,7 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { insertHighlightSchema, insertNoteSchema } from "@shared/schema";
+import { textToSpeech } from "./replit_integrations/audio/client";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -120,6 +121,22 @@ export async function registerRoutes(
   app.delete(api.notes.remove.path, async (req, res) => {
     await storage.deleteNote(Number(req.params.id));
     res.json({ success: true });
+  });
+
+  app.post("/api/tts", async (req, res) => {
+    try {
+      const { text } = req.body;
+      if (!text || typeof text !== "string") {
+        return res.status(400).json({ error: "Text is required" });
+      }
+      const audioBuffer = await textToSpeech(text, "onyx", "mp3");
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Content-Length", audioBuffer.length.toString());
+      res.send(audioBuffer);
+    } catch (error) {
+      console.error("TTS error:", error);
+      res.status(500).json({ error: "Failed to generate speech" });
+    }
   });
 
   return httpServer;
