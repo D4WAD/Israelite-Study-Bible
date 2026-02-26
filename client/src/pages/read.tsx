@@ -32,6 +32,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useQuery as useTanQuery, useMutation } from "@tanstack/react-query";
+import { useSwipe } from "@/hooks/use-swipe";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -928,6 +929,33 @@ export default function ReadPage() {
     }
   };
 
+  const [swipeDirection, setSwipeDirection] = useState<"left" | "right" | null>(null);
+
+  const swipeHandlers = useSwipe({
+    onSwipeLeft: () => {
+      const canGoNext =
+        selectedChapter < chapterCount ||
+        (books?.findIndex((b) => b.id === selectedBookId) ?? -1) < (books?.length ?? 0) - 1;
+      if (!canGoNext) return;
+      setSwipeDirection("left");
+      setTimeout(() => {
+        handleNextChapter();
+        setSwipeDirection(null);
+      }, 200);
+    },
+    onSwipeRight: () => {
+      const canGoPrev =
+        selectedChapter > 1 ||
+        (books?.findIndex((b) => b.id === selectedBookId) ?? -1) > 0;
+      if (!canGoPrev) return;
+      setSwipeDirection("right");
+      setTimeout(() => {
+        handlePrevChapter();
+        setSwipeDirection(null);
+      }, 200);
+    },
+  });
+
   const otBooks = books?.filter((b) => b.testament === "OT") ?? [];
   const ntBooks = books?.filter((b) => b.testament === "NT") ?? [];
   const apocryphaBooks = books?.filter((b) => b.testament === "Apocrypha") ?? [];
@@ -1122,8 +1150,19 @@ export default function ReadPage() {
         )}
 
         {/* Reading Area */}
-        <div className="flex-1 overflow-y-auto">
-          <article className="reading-container">
+        <div
+          className="flex-1 overflow-y-auto"
+          {...swipeHandlers}
+        >
+          <article
+            className={`reading-container transition-all duration-200 ${
+              swipeDirection === "left"
+                ? "opacity-0 -translate-x-8"
+                : swipeDirection === "right"
+                ? "opacity-0 translate-x-8"
+                : ""
+            }`}
+          >
             {versesLoading ? (
               <div className="space-y-4">
                 <Skeleton className="h-10 w-1/3 mb-8" />
