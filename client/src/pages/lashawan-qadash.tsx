@@ -370,14 +370,16 @@ export default function LashawanQadashPage() {
                 <table data-testid="table-vocab" className="w-full text-sm font-sans">
                   <thead className="sticky top-0 z-10">
                     <tr className="bg-primary/10 border-b border-border">
-                      <th className="px-4 py-3 text-left font-semibold text-primary">English</th>
-                      <th className="px-4 py-3 text-left font-semibold text-primary">Lashawan Qadash</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">English</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary">Lashawan Qadash</th>
+                      <th className="px-3 py-3 text-center font-semibold text-primary">Hebrew</th>
+                      <th className="px-3 py-3 text-left font-semibold text-primary hidden sm:table-cell">Strong's</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredVocab.length === 0 ? (
                       <tr>
-                        <td colSpan={2} className="px-4 py-8 text-center text-muted-foreground italic">
+                        <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground italic">
                           No words found matching your search.
                         </td>
                       </tr>
@@ -388,8 +390,10 @@ export default function LashawanQadashPage() {
                           data-testid={`row-vocab-${i}`}
                           className="border-b border-border/50 hover:bg-primary/5 transition-colors"
                         >
-                          <td className="px-4 py-2 text-foreground font-medium">{word.english}</td>
-                          <td className="px-4 py-2 text-primary font-bold tracking-wide">{word.lashawan}</td>
+                          <td className="px-3 py-2 text-foreground font-medium">{word.english}</td>
+                          <td className="px-3 py-2 text-primary font-bold tracking-wide">{word.lashawan}</td>
+                          <td className="px-3 py-2 text-center text-lg" dir="rtl">{word.hebrew || "—"}</td>
+                          <td className="px-3 py-2 text-muted-foreground text-xs font-mono hidden sm:table-cell">{word.strongs || "—"}</td>
                         </tr>
                       ))
                     )}
