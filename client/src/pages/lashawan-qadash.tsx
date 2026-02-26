@@ -1,7 +1,9 @@
-import { useState, Fragment } from "react";
-import { Languages, Globe, ChevronDown, ChevronUp, ScrollText, PenLine, Shield } from "lucide-react";
+import { useState, useMemo, Fragment } from "react";
+import { Languages, Globe, ChevronDown, ChevronUp, ScrollText, PenLine, Shield, BookOpen, Search } from "lucide-react";
 import { Link } from "wouter";
 import { ScriptureLink } from "@/components/scripture-link";
+import { HEBREW_VOCABULARY } from "@/lib/hebrew-vocab-data";
+import { Input } from "@/components/ui/input";
 import ancientHebrewImg from "@assets/image_1772038823962.jpeg";
 import paleoHebrewImg from "@assets/image_1772038855398.jpeg";
 import modernHebrewImg from "@assets/image_1772038873149.jpeg";
@@ -161,6 +163,27 @@ export default function LashawanQadashPage() {
   const [selectedLetter, setSelectedLetter] = useState<number | null>(null);
   const [expandedNation, setExpandedNation] = useState<number | null>(null);
   const [expandedTribe, setExpandedTribe] = useState<number | null>(null);
+  const [vocabSearch, setVocabSearch] = useState("");
+  const [vocabLetter, setVocabLetter] = useState<string | null>(null);
+
+  const filteredVocab = useMemo(() => {
+    let list = HEBREW_VOCABULARY;
+    if (vocabLetter) {
+      list = list.filter((w) => w.english[0].toUpperCase() === vocabLetter);
+    }
+    if (vocabSearch.trim()) {
+      const q = vocabSearch.trim().toLowerCase();
+      list = list.filter(
+        (w) => w.english.toLowerCase().includes(q) || w.lashawan.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [vocabSearch, vocabLetter]);
+
+  const vocabLetters = useMemo(() => {
+    const letters = new Set(HEBREW_VOCABULARY.map((w) => w.english[0].toUpperCase()));
+    return Array.from(letters).sort();
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
@@ -290,6 +313,93 @@ export default function LashawanQadashPage() {
                 })()}
               </div>
             )}
+          </section>
+
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <BookOpen className="h-6 w-6 text-primary" />
+              <h2 className="font-serif text-2xl font-bold text-foreground">Hebrew Words for Beginners</h2>
+            </div>
+            <p className="text-sm text-muted-foreground font-sans mb-4">
+              {HEBREW_VOCABULARY.length} common words in Lashawan Qadash with their English translations. Search or browse by letter.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  data-testid="input-vocab-search"
+                  placeholder="Search English or Lashawan Qadash..."
+                  value={vocabSearch}
+                  onChange={(e) => setVocabSearch(e.target.value)}
+                  className="pl-9 font-sans"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1 mb-4">
+              <button
+                data-testid="button-vocab-all"
+                onClick={() => setVocabLetter(null)}
+                className={`text-xs font-sans px-2 py-1 rounded transition-colors ${
+                  !vocabLetter
+                    ? "bg-primary text-primary-foreground font-semibold"
+                    : "text-muted-foreground hover:bg-accent border border-border/50"
+                }`}
+              >
+                All
+              </button>
+              {vocabLetters.map((l) => (
+                <button
+                  key={l}
+                  data-testid={`button-vocab-letter-${l}`}
+                  onClick={() => setVocabLetter(vocabLetter === l ? null : l)}
+                  className={`text-xs font-sans px-2 py-1 rounded transition-colors ${
+                    vocabLetter === l
+                      ? "bg-primary text-primary-foreground font-semibold"
+                      : "text-muted-foreground hover:bg-accent border border-border/50"
+                  }`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+
+            <div className="rounded-xl border border-border overflow-hidden shadow-md">
+              <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
+                <table data-testid="table-vocab" className="w-full text-sm font-sans">
+                  <thead className="sticky top-0 z-10">
+                    <tr className="bg-primary/10 border-b border-border">
+                      <th className="px-4 py-3 text-left font-semibold text-primary">English</th>
+                      <th className="px-4 py-3 text-left font-semibold text-primary">Lashawan Qadash</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredVocab.length === 0 ? (
+                      <tr>
+                        <td colSpan={2} className="px-4 py-8 text-center text-muted-foreground italic">
+                          No words found matching your search.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredVocab.map((word, i) => (
+                        <tr
+                          key={`${word.english}-${i}`}
+                          data-testid={`row-vocab-${i}`}
+                          className="border-b border-border/50 hover:bg-primary/5 transition-colors"
+                        >
+                          <td className="px-4 py-2 text-foreground font-medium">{word.english}</td>
+                          <td className="px-4 py-2 text-primary font-bold tracking-wide">{word.lashawan}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground font-sans mt-2 text-right">
+              Showing {filteredVocab.length} of {HEBREW_VOCABULARY.length} words
+            </p>
           </section>
 
           <section>
