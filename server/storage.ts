@@ -7,10 +7,21 @@ import {
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 
+const DB_BOOK_TO_GNT_API = new Map<number, number>([
+  [1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,9],[10,10],
+  [11,11],[12,12],[13,13],[14,14],[15,15],[16,16],[17,17],[18,18],[19,19],[20,20],
+  [21,21],[66,22],[22,23],[23,24],[24,25],[25,26],[26,27],[27,28],[28,29],[29,30],
+  [30,31],[31,32],[32,33],[33,34],[34,35],[35,36],[36,37],[37,38],[38,39],
+  [39,40],[40,41],[41,42],[42,43],[43,44],[44,45],[45,46],[46,47],[47,48],[48,49],
+  [49,50],[50,51],[51,52],[52,53],[53,54],[54,55],[55,56],[56,57],[57,58],[58,59],
+  [59,60],[60,61],[61,62],[62,63],[63,64],[64,65],[65,66],
+]);
+
 export interface IStorage {
   getBooks(): Promise<BookWithChapterCount[]>;
-  getChapter(bookId: number, chapter: number): Promise<Verse[]>;
+  getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]>;
   searchVerses(query: string): Promise<VerseWithBook[]>;
+  getGntChapter(bookId: number, chapter: number): Promise<Verse[]>;
   getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined>;
   searchStrongs(query: string): Promise<StrongsEntry[]>;
   getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]>;
@@ -55,10 +66,44 @@ export class DatabaseStorage implements IStorage {
     return rows.rows as BookWithChapterCount[];
   }
 
-  async getChapter(bookId: number, chapter: number): Promise<Verse[]> {
-    return await db.select().from(verses)
+  async getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]> {
+    if (version === "gnt") {
+      return this.getGntChapter(bookId, chapter);
+    }
+    const rows = await db.select().from(verses)
       .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
       .orderBy(verses.verse);
+
+    if (version === "kjv") {
+      return rows.map(row => ({
+        ...row,
+        text: row.originalText || row.text,
+      }));
+    }
+    return rows;
+  }
+
+  async getGntChapter(bookId: number, chapter: number): Promise<Verse[]> {
+    const apiBookId = DB_BOOK_TO_GNT_API.get(bookId);
+    if (!apiBookId) {
+      return [];
+    }
+    try {
+      const resp = await fetch(`https://bolls.life/get-chapter/GNT/${apiBookId}/${chapter}/`);
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      if (!Array.isArray(data) || data.length === 0) return [];
+      return data.map((item: any, idx: number) => ({
+        id: idx + 1,
+        bookId,
+        chapter,
+        verse: item.verse,
+        text: item.text?.replace(/<[^>]*>/g, "") || "",
+        originalText: null,
+      }));
+    } catch {
+      return [];
+    }
   }
 
   async searchVerses(query: string): Promise<VerseWithBook[]> {

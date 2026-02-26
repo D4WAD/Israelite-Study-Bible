@@ -741,7 +741,7 @@ function StrongsPanel({
 }
 
 export default function ReadPage() {
-  const { displayBookName } = useVersion();
+  const { version, displayBookName } = useVersion();
   const { data: books, isLoading: booksLoading } = useBooks();
   const searchString = useSearch();
 
@@ -1079,7 +1079,9 @@ export default function ReadPage() {
             ) : !verses || verses.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <p className="text-xl font-serif text-muted-foreground">
-                  This chapter appears to be empty or does not exist.
+                  {version === "gnt" && selectedBook?.testament === "Apocrypha"
+                    ? "The Good News Translation does not include the Apocrypha. Switch to ISB or KJV to read this book."
+                    : "This chapter appears to be empty or does not exist."}
                 </p>
               </div>
             ) : (
@@ -1088,36 +1090,53 @@ export default function ReadPage() {
                   {displayBookName(selectedBook?.name ?? "")} {selectedChapter}
                 </h1>
 
-                {/* Source text attribution */}
                 {selectedBook && (
                   <div className="mb-6 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      {selectedBook.testament === "OT" && (
+                      {version === "gnt" ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/20">
+                          Good News Translation
+                        </span>
+                      ) : version === "kjv" ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-sky-500/40 text-sky-700 dark:text-sky-400 bg-sky-50/60 dark:bg-sky-950/20">
+                          King James Version (1611)
+                        </span>
+                      ) : (
                         <>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/20">
-                            Masoretic Text
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-amber-400/30 text-amber-600/80 dark:text-amber-500/80 bg-amber-50/40 dark:bg-amber-950/10">
-                            Confirmed by Dead Sea Scrolls
-                          </span>
+                          {selectedBook.testament === "OT" && (
+                            <>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/20">
+                                Masoretic Text
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-amber-400/30 text-amber-600/80 dark:text-amber-500/80 bg-amber-50/40 dark:bg-amber-950/10">
+                                Confirmed by Dead Sea Scrolls
+                              </span>
+                            </>
+                          )}
+                          {selectedBook.testament === "NT" && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-blue-500/40 text-blue-700 dark:text-blue-400 bg-blue-50/60 dark:bg-blue-950/20">
+                              Textus Receptus
+                            </span>
+                          )}
+                          {selectedBook.testament === "Apocrypha" && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-violet-500/40 text-violet-700 dark:text-violet-400 bg-violet-50/60 dark:bg-violet-950/20">
+                              Septuagint (LXX)
+                            </span>
+                          )}
                         </>
-                      )}
-                      {selectedBook.testament === "NT" && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-blue-500/40 text-blue-700 dark:text-blue-400 bg-blue-50/60 dark:bg-blue-950/20">
-                          Textus Receptus
-                        </span>
-                      )}
-                      {selectedBook.testament === "Apocrypha" && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-violet-500/40 text-violet-700 dark:text-violet-400 bg-violet-50/60 dark:bg-violet-950/20">
-                          Septuagint (LXX)
-                        </span>
                       )}
                     </div>
                     <p className="text-xs font-sans text-muted-foreground italic">
-                      {selectedBook.testament === "OT" && "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance"}
-                      {selectedBook.testament === "Apocrypha" && "Tap any word to see the original Greek · Hold for full concordance"}
-                      {selectedBook.testament === "NT" && "Tap any word to see the original Greek · Hold for full concordance"}
-                      {" · Tap verse number to highlight or add notes"}
+                      {version === "isb" ? (
+                        <>
+                          {selectedBook.testament === "OT" && "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance"}
+                          {selectedBook.testament === "Apocrypha" && "Tap any word to see the original Greek · Hold for full concordance"}
+                          {selectedBook.testament === "NT" && "Tap any word to see the original Greek · Hold for full concordance"}
+                          {" · Tap verse number to highlight or add notes"}
+                        </>
+                      ) : (
+                        "Tap verse number to highlight or add notes"
+                      )}
                     </p>
                   </div>
                 )}

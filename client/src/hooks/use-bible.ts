@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
+import { useVersion } from "@/lib/version-context";
 
 export function useBooks() {
   return useQuery({
@@ -14,11 +15,12 @@ export function useBooks() {
 }
 
 export function useChapter(bookId?: number, chapter?: number) {
+  const { version } = useVersion();
   return useQuery({
-    queryKey: ['chapter', bookId, chapter],
+    queryKey: ['chapter', bookId, chapter, version],
     queryFn: async () => {
       if (!bookId || !chapter) return [];
-      const url = buildUrl(api.verses.list.path, { bookId, chapter });
+      const url = buildUrl(api.verses.list.path, { bookId, chapter }) + `?version=${version}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch chapter");
       return api.verses.list.responses[200].parse(await res.json());
