@@ -133,7 +133,7 @@ export const LAWS: Law[] = [
     id: "day-of-atonement",
     title: "The Day of Atonement (Yom Kippur)",
     category: "ceremonial",
-    summary: "On the tenth day of the seventh month, the high priest makes atonement for all Israel. It is a sabbath of rest; ye shall afflict your souls.",
+    summary: "On the tenth day of the seventh month, the high priest makes atonement for all Yasharahla. It is a sabbath of rest; ye shall afflict your souls.",
     scriptures: ["Leviticus 16:1–34", "Leviticus 23:26–32", "Numbers 29:7–11"],
   },
   {
@@ -175,7 +175,7 @@ export const LAWS: Law[] = [
     id: "tabernacles-law",
     title: "Feast of Tabernacles (Sukkot)",
     category: "ceremonial",
-    summary: "On the fifteenth day of the seventh month, keep a feast unto Yahawah seven days. Dwell in booths so your generations may know that Yahawah made Israel dwell in booths.",
+    summary: "On the fifteenth day of the seventh month, keep a feast unto Yahawah seven days. Dwell in booths so your generations may know that Yahawah made Yasharahla dwell in booths.",
     scriptures: ["Leviticus 23:33–44", "Numbers 29:12–40", "Deuteronomy 16:13–15"],
   },
   {

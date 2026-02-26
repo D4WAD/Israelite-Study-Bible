@@ -19,7 +19,7 @@ const items = [
   { title: "Strong's Concordance", url: "/strongs", icon: BookText },
   { title: "Dictionary", url: "/dictionary", icon: Library },
   { title: "Cruden's Concordance", url: "/crudens", icon: BookMarked },
-  { title: "Kings of Israel & Judah", url: "/kings", icon: Crown },
+  { title: "Kings of Yasharahla & Judah", url: "/kings", icon: Crown },
   { title: "Prophets of Scripture", url: "/prophets", icon: Scroll },
   { title: "Biblical Maps", url: "/maps", icon: Globe },
   { title: "Feast Days", url: "/feasts", icon: CalendarDays },

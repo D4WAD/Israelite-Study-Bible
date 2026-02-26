@@ -1,6 +1,6 @@
 export type King = {
   name: string;
-  kingdom: "Israel" | "Judah" | "United";
+  kingdom: "Yasharahla" | "Judah" | "United";
   reignYears: string;
   reignLength: string;
   character: "good" | "evil" | "mixed";
@@ -20,7 +20,7 @@ export const UNITED_KINGDOM: King[] = [
     prophets: ["Samuel"],
     priests: ["Ahijah (son of Ahitub)", "Ahimelech", "Abiathar"],
     scriptures: ["1 Samuel 9–31", "1 Chronicles 10"],
-    notes: "First king of Israel, anointed by Samuel",
+    notes: "First king of Yasharahla, anointed by Samuel",
   },
   {
     name: "David",
@@ -264,7 +264,7 @@ export const KINGS_OF_JUDAH: King[] = [
 export const KINGS_OF_ISRAEL: King[] = [
   {
     name: "Jeroboam I",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 931–910 BC",
     reignLength: "22 years",
     character: "evil",
@@ -275,7 +275,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Nadab",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 910–909 BC",
     reignLength: "2 years",
     character: "evil",
@@ -285,7 +285,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Baasha",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 909–886 BC",
     reignLength: "24 years",
     character: "evil",
@@ -295,7 +295,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Elah",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 886–885 BC",
     reignLength: "2 years",
     character: "evil",
@@ -305,7 +305,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Zimri",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 885 BC",
     reignLength: "7 days",
     character: "evil",
@@ -315,7 +315,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Omri",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 885–874 BC",
     reignLength: "12 years",
     character: "evil",
@@ -326,7 +326,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Ahab",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 874–853 BC",
     reignLength: "22 years",
     character: "evil",
@@ -337,7 +337,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Ahaziah",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 853–852 BC",
     reignLength: "2 years",
     character: "evil",
@@ -347,7 +347,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Joram (Jehoram)",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 852–841 BC",
     reignLength: "12 years",
     character: "evil",
@@ -357,7 +357,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Jehu",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 841–814 BC",
     reignLength: "28 years",
     character: "mixed",
@@ -368,7 +368,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Jehoahaz",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 814–798 BC",
     reignLength: "17 years",
     character: "evil",
@@ -378,7 +378,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Jehoash (Joash)",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 798–782 BC",
     reignLength: "16 years",
     character: "evil",
@@ -389,18 +389,18 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Jeroboam II",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 782–753 BC",
     reignLength: "41 years",
     character: "evil",
     prophets: ["Jonah", "Amos", "Hosea"],
     priests: ["Amaziah (priest of Bethel)"],
     scriptures: ["2 Kings 14:23–29"],
-    notes: "Longest-reigning king of Israel; Amaziah the priest opposed Amos at Bethel",
+    notes: "Longest-reigning king of Yasharahla; Amaziah the priest opposed Amos at Bethel",
   },
   {
     name: "Zechariah",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 753 BC",
     reignLength: "6 months",
     character: "evil",
@@ -411,7 +411,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Shallum",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 752 BC",
     reignLength: "1 month",
     character: "evil",
@@ -421,7 +421,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Menahem",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 752–742 BC",
     reignLength: "10 years",
     character: "evil",
@@ -431,7 +431,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Pekahiah",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 742–740 BC",
     reignLength: "2 years",
     character: "evil",
@@ -441,7 +441,7 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Pekah",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 740–732 BC",
     reignLength: "20 years",
     character: "evil",
@@ -451,13 +451,13 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
   {
     name: "Hoshea",
-    kingdom: "Israel",
+    kingdom: "Yasharahla",
     reignYears: "c. 732–722 BC",
     reignLength: "9 years",
     character: "evil",
     prophets: ["Hosea"],
     priests: [],
     scriptures: ["2 Kings 17:1–41"],
-    notes: "Last king of Israel; Samaria fell to Assyria",
+    notes: "Last king of Yasharahla; Samaria fell to Assyria",
   },
 ];
