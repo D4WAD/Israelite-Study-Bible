@@ -15,6 +15,8 @@ const DB_BOOK_TO_GNT_API = new Map<number, number>([
   [39,40],[40,41],[41,42],[42,43],[43,44],[44,45],[45,46],[46,47],[47,48],[48,49],
   [49,50],[50,51],[51,52],[52,53],[53,54],[54,55],[55,56],[56,57],[57,58],[58,59],
   [59,60],[60,61],[61,62],[62,63],[63,64],[64,65],[65,66],
+  [67,67],[68,77],[69,68],[70,69],[71,81],[72,70],[73,71],[74,73],
+  [75,82],[76,78],[77,79],[78,83],[79,74],[80,75],
 ]);
 
 export interface IStorage {
@@ -89,7 +91,7 @@ export class DatabaseStorage implements IStorage {
       return [];
     }
     try {
-      const resp = await fetch(`https://bolls.life/get-chapter/GNT/${apiBookId}/${chapter}/`);
+      const resp = await fetch(`https://bolls.life/get-chapter/GNTD/${apiBookId}/${chapter}/`);
       if (!resp.ok) return [];
       const data = await resp.json();
       if (!Array.isArray(data) || data.length === 0) return [];

@@ -1080,7 +1080,7 @@ export default function ReadPage() {
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <p className="text-xl font-serif text-muted-foreground">
                   {version === "gnt" && selectedBook?.testament === "Apocrypha"
-                    ? "The Good News Translation does not include the Apocrypha. Switch to ISB or KJV to read this book."
+                    ? "This book is not available in the Good News Translation. Switch to ISB or KJV to read it."
                     : "This chapter appears to be empty or does not exist."}
                 </p>
               </div>
