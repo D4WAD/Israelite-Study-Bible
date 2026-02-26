@@ -13,6 +13,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { VersionProvider } from "@/lib/version-context";
+import { ThemeProvider } from "@/lib/theme-context";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -67,6 +68,7 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
       <VersionProvider>
       <TooltipProvider>
         <SidebarProvider style={style as React.CSSProperties}>
@@ -101,6 +103,7 @@ function App() {
         <Toaster />
       </TooltipProvider>
       </VersionProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

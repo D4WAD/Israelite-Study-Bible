@@ -28,7 +28,8 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - **Backend**: Express.js + TypeScript
 - **Database**: PostgreSQL + Drizzle ORM
 - **Styling**: Tailwind CSS + shadcn/ui
-- **Design**: Sepia color scheme, serif fonts (Lora/Merriweather) for Bible text
+- **Design**: Sepia color scheme (default), serif fonts (Lora/Merriweather) for Bible text
+- **Theme System**: User-customizable accent color (12 presets + custom color picker) and dark/light mode; persisted in localStorage under `isb_theme` key; ThemeProvider in `client/src/lib/theme-context.tsx` applies CSS custom property overrides dynamically
 
 ## Architecture
 - `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, bookmarks, notifications tables
