@@ -4,7 +4,7 @@ export async function applySacredNameReplacements() {
   const client = await pool.connect();
   try {
     const check = await client.query(
-      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR text LIKE '%Israel%' OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%')"
+      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR text LIKE '%Israel%' OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%')"
     );
     const remaining = parseInt(check.rows[0].cnt, 10);
     if (remaining === 0) {
@@ -152,6 +152,10 @@ export async function applySacredNameReplacements() {
 
     await client.query(
       "UPDATE verses SET text = replace(text, 'Judah', 'Judah (Yahawadah)') WHERE text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%'"
+    );
+
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Judea', 'Judah (Yahawadah)') WHERE text LIKE '%Judea%' AND text NOT LIKE '%Judah (Yahawadah)%'"
     );
 
     await client.query("COMMIT");

@@ -174,7 +174,7 @@ export const FEASTS: Feast[] = [
     scriptures: ["1 Maccabees 13:49–52"],
     description: "Commemorates the day Simon Maccabeus cleansed the citadel (Acra) in Jerusalem from Seleucid occupation on the 23rd of the 2nd month, 141 BC. The Israelites entered with thanksgiving, palm branches, harps, cymbals, and songs of praise, because a great enemy had been crushed out of Yasharahla.",
     observance: ["Celebration with palm branches and songs of praise", "Decreed that the day be observed annually with gladness"],
-    notes: "Simon was the last surviving son of Mattathias; he secured independence for Judea and was made high priest and ruler by the people",
+    notes: "Simon was the last surviving son of Mattathias; he secured independence for Judah (Yahawadah) and was made high priest and ruler by the people",
   },
   {
     id: "sabbatical-year",
