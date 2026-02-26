@@ -25,7 +25,10 @@ async function fetchTTSWithRetry(
 }
 
 function cleanVerseText(text: string): string {
-  return text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1");
+  return text
+    .replace(/^#\s*/, "")
+    .replace(/\[([^\]]+)\]/g, "$1")
+    .replace(/Yahawah/g, "Ya-how-ah");
 }
 
 interface UseTTSOptions {
