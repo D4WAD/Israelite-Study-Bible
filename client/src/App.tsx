@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TextSizeControl } from "@/components/text-size-control";
 import { BottomNav } from "@/components/bottom-nav";
+import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -50,6 +51,8 @@ function App() {
     "--sidebar-width-icon": "4rem",
   };
 
+  const { setMainRef } = useScrollMemory();
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -57,7 +60,6 @@ function App() {
           <div className="flex h-screen w-full bg-background overflow-hidden selection:bg-primary/20 selection:text-primary">
             <AppSidebar />
             <div className="flex flex-col flex-1 min-w-0">
-              {/* Global Header */}
               <header className="flex items-center justify-between p-3 border-b border-border/40 bg-card/50 backdrop-blur-sm z-20 sticky top-0">
                 <div className="flex items-center gap-4">
                   <SidebarTrigger 
@@ -73,8 +75,7 @@ function App() {
                 </div>
               </header>
               
-              {/* Main Content Area — extra bottom padding on mobile for bottom nav */}
-              <main className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background pb-16 md:pb-0">
+              <main ref={setMainRef} className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background pb-16 md:pb-0">
                 <Router />
               </main>
             </div>
