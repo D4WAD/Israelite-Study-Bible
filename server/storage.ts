@@ -413,7 +413,9 @@ export class DatabaseStorage implements IStorage {
 
   async getSharedPosts(currentUserId?: string): Promise<SharedPostWithUser[]> {
     const result = await pool.query(
-      `SELECT sp.*, 
+      `SELECT sp.id, sp.user_id AS "userId", sp.type, sp.title, sp.content,
+              sp.book_id AS "bookId", sp.chapter, sp.verse, sp.likes,
+              sp.created_at AS "createdAt",
               COALESCE(u.first_name || ' ' || u.last_name, u.email, 'Anonymous') AS "userName",
               u.profile_image_url AS "userImage",
               COALESCE(u.is_admin, false) AS "userIsAdmin",
