@@ -5,7 +5,7 @@ import {
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
 } from "@shared/schema";
-import { eq, ilike, sql, and, count, desc } from "drizzle-orm";
+import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 
 export interface IStorage {
   getBooks(): Promise<BookWithChapterCount[]>;
@@ -328,18 +328,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllNotes(userId?: string): Promise<(Note & { bookName: string })[]> {
-    let rows;
-    if (userId) {
-      rows = await pool.query(
-        `SELECT n.*, b.name AS "bookName" FROM notes n JOIN books b ON b.id = n.book_id WHERE n.user_id = $1 ORDER BY n.created_at DESC`,
-        [userId]
-      );
-    } else {
-      rows = await pool.query(
-        `SELECT n.*, b.name AS "bookName" FROM notes n JOIN books b ON b.id = n.book_id WHERE n.user_id IS NULL ORDER BY n.created_at DESC`
-      );
-    }
-    return rows.rows as (Note & { bookName: string })[];
+    const rows = await db
+      .select({
+        id: notes.id,
+        userId: notes.userId,
+        bookId: notes.bookId,
+        chapter: notes.chapter,
+        verse: notes.verse,
+        content: notes.content,
+        createdAt: notes.createdAt,
+        bookName: books.name,
+      })
+      .from(notes)
+      .innerJoin(books, eq(books.id, notes.bookId))
+      .where(userId ? eq(notes.userId, userId) : isNull(notes.userId))
+      .orderBy(desc(notes.createdAt));
+    return rows;
   }
 
   async addNote(data: InsertNote): Promise<Note> {
