@@ -7,6 +7,16 @@ import {
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 
+function cleanApiVerseText(text: string): string {
+  return text
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<sup>.*?<\/sup>/gi, "")
+    .replace(/<S>\d+<\/S>/gi, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function reverseSacredNames(text: string): string {
   let t = text;
   t = t.replace(/Joshua \(Yahawashi\)/g, "Joshua");
@@ -105,6 +115,12 @@ export class DatabaseStorage implements IStorage {
     if (version === "nlt") {
       return this.getApiChapter(bookId, chapter, "NLT");
     }
+    if (version === "niv") {
+      return this.getApiChapter(bookId, chapter, "NIV");
+    }
+    if (version === "esv") {
+      return this.getApiChapter(bookId, chapter, "ESV");
+    }
     if (version === "kjv") {
       const rows = await db.select().from(verses)
         .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
@@ -139,7 +155,7 @@ export class DatabaseStorage implements IStorage {
         bookId,
         chapter,
         verse: item.verse,
-        text: item.text?.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() || "",
+        text: cleanApiVerseText(item.text || ""),
       }));
     } catch {
       return [];
