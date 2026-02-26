@@ -31,7 +31,7 @@ function KingCard({ king, index }: { king: King; index: number }) {
 
   const kingdomColors = {
     United: "border-l-amber-500",
-    Judah: "border-l-blue-500",
+    "Judah (Yahawadah)": "border-l-blue-500",
     Yasharahla: "border-l-emerald-500",
   };
 
@@ -196,7 +196,7 @@ export default function KingsPage() {
       <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
         <h1 className="text-3xl sm:text-4xl font-serif font-bold text-foreground mb-3 flex items-center gap-3">
           <Crown className="w-8 h-8 text-primary" />
-          Kings of Yasharahla & Judah
+          Kings of Yasharahla & Judah (Yahawadah)
         </h1>
         <p className="font-sans text-muted-foreground leading-relaxed max-w-2xl">
           A chronological listing of every king from the United Monarchy through the fall of Jerusalem,
@@ -221,7 +221,7 @@ export default function KingsPage() {
         {[
           { key: "all" as const, label: "All" },
           { key: "united" as const, label: "United Kingdom" },
-          { key: "judah" as const, label: "Judah" },
+          { key: "judah" as const, label: "Judah (Yahawadah)" },
           { key: "israel" as const, label: "Yasharahla" },
         ].map((tab) => (
           <button
@@ -252,7 +252,7 @@ export default function KingsPage() {
 
       {(activeSection === "all" || activeSection === "judah") && (
         <KingdomSection
-          title="Kingdom of Judah"
+          title="Kingdom of Judah (Yahawadah)"
           subtitle="Southern kingdom (tribes of Judah & Benjamin) — c. 931–586 BC"
           kings={KINGS_OF_JUDAH}
           color="text-blue-500"

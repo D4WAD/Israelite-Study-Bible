@@ -1,6 +1,6 @@
 export type King = {
   name: string;
-  kingdom: "Yasharahla" | "Judah" | "United";
+  kingdom: "Yasharahla" | "Judah (Yahawadah)" | "United";
   reignYears: string;
   reignLength: string;
   character: "good" | "evil" | "mixed";
@@ -49,7 +49,7 @@ export const UNITED_KINGDOM: King[] = [
 export const KINGS_OF_JUDAH: King[] = [
   {
     name: "Rehoboam",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 931–913 BC",
     reignLength: "17 years",
     character: "evil",
@@ -60,7 +60,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Abijam (Abijah)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 913–911 BC",
     reignLength: "3 years",
     character: "evil",
@@ -70,7 +70,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Asa",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 911–870 BC",
     reignLength: "41 years",
     character: "good",
@@ -80,7 +80,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Jehoshaphat",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 870–848 BC",
     reignLength: "25 years",
     character: "good",
@@ -90,7 +90,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Jehoram (Joram)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 848–841 BC",
     reignLength: "8 years",
     character: "evil",
@@ -101,7 +101,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Ahaziah",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 841 BC",
     reignLength: "1 year",
     character: "evil",
@@ -111,18 +111,18 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Athaliah (Queen)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 841–835 BC",
     reignLength: "6 years",
     character: "evil",
     prophets: [],
     priests: ["Jehoiada"],
     scriptures: ["2 Kings 11", "2 Chronicles 22:10–23:21"],
-    notes: "Only queen to rule Judah; usurped the throne; overthrown by Jehoiada the priest",
+    notes: "Only queen to rule Judah (Yahawadah); usurped the throne; overthrown by Jehoiada the priest",
   },
   {
     name: "Joash (Jehoash)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 835–796 BC",
     reignLength: "40 years",
     character: "mixed",
@@ -133,7 +133,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Amaziah",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 796–767 BC",
     reignLength: "29 years",
     character: "mixed",
@@ -143,7 +143,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Uzziah (Azariah)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 767–740 BC",
     reignLength: "52 years",
     character: "good",
@@ -154,7 +154,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Jotham",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 740–735 BC",
     reignLength: "16 years",
     character: "good",
@@ -164,7 +164,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Ahaz",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 735–715 BC",
     reignLength: "16 years",
     character: "evil",
@@ -175,7 +175,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Hezekiah",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 715–686 BC",
     reignLength: "29 years",
     character: "good",
@@ -186,7 +186,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Manasseh",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 686–642 BC",
     reignLength: "55 years",
     character: "evil",
@@ -197,7 +197,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Amon",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 642–640 BC",
     reignLength: "2 years",
     character: "evil",
@@ -207,7 +207,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Josiah",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 640–609 BC",
     reignLength: "31 years",
     character: "good",
@@ -218,7 +218,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Jehoahaz (Shallum)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 609 BC",
     reignLength: "3 months",
     character: "evil",
@@ -228,7 +228,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Jehoiakim (Eliakim)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 609–598 BC",
     reignLength: "11 years",
     character: "evil",
@@ -239,7 +239,7 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Jehoiachin (Coniah)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 598–597 BC",
     reignLength: "3 months",
     character: "evil",
@@ -250,14 +250,14 @@ export const KINGS_OF_JUDAH: King[] = [
   },
   {
     name: "Zedekiah (Mattaniah)",
-    kingdom: "Judah",
+    kingdom: "Judah (Yahawadah)",
     reignYears: "c. 597–586 BC",
     reignLength: "11 years",
     character: "evil",
     prophets: ["Jeremiah", "Ezekiel"],
     priests: ["Seraiah (chief priest)", "Zephaniah (second priest)"],
     scriptures: ["2 Kings 24:18–25:21", "2 Chronicles 36:11–21", "Jeremiah 37–39; 52"],
-    notes: "Last king of Judah; Jerusalem and Temple destroyed; Seraiah executed by Nebuchadnezzar",
+    notes: "Last king of Judah (Yahawadah); Jerusalem and Temple destroyed; Seraiah executed by Nebuchadnezzar",
   },
 ];
 
@@ -268,7 +268,7 @@ export const KINGS_OF_ISRAEL: King[] = [
     reignYears: "c. 931–910 BC",
     reignLength: "22 years",
     character: "evil",
-    prophets: ["Ahijah", "Man of God from Judah"],
+    prophets: ["Ahijah", "Man of God from Judah (Yahawadah)"],
     priests: ["Non-Levitical priests appointed by Jeroboam"],
     scriptures: ["1 Kings 12:25–14:20"],
     notes: "Set up golden calves at Dan and Bethel; appointed his own priests",
