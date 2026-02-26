@@ -24,6 +24,10 @@ async function fetchTTSWithRetry(
   throw new Error("TTS request failed");
 }
 
+function cleanVerseText(text: string): string {
+  return text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1");
+}
+
 export function useTTS(verses: { id: number; verse: number; text: string }[] | undefined) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -35,11 +39,13 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
   const isPlayingRef = useRef(false);
   const rateRef = useRef(rate);
   const abortRef = useRef<AbortController | null>(null);
+  const prefetchAbortRef = useRef<AbortController | null>(null);
   const speakVerseRef = useRef<(index: number) => void>(() => {});
   const prevVersesIdRef = useRef<string>("");
   const currentBlobUrlRef = useRef<string | null>(null);
   const endedHandledRef = useRef(false);
   const listenersRef = useRef<{ ended?: () => void; timeupdate?: () => void; error?: () => void }>({});
+  const prefetchedRef = useRef<{ index: number; url: string } | null>(null);
 
   versesRef.current = verses;
   rateRef.current = rate;
@@ -60,6 +66,36 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     }
   }, []);
 
+  const cleanupPrefetch = useCallback(() => {
+    prefetchAbortRef.current?.abort();
+    if (prefetchedRef.current) {
+      URL.revokeObjectURL(prefetchedRef.current.url);
+      prefetchedRef.current = null;
+    }
+  }, []);
+
+  const prefetchNext = useCallback((nextIndex: number) => {
+    const v = versesRef.current;
+    if (!v || nextIndex >= v.length || nextIndex < 0) return;
+    if (!isPlayingRef.current) return;
+    if (prefetchedRef.current?.index === nextIndex) return;
+
+    prefetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    prefetchAbortRef.current = controller;
+
+    const cleanText = cleanVerseText(v[nextIndex].text);
+    fetchTTSWithRetry(cleanText, controller.signal)
+      .then((blob) => {
+        if (controller.signal.aborted) return;
+        if (prefetchedRef.current) {
+          URL.revokeObjectURL(prefetchedRef.current.url);
+        }
+        prefetchedRef.current = { index: nextIndex, url: URL.createObjectURL(blob) };
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     return () => {
       if (audioRef.current) {
@@ -68,9 +104,10 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
         audioRef.current = null;
       }
       cleanupBlobUrl();
+      cleanupPrefetch();
       abortRef.current?.abort();
     };
-  }, [cleanupBlobUrl]);
+  }, [cleanupBlobUrl, cleanupPrefetch]);
 
   useEffect(() => {
     if (prevVersesIdRef.current && prevVersesIdRef.current !== versesId) {
@@ -87,6 +124,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
 
   const stopPlayback = useCallback(() => {
     abortRef.current?.abort();
+    cleanupPrefetch();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.removeAttribute("src");
@@ -97,18 +135,72 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     setCurrentVerseIndex(-1);
     isPlayingRef.current = false;
     currentIndexRef.current = -1;
-  }, [cleanupBlobUrl]);
+  }, [cleanupBlobUrl, cleanupPrefetch]);
 
-  const advanceToNext = useCallback(() => {
-    if (!isPlayingRef.current) return;
+  const playVerseAudio = useCallback((url: string, index: number) => {
     cleanupBlobUrl();
-    const next = currentIndexRef.current + 1;
-    currentIndexRef.current = next;
-    setCurrentVerseIndex(next);
-    setTimeout(() => {
-      speakVerseRef.current(next);
-    }, 150);
-  }, [cleanupBlobUrl]);
+    currentBlobUrlRef.current = url;
+
+    const audio = getOrCreateAudio();
+    audio.playbackRate = rateRef.current;
+    endedHandledRef.current = false;
+
+    const onEnded = () => {
+      if (endedHandledRef.current) return;
+      endedHandledRef.current = true;
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      if (isPlayingRef.current) {
+        const next = currentIndexRef.current + 1;
+        currentIndexRef.current = next;
+        setCurrentVerseIndex(next);
+        speakVerseRef.current(next);
+      }
+    };
+
+    const onTimeUpdate = () => {
+      if (endedHandledRef.current) return;
+      if (audio.duration > 0 && audio.currentTime >= audio.duration - 0.05) {
+        onEnded();
+      }
+    };
+
+    const onError = () => {
+      if (endedHandledRef.current) return;
+      endedHandledRef.current = true;
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("error", onError);
+      cleanupBlobUrl();
+      if (isPlayingRef.current) {
+        const next = currentIndexRef.current + 1;
+        currentIndexRef.current = next;
+        setCurrentVerseIndex(next);
+        setTimeout(() => speakVerseRef.current(next), 300);
+      }
+    };
+
+    if (listenersRef.current.ended) audio.removeEventListener("ended", listenersRef.current.ended);
+    if (listenersRef.current.timeupdate) audio.removeEventListener("timeupdate", listenersRef.current.timeupdate);
+    if (listenersRef.current.error) audio.removeEventListener("error", listenersRef.current.error);
+    listenersRef.current = { ended: onEnded, timeupdate: onTimeUpdate, error: onError };
+
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("error", onError);
+
+    audio.src = url;
+    setCurrentVerseIndex(index);
+    currentIndexRef.current = index;
+    audio.play().catch((e) => {
+      if (e.name !== "AbortError") {
+        console.error("Audio play error:", e);
+        onError();
+      }
+    });
+
+    prefetchNext(index + 1);
+  }, [getOrCreateAudio, cleanupBlobUrl, prefetchNext]);
 
   speakVerseRef.current = async (index: number) => {
     const v = versesRef.current;
@@ -119,11 +211,14 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
 
     if (!isPlayingRef.current) return;
 
-    endedHandledRef.current = false;
+    if (prefetchedRef.current?.index === index) {
+      const url = prefetchedRef.current.url;
+      prefetchedRef.current = null;
+      playVerseAudio(url, index);
+      return;
+    }
 
-    const cleanText = v[index].text
-      .replace(/^#\s*/, "")
-      .replace(/\[([^\]]+)\]/g, "$1");
+    const cleanText = cleanVerseText(v[index].text);
 
     try {
       const controller = new AbortController();
@@ -137,57 +232,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
         return;
       }
 
-      cleanupBlobUrl();
-      currentBlobUrlRef.current = url;
-
-      const audio = getOrCreateAudio();
-      audio.playbackRate = rateRef.current;
-
-      const onEnded = () => {
-        if (endedHandledRef.current) return;
-        endedHandledRef.current = true;
-        audio.removeEventListener("ended", onEnded);
-        audio.removeEventListener("timeupdate", onTimeUpdate);
-        advanceToNext();
-      };
-
-      const onTimeUpdate = () => {
-        if (endedHandledRef.current) return;
-        if (audio.duration > 0 && audio.currentTime >= audio.duration - 0.05) {
-          onEnded();
-        }
-      };
-
-      const onError = () => {
-        if (endedHandledRef.current) return;
-        endedHandledRef.current = true;
-        audio.removeEventListener("ended", onEnded);
-        audio.removeEventListener("timeupdate", onTimeUpdate);
-        audio.removeEventListener("error", onError);
-        cleanupBlobUrl();
-        if (isPlayingRef.current) {
-          const next = currentIndexRef.current + 1;
-          currentIndexRef.current = next;
-          setCurrentVerseIndex(next);
-          setTimeout(() => {
-            speakVerseRef.current(next);
-          }, 500);
-        }
-      };
-
-      if (listenersRef.current.ended) audio.removeEventListener("ended", listenersRef.current.ended);
-      if (listenersRef.current.timeupdate) audio.removeEventListener("timeupdate", listenersRef.current.timeupdate);
-      if (listenersRef.current.error) audio.removeEventListener("error", listenersRef.current.error);
-      listenersRef.current = { ended: onEnded, timeupdate: onTimeUpdate, error: onError };
-
-      audio.addEventListener("ended", onEnded);
-      audio.addEventListener("timeupdate", onTimeUpdate);
-      audio.addEventListener("error", onError);
-
-      audio.src = url;
-      setCurrentVerseIndex(index);
-      currentIndexRef.current = index;
-      await audio.play();
+      playVerseAudio(url, index);
     } catch (e: any) {
       if (e.name === "AbortError") return;
       console.error("TTS error:", e);
@@ -195,9 +240,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
         const next = currentIndexRef.current + 1;
         currentIndexRef.current = next;
         setCurrentVerseIndex(next);
-        setTimeout(() => {
-          speakVerseRef.current(next);
-        }, 1000);
+        setTimeout(() => speakVerseRef.current(next), 500);
       }
     }
   };
@@ -207,6 +250,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     audio.pause();
     audio.removeAttribute("src");
     cleanupBlobUrl();
+    cleanupPrefetch();
     const startIdx = fromIndex ?? 0;
     setIsPlaying(true);
     setIsPaused(false);
@@ -214,7 +258,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     currentIndexRef.current = startIdx;
     setCurrentVerseIndex(startIdx);
     speakVerseRef.current(startIdx);
-  }, [getOrCreateAudio, cleanupBlobUrl]);
+  }, [getOrCreateAudio, cleanupBlobUrl, cleanupPrefetch]);
 
   const pause = useCallback(() => {
     if (audioRef.current && !audioRef.current.paused) {
@@ -243,13 +287,12 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
   const speakSingle = useCallback(async (verseIndex: number) => {
     abortRef.current?.abort();
     cleanupBlobUrl();
+    cleanupPrefetch();
 
     const v = versesRef.current;
     if (!v || verseIndex < 0 || verseIndex >= v.length) return;
 
-    const cleanText = v[verseIndex].text
-      .replace(/^#\s*/, "")
-      .replace(/\[([^\]]+)\]/g, "$1");
+    const cleanText = cleanVerseText(v[verseIndex].text);
 
     setIsPlaying(true);
     setIsPaused(false);
@@ -296,7 +339,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
       console.error("TTS error:", e);
       stopPlayback();
     }
-  }, [stopPlayback, getOrCreateAudio, cleanupBlobUrl]);
+  }, [stopPlayback, getOrCreateAudio, cleanupBlobUrl, cleanupPrefetch]);
 
   return {
     isPlaying,
