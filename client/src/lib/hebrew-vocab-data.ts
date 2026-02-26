@@ -235,7 +235,7 @@ export const HEBREW_VOCABULARY: { english: string; lashawan: string; strongs: st
   { english: "Enemy", lashawan: "Ahyabya", strongs: "H341", hebrew: "אֹיֵב", transliteration: "Oyev" },
   { english: "Enquire", lashawan: "Darash", strongs: "H1875", hebrew: "דָּרַשׁ", transliteration: "Darash" },
   { english: "Envy", lashawan: "Qa-Na", strongs: "", hebrew: "קָנָא", transliteration: "Kinah" },
-  { english: "Ephraim", lashawan: "Aparayam", strongs: "", hebrew: "אֶפְרַיִם", transliteration: "Efrayim" },
+  { english: "Ephraim (Ahparyam)", lashawan: "Aparayam", strongs: "", hebrew: "אֶפְרַיִם", transliteration: "Efrayim" },
   { english: "Establish", lashawan: "Ha-Qa-Yam", strongs: "", hebrew: "הָקִים", transliteration: "Hakim" },
   { english: "Evening", lashawan: "Irab", strongs: "H6153", hebrew: "עֶרֶב", transliteration: "Erev" },
   { english: "Evil", lashawan: "Ri", strongs: "H7451", hebrew: "רַע", transliteration: "Ra" },

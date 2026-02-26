@@ -478,7 +478,7 @@ export default function LashawanQadashPage() {
             <div className="mt-4 p-4 rounded-xl border border-border/50 bg-card">
               <h3 className="font-serif text-lg font-bold text-foreground mb-3">Half Tribes of Joseph (Yawasap)</h3>
               <p className="text-xs text-muted-foreground font-sans mb-3">
-                Joseph's inheritance was divided between his two sons, Ephraim and Manasseh, forming two half-tribes.
+                Joseph's inheritance was divided between his two sons, Ephraim (Ahparyam) and Manasseh, forming two half-tribes.
               </p>
               <div className="overflow-x-auto">
                 <table data-testid="table-half-tribes" className="w-full text-sm font-sans">
