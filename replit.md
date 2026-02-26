@@ -43,7 +43,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring the full KJV Bib
 - `client/src/components/app-sidebar.tsx` — Desktop sidebar navigation
 - `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
 - `client/src/lib/version-context.tsx` — Bible version context (ISB only) with `displayBookName()` helper
-- `scripts/populate-original-text.mjs` — Populates original_text column from KJV/Apocrypha sources
+
 - `client/public/sw.js` — Service worker (cache-first for assets, network-first for API)
 - `client/public/manifest.json` — PWA manifest
 
@@ -74,7 +74,7 @@ The strongs table has 4 enriched columns (gloss, part_of_speech, pronunciation, 
 
 ## Build & Deploy
 - Build script (`script/build.ts`) automatically seeds the production database including original_text population and Strong's enrichment
-- Runtime migrations (`server/original-text-migration.ts`, `server/strongs-migration.ts`) serve as safety nets if build-time seeding was incomplete
+- Runtime migration (`server/strongs-migration.ts`) serves as a safety net if build-time seeding was incomplete
 - Migrations run in the background after the server starts listening, so healthchecks pass quickly
 
 ## Running

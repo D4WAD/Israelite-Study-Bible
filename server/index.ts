@@ -4,7 +4,7 @@ import { serveStatic } from "./static";
 import { createServer } from "http";
 import { applySacredNameReplacements } from "./sacred-names-migration";
 import { fixApocryphaTestament } from "./apocrypha-migration";
-import { populateOriginalText } from "./original-text-migration";
+
 import { enrichStrongsIfNeeded } from "./strongs-migration";
 
 const app = express();
@@ -101,7 +101,6 @@ app.use((req, res, next) => {
 
       (async () => {
         try {
-          await populateOriginalText();
           await enrichStrongsIfNeeded();
         } catch (err) {
           console.error("[migrations] Background migration error:", err);

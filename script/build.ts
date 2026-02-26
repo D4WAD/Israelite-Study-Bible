@@ -110,16 +110,6 @@ async function seedDatabase() {
 
   const pool2 = new pg.Pool({ connectionString: process.env.DATABASE_URL });
   try {
-    const origCheck = await pool2.query("SELECT COUNT(*) as cnt FROM verses WHERE original_text IS NULL");
-    const missingOriginal = parseInt(origCheck.rows[0].cnt, 10);
-    if (missingOriginal > 0) {
-      console.log(`original_text missing for ${missingOriginal} verses — populating now...`);
-      execSync("node scripts/populate-original-text.mjs", { stdio: "inherit" });
-      console.log("original_text population complete.");
-    } else {
-      console.log("original_text already populated, skipping.");
-    }
-
     const enrichCheck = await pool2.query("SELECT COUNT(*) as total, COUNT(gloss) as with_gloss FROM strongs");
     const totalStrongs = parseInt(enrichCheck.rows[0].total, 10);
     const withGloss = parseInt(enrichCheck.rows[0].with_gloss, 10);
