@@ -75,6 +75,7 @@ function WordPopup({
   onOpenConcordance: () => void;
   onClose: () => void;
 }) {
+  const { displayBookName } = useVersion();
   const sacredNums = getSacredNameStrongsNumbers(word);
   const primarySacredNum = sacredNums?.[0] ?? undefined;
 
