@@ -67,7 +67,17 @@ async function upsertUser(claims: any) {
     userData.isAdmin = true;
   }
 
+  const existingUser = await authStorage.getUser(userData.id);
   await authStorage.upsertUser(userData);
+
+  if (!existingUser) {
+    try {
+      const { storage } = await import("../../storage");
+      await storage.notifyAdminsOfNewUser(userData);
+    } catch (e) {
+      console.error("Failed to notify admins of new user:", e);
+    }
+  }
 }
 
 export async function setupAuth(app: Express) {

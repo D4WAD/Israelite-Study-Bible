@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema } from "@shared/schema";
+import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertNotificationSchema } from "@shared/schema";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 
@@ -166,6 +166,90 @@ export async function registerRoutes(
     const userId = getUserId(req)!;
     const result = await storage.toggleLike(Number(req.params.id), userId);
     res.json(result);
+  });
+
+  app.get("/api/notifications", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const notifs = await storage.getNotifications(userId);
+    res.json(notifs);
+  });
+
+  app.get("/api/notifications/unread-count", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const count = await storage.getUnreadNotificationCount(userId);
+    res.json({ count });
+  });
+
+  app.patch("/api/notifications/:id/read", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    await storage.markNotificationRead(Number(req.params.id), userId);
+    res.json({ success: true });
+  });
+
+  app.patch("/api/notifications/read-all", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    await storage.markAllNotificationsRead(userId);
+    res.json({ success: true });
+  });
+
+  app.delete("/api/notifications/:id", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    await storage.deleteNotification(Number(req.params.id), userId);
+    res.json({ success: true });
+  });
+
+  app.post("/api/notifications/message", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { toUserId, message } = req.body;
+    if (!toUserId || !message) return res.status(400).json({ message: "toUserId and message are required" });
+    const notif = await storage.sendMessageToUser(userId, toUserId, message);
+    res.json(notif);
+  });
+
+  app.post("/api/notifications/share-note", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { toUserId, noteId: rawNoteId, message } = req.body;
+    const noteId = Number(rawNoteId);
+    if (!toUserId || !noteId || isNaN(noteId)) return res.status(400).json({ message: "toUserId and noteId are required" });
+    const userNotes = await storage.getAllNotes(userId);
+    const targetNote = userNotes.find((n: any) => n.id === noteId);
+    if (!targetNote) return res.status(404).json({ message: "Note not found or not owned by you" });
+    const notif = await storage.shareNoteWithUser(
+      userId,
+      toUserId,
+      noteId,
+      message || `Shared a study note: "${targetNote.content.substring(0, 100)}${targetNote.content.length > 100 ? '...' : ''}"`
+    );
+    res.json(notif);
+  });
+
+  app.get("/api/notifications/users", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    const userList = await storage.getAdminUserList();
+    if (currentUser?.isAdmin) {
+      res.json(userList);
+    } else {
+      res.json(userList.map(u => ({ id: u.id, name: u.name, email: null, image: u.image })));
+    }
+  });
+
+  app.post("/api/admin/notify-user", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const { toUserId, message } = req.body;
+    if (!toUserId || !message) return res.status(400).json({ message: "toUserId and message are required" });
+    const notif = await storage.createNotification({
+      userId: toUserId,
+      fromUserId: userId,
+      type: "admin_message",
+      title: "Message from Admin",
+      message,
+    });
+    res.json(notif);
   });
 
   app.post("/api/tts", async (req, res) => {

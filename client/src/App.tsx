@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { TextSizeControl } from "@/components/text-size-control";
 import { VersionToggle } from "@/components/version-toggle";
 import { UserMenu } from "@/components/user-menu";
+import { NotificationBell } from "@/components/notification-bell";
 import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { VersionProvider } from "@/lib/version-context";
@@ -28,6 +29,7 @@ import LawsPage from "@/pages/laws";
 import LashawanQadashPage from "@/pages/lashawan-qadash";
 import NameTranslatorPage from "@/pages/name-translator";
 import CommunityPage from "@/pages/community";
+import NotificationsPage from "@/pages/notifications";
 import AdminPage from "@/pages/admin";
 
 function Router() {
@@ -46,6 +48,7 @@ function Router() {
       <Route path="/lashawan-qadash" component={LashawanQadashPage} />
       <Route path="/name-translator" component={NameTranslatorPage} />
       <Route path="/community" component={CommunityPage} />
+      <Route path="/notifications" component={NotificationsPage} />
       <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
@@ -81,6 +84,7 @@ function App() {
                   <VersionToggle />
                   <TextSizeControl />
                   <ThemeToggle />
+                  <NotificationBell />
                   <UserMenu />
                 </div>
               </header>

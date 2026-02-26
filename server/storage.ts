@@ -1,9 +1,10 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, notifications,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
+  type Notification, type InsertNotification, type NotificationWithUser,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 
@@ -503,6 +504,100 @@ export class DatabaseStorage implements IStorage {
     
     const updated = await pool.query(`SELECT likes FROM shared_posts WHERE id = $1`, [postId]);
     return { liked: existing.rows.length === 0, likes: updated.rows[0]?.likes || 0 };
+  }
+  async getNotifications(userId: string): Promise<NotificationWithUser[]> {
+    const result = await pool.query(
+      `SELECT n.*,
+              COALESCE(u.first_name || ' ' || u.last_name, u.email, NULL) AS "fromUserName",
+              u.profile_image_url AS "fromUserImage",
+              COALESCE(u.is_admin, false) AS "fromUserIsAdmin"
+       FROM notifications n
+       LEFT JOIN users u ON u.id = n.from_user_id
+       WHERE n.user_id = $1
+       ORDER BY n.created_at DESC
+       LIMIT 100`,
+      [userId]
+    );
+    return result.rows;
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const result = await pool.query(
+      `SELECT COUNT(*) AS count FROM notifications WHERE user_id = $1 AND read = false`,
+      [userId]
+    );
+    return parseInt(result.rows[0]?.count || "0", 10);
+  }
+
+  async createNotification(data: InsertNotification): Promise<Notification> {
+    const [row] = await db.insert(notifications).values(data).returning();
+    return row;
+  }
+
+  async markNotificationRead(id: number, userId: string): Promise<void> {
+    await db.update(notifications)
+      .set({ read: true })
+      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)));
+  }
+
+  async markAllNotificationsRead(userId: string): Promise<void> {
+    await db.update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.userId, userId));
+  }
+
+  async deleteNotification(id: number, userId: string): Promise<void> {
+    await db.delete(notifications)
+      .where(and(eq(notifications.id, id), eq(notifications.userId, userId)));
+  }
+
+  async sendMessageToUser(fromUserId: string, toUserId: string, message: string): Promise<Notification> {
+    return this.createNotification({
+      userId: toUserId,
+      fromUserId,
+      type: "message",
+      title: "New Message",
+      message,
+    });
+  }
+
+  async shareNoteWithUser(fromUserId: string, toUserId: string, noteId: number, message: string): Promise<Notification> {
+    return this.createNotification({
+      userId: toUserId,
+      fromUserId,
+      type: "shared_note",
+      title: "Shared Note",
+      message,
+      noteId,
+    });
+  }
+
+  async notifyAdminsOfNewUser(newUser: { id: string; firstName?: string | null; lastName?: string | null; email?: string | null }): Promise<void> {
+    const adminUsers = await pool.query(
+      `SELECT id FROM users WHERE is_admin = true`
+    );
+    const userName = [newUser.firstName, newUser.lastName].filter(Boolean).join(" ") || newUser.email || "Unknown User";
+    for (const admin of adminUsers.rows) {
+      await this.createNotification({
+        userId: admin.id,
+        fromUserId: newUser.id,
+        type: "new_user",
+        title: "New User Joined",
+        message: `${userName} has joined the Israelite Study Bible.`,
+      });
+    }
+  }
+
+  async getAdminUserList(): Promise<{ id: string; name: string; email: string | null; image: string | null }[]> {
+    const result = await pool.query(
+      `SELECT id, 
+              COALESCE(first_name || ' ' || last_name, email, 'Unknown') AS name,
+              email,
+              profile_image_url AS image
+       FROM users
+       ORDER BY first_name, last_name, email`
+    );
+    return result.rows;
   }
 }
 

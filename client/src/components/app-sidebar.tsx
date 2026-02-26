@@ -1,4 +1,4 @@
-import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale, PenLine, Users, Shield } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, ScrollText, Crown, Scroll, Globe, CalendarDays, Languages, Scale, PenLine, Users, Shield, Bell } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -28,6 +28,7 @@ const items = [
   { title: "Learn Lashawan Qadash", url: "/lashawan-qadash", icon: Languages },
   { title: "Name Translator", url: "/name-translator", icon: PenLine },
   { title: "Community", url: "/community", icon: Users },
+  { title: "Notifications", url: "/notifications", icon: Bell },
 ];
 
 export function AppSidebar() {

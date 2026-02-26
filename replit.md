@@ -14,6 +14,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - **Profile Editing**: Click avatar to edit display name (first/last name) and upload profile picture (resized to 200x200, stored as base64)
 - **Admin System**: Repl owner (dariuskey94 / "Dawad Yashiyah") is auto-admin with gold star badge — can delete any community post and manage premium users via Admin Panel (/admin); admin identified via REPL_OWNER_ID or ADMIN_USER_IDS env var
 - **Premium Users**: Admin can grant/revoke premium status to users via Admin Panel; isPremium flag stored in users table
+- **Notification System**: Bell icon in header with unread badge; users can send messages and share notes with others; admin gets notified of new user signups, can message any user with admin badge
 - **Community Sharing**: Share study notes, scripture reflections, and discussions with other users; like and interact with posts
 - **Highlight & Notes**: Tap any verse number to highlight with 6 color options and add personal study notes (per-user when signed in)
 - **Scroll Memory**: Scroll positions preserved per page — navigate away and back without losing your place
@@ -29,7 +30,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - **Design**: Sepia color scheme, serif fonts (Lora/Merriweather) for Bible text
 
 ## Architecture
-- `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes tables
+- `shared/schema.ts` — Drizzle schema: books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, notifications tables
 - `shared/models/auth.ts` — Users and sessions tables for Replit Auth
 - `server/replit_integrations/auth/` — Authentication module (OIDC with Replit, passport sessions)
 - `server/storage.ts` — Storage interface and all DB queries; GNT fetched via bolls.life GNTD API with DB_BOOK_TO_GNT_API mapping
@@ -44,6 +45,8 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - `client/src/components/bottom-nav.tsx` — Mobile bottom navigation bar
 - `client/src/lib/version-context.tsx` — Bible version context (ISB/KJV/NLT/NIV/ESV/GNT) with `displayBookName()` helper and localStorage persistence
 - `client/src/components/version-toggle.tsx` — Version toggle dropdown (ISB, KJV, NLT, NIV, ESV, GNT) in header
+- `client/src/components/notification-bell.tsx` — Header bell icon with unread count badge (polls every 30s)
+- `client/src/pages/notifications.tsx` — Notification panel: view messages, share notes, send messages; admin sees new user alerts
 
 - `client/public/sw.js` — Service worker (cache-first for assets, network-first for API)
 - `client/public/manifest.json` — PWA manifest
