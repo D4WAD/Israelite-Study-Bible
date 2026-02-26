@@ -8,6 +8,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - **14,197 Strong's entries**: 8,674 Hebrew (enriched with Gesenius' Hebrew-Chaldee Lexicon via openscriptures) + 5,523 Greek (enriched with Strong's Greek Dictionary via morphgnt)
 - **Interactive word lookup**: Click any word in the Bible text to open a Strong's concordance panel
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
+- **Red Letter Bible**: Words of Christ displayed in red across all Bible versions; verse-level red-letter data in `client/src/lib/red-letter-verses.ts` covering Matthew, Mark, Luke, John, Acts, and Revelation
 - **6 Bible Versions**: ISB Edition (sacred names), clean KJV with Apocrypha (original text, no sacred names), NLT, NIV, ESV (all via bolls.life API, 66 books each), and Good News Translation (GNT via bolls.life GNTD API with apocrypha) — toggle in header
 - **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations (no API key needed, billed to Replit credits)
 - **User Authentication**: Sign in with Replit Auth (Google, GitHub, Apple, email) — user-scoped highlights and notes

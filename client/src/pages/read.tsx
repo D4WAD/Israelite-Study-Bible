@@ -33,6 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useQuery as useTanQuery, useMutation } from "@tanstack/react-query";
 import { useSwipe } from "@/hooks/use-swipe";
+import { isRedLetterVerse } from "@/lib/red-letter-verses";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -420,10 +421,12 @@ function WordToken({
   word,
   onTap,
   onLongPress,
+  isRedLetter,
 }: {
   word: string;
   onTap: (w: string, x: number, y: number) => void;
   onLongPress: (w: string) => void;
+  isRedLetter?: boolean;
 }) {
   const clean = normaliseWord(word);
   if (!clean) return <>{word} </>;
@@ -495,9 +498,11 @@ function WordToken({
   const displayWord = word.slice(idx, idx + clean.length);
   const pronunciation = PRONUNCIATIONS[displayWord];
 
+  const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
+
   return (
     <>
-      {before}
+      {before && <span className={redClass}>{before}</span>}
       <button
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
@@ -506,7 +511,7 @@ function WordToken({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={cancelPress}
-        className="hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none"
+        className={`${redClass} hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none`}
         title={pronunciation ? `${pronunciation} · Tap for original word · Hold for concordance` : `Tap for original word · Hold for concordance`}
       >
         {pronunciation ? (
@@ -520,7 +525,7 @@ function WordToken({
           displayWord
         )}
       </button>
-      {after}{" "}
+      <span className={redClass}>{after}</span>{" "}
     </>
   );
 }
@@ -1242,6 +1247,7 @@ export default function ReadPage() {
                     const hl = highlightMap.get(verse.verse);
                     const nt = noteMap.get(verse.verse);
                     const hlClass = hl ? getHighlightBg(hl.color) : "";
+                    const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
                     return (
                       <span
                         key={verse.id}
@@ -1267,6 +1273,7 @@ export default function ReadPage() {
                           <WordToken
                             key={wi}
                             word={word}
+                            isRedLetter={redLetter}
                             onTap={(w, x, y) =>
                               handleWordTap(w, x, y, {
                                 bookName: displayBookName(selectedBook?.name ?? ""),
