@@ -795,7 +795,9 @@ export default function ReadPage() {
   const noteMap = new Map<number, Note>();
   chapterNotes?.forEach(n => noteMap.set(n.verse, n));
 
-  const tts = useTTS(verses);
+  const handleNextChapterRef = useRef<() => void>(() => {});
+
+  const tts = useTTS(verses, { onChapterComplete: () => handleNextChapterRef.current() });
 
   useEffect(() => {
     if (tts.currentVerseIndex >= 0) {
@@ -854,7 +856,7 @@ export default function ReadPage() {
     setPanelOpen(true);
   }, []);
 
-  const handleNextChapter = () => {
+  const handleNextChapter = useCallback(() => {
     if (selectedChapter < chapterCount) {
       setSelectedChapter((prev) => prev + 1);
     } else {
@@ -864,7 +866,9 @@ export default function ReadPage() {
         setSelectedChapter(1);
       }
     }
-  };
+  }, [selectedChapter, chapterCount, books, selectedBookId]);
+
+  handleNextChapterRef.current = handleNextChapter;
 
   const handlePrevChapter = () => {
     if (selectedChapter > 1) {

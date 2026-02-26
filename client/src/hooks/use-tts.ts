@@ -28,7 +28,14 @@ function cleanVerseText(text: string): string {
   return text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1");
 }
 
-export function useTTS(verses: { id: number; verse: number; text: string }[] | undefined) {
+interface UseTTSOptions {
+  onChapterComplete?: () => void;
+}
+
+export function useTTS(
+  verses: { id: number; verse: number; text: string }[] | undefined,
+  options?: UseTTSOptions
+) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [currentVerseIndex, setCurrentVerseIndex] = useState(-1);
@@ -46,9 +53,12 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
   const endedHandledRef = useRef(false);
   const listenersRef = useRef<{ ended?: () => void; timeupdate?: () => void; error?: () => void }>({});
   const prefetchedRef = useRef<{ index: number; url: string } | null>(null);
+  const onChapterCompleteRef = useRef(options?.onChapterComplete);
+  const waitingForNextChapterRef = useRef(false);
 
   versesRef.current = verses;
   rateRef.current = rate;
+  onChapterCompleteRef.current = options?.onChapterComplete;
 
   const versesId = verses && verses.length > 0 ? `${verses[0].id}-${verses.length}` : "";
 
@@ -111,7 +121,15 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
 
   useEffect(() => {
     if (prevVersesIdRef.current && prevVersesIdRef.current !== versesId) {
-      stopPlayback();
+      if (waitingForNextChapterRef.current && versesId) {
+        waitingForNextChapterRef.current = false;
+        cleanupPrefetch();
+        currentIndexRef.current = 0;
+        setCurrentVerseIndex(0);
+        speakVerseRef.current(0);
+      } else {
+        stopPlayback();
+      }
     }
     prevVersesIdRef.current = versesId;
   }, [versesId]);
@@ -125,6 +143,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
   const stopPlayback = useCallback(() => {
     abortRef.current?.abort();
     cleanupPrefetch();
+    waitingForNextChapterRef.current = false;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.removeAttribute("src");
@@ -205,7 +224,13 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
   speakVerseRef.current = async (index: number) => {
     const v = versesRef.current;
     if (!v || index >= v.length || index < 0) {
-      stopPlayback();
+      if (isPlayingRef.current && onChapterCompleteRef.current) {
+        cleanupPrefetch();
+        waitingForNextChapterRef.current = true;
+        onChapterCompleteRef.current();
+      } else {
+        stopPlayback();
+      }
       return;
     }
 
@@ -251,6 +276,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     audio.removeAttribute("src");
     cleanupBlobUrl();
     cleanupPrefetch();
+    waitingForNextChapterRef.current = false;
     const startIdx = fromIndex ?? 0;
     setIsPlaying(true);
     setIsPaused(false);
@@ -288,6 +314,7 @@ export function useTTS(verses: { id: number; verse: number; text: string }[] | u
     abortRef.current?.abort();
     cleanupBlobUrl();
     cleanupPrefetch();
+    waitingForNextChapterRef.current = false;
 
     const v = versesRef.current;
     if (!v || verseIndex < 0 || verseIndex >= v.length) return;
