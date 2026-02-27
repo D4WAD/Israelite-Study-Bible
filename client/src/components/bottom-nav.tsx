@@ -48,7 +48,7 @@ export function BottomNav() {
         ref={scrollRef}
         className={cn(
           "flex items-stretch overflow-x-auto scrollbar-hide transition-all duration-300 ease-in-out",
-          expanded ? "h-14" : "h-8"
+          expanded ? "h-12" : "h-5"
         )}
         style={{ WebkitOverflowScrolling: "touch" }}
       >
@@ -62,8 +62,8 @@ export function BottomNav() {
               key={item.id}
               href={item.url}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 font-sans font-medium transition-all duration-300 px-4 min-w-[4.5rem] shrink-0",
-                expanded ? "text-[10px]" : "text-[9px]",
+                "flex flex-col items-center justify-center gap-0.5 font-sans font-medium transition-all duration-300 shrink-0",
+                expanded ? "text-[9px] px-3 min-w-[4rem]" : "text-[8px] px-2 min-w-[2.5rem]",
                 isActive
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -72,7 +72,7 @@ export function BottomNav() {
               <item.icon
                 className={cn(
                   "transition-all duration-300",
-                  expanded ? "h-4.5 w-4.5" : "h-3.5 w-3.5",
+                  expanded ? "h-4 w-4" : "h-3 w-3",
                   isActive && "scale-110"
                 )}
                 strokeWidth={isActive ? 2.5 : 1.75}
