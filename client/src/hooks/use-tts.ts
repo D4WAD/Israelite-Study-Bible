@@ -31,8 +31,35 @@ function cleanVerseText(text: string): string {
   return text
     .replace(/^#\s*/, "")
     .replace(/\[([^\]]+)\]/g, "$1")
+    .replace(/\w+\s*\(([^)]+)\)/g, "$1")
+    .replace(/YAHAWASHI/g, "Ya-how-ah-shy")
     .replace(/Yahawashi/g, "Ya-how-ah-shy")
-    .replace(/Yahawah/g, "Ya-how-ah");
+    .replace(/HaMashiach/g, "Ha-Ma-shee-akh")
+    .replace(/Yahawah/g, "Ya-how-ah")
+    .replace(/ahlahayam/g, "ah-la-ha-yam")
+    .replace(/Yasharahlites/g, "Ya-sha-rah-lites")
+    .replace(/Yasharahlite/g, "Ya-sha-rah-lite")
+    .replace(/Yasharahla/g, "Ya-sha-rah-la")
+    .replace(/Yahawadah/g, "Ya-how-ah-dah")
+    .replace(/Ahparyam/g, "Ah-par-yam")
+    .replace(/Nachamayah/g, "Na-cha-ma-yah")
+    .replace(/Shamawala/g, "Sha-ma-wa-la")
+    .replace(/Bara'ahshayath/g, "Ba-ra ah-sha-yath")
+    .replace(/Shamawath/g, "Sha-ma-wath")
+    .replace(/Wayaqara/g, "Wa-ya-qa-ra")
+    .replace(/Bamadabar/g, "Ba-ma-da-bar")
+    .replace(/Dabarayam/g, "Da-ba-ra-yam")
+    .replace(/Malakyam/g, "Ma-lak-yam")
+    .replace(/Qahalatha/g, "Qa-ha-la-tha")
+    .replace(/Mashayawa/g, "Ma-sha-ya-wa")
+    .replace(/Zamayar/g, "Za-ma-yar")
+    .replace(/Asathar/g, "A-sa-thar")
+    .replace(/Ayawab/g, "A-ya-wab")
+    .replace(/Raiwath/g, "Rai-wath")
+    .replace(/Palayal/g, "Pa-la-yal")
+    .replace(/Izara/g, "I-za-ra")
+    .replace(/Dawad/g, "Da-wad")
+    .replace(/Yawam/g, "Ya-wam");
 }
 
 interface UseTTSOptions {
@@ -42,15 +69,13 @@ interface UseTTSOptions {
 }
 
 function cleanBookNameForTTS(name: string): string {
-  return name
-    .replace(/\s*\([^)]*\)\s*/g, " ")
-    .replace(/^1\s/, "1st ")
-    .replace(/^2\s/, "2nd ")
-    .replace(/^3\s/, "3rd ")
-    .replace(/^4\s/, "4th ")
-    .replace(/Yahawashi/g, "Ya-how-ah-shy")
-    .replace(/Yahawah/g, "Ya-how-ah")
-    .trim();
+  return cleanVerseText(
+    name
+      .replace(/^1\s/, "1st ")
+      .replace(/^2\s/, "2nd ")
+      .replace(/^3\s/, "3rd ")
+      .replace(/^4\s/, "4th ")
+  ).trim();
 }
 
 export function useTTS(
