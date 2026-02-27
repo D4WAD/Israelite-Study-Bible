@@ -44,6 +44,10 @@ interface UseTTSOptions {
 function cleanBookNameForTTS(name: string): string {
   return name
     .replace(/\s*\([^)]*\)\s*/g, " ")
+    .replace(/^1\s/, "1st ")
+    .replace(/^2\s/, "2nd ")
+    .replace(/^3\s/, "3rd ")
+    .replace(/^4\s/, "4th ")
     .replace(/Yahawashi/g, "Ya-how-ah-shy")
     .replace(/Yahawah/g, "Ya-how-ah")
     .trim();
