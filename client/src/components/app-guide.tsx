@@ -539,7 +539,208 @@ function CustomizingSection() {
   );
 }
 
+function InstallAppSection() {
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-foreground leading-relaxed">
+        You can add the Israelite Study Bible to your phone's home screen so it works just like a regular app — no app store needed. It will open full screen with its own icon.
+      </p>
+
+      <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
+            <span className="text-white text-xs font-bold">Safari</span>
+          </div>
+          <h4 className="font-serif text-sm font-bold text-foreground">iPhone / iPad (Safari)</h4>
+        </div>
+
+        <div className="flex gap-4 items-start flex-wrap">
+          <AnimatedPhone label="Step 1: Tap the Share button">
+            <div className="p-2">
+              <div className="flex items-center justify-between px-1 py-1 bg-muted/30 rounded mb-2">
+                <span className="text-[8px] text-muted-foreground truncate flex-1 text-center">israelitestudybible.replit.app</span>
+              </div>
+              <div className="h-28 rounded-lg bg-muted/20 flex items-center justify-center">
+                <span className="text-[9px] text-muted-foreground">Page content</span>
+              </div>
+              <div className="flex justify-around items-center mt-3 py-2 border-t border-border/30">
+                <div className="text-muted-foreground/40 text-[8px]">&lt;</div>
+                <div className="text-muted-foreground/40 text-[8px]">&gt;</div>
+                <div className="relative">
+                  <Share className="w-5 h-5 text-blue-500" />
+                  <TapIndicator className="-bottom-3 -right-3" />
+                </div>
+                <div className="text-muted-foreground/40 text-[8px]">tabs</div>
+              </div>
+            </div>
+          </AnimatedPhone>
+
+          <AnimatedPhone label="Step 2: Tap 'Add to Home Screen'">
+            <div className="p-2 pt-10">
+              <div className="bg-card border border-border rounded-xl shadow-lg p-2 space-y-1">
+                <div className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30">
+                  <Bookmark className="w-4 h-4 text-blue-500" />
+                  <span className="text-[9px] text-foreground">Add Bookmark</span>
+                </div>
+                <div className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted/30">
+                  <BookOpen className="w-4 h-4 text-blue-500" />
+                  <span className="text-[9px] text-foreground">Add to Reading List</span>
+                </div>
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-primary/10 relative">
+                  <Plus className="w-4 h-4 text-blue-500" />
+                  <span className="text-[9px] text-foreground font-medium">Add to Home Screen</span>
+                  <TapIndicator className="-right-1 top-0" />
+                </div>
+              </div>
+            </div>
+          </AnimatedPhone>
+
+          <AnimatedPhone label="Step 3: Tap 'Add'">
+            <div className="p-2 pt-6">
+              <div className="bg-card border border-border rounded-xl shadow-lg p-3 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] text-blue-500">Cancel</span>
+                  <span className="text-[10px] font-bold text-foreground">Add to Home Screen</span>
+                  <span className="text-[9px] text-blue-500 font-bold relative">
+                    Add
+                    <TapIndicator className="-right-4 -top-2" />
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 p-2 rounded-lg border border-border/40">
+                  <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-[9px] font-medium text-foreground">Israelite Study Bible</p>
+                    <p className="text-[8px] text-muted-foreground">israelitestudybible.replit.app</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </AnimatedPhone>
+        </div>
+
+        <StepList steps={[
+          { icon: Globe, text: "Open the Israelite Study Bible website in Safari (this is important \u2014 it must be Safari, not Chrome or another browser)" },
+          { icon: Share, text: "Tap the Share button at the bottom of the screen (the square with an arrow pointing up)" },
+          { text: "Scroll down in the share menu and tap \"Add to Home Screen\"" },
+          { icon: Plus, text: "Tap \"Add\" in the top-right corner. You can rename the app if you want before adding it" },
+          { icon: Smartphone, text: "The app icon will now appear on your home screen. Tap it to open the app full screen, just like any other app" },
+        ]} />
+      </div>
+
+      <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-blue-500 flex items-center justify-center">
+            <span className="text-white text-[8px] font-bold">Chrome</span>
+          </div>
+          <h4 className="font-serif text-sm font-bold text-foreground">Android (Chrome)</h4>
+        </div>
+
+        <div className="flex gap-4 items-start flex-wrap">
+          <AnimatedPhone label="Step 1: Tap the 3-dot menu">
+            <div className="p-2">
+              <div className="flex items-center justify-between px-2 py-1.5 bg-muted/30 rounded mb-2">
+                <span className="text-[8px] text-muted-foreground truncate flex-1">israelitestudybible.replit.app</span>
+                <div className="relative">
+                  <MoreVertical className="w-4 h-4 text-foreground" />
+                  <TapIndicator className="-right-4 -top-1" />
+                </div>
+              </div>
+              <div className="h-36 rounded-lg bg-muted/20 flex items-center justify-center">
+                <span className="text-[9px] text-muted-foreground">Page content</span>
+              </div>
+            </div>
+          </AnimatedPhone>
+
+          <AnimatedPhone label="Step 2: Tap 'Add to Home screen'">
+            <div className="p-2">
+              <div className="flex items-center justify-between px-2 py-1.5 bg-muted/30 rounded mb-1">
+                <span className="text-[8px] text-muted-foreground truncate flex-1">israelitestudybible.replit.app</span>
+                <MoreVertical className="w-4 h-4 text-foreground" />
+              </div>
+              <div className="bg-card border border-border rounded-lg shadow-lg ml-8 p-1.5 space-y-0.5">
+                <div className="flex items-center gap-2 p-1.5 rounded text-[9px] text-foreground">
+                  <Search className="w-3 h-3 text-muted-foreground" /> Find in page
+                </div>
+                <div className="flex items-center gap-2 p-1.5 rounded text-[9px] text-foreground">
+                  <Share className="w-3 h-3 text-muted-foreground" /> Share
+                </div>
+                <div className="flex items-center gap-2 p-1.5 rounded bg-primary/10 text-[9px] text-foreground font-medium relative">
+                  <Smartphone className="w-3 h-3 text-primary" /> Add to Home screen
+                  <TapIndicator className="-right-2 -top-1" />
+                </div>
+                <div className="flex items-center gap-2 p-1.5 rounded text-[9px] text-foreground">
+                  <Download className="w-3 h-3 text-muted-foreground" /> Install app
+                </div>
+              </div>
+            </div>
+          </AnimatedPhone>
+
+          <AnimatedPhone label="Step 3: Tap 'Add'">
+            <div className="p-2 pt-16">
+              <div className="bg-card border border-border rounded-xl shadow-lg p-3 space-y-3">
+                <p className="text-[10px] font-bold text-foreground text-center">Add to Home screen</p>
+                <div className="flex items-center gap-2 p-2 rounded-lg border border-border/40">
+                  <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-[9px] font-medium text-foreground">Israelite Study Bible</p>
+                    <p className="text-[8px] text-muted-foreground">israelitestudybible.replit.app</p>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-3">
+                  <span className="text-[9px] text-muted-foreground">Cancel</span>
+                  <span className="text-[9px] text-blue-500 font-bold relative">
+                    Add
+                    <TapIndicator className="-right-5 -top-2" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </AnimatedPhone>
+        </div>
+
+        <StepList steps={[
+          { icon: Globe, text: "Open the Israelite Study Bible website in Chrome" },
+          { icon: MoreVertical, text: "Tap the three-dot menu icon in the top-right corner of Chrome" },
+          { icon: Smartphone, text: "Tap \"Add to Home screen\" (or \"Install app\" if that option appears)" },
+          { icon: Plus, text: "Tap \"Add\" to confirm. You can change the name before adding if you like" },
+          { icon: Smartphone, text: "The app icon will appear on your home screen. Tap it to open the app in full screen mode" },
+        ]} />
+      </div>
+
+      <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3">
+        <p className="text-xs text-foreground font-medium mb-1">Why Add to Home Screen?</p>
+        <div className="space-y-1.5">
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            \u2022 Opens in full screen without browser bars, just like a real app
+          </p>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            \u2022 Quick access from your home screen with its own icon
+          </p>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            \u2022 No app store download needed \u2014 it is always up to date
+          </p>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            \u2022 Your bookmarks, highlights, notes, and preferences are all saved
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-muted/30 border border-border/40 rounded-xl p-3">
+        <p className="text-xs text-foreground font-medium mb-1">Other Browsers</p>
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          On Samsung Internet, tap the menu icon and select "Add page to" then "Home screen." On Firefox for Android, tap the three-dot menu and select "Install." On most other mobile browsers, look for an "Add to Home Screen" or "Install" option in the browser menu.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 const GUIDE_SECTIONS: GuideSection[] = [
+  { id: "install", title: "Install on Your Phone", icon: Smartphone, color: "text-cyan-500", content: <InstallAppSection /> },
   { id: "start", title: "Getting Started", icon: ArrowRight, color: "text-green-500", content: <GettingStartedSection /> },
   { id: "reader", title: "Bible Reader", icon: BookOpen, color: "text-blue-500", content: <BibleReaderSection /> },
   { id: "study", title: "Study Tools", icon: BookText, color: "text-purple-500", content: <StudyToolsSection /> },
