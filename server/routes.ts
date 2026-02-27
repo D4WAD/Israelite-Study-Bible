@@ -277,8 +277,12 @@ Labels: ${p.labels || "None"}`;
         userContent = [
           { type: "text", text: `I want to check if a product is clean or unclean according to the Law of Moses. Here is the product link: ${data}\n\nBased on the URL and any product information you can infer from it (brand name, product type, common ingredients for this type of product), provide your analysis. If you cannot determine the exact product, explain what information you would need.` }
         ];
+      } else if (type === "search") {
+        userContent = [
+          { type: "text", text: `Is "${data}" clean or unclean according to the Law of Moses? Analyze this food or product by name. Consider its common ingredients, how it is typically prepared, and any variations that might affect its status. Be thorough in your analysis.` }
+        ];
       } else {
-        return res.status(400).json({ message: "Invalid type. Use 'image', 'barcode', or 'link'" });
+        return res.status(400).json({ message: "Invalid type. Use 'image', 'barcode', 'link', or 'search'" });
       }
 
       const completion = await cleanCheckOpenai.chat.completions.create({

@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import { Camera, Barcode, Link2, Loader2, CheckCircle2, XCircle, AlertTriangle, RotateCcw, X } from "lucide-react";
+import { Camera, Barcode, Link2, Loader2, CheckCircle2, XCircle, AlertTriangle, RotateCcw, X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -91,6 +91,7 @@ export default function CleanCheckPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const barcodeInputRef = useRef<HTMLInputElement>(null);
   const [barcodeValue, setBarcodeValue] = useState("");
+  const [searchName, setSearchName] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<any>(null);
   const videoContainerRef = useRef<HTMLDivElement>(null);
@@ -141,6 +142,11 @@ export default function CleanCheckPage() {
     analyzeWithAI({ type: "link", data: linkUrl.trim() });
   }, [linkUrl, analyzeWithAI]);
 
+  const handleSearchSubmit = useCallback(() => {
+    if (!searchName.trim()) return;
+    analyzeWithAI({ type: "search", data: searchName.trim() });
+  }, [searchName, analyzeWithAI]);
+
   const startBarcodeScanner = useCallback(async () => {
     setIsScanning(true);
     try {
@@ -186,6 +192,7 @@ export default function CleanCheckPage() {
     setMode(null);
     setLinkUrl("");
     setBarcodeValue("");
+    setSearchName("");
     stopScanner();
   }, [stopScanner]);
 
@@ -242,6 +249,20 @@ export default function CleanCheckPage() {
             <div>
               <p className="font-medium text-foreground text-sm">Paste a Link</p>
               <p className="text-xs text-muted-foreground">Paste a product URL to check it</p>
+            </div>
+          </button>
+
+          <button
+            data-testid="button-mode-search"
+            className="flex items-center gap-4 p-4 rounded-xl border border-border bg-card hover:bg-accent transition-colors text-left"
+            onClick={() => setMode("search")}
+          >
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+              <Search className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <p className="font-medium text-foreground text-sm">Search by Name</p>
+              <p className="text-xs text-muted-foreground">Type a food or product name to check it</p>
             </div>
           </button>
         </div>
@@ -336,6 +357,30 @@ export default function CleanCheckPage() {
               data-testid="button-submit-link"
               onClick={handleLinkSubmit}
               disabled={!linkUrl.trim() || isAnalyzing}
+            >
+              Check
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {mode === "search" && !result && (
+        <div className="bg-card border border-border/50 rounded-xl p-4 space-y-3">
+          <p className="text-sm text-muted-foreground">Type the name of a food or product</p>
+          <div className="flex gap-2">
+            <Input
+              data-testid="input-search-name"
+              value={searchName}
+              onChange={(e) => setSearchName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") handleSearchSubmit(); }}
+              placeholder="e.g. shrimp, beef jerky, gummy bears..."
+              className="bg-background"
+              autoFocus
+            />
+            <Button
+              data-testid="button-submit-search"
+              onClick={handleSearchSubmit}
+              disabled={!searchName.trim() || isAnalyzing}
             >
               Check
             </Button>
