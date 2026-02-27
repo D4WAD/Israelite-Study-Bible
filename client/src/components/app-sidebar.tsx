@@ -68,7 +68,7 @@ export function AppSidebar() {
                 >
                   <Link href="/customize" className="flex items-center gap-3 py-2">
                     <Settings2 className="w-4 h-4" />
-                    <span>Customize Layout</span>
+                    <span>Settings</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

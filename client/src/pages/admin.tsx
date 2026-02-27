@@ -39,7 +39,7 @@ const PANEL_LABELS: Record<string, string> = {
   community: "Community",
   bookmarks: "Bookmarks",
   notifications: "Notifications",
-  customize: "Customize",
+  customize: "Settings",
   admin: "Admin Panel",
 };
 
