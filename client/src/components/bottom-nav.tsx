@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronsRight } from "lucide-react";
 import { useLayout } from "@/lib/layout-context";
@@ -9,6 +9,8 @@ export function BottomNav() {
   const { panels } = useLayout();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -20,14 +22,34 @@ export function BottomNav() {
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleTap = useCallback(() => {
+    if (expanded) return;
+    setExpanded(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setExpanded(false);
+    }, 2000);
+  }, [expanded]);
+
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border/50 bg-card/95 backdrop-blur-md"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border/50 bg-card/95 backdrop-blur-md transition-all duration-300 ease-in-out"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      onClick={handleTap}
+      data-testid="bottom-nav"
     >
       <div
         ref={scrollRef}
-        className="flex items-stretch h-16 overflow-x-auto scrollbar-hide"
+        className={cn(
+          "flex items-stretch overflow-x-auto scrollbar-hide transition-all duration-300 ease-in-out",
+          expanded ? "h-16" : "h-10"
+        )}
         style={{ WebkitOverflowScrolling: "touch" }}
       >
         {panels.map((item) => {
@@ -40,7 +62,8 @@ export function BottomNav() {
               key={item.id}
               href={item.url}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 text-[10px] font-sans font-medium transition-colors px-4 min-w-[4.5rem] shrink-0",
+                "flex flex-col items-center justify-center gap-0.5 font-sans font-medium transition-all duration-300 px-4 min-w-[4.5rem] shrink-0",
+                expanded ? "text-[10px]" : "text-[9px]",
                 isActive
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground"
@@ -48,17 +71,20 @@ export function BottomNav() {
             >
               <item.icon
                 className={cn(
-                  "h-5 w-5 transition-transform",
+                  "transition-all duration-300",
+                  expanded ? "h-5 w-5" : "h-4 w-4",
                   isActive && "scale-110"
                 )}
                 strokeWidth={isActive ? 2.5 : 1.75}
               />
-              <span className="whitespace-nowrap">{item.shortTitle}</span>
+              {expanded && (
+                <span className="whitespace-nowrap">{item.shortTitle}</span>
+              )}
             </Link>
           );
         })}
       </div>
-      {showHint && (
+      {showHint && expanded && (
         <div className="absolute right-0 top-0 bottom-0 flex items-center pointer-events-none" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
           <div className="flex items-center gap-0.5 pr-1.5 pl-4 h-full bg-gradient-to-l from-card via-card/90 to-transparent">
             <ChevronsRight className="h-4 w-4 text-primary animate-pulse" />
