@@ -101,7 +101,7 @@ function App() {
                 </div>
               </header>
               
-              <main ref={setMainRef} className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background pb-10 md:pb-0">
+              <main ref={setMainRef} className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background pb-8 md:pb-0">
                 <Router />
               </main>
             </div>

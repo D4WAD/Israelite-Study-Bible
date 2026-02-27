@@ -48,7 +48,7 @@ export function BottomNav() {
         ref={scrollRef}
         className={cn(
           "flex items-stretch overflow-x-auto scrollbar-hide transition-all duration-300 ease-in-out",
-          expanded ? "h-16" : "h-10"
+          expanded ? "h-14" : "h-8"
         )}
         style={{ WebkitOverflowScrolling: "touch" }}
       >
@@ -72,7 +72,7 @@ export function BottomNav() {
               <item.icon
                 className={cn(
                   "transition-all duration-300",
-                  expanded ? "h-5 w-5" : "h-4 w-4",
+                  expanded ? "h-4.5 w-4.5" : "h-3.5 w-3.5",
                   isActive && "scale-110"
                 )}
                 strokeWidth={isActive ? 2.5 : 1.75}
