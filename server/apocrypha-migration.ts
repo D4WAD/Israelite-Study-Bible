@@ -56,6 +56,7 @@ export async function fixApocryphaTestament() {
     }
 
     await seedMissingApocrypha(client);
+    await seedPsalm151(client);
   } catch (err) {
     console.error("Apocrypha migration error:", err);
   } finally {
@@ -122,5 +123,44 @@ async function seedMissingApocrypha(client: any) {
     }
   } catch (err) {
     console.error("[apocrypha-seed] Error seeding missing apocrypha:", err);
+  }
+}
+
+const PSALM_151_VERSES = [
+  { verse: 1, text: "I was small among my brethren, and youngest in my father's house: I tended my father's sheep.", originalText: "I was small among my brethren, and youngest in my father's house: I tended my father's sheep." },
+  { verse: 2, text: "My hands formed a musical instrument, and my fingers tuned a psaltery.", originalText: "My hands formed a musical instrument, and my fingers tuned a psaltery." },
+  { verse: 3, text: "And who shall tell my Lord? Yahawah himself, he himself hears.", originalText: "And who shall tell my Lord? the LORD himself, he himself hears." },
+  { verse: 4, text: "He sent forth his angel, and took me from my father's sheep, and he anointed me with the oil of his anointing.", originalText: "He sent forth his angel, and took me from my father's sheep, and he anointed me with the oil of his anointing." },
+  { verse: 5, text: "My brothers were handsome and tall; but Yahawah did not take pleasure in them.", originalText: "My brothers were handsome and tall; but the LORD did not take pleasure in them." },
+  { verse: 6, text: "I went forth to meet the Philistine; and he cursed me by his idols.", originalText: "I went forth to meet the Philistine; and he cursed me by his idols." },
+  { verse: 7, text: "But I drew his own sword, and beheaded him, and removed reproach from the children of Yasharahla.", originalText: "But I drew his own sword, and beheaded him, and removed reproach from the children of Israel." },
+];
+
+async function seedPsalm151(client: any) {
+  try {
+    const psalmsRow = await client.query(
+      "SELECT id FROM books WHERE name LIKE 'Psalms%'"
+    );
+    if (psalmsRow.rows.length === 0) return;
+    const bookId = psalmsRow.rows[0].id;
+
+    const existing = await client.query(
+      "SELECT COUNT(*) as cnt FROM verses WHERE book_id = $1 AND chapter = 151",
+      [bookId]
+    );
+    if (parseInt(existing.rows[0].cnt) >= 7) return;
+
+    const placeholders = PSALM_151_VERSES.map((_, i) =>
+      `($${i * 5 + 1}, $${i * 5 + 2}, $${i * 5 + 3}, $${i * 5 + 4}, $${i * 5 + 5})`
+    ).join(",");
+    const values = PSALM_151_VERSES.flatMap(v => [bookId, 151, v.verse, v.text, v.originalText]);
+    await client.query(
+      `INSERT INTO verses (book_id, chapter, verse, text, original_text) VALUES ${placeholders}
+       ON CONFLICT DO NOTHING`,
+      values
+    );
+    console.log("[psalm-151] Seeded Psalm 151: 7 verses");
+  } catch (err) {
+    console.error("[psalm-151] Error seeding Psalm 151:", err);
   }
 }
