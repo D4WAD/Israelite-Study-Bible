@@ -37,6 +37,7 @@ import BookmarksPage from "@/pages/bookmarks";
 import NotificationsPage from "@/pages/notifications";
 import CustomizePage from "@/pages/customize";
 import CleanCheckPage from "@/pages/clean-check";
+import MusicPage from "@/pages/music";
 import AdminPage from "@/pages/admin";
 
 function Router() {
@@ -57,6 +58,7 @@ function Router() {
       <Route path="/name-translator" component={NameTranslatorPage} />
       <Route path="/yahawashi" component={YahawashiPage} />
       <Route path="/clean-check" component={CleanCheckPage} />
+      <Route path="/music" component={MusicPage} />
       <Route path="/community" component={CommunityPage} />
       <Route path="/bookmarks" component={BookmarksPage} />
       <Route path="/notifications" component={NotificationsPage} />
