@@ -245,7 +245,7 @@ export default function BibleAIPage() {
   const messages = activeConversation?.messages || [];
 
   return (
-    <div className="flex h-full bg-background" data-testid="bible-ai-page">
+    <div className="flex bg-background h-[calc(100dvh-57px)] md:h-[calc(100dvh-57px)] pb-16 md:pb-0" data-testid="bible-ai-page">
       <div className={cn(
         "fixed inset-0 z-30 bg-card border-r border-border w-72 flex flex-col transition-transform md:relative md:translate-x-0 md:z-0",
         showSidebar ? "translate-x-0" : "-translate-x-full"
