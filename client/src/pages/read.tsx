@@ -848,7 +848,14 @@ export default function ReadPage() {
 
   const handleNextChapterRef = useRef<() => void>(() => {});
 
-  const tts = useTTS(verses, { onChapterComplete: () => handleNextChapterRef.current() });
+  const selectedBook = books?.find((b) => b.id === selectedBookId);
+  const chapterCount = selectedBook?.chapterCount ?? 50;
+
+  const tts = useTTS(verses, {
+    onChapterComplete: () => handleNextChapterRef.current(),
+    bookName: selectedBook?.name,
+    chapter: selectedChapter,
+  });
 
   useEffect(() => {
     if (tts.currentVerseIndex >= 0) {
@@ -887,8 +894,6 @@ export default function ReadPage() {
     setAnnotationMenu(null);
   }, []);
 
-  const selectedBook = books?.find((b) => b.id === selectedBookId);
-  const chapterCount = selectedBook?.chapterCount ?? 50;
   const chapters = Array.from({ length: chapterCount }, (_, i) => i + 1);
 
   const handleWordTap = useCallback(

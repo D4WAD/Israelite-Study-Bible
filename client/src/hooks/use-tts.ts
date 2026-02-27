@@ -34,6 +34,16 @@ function cleanVerseText(text: string): string {
 
 interface UseTTSOptions {
   onChapterComplete?: () => void;
+  bookName?: string;
+  chapter?: number;
+}
+
+function cleanBookNameForTTS(name: string): string {
+  return name
+    .replace(/\s*\([^)]*\)\s*/g, " ")
+    .replace(/Yahawashi/g, "Ya-how-ah-shy")
+    .replace(/Yahawah/g, "Ya-how-ah")
+    .trim();
 }
 
 export function useTTS(
@@ -51,7 +61,7 @@ export function useTTS(
   const rateRef = useRef(rate);
   const abortRef = useRef<AbortController | null>(null);
   const prefetchAbortRef = useRef<AbortController | null>(null);
-  const speakVerseRef = useRef<(index: number) => void>(() => {});
+  const speakVerseRef = useRef<(index: number, skipAnnounce?: boolean) => void>(() => {});
   const prevVersesIdRef = useRef<string>("");
   const currentBlobUrlRef = useRef<string | null>(null);
   const endedHandledRef = useRef(false);
@@ -60,10 +70,15 @@ export function useTTS(
   const onChapterCompleteRef = useRef(options?.onChapterComplete);
   const waitingForNextChapterRef = useRef(false);
   const waitingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bookNameRef = useRef(options?.bookName ?? "");
+  const chapterRef = useRef(options?.chapter ?? 1);
+  const lastAnnouncedKeyRef = useRef<string>("");
 
   versesRef.current = verses;
   rateRef.current = rate;
   onChapterCompleteRef.current = options?.onChapterComplete;
+  bookNameRef.current = options?.bookName ?? "";
+  chapterRef.current = options?.chapter ?? 1;
 
   const versesId = verses && verses.length > 0 ? `${verses[0].id}-${verses.length}` : "";
 
@@ -172,6 +187,7 @@ export function useTTS(
     setCurrentVerseIndex(-1);
     isPlayingRef.current = false;
     currentIndexRef.current = -1;
+    lastAnnouncedKeyRef.current = "";
   }, [cleanupBlobUrl, cleanupPrefetch]);
 
   const playVerseAudio = useCallback((url: string, index: number) => {
@@ -239,7 +255,48 @@ export function useTTS(
     prefetchNext(index + 1);
   }, [getOrCreateAudio, cleanupBlobUrl, prefetchNext]);
 
-  speakVerseRef.current = async (index: number) => {
+  const playAnnouncement = useCallback(async (text: string): Promise<void> => {
+    if (!isPlayingRef.current) return;
+    try {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const blob = await fetchTTSWithRetry(text, controller.signal);
+      if (!isPlayingRef.current) return;
+      const url = URL.createObjectURL(blob);
+      return new Promise<void>((resolve) => {
+        const audio = getOrCreateAudio();
+        audio.playbackRate = rateRef.current;
+        cleanupBlobUrl();
+        currentBlobUrlRef.current = url;
+
+        const cleanup = () => {
+          audio.removeEventListener("ended", onDone);
+          audio.removeEventListener("error", onDone);
+          audio.removeEventListener("timeupdate", onTU);
+        };
+        const onDone = () => { cleanup(); resolve(); };
+        const onTU = () => {
+          if (audio.duration > 0 && audio.currentTime >= audio.duration - 0.05) onDone();
+        };
+
+        if (listenersRef.current.ended) audio.removeEventListener("ended", listenersRef.current.ended);
+        if (listenersRef.current.timeupdate) audio.removeEventListener("timeupdate", listenersRef.current.timeupdate);
+        if (listenersRef.current.error) audio.removeEventListener("error", listenersRef.current.error);
+        listenersRef.current = {};
+
+        audio.addEventListener("ended", onDone);
+        audio.addEventListener("error", onDone);
+        audio.addEventListener("timeupdate", onTU);
+        audio.src = url;
+        audio.play().catch(() => { cleanup(); resolve(); });
+      });
+    } catch (e: any) {
+      if (e.name === "AbortError") return;
+      console.error("Announcement TTS error:", e);
+    }
+  }, [getOrCreateAudio, cleanupBlobUrl]);
+
+  speakVerseRef.current = async (index: number, skipAnnounce?: boolean) => {
     const v = versesRef.current;
     if (!v || index >= v.length || index < 0) {
       if (isPlayingRef.current && onChapterCompleteRef.current) {
@@ -260,6 +317,17 @@ export function useTTS(
     }
 
     if (!isPlayingRef.current) return;
+
+    if (index === 0 && !skipAnnounce && bookNameRef.current) {
+      const chapterKey = `${bookNameRef.current}:${chapterRef.current}`;
+      if (lastAnnouncedKeyRef.current !== chapterKey) {
+        lastAnnouncedKeyRef.current = chapterKey;
+        const cleanName = cleanBookNameForTTS(bookNameRef.current);
+        const announcementText = `${cleanName}, Chapter ${chapterRef.current}.`;
+        await playAnnouncement(announcementText);
+        if (!isPlayingRef.current) return;
+      }
+    }
 
     if (prefetchedRef.current?.index === index) {
       const url = prefetchedRef.current.url;
