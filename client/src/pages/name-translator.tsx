@@ -295,7 +295,7 @@ function transliterateName(name: string): LetterBreakdown[] {
 }
 
 const EXAMPLE_NAMES = [
-  "Adam", "Eve", "Noah", "Abraham", "Isaac", "Jacob",
+  "Adam", "Eve", "Noah", "Abraham", "Isaac", "Jacob (Yaiqab)",
   "Moses", "Joshua", "David", "Solomon", "Samuel",
   "Elijah", "Isaiah", "Jeremiah", "Ezekiel", "Daniel",
   "Ruth", "Esther", "Ezra", "Nehemiah", "Sarah", "Joseph", "Job",

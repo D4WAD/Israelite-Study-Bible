@@ -28,7 +28,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     period: "c. 2091–1876 BC",
     scriptures: ["Genesis 12–50"],
     images: ["https://static.wixstatic.com/media/8a74fb_4bb15cf333f9473bb827c2720ec38d79~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_4bb15cf333f9473bb827c2720ec38d79~mv2.jpg"],
-    description: "The land of Canaan during the time of Abraham, Isaac, Jacob, and Joseph. Abraham journeyed from Ur of the Chaldees through Haran to Canaan, then to Egypt. Jacob traveled to Paddan-aram and returned. Joseph was sold into Egypt where Yasharahla eventually settled.",
+    description: "The land of Canaan during the time of Abraham, Isaac, Jacob (Yaiqab), and Joseph. Abraham journeyed from Ur of the Chaldees through Haran to Canaan, then to Egypt. Jacob (Yaiqab) traveled to Paddan-aram and returned. Joseph was sold into Egypt where Yasharahla eventually settled.",
     keyLocations: ["Ur of the Chaldees", "Haran", "Shechem", "Bethel", "Hebron (Mamre)", "Beer-sheba", "Egypt (Goshen)", "Dothan", "Sodom & Gomorrah", "Salem (Jerusalem)", "Paddan-aram", "Peniel", "Moriah"],
     notes: "Yahawah's covenant with Abraham promised the land from the river of Egypt to the Euphrates (Genesis 15:18–21)",
   },
@@ -199,7 +199,7 @@ export const BIBLE_MAPS: BibleMap[] = [
     scriptures: ["Matthew 1–28", "Mark 1–16", "Luke 1–24", "John 1–21"],
     images: ["https://static.wixstatic.com/media/8a74fb_94a3e4d3bf1d48ffa3a835b6659120cd~mv2.jpg/v1/fill/w_568,h_758,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/8a74fb_94a3e4d3bf1d48ffa3a835b6659120cd~mv2.jpg"],
     description: "The land of Yasharahla during the ministry of Yahawashi HaMashiach was divided into several regions: Galilee (ruled by Herod Antipas), Judah (Yahawadah) and Samaria (under Roman governor Pontius Pilate), and territories beyond the Jordan. Yahawashi ministered primarily in Galilee and Judah (Yahawadah).",
-    keyLocations: ["Bethlehem (birth)", "Nazareth (childhood)", "Jordan River (baptism)", "Capernaum (ministry base)", "Sea of Galilee", "Cana", "Mount of Transfiguration", "Samaria (Jacob's well)", "Jericho (Zacchaeus)", "Bethany", "Jerusalem (crucifixion/resurrection)", "Mount of Olives", "Golgotha", "Garden of Gethsemane", "Caesarea Philippi"],
+    keyLocations: ["Bethlehem (birth)", "Nazareth (childhood)", "Jordan River (baptism)", "Capernaum (ministry base)", "Sea of Galilee", "Cana", "Mount of Transfiguration", "Samaria (Jacob (Yaiqab)'s well)", "Jericho (Zacchaeus)", "Bethany", "Jerusalem (crucifixion/resurrection)", "Mount of Olives", "Golgotha", "Garden of Gethsemane", "Caesarea Philippi"],
     notes: "Yahawashi fulfilled over 300 prophecies from the Hebrew scriptures; He was crucified, buried, and rose again the third day",
   },
   {

@@ -27,7 +27,7 @@ export type Miracle = {
 export const GENEALOGY_MATTHEW: GenealogyPerson[] = [
   { name: "Abraham (Abaraham)", note: "Father of many nations" },
   { name: "Isaac (Yatsachaq)", note: "Son of promise" },
-  { name: "Jacob (Yaaqab)", note: "Renamed Yasharahla" },
+  { name: "Jacob (Yaiqab)", note: "Renamed Yasharahla" },
   { name: "Judah (Yahawadah)", note: "Tribe of the scepter" },
   { name: "Perez (Parats)" },
   { name: "Hezron (Chatsarawn)" },
@@ -63,7 +63,7 @@ export const GENEALOGY_MATTHEW: GenealogyPerson[] = [
   { name: "Eliud (Ahlayahad)" },
   { name: "Eleazar (Ahlazar)" },
   { name: "Matthan (Mathan)" },
-  { name: "Jacob (Yaaqab)" },
+  { name: "Jacob (Yaiqab)" },
   { name: "Joseph (Yawsaph)", note: "Husband of Mariam" },
   { name: "Yahawashi HaMashiach", note: "The Anointed One" },
 ];

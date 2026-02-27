@@ -162,6 +162,10 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Ephraim', 'Ephraim (Ahparyam)') WHERE text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%'"
     );
 
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Jacob', 'Jacob (Yaiqab)') WHERE text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%'"
+    );
+
     await client.query("COMMIT");
     console.log("[sacred-names] Replacements applied successfully.");
   } catch (err) {

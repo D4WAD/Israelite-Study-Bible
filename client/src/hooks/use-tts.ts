@@ -58,6 +58,7 @@ function cleanVerseText(text: string): string {
     .replace(/Raiwath/g, "Rai-wath")
     .replace(/Palayal/g, "Pa-la-yal")
     .replace(/Izara/g, "I-za-ra")
+    .replace(/Yaiqab/g, "Ya-ee-qab")
     .replace(/Dawad/g, "Da-wad")
     .replace(/Yawam/g, "Ya-wam");
 }

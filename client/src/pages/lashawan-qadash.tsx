@@ -39,10 +39,10 @@ const TWELVE_TRIBES = [
     prophecy: "Reuben, thou art my firstborn, my might, and the beginning of my strength, the excellency of dignity, and the excellency of power: Unstable as water, thou shalt not excel; because thou wentest up to thy father's bed; then defiledst thou it: he went up to my couch.",
     verses: "Genesis 49:3-4" },
   { num: 2, lashawan: "SHAMAIWAN", ancient: "𐤔𐤌𐤏𐤅𐤍", modern: "שמעון", english: "SIMEON", mother: "Leah", meaning: "Heard",
-    prophecy: "Simeon and Levi are brethren; instruments of cruelty are in their habitations. O my soul, come not thou into their secret; unto their assembly, mine honour, be not thou united: for in their anger they slew a man, and in their selfwill they digged down a wall. Cursed be their anger, for it was fierce; and their wrath, for it was cruel: I will divide them in Jacob, and scatter them in Yasharahla.",
+    prophecy: "Simeon and Levi are brethren; instruments of cruelty are in their habitations. O my soul, come not thou into their secret; unto their assembly, mine honour, be not thou united: for in their anger they slew a man, and in their selfwill they digged down a wall. Cursed be their anger, for it was fierce; and their wrath, for it was cruel: I will divide them in Jacob (Yaiqab), and scatter them in Yasharahla.",
     verses: "Genesis 49:5-7" },
   { num: 3, lashawan: "LAWAYA", ancient: "𐤋𐤅𐤉", modern: "לוי", english: "LEVI", mother: "Leah", meaning: "Joined, Attached",
-    prophecy: "Simeon and Levi are brethren; instruments of cruelty are in their habitations. O my soul, come not thou into their secret; unto their assembly, mine honour, be not thou united: for in their anger they slew a man, and in their selfwill they digged down a wall. Cursed be their anger, for it was fierce; and their wrath, for it was cruel: I will divide them in Jacob, and scatter them in Yasharahla.",
+    prophecy: "Simeon and Levi are brethren; instruments of cruelty are in their habitations. O my soul, come not thou into their secret; unto their assembly, mine honour, be not thou united: for in their anger they slew a man, and in their selfwill they digged down a wall. Cursed be their anger, for it was fierce; and their wrath, for it was cruel: I will divide them in Jacob (Yaiqab), and scatter them in Yasharahla.",
     verses: "Genesis 49:5-7" },
   { num: 4, lashawan: "YAHAWADAH", ancient: "𐤉𐤄𐤅𐤃𐤄", modern: "יהודה", english: "JUDAH", mother: "Leah", meaning: "Praised",
     prophecy: "Judah (Yahawadah), thou art he whom thy brethren shall praise: thy hand shall be in the neck of thine enemies; thy father's children shall bow down before thee. Judah (Yahawadah) is a lion's whelp: from the prey, my son, thou art gone up: he stooped down, he couched as a lion, and as an old lion; who shall rouse him up? The sceptre shall not depart from Judah (Yahawadah), nor a lawgiver from between his feet, until Shiloh come; and unto him shall the gathering of the people be.",
@@ -66,7 +66,7 @@ const TWELVE_TRIBES = [
     prophecy: "Zebulun shall dwell at the haven of the sea; and he shall be for an haven of ships; and his border shall be unto Zidon.",
     verses: "Genesis 49:13" },
   { num: 11, lashawan: "YAWASAP", ancient: "𐤉𐤅𐤎𐤐", modern: "יוסף", english: "JOSEPH", mother: "Rachel", meaning: "He will add",
-    prophecy: "Joseph is a fruitful bough, even a fruitful bough by a well; whose branches run over the wall: The archers have sorely grieved him, and shot at him, and hated him: But his bow abode in strength, and the arms of his hands were made strong by the hands of the mighty God of Jacob; (from thence is the shepherd, the stone of Yasharahla:) Even by the God of thy father, who shall help thee; and by the Almighty, who shall bless thee with blessings of heaven above, blessings of the deep that lieth under, blessings of the breasts, and of the womb.",
+    prophecy: "Joseph is a fruitful bough, even a fruitful bough by a well; whose branches run over the wall: The archers have sorely grieved him, and shot at him, and hated him: But his bow abode in strength, and the arms of his hands were made strong by the hands of the mighty God of Jacob (Yaiqab); (from thence is the shepherd, the stone of Yasharahla:) Even by the God of thy father, who shall help thee; and by the Almighty, who shall bless thee with blessings of heaven above, blessings of the deep that lieth under, blessings of the breasts, and of the womb.",
     verses: "Genesis 49:22-25" },
   { num: 12, lashawan: "BANYAMAN", ancient: "𐤁𐤍𐤉𐤌𐤍", modern: "בנימן", english: "BENJAMIN", mother: "Rachel", meaning: "Son of the right hand",
     prophecy: "Benjamin shall ravin as a wolf: in the morning he shall devour the prey, and at night he shall divide the spoil.",
@@ -85,7 +85,7 @@ const TABLE_OF_NATIONS = [
     { ref: "Jeremiah 30:10", text: "I will save thee from afar, and thy seed from the land of their captivity." },
   ]},
   { num: 2, modern: "WHITE MAN", lashawan: "AH DAWAM", biblical: "EDOM", note: "", prophecies: [
-    { ref: "Obadiah 1:18", text: "The house of Jacob shall be a fire, and the house of Joseph a flame, and the house of Esau for stubble." },
+    { ref: "Obadiah 1:18", text: "The house of Jacob (Yaiqab) shall be a fire, and the house of Joseph a flame, and the house of Esau for stubble." },
     { ref: "Malachi 1:3-4", text: "I hated Esau, and laid his mountains and his heritage waste." },
     { ref: "Ezekiel 35:9", text: "I will make thee perpetual desolations, and thy cities shall not return." },
   ]},
@@ -414,7 +414,7 @@ export default function LashawanQadashPage() {
               <h2 className="font-serif text-2xl font-bold text-foreground">Nation of Yasharahla — The 12 Tribes</h2>
             </div>
             <p className="text-sm text-muted-foreground font-sans mb-4">
-              The twelve sons of Jacob (Ya'aqob) and their tribes, ordered by birth — in Lashawan Qadash, Ancient Hebrew, and Modern Hebrew.
+              The twelve sons of Jacob (Yaiqab) and their tribes, ordered by birth — in Lashawan Qadash, Ancient Hebrew, and Modern Hebrew.
             </p>
             <div className="rounded-xl border border-border overflow-hidden shadow-md">
               <div className="overflow-x-auto">
