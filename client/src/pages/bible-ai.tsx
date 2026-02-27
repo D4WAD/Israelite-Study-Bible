@@ -1,0 +1,434 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Bot, Send, Plus, Trash2, MessageSquare, Loader2, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
+import type { Conversation, Message } from "@shared/schema";
+
+function formatMarkdown(text: string) {
+  const lines = text.split("\n");
+  const result: JSX.Element[] = [];
+  let inCodeBlock = false;
+  let codeLines: string[] = [];
+  let listItems: JSX.Element[] = [];
+  let listType: "ul" | "ol" | null = null;
+
+  function flushList() {
+    if (listItems.length > 0 && listType) {
+      const Tag = listType;
+      result.push(<Tag key={`list-${result.length}`} className={listType === "ul" ? "ml-4 list-disc space-y-1 my-1" : "ml-4 list-decimal space-y-1 my-1"}>{listItems}</Tag>);
+      listItems = [];
+      listType = null;
+    }
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    if (line.startsWith("```")) {
+      flushList();
+      if (inCodeBlock) {
+        result.push(
+          <pre key={`code-${i}`} className="bg-muted/50 rounded-lg p-3 my-2 text-sm overflow-x-auto font-mono">
+            {codeLines.join("\n")}
+          </pre>
+        );
+        codeLines = [];
+        inCodeBlock = false;
+      } else {
+        inCodeBlock = true;
+      }
+      continue;
+    }
+
+    if (inCodeBlock) {
+      codeLines.push(line);
+      continue;
+    }
+
+    if (line.startsWith("- ") || line.startsWith("* ")) {
+      if (listType !== "ul") { flushList(); listType = "ul"; }
+      listItems.push(<li key={i}>{processInline(line.slice(2))}</li>);
+    } else if (/^\d+\.\s/.test(line)) {
+      if (listType !== "ol") { flushList(); listType = "ol"; }
+      const match = line.match(/^(\d+)\.\s(.*)$/);
+      if (match) listItems.push(<li key={i}>{processInline(match[2])}</li>);
+    } else {
+      flushList();
+      if (line.startsWith("### ")) {
+        result.push(<h3 key={i} className="font-serif font-bold text-base mt-3 mb-1">{processInline(line.slice(4))}</h3>);
+      } else if (line.startsWith("## ")) {
+        result.push(<h2 key={i} className="font-serif font-bold text-lg mt-3 mb-1">{processInline(line.slice(3))}</h2>);
+      } else if (line.startsWith("# ")) {
+        result.push(<h1 key={i} className="font-serif font-bold text-xl mt-3 mb-1">{processInline(line.slice(2))}</h1>);
+      } else if (line.trim() === "") {
+        result.push(<br key={i} />);
+      } else {
+        result.push(<p key={i} className="mb-1">{processInline(line)}</p>);
+      }
+    }
+  }
+  flushList();
+  return result;
+}
+
+function processInline(text: string): (string | JSX.Element)[] {
+  const parts: (string | JSX.Element)[] = [];
+  const regex = /(\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`)/g;
+  let lastIndex = 0;
+  let match;
+  let keyIdx = 0;
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    if (match[2]) {
+      parts.push(<strong key={keyIdx++} className="italic">{match[2]}</strong>);
+    } else if (match[3]) {
+      parts.push(<strong key={keyIdx++}>{match[3]}</strong>);
+    } else if (match[4]) {
+      parts.push(<em key={keyIdx++}>{match[4]}</em>);
+    } else if (match[5]) {
+      parts.push(<code key={keyIdx++} className="bg-muted/50 px-1.5 py-0.5 rounded text-sm font-mono">{match[5]}</code>);
+    }
+    lastIndex = regex.lastIndex;
+  }
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  return parts.length ? parts : [text];
+}
+
+const SUGGESTED_QUESTIONS = [
+  "What are the 10 Commandments?",
+  "Explain the meaning of Yahawah",
+  "Who are the 12 tribes of Yasharahla?",
+  "What prophecies did Yahawashi fulfill?",
+  "Explain Deuteronomy 28",
+  "What are the feast days?",
+];
+
+export default function BibleAIPage() {
+  const [activeConversationId, setActiveConversationId] = useState<number | null>(null);
+  const [input, setInput] = useState("");
+  const [streamingText, setStreamingText] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const { data: conversations = [] } = useQuery<Conversation[]>({
+    queryKey: ["/api/conversations"],
+  });
+
+  const { data: activeConversation } = useQuery<{ id: number; title: string; messages: Message[] }>({
+    queryKey: ["/api/conversations", activeConversationId],
+    enabled: !!activeConversationId,
+  });
+
+  const createConversation = useMutation({
+    mutationFn: async (title: string) => {
+      const res = await apiRequest("POST", "/api/conversations", { title });
+      return res.json();
+    },
+    onSuccess: (data: Conversation) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      setActiveConversationId(data.id);
+    },
+  });
+
+  const deleteConversation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/conversations/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      if (activeConversationId) {
+        setActiveConversationId(null);
+      }
+    },
+  });
+
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [activeConversation?.messages, streamingText, scrollToBottom]);
+
+  const sendMessage = useCallback(async (text: string) => {
+    if (!text.trim() || isStreaming) return;
+
+    let convId = activeConversationId;
+    if (!convId) {
+      const shortTitle = text.slice(0, 50) + (text.length > 50 ? "..." : "");
+      const conv = await createConversation.mutateAsync(shortTitle);
+      convId = conv.id;
+    }
+
+    setInput("");
+    setIsStreaming(true);
+    setStreamingText("");
+
+    queryClient.setQueryData(
+      ["/api/conversations", convId],
+      (old: any) => {
+        if (!old) return { id: convId, title: "New Chat", messages: [{ id: Date.now(), conversationId: convId, role: "user", content: text, createdAt: new Date().toISOString() }] };
+        return { ...old, messages: [...(old.messages || []), { id: Date.now(), conversationId: convId, role: "user", content: text, createdAt: new Date().toISOString() }] };
+      }
+    );
+
+    try {
+      const response = await fetch(`/api/conversations/${convId}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: text }),
+      });
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let fullText = "";
+      let buffer = "";
+      let streamDone = false;
+
+      if (reader) {
+        while (!streamDone) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split("\n");
+          buffer = parts.pop() || "";
+
+          for (const part of parts) {
+            const line = part.trim();
+            if (line.startsWith("data: ")) {
+              try {
+                const data = JSON.parse(line.slice(6));
+                if (data.content) {
+                  fullText += data.content;
+                  setStreamingText(fullText);
+                }
+                if (data.done) {
+                  streamDone = true;
+                  break;
+                }
+              } catch {}
+            }
+          }
+        }
+        reader.cancel();
+      }
+
+      setStreamingText("");
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations", convId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+    } catch (error) {
+      console.error("Error sending message:", error);
+    } finally {
+      setIsStreaming(false);
+    }
+  }, [activeConversationId, isStreaming, createConversation]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage(input);
+    }
+  };
+
+  const messages = activeConversation?.messages || [];
+
+  return (
+    <div className="flex h-full bg-background" data-testid="bible-ai-page">
+      <div className={cn(
+        "fixed inset-0 z-30 bg-card border-r border-border w-72 flex flex-col transition-transform md:relative md:translate-x-0 md:z-0",
+        showSidebar ? "translate-x-0" : "-translate-x-full"
+      )}>
+        <div className="p-3 border-b border-border flex items-center justify-between">
+          <h2 className="font-serif font-bold text-sm text-foreground">Conversations</h2>
+          <Button
+            data-testid="button-new-chat"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => {
+              setActiveConversationId(null);
+              setShowSidebar(false);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+        <ScrollArea className="flex-1">
+          <div className="p-2 space-y-1">
+            {conversations.map((conv) => (
+              <div
+                key={conv.id}
+                data-testid={`conversation-item-${conv.id}`}
+                className={cn(
+                  "group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors",
+                  activeConversationId === conv.id
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                )}
+                onClick={() => {
+                  setActiveConversationId(conv.id);
+                  setShowSidebar(false);
+                }}
+              >
+                <MessageSquare className="h-4 w-4 shrink-0" />
+                <span className="truncate flex-1">{conv.title}</span>
+                <Button
+                  data-testid={`button-delete-conversation-${conv.id}`}
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 opacity-0 group-hover:opacity-100 shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteConversation.mutate(conv.id);
+                  }}
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
+
+      {showSidebar && (
+        <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setShowSidebar(false)} />
+      )}
+
+      <div className="flex flex-col flex-1 min-w-0">
+        <div className="flex items-center gap-2 p-3 border-b border-border/40 md:hidden">
+          <Button
+            data-testid="button-toggle-sidebar"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => setShowSidebar(true)}
+          >
+            <MessageSquare className="h-4 w-4" />
+          </Button>
+          <span className="font-serif font-bold text-sm text-foreground truncate">
+            {activeConversation?.title || "Bible AI"}
+          </span>
+        </div>
+
+        {!activeConversationId && messages.length === 0 ? (
+          <div className="flex-1 flex flex-col items-center justify-center p-6 max-w-2xl mx-auto w-full">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+              <Sparkles className="h-8 w-8 text-primary" />
+            </div>
+            <h1 className="text-3xl font-serif font-bold text-foreground mb-2" data-testid="text-bible-ai-title">Bible AI</h1>
+            <p className="text-muted-foreground text-center mb-8 max-w-md">
+              Ask questions about scripture, word studies, prophecy, history, and doctrine. Grounded in the 82 books of the Israelite Study Bible.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
+              {SUGGESTED_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  data-testid={`button-suggestion-${q.slice(0, 20).replace(/\s/g, '-')}`}
+                  className="text-left px-4 py-3 rounded-xl border border-border bg-card hover:bg-accent text-sm text-foreground transition-colors"
+                  onClick={() => sendMessage(q)}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <ScrollArea className="flex-1">
+            <div className="max-w-3xl mx-auto w-full p-4 space-y-4">
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  data-testid={`message-${msg.role}-${msg.id}`}
+                  className={cn(
+                    "flex gap-3",
+                    msg.role === "user" ? "justify-end" : "justify-start"
+                  )}
+                >
+                  {msg.role === "assistant" && (
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
+                      <Bot className="h-4 w-4 text-primary" />
+                    </div>
+                  )}
+                  <div
+                    className={cn(
+                      "rounded-2xl px-4 py-3 max-w-[85%] text-sm leading-relaxed",
+                      msg.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-card border border-border"
+                    )}
+                  >
+                    {msg.role === "assistant" ? (
+                      <div className="prose prose-sm dark:prose-invert max-w-none">{formatMarkdown(msg.content)}</div>
+                    ) : (
+                      msg.content
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {isStreaming && streamingText && (
+                <div className="flex gap-3 justify-start" data-testid="message-streaming">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
+                    <Bot className="h-4 w-4 text-primary" />
+                  </div>
+                  <div className="rounded-2xl px-4 py-3 max-w-[85%] text-sm leading-relaxed bg-card border border-border">
+                    <div className="prose prose-sm dark:prose-invert max-w-none">{formatMarkdown(streamingText)}</div>
+                  </div>
+                </div>
+              )}
+
+              {isStreaming && !streamingText && (
+                <div className="flex gap-3 justify-start" data-testid="message-loading">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
+                    <Bot className="h-4 w-4 text-primary" />
+                  </div>
+                  <div className="rounded-2xl px-4 py-3 bg-card border border-border">
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  </div>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+          </ScrollArea>
+        )}
+
+        <div className="p-3 border-t border-border/40 bg-card/30 backdrop-blur-sm">
+          <div className="max-w-3xl mx-auto flex gap-2">
+            <Textarea
+              ref={textareaRef}
+              data-testid="input-message"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ask about scripture, doctrine, word studies..."
+              className="min-h-[44px] max-h-32 resize-none rounded-xl bg-background border-border"
+              rows={1}
+            />
+            <Button
+              data-testid="button-send"
+              onClick={() => sendMessage(input)}
+              disabled={!input.trim() || isStreaming}
+              size="icon"
+              className="rounded-xl shrink-0"
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

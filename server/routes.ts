@@ -5,6 +5,7 @@ import { api } from "@shared/routes";
 import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertBookmarkSchema, insertNotificationSchema } from "@shared/schema";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { registerChatRoutes } from "./replit_integrations/chat/routes";
 
 function getUserId(req: any): string | undefined {
   return req.user?.claims?.sub;
@@ -17,6 +18,7 @@ export async function registerRoutes(
 
   await setupAuth(app);
   registerAuthRoutes(app);
+  registerChatRoutes(app);
 
   app.get(api.books.list.path, async (_req, res) => {
     const allBooks = await storage.getBooks();

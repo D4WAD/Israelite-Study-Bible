@@ -31,6 +31,7 @@ import LawsPage from "@/pages/laws";
 import LashawanQadashPage from "@/pages/lashawan-qadash";
 import NameTranslatorPage from "@/pages/name-translator";
 import YahawashiPage from "@/pages/yahawashi";
+import BibleAIPage from "@/pages/bible-ai";
 import CommunityPage from "@/pages/community";
 import BookmarksPage from "@/pages/bookmarks";
 import NotificationsPage from "@/pages/notifications";
@@ -41,6 +42,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={ReadPage} />
+      <Route path="/bible-ai" component={BibleAIPage} />
       <Route path="/search" component={SearchPage} />
       <Route path="/strongs" component={StrongsPage} />
       <Route path="/dictionary" component={DictionaryPage} />
