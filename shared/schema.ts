@@ -81,6 +81,16 @@ export const postLikes = pgTable("post_likes", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const postComments = pgTable("post_comments", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertPostCommentSchema = createInsertSchema(postComments).omit({ id: true, createdAt: true });
+
 export const bookmarks = pgTable("bookmarks", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
@@ -151,6 +161,14 @@ export type Bookmark = typeof bookmarks.$inferSelect;
 export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
 export type BookmarkWithBook = Bookmark & { bookName: string };
 export type PostLike = typeof postLikes.$inferSelect;
+export type PostComment = typeof postComments.$inferSelect;
+export type InsertPostComment = z.infer<typeof insertPostCommentSchema>;
+
+export type PostCommentWithUser = PostComment & {
+  userName: string;
+  userImage: string | null;
+  userIsAdmin: boolean;
+};
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 
@@ -169,6 +187,7 @@ export type SharedPostWithUser = SharedPost & {
   userIsAdmin: boolean;
   bookName?: string;
   liked: boolean;
+  commentCount: number;
 };
 
 export type VerseWithBook = {

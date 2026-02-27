@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertBookmarkSchema, insertNotificationSchema } from "@shared/schema";
+import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema } from "@shared/schema";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
@@ -168,6 +168,28 @@ export async function registerRoutes(
     const userId = getUserId(req)!;
     const result = await storage.toggleLike(Number(req.params.id), userId);
     res.json(result);
+  });
+
+  app.get("/api/community/posts/:id/comments", async (req, res) => {
+    const comments = await storage.getComments(Number(req.params.id));
+    res.json(comments);
+  });
+
+  app.post("/api/community/posts/:id/comments", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const parsed = insertPostCommentSchema.safeParse({ ...req.body, postId: Number(req.params.id), userId });
+    if (!parsed.success) return res.status(400).json({ message: "Invalid comment data" });
+    if (!parsed.data.content.trim()) return res.status(400).json({ message: "Comment cannot be empty" });
+    const comment = await storage.addComment(parsed.data);
+    res.json(comment);
+  });
+
+  app.delete("/api/community/comments/:id", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    await storage.deleteComment(Number(req.params.id), userId, currentUser?.isAdmin);
+    res.json({ success: true });
   });
 
   app.get("/api/bookmarks", isAuthenticated, async (req, res) => {

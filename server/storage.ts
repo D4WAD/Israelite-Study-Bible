@@ -1,9 +1,10 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, bookmarks, notifications,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
+  type PostComment, type InsertPostComment, type PostCommentWithUser,
   type Bookmark, type InsertBookmark, type BookmarkWithBook,
   type Notification, type InsertNotification, type NotificationWithUser,
 } from "@shared/schema";
@@ -85,6 +86,9 @@ export interface IStorage {
   createSharedPost(data: InsertSharedPost): Promise<SharedPost>;
   deleteSharedPost(id: number, userId: string, isAdmin?: boolean): Promise<void>;
   toggleLike(postId: number, userId: string): Promise<{ liked: boolean; likes: number }>;
+  getComments(postId: number): Promise<PostCommentWithUser[]>;
+  addComment(data: InsertPostComment): Promise<PostComment>;
+  deleteComment(id: number, userId: string, isAdmin?: boolean): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -463,11 +467,13 @@ export class DatabaseStorage implements IStorage {
               u.profile_image_url AS "userImage",
               COALESCE(u.is_admin, false) AS "userIsAdmin",
               b.name AS "bookName",
-              CASE WHEN pl.id IS NOT NULL THEN true ELSE false END AS "liked"
+              CASE WHEN pl.id IS NOT NULL THEN true ELSE false END AS "liked",
+              COALESCE(cc.cnt, 0)::int AS "commentCount"
        FROM shared_posts sp
        LEFT JOIN users u ON u.id = sp.user_id
        LEFT JOIN books b ON b.id = sp.book_id
        LEFT JOIN post_likes pl ON pl.post_id = sp.id AND pl.user_id = $1
+       LEFT JOIN (SELECT post_id, COUNT(*) AS cnt FROM post_comments GROUP BY post_id) cc ON cc.post_id = sp.id
        ORDER BY sp.created_at DESC
        LIMIT 100`,
       [currentUserId || null]
@@ -487,6 +493,7 @@ export class DatabaseStorage implements IStorage {
       await db.delete(sharedPosts).where(and(eq(sharedPosts.id, id), eq(sharedPosts.userId, userId)));
     }
     await db.delete(postLikes).where(eq(postLikes.postId, id));
+    await db.delete(postComments).where(eq(postComments.postId, id));
   }
 
   async toggleLike(postId: number, userId: string): Promise<{ liked: boolean; likes: number }> {
@@ -506,6 +513,36 @@ export class DatabaseStorage implements IStorage {
     const updated = await pool.query(`SELECT likes FROM shared_posts WHERE id = $1`, [postId]);
     return { liked: existing.rows.length === 0, likes: updated.rows[0]?.likes || 0 };
   }
+
+  async getComments(postId: number): Promise<PostCommentWithUser[]> {
+    const result = await pool.query(
+      `SELECT pc.id, pc.post_id AS "postId", pc.user_id AS "userId", pc.content,
+              pc.created_at AS "createdAt",
+              COALESCE(u.first_name || ' ' || u.last_name, u.email, 'Anonymous') AS "userName",
+              u.profile_image_url AS "userImage",
+              COALESCE(u.is_admin, false) AS "userIsAdmin"
+       FROM post_comments pc
+       LEFT JOIN users u ON u.id = pc.user_id
+       WHERE pc.post_id = $1
+       ORDER BY pc.created_at ASC`,
+      [postId]
+    );
+    return result.rows;
+  }
+
+  async addComment(data: InsertPostComment): Promise<PostComment> {
+    const [row] = await db.insert(postComments).values(data).returning();
+    return row;
+  }
+
+  async deleteComment(id: number, userId: string, isAdmin?: boolean): Promise<void> {
+    if (isAdmin) {
+      await db.delete(postComments).where(eq(postComments.id, id));
+    } else {
+      await db.delete(postComments).where(and(eq(postComments.id, id), eq(postComments.userId, userId)));
+    }
+  }
+
   async getBookmarks(userId: string): Promise<BookmarkWithBook[]> {
     const result = await pool.query(
       `SELECT bm.id, bm.user_id AS "userId", bm.book_id AS "bookId",

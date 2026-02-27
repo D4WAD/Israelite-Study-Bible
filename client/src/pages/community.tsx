@@ -3,8 +3,8 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import type { SharedPostWithUser, BookWithChapterCount } from "@shared/schema";
-import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star } from "lucide-react";
+import type { SharedPostWithUser, BookWithChapterCount, PostCommentWithUser } from "@shared/schema";
+import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star, ChevronDown, ChevronUp } from "lucide-react";
 import { useVersion } from "@/lib/version-context";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -152,10 +152,133 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
   );
 }
 
+function CommentSection({ postId }: { postId: number }) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [commentText, setCommentText] = useState("");
+
+  const { data: comments = [], isLoading } = useQuery<PostCommentWithUser[]>({
+    queryKey: ["/api/community/posts", postId, "comments"],
+    queryFn: async () => {
+      const res = await fetch(`/api/community/posts/${postId}/comments`);
+      if (!res.ok) throw new Error("Failed to fetch comments");
+      return res.json();
+    },
+  });
+
+  const addComment = useMutation({
+    mutationFn: () => apiRequest("POST", `/api/community/posts/${postId}/comments`, { content: commentText }),
+    onSuccess: () => {
+      setCommentText("");
+      queryClient.invalidateQueries({ queryKey: ["/api/community/posts", postId, "comments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
+    },
+    onError: () => {
+      toast({ title: "Failed to add comment", variant: "destructive" });
+    },
+  });
+
+  const deleteComment = useMutation({
+    mutationFn: (commentId: number) => apiRequest("DELETE", `/api/community/comments/${commentId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/community/posts", postId, "comments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
+    },
+  });
+
+  return (
+    <div className="border-t border-border/30 pt-3 space-y-3" data-testid={`comment-section-${postId}`}>
+      {isLoading ? (
+        <div className="flex items-center justify-center py-2">
+          <div className="animate-spin w-4 h-4 border-2 border-primary border-t-transparent rounded-full" />
+        </div>
+      ) : comments.length > 0 ? (
+        <div className="space-y-2">
+          {comments.map((comment) => (
+            <div key={comment.id} className="flex gap-2.5 group" data-testid={`comment-${comment.id}`}>
+              {comment.userImage ? (
+                <img
+                  src={comment.userImage}
+                  alt={comment.userName}
+                  className="w-7 h-7 rounded-full border border-border/50 shrink-0 mt-0.5"
+                />
+              ) : (
+                <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs shrink-0 mt-0.5">
+                  {comment.userName?.[0]?.toUpperCase() || "?"}
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-foreground" data-testid={`text-comment-username-${comment.id}`}>
+                    {comment.userName}
+                  </span>
+                  {comment.userIsAdmin && (
+                    <Star className="w-3 h-3 text-amber-500 fill-amber-500 shrink-0" />
+                  )}
+                  <span className="text-[10px] text-muted-foreground">
+                    <TimeAgo date={comment.createdAt!} />
+                  </span>
+                </div>
+                <p className="text-sm text-foreground/80 leading-relaxed" data-testid={`text-comment-content-${comment.id}`}>
+                  {comment.content}
+                </p>
+              </div>
+              {(user?.id === comment.userId || user?.isAdmin) && (
+                <Button
+                  data-testid={`button-delete-comment-${comment.id}`}
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive shrink-0"
+                  onClick={() => deleteComment.mutate(comment.id)}
+                  disabled={deleteComment.isPending}
+                >
+                  <Trash2 className="w-3 h-3" />
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground text-center py-1">No comments yet</p>
+      )}
+
+      {user ? (
+        <div className="flex gap-2">
+          <Input
+            data-testid={`input-comment-${postId}`}
+            value={commentText}
+            onChange={(e) => setCommentText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && commentText.trim()) {
+                e.preventDefault();
+                addComment.mutate();
+              }
+            }}
+            placeholder="Write a comment..."
+            className="h-8 text-sm bg-background"
+          />
+          <Button
+            data-testid={`button-submit-comment-${postId}`}
+            size="icon"
+            className="h-8 w-8 shrink-0"
+            onClick={() => addComment.mutate()}
+            disabled={!commentText.trim() || addComment.isPending}
+          >
+            <Send className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground text-center">Sign in to comment</p>
+      )}
+    </div>
+  );
+}
+
 function PostCard({ post }: { post: SharedPostWithUser }) {
   const { user } = useAuth();
   const { displayBookName } = useVersion();
   const { toast } = useToast();
+  const [showComments, setShowComments] = useState(false);
 
   const likeMutation = useMutation({
     mutationFn: () => apiRequest("POST", `/api/community/posts/${post.id}/like`),
@@ -277,7 +400,22 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
           <Heart className={`w-4 h-4 ${post.liked ? "fill-current" : ""}`} />
           <span className="text-xs font-medium">{post.likes || 0}</span>
         </Button>
+        <Button
+          data-testid={`button-toggle-comments-${post.id}`}
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 h-8 px-3 text-muted-foreground"
+          onClick={() => setShowComments(!showComments)}
+        >
+          <MessageSquare className="w-4 h-4" />
+          <span className="text-xs font-medium">{post.commentCount || 0}</span>
+          {showComments ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+        </Button>
       </div>
+
+      {showComments && (
+        <CommentSection postId={post.id} />
+      )}
     </div>
   );
 }
