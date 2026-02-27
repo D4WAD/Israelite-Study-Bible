@@ -10,7 +10,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - **Reference tools**: Zondervan's Compact Bible Dictionary (379 entries — people, places, theology, key events, plus Lashawan Qadash Hebrew & Greek vocabulary), Cruden's Concordance
 - **Red Letter Bible**: Words of Christ displayed in red across all Bible versions; verse-level red-letter data in `client/src/lib/red-letter-verses.ts` covering Matthew, Mark, Luke, John, Acts, and Revelation
 - **6 Bible Versions**: ISB Edition (sacred names), clean KJV with Apocrypha (original text, no sacred names), NLT, NIV, ESV (all via bolls.life API, 66 books each), and Good News Translation (GNT via bolls.life GNTD API with apocrypha) — toggle in header
-- **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations (no API key needed, billed to Replit credits)
+- **AI Audiobook**: OpenAI TTS with "onyx" deep male voice via Replit AI Integrations; continuous playback across chapters and books until manually stopped (15s timeout safeguard for failed transitions)
 - **User Authentication**: Sign in with Replit Auth (Google, GitHub, Apple, email) — user-scoped highlights and notes
 - **Profile Editing**: Click avatar to edit display name (first/last name) and upload profile picture (resized to 200x200, stored as base64)
 - **Admin System**: Repl owner (dariuskey94 / "Dawad Yashiyah") is auto-admin with gold star badge — can delete any community post and manage premium users via Admin Panel (/admin); admin identified via REPL_OWNER_ID or ADMIN_USER_IDS env var

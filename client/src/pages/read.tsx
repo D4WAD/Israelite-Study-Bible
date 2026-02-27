@@ -907,6 +907,9 @@ export default function ReadPage() {
     setPanelOpen(true);
   }, []);
 
+  const ttsStopRef = useRef(tts.stop);
+  ttsStopRef.current = tts.stop;
+
   const handleNextChapter = useCallback(() => {
     if (selectedChapter < chapterCount) {
       setSelectedChapter((prev) => prev + 1);
@@ -915,6 +918,8 @@ export default function ReadPage() {
       if (books && currentIdx >= 0 && currentIdx < books.length - 1) {
         setSelectedBookId(books[currentIdx + 1].id);
         setSelectedChapter(1);
+      } else {
+        ttsStopRef.current();
       }
     }
   }, [selectedChapter, chapterCount, books, selectedBookId]);

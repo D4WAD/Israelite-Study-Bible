@@ -59,6 +59,7 @@ export function useTTS(
   const prefetchedRef = useRef<{ index: number; url: string } | null>(null);
   const onChapterCompleteRef = useRef(options?.onChapterComplete);
   const waitingForNextChapterRef = useRef(false);
+  const waitingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   versesRef.current = verses;
   rateRef.current = rate;
@@ -120,17 +121,26 @@ export function useTTS(
       cleanupBlobUrl();
       cleanupPrefetch();
       abortRef.current?.abort();
+      if (waitingTimeoutRef.current) clearTimeout(waitingTimeoutRef.current);
     };
   }, [cleanupBlobUrl, cleanupPrefetch]);
 
   useEffect(() => {
     if (prevVersesIdRef.current && prevVersesIdRef.current !== versesId) {
-      if (waitingForNextChapterRef.current && versesId) {
-        waitingForNextChapterRef.current = false;
-        cleanupPrefetch();
-        currentIndexRef.current = 0;
-        setCurrentVerseIndex(0);
-        speakVerseRef.current(0);
+      if (waitingForNextChapterRef.current) {
+        if (versesId) {
+          waitingForNextChapterRef.current = false;
+          if (waitingTimeoutRef.current) {
+            clearTimeout(waitingTimeoutRef.current);
+            waitingTimeoutRef.current = null;
+          }
+          cleanupPrefetch();
+          currentIndexRef.current = 0;
+          setCurrentVerseIndex(0);
+          speakVerseRef.current(0);
+          prevVersesIdRef.current = versesId;
+        }
+        return;
       } else {
         stopPlayback();
       }
@@ -148,6 +158,10 @@ export function useTTS(
     abortRef.current?.abort();
     cleanupPrefetch();
     waitingForNextChapterRef.current = false;
+    if (waitingTimeoutRef.current) {
+      clearTimeout(waitingTimeoutRef.current);
+      waitingTimeoutRef.current = null;
+    }
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.removeAttribute("src");
@@ -231,6 +245,13 @@ export function useTTS(
       if (isPlayingRef.current && onChapterCompleteRef.current) {
         cleanupPrefetch();
         waitingForNextChapterRef.current = true;
+        if (waitingTimeoutRef.current) clearTimeout(waitingTimeoutRef.current);
+        waitingTimeoutRef.current = setTimeout(() => {
+          if (waitingForNextChapterRef.current) {
+            waitingForNextChapterRef.current = false;
+            stopPlayback();
+          }
+        }, 15000);
         onChapterCompleteRef.current();
       } else {
         stopPlayback();
