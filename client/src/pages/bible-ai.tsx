@@ -112,14 +112,32 @@ const SUGGESTED_QUESTIONS = [
   "What are the feast days?",
 ];
 
+const INPUT_KEY = "isb_bible_ai_input";
+const CONV_KEY = "isb_bible_ai_conv";
+
 export default function BibleAIPage() {
-  const [activeConversationId, setActiveConversationId] = useState<number | null>(null);
-  const [input, setInput] = useState("");
+  const [activeConversationId, setActiveConversationId] = useState<number | null>(() => {
+    const saved = sessionStorage.getItem(CONV_KEY);
+    return saved ? parseInt(saved) : null;
+  });
+  const [input, setInput] = useState(() => sessionStorage.getItem(INPUT_KEY) || "");
   const [streamingText, setStreamingText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    sessionStorage.setItem(INPUT_KEY, input);
+  }, [input]);
+
+  useEffect(() => {
+    if (activeConversationId !== null) {
+      sessionStorage.setItem(CONV_KEY, String(activeConversationId));
+    } else {
+      sessionStorage.removeItem(CONV_KEY);
+    }
+  }, [activeConversationId]);
 
   const { data: conversations = [] } = useQuery<Conversation[]>({
     queryKey: ["/api/conversations"],
@@ -322,16 +340,47 @@ export default function BibleAIPage() {
           </span>
         </div>
 
-        {!activeConversationId && messages.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-6 max-w-2xl mx-auto w-full">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-              <Sparkles className="h-8 w-8 text-primary" />
+        <div className="p-3 border-b border-border/40 bg-card/30 backdrop-blur-sm">
+          <div className="max-w-3xl mx-auto">
+            {!activeConversationId && messages.length === 0 && (
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <Sparkles className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h1 className="text-lg font-serif font-bold text-foreground" data-testid="text-bible-ai-title">Bible AI</h1>
+                  <p className="text-xs text-muted-foreground">Ask about scripture, word studies, prophecy, and doctrine</p>
+                </div>
+              </div>
+            )}
+            <div className="flex gap-2">
+              <Textarea
+                ref={textareaRef}
+                data-testid="input-message"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask about scripture, doctrine, word studies..."
+                className="min-h-[44px] max-h-32 resize-none rounded-xl bg-background border-border"
+                rows={1}
+              />
+              <Button
+                data-testid="button-send"
+                onClick={() => sendMessage(input)}
+                disabled={!input.trim() || isStreaming}
+                size="icon"
+                className="rounded-xl shrink-0"
+              >
+                <Send className="h-4 w-4" />
+              </Button>
             </div>
-            <h1 className="text-3xl font-serif font-bold text-foreground mb-2" data-testid="text-bible-ai-title">Bible AI</h1>
-            <p className="text-muted-foreground text-center mb-8 max-w-md">
-              Ask questions about scripture, word studies, prophecy, history, and doctrine. Grounded in the 82 books of the Israelite Study Bible.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
+          </div>
+        </div>
+
+        {!activeConversationId && messages.length === 0 ? (
+          <div className="flex-1 overflow-y-auto p-4 max-w-3xl mx-auto w-full">
+            <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-3">Suggested Questions</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {SUGGESTED_QUESTIONS.map((q) => (
                 <button
                   key={q}
@@ -404,30 +453,6 @@ export default function BibleAIPage() {
             </div>
           </ScrollArea>
         )}
-
-        <div className="p-3 border-t border-border/40 bg-card/30 backdrop-blur-sm">
-          <div className="max-w-3xl mx-auto flex gap-2">
-            <Textarea
-              ref={textareaRef}
-              data-testid="input-message"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask about scripture, doctrine, word studies..."
-              className="min-h-[44px] max-h-32 resize-none rounded-xl bg-background border-border"
-              rows={1}
-            />
-            <Button
-              data-testid="button-send"
-              onClick={() => sendMessage(input)}
-              disabled={!input.trim() || isStreaming}
-              size="icon"
-              className="rounded-xl shrink-0"
-            >
-              <Send className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
       </div>
     </div>
   );
