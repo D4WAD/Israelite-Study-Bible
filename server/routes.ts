@@ -6,6 +6,7 @@ import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insert
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
+import OpenAI from "openai";
 
 function getUserId(req: any): string | undefined {
   return req.user?.claims?.sub;
@@ -190,6 +191,128 @@ export async function registerRoutes(
     const currentUser = await authStorage.getUser(userId);
     await storage.deleteComment(Number(req.params.id), userId, currentUser?.isAdmin);
     res.json({ success: true });
+  });
+
+  const cleanCheckOpenai = new OpenAI({
+    apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+    baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  });
+
+  const CLEAN_CHECK_SYSTEM_PROMPT = `You are a Torah dietary law expert specializing in Leviticus 11 and Deuteronomy 14. Your role is to determine whether food items or products are "clean" or "unclean" according to the Law of Moses (Torah).
+
+DIETARY LAWS SUMMARY:
+CLEAN LAND ANIMALS: Must have split hooves AND chew the cud (cattle, sheep, goats, deer, buffalo, elk, etc.)
+UNCLEAN LAND ANIMALS: Pig/pork/swine, rabbit/hare, camel, horse, dog, cat, all rodents, all reptiles, all insects EXCEPT locusts/grasshoppers/crickets
+CLEAN SEAFOOD: Must have BOTH fins AND scales (salmon, tuna, cod, trout, bass, tilapia, sardines, herring, etc.)
+UNCLEAN SEAFOOD: Shellfish (shrimp, lobster, crab, clam, oyster, mussel, scallop), catfish, shark, swordfish, eel, squid/calamari, octopus
+CLEAN BIRDS: Chicken, turkey, duck, goose, quail, dove, pigeon
+UNCLEAN BIRDS: Eagle, vulture, raven, owl, hawk, stork, heron, bat
+OTHER UNCLEAN: Blood, fat (suet/tallow from sacrificial animals), anything that died naturally, anything strangled
+
+INGREDIENTS TO FLAG:
+- Gelatin (often from pork)
+- Lard/shortening (often pork fat)
+- Carmine/cochineal (insect-derived red dye, E120)
+- Shellac/confectioner's glaze (insect secretion, E904)
+- L-cysteine (often from human hair or duck feathers)
+- Castoreum (beaver secretion)
+- Isinglass (fish bladder, usually from sturgeon - unclean)
+- Natural flavors (may contain unclean animal derivatives)
+- Mono/diglycerides (may be animal-derived)
+- Rennet (may be from unclean animals)
+- Stearic acid/stearates (may be animal-derived)
+
+You must respond with ONLY valid JSON in this exact format:
+{
+  "verdict": "clean" | "unclean" | "uncertain",
+  "item": "Name of the item identified",
+  "explanation": "Clear explanation of why the item is clean/unclean/uncertain according to Torah law",
+  "scriptures": ["Leviticus 11:X", "Deuteronomy 14:X"],
+  "ingredients": ["ingredient1", "ingredient2"],
+  "warnings": ["any concerns about hidden ingredients or uncertain sources"]
+}
+
+If you cannot identify the item, set verdict to "uncertain" and explain why. Always cite specific scripture verses.`;
+
+  app.post("/api/clean-check", async (req, res) => {
+    try {
+      const { type, data } = req.body;
+      if (!type || !data) {
+        return res.status(400).json({ message: "Missing type or data" });
+      }
+
+      if (typeof data !== "string" || data.length > 5 * 1024 * 1024) {
+        return res.status(400).json({ message: "Payload too large. Max 5MB." });
+      }
+
+      let userContent: any[];
+
+      if (type === "image") {
+        userContent = [
+          { type: "text", text: "Analyze this food item or product. Identify what it is, read any visible ingredients, and determine if it is clean or unclean according to the Law of Moses. If you can see an ingredients list, analyze each ingredient carefully." },
+          { type: "image_url", image_url: { url: data } }
+        ];
+      } else if (type === "barcode") {
+        let productInfo = "";
+        try {
+          const barcodeRes = await fetch(`https://world.openfoodfacts.org/api/v0/product/${data}.json`);
+          const barcodeData = await barcodeRes.json();
+          if (barcodeData.status === 1 && barcodeData.product) {
+            const p = barcodeData.product;
+            productInfo = `Product: ${p.product_name || "Unknown"}
+Brand: ${p.brands || "Unknown"}
+Categories: ${p.categories || "Unknown"}
+Ingredients: ${p.ingredients_text || "Not available"}
+Labels: ${p.labels || "None"}`;
+          } else {
+            productInfo = `No product found for barcode ${data}. Please try another barcode or use a different method.`;
+          }
+        } catch {
+          productInfo = `Could not look up barcode ${data}. API may be unavailable.`;
+        }
+        userContent = [
+          { type: "text", text: `I scanned a product barcode: ${data}\n\nProduct information from database:\n${productInfo}\n\nDetermine if this product is clean or unclean according to the Law of Moses.` }
+        ];
+      } else if (type === "link") {
+        userContent = [
+          { type: "text", text: `I want to check if a product is clean or unclean according to the Law of Moses. Here is the product link: ${data}\n\nBased on the URL and any product information you can infer from it (brand name, product type, common ingredients for this type of product), provide your analysis. If you cannot determine the exact product, explain what information you would need.` }
+        ];
+      } else {
+        return res.status(400).json({ message: "Invalid type. Use 'image', 'barcode', or 'link'" });
+      }
+
+      const completion = await cleanCheckOpenai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: CLEAN_CHECK_SYSTEM_PROMPT },
+          { role: "user", content: userContent }
+        ],
+        max_tokens: 1000,
+        temperature: 0.3,
+      });
+
+      const content = completion.choices[0]?.message?.content || "";
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        return res.status(500).json({ message: "Failed to parse AI response" });
+      }
+      let result;
+      try {
+        result = JSON.parse(jsonMatch[0]);
+      } catch {
+        return res.status(500).json({ message: "AI returned invalid response format" });
+      }
+      if (!result.verdict || !result.item || !result.explanation) {
+        return res.status(500).json({ message: "AI returned incomplete response" });
+      }
+      result.scriptures = result.scriptures || [];
+      result.ingredients = result.ingredients || [];
+      result.warnings = result.warnings || [];
+      res.json(result);
+    } catch (error: any) {
+      console.error("Clean check error:", error);
+      res.status(500).json({ message: "Failed to analyze item" });
+    }
   });
 
   app.get("/api/bookmarks", isAuthenticated, async (req, res) => {

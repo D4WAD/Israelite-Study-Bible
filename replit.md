@@ -16,6 +16,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - **Admin System**: Repl owner (dariuskey94 / "Dawad Yashiyah") is auto-admin with gold star badge — can delete any community post and manage premium users via Admin Panel (/admin); admin identified via REPL_OWNER_ID or ADMIN_USER_IDS env var
 - **Premium Users**: Admin can grant/revoke premium status to users via Admin Panel; isPremium flag stored in users table
 - **Notification System**: Bell icon in header with unread badge; users can send messages and share notes with others; admin gets notified of new user signups, can message any user with admin badge
+- **Clean or Unclean Checker**: AI-powered dietary law checker based on Leviticus 11 & Deuteronomy 14; supports photo analysis (GPT-4o vision), barcode scanning (html5-qrcode + Open Food Facts API), and product link analysis; returns clean/unclean/uncertain verdict with scripture references and ingredient analysis
 - **Community Sharing**: Share study notes, scripture reflections, and discussions with other users; like posts, comment on posts with threaded comment sections; comment counts shown on each post
 - **Layout Customization**: Reorder, show, or hide navigation panels via `/customize` page; preferences persist in localStorage; sidebar and bottom nav dynamically reflect layout choices
 - **Bookmarks**: Bookmark any chapter while reading (bookmark icon in nav bar); dedicated bookmarks page to view and jump to saved locations
