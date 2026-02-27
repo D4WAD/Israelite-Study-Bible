@@ -396,6 +396,73 @@ export function useTTS(
     }
   };
 
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+
+  useEffect(() => {
+    if ("mediaSession" in navigator) {
+      if (isPlaying) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: bookNameRef.current
+            ? `${bookNameRef.current.replace(/\s*\([^)]*\)\s*/g, " ").trim()} - Chapter ${chapterRef.current}`
+            : "Israelite Study Bible",
+          artist: "ISB Audiobook",
+          album: "Israelite Study Bible",
+        });
+        navigator.mediaSession.playbackState = isPaused ? "paused" : "playing";
+        navigator.mediaSession.setActionHandler("pause", () => {
+          if (audioRef.current && !audioRef.current.paused) {
+            audioRef.current.pause();
+            setIsPaused(true);
+          }
+        });
+        navigator.mediaSession.setActionHandler("play", () => {
+          if (audioRef.current && audioRef.current.paused) {
+            audioRef.current.play();
+            setIsPaused(false);
+          }
+        });
+        navigator.mediaSession.setActionHandler("stop", () => {
+          stopPlayback();
+        });
+      } else {
+        navigator.mediaSession.playbackState = "none";
+        navigator.mediaSession.setActionHandler("pause", null);
+        navigator.mediaSession.setActionHandler("play", null);
+        navigator.mediaSession.setActionHandler("stop", null);
+      }
+    }
+  }, [isPlaying, isPaused, stopPlayback]);
+
+  useEffect(() => {
+    const acquireWakeLock = async () => {
+      if (isPlaying && !isPaused && "wakeLock" in navigator) {
+        try {
+          wakeLockRef.current = await navigator.wakeLock.request("screen");
+        } catch {}
+      }
+    };
+    const releaseWakeLock = () => {
+      wakeLockRef.current?.release().catch(() => {});
+      wakeLockRef.current = null;
+    };
+
+    if (isPlaying && !isPaused) {
+      acquireWakeLock();
+      const onVisChange = () => {
+        if (document.visibilityState === "visible" && isPlaying && !isPaused) {
+          acquireWakeLock();
+        }
+      };
+      document.addEventListener("visibilitychange", onVisChange);
+      return () => {
+        document.removeEventListener("visibilitychange", onVisChange);
+        releaseWakeLock();
+      };
+    } else {
+      releaseWakeLock();
+    }
+  }, [isPlaying, isPaused]);
+
   const play = useCallback((fromIndex?: number) => {
     const audio = getOrCreateAudio();
     audio.pause();
