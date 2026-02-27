@@ -205,7 +205,6 @@ export function useTTS(
     currentBlobUrlRef.current = url;
 
     const audio = getOrCreateAudio();
-    audio.playbackRate = rateRef.current;
     endedHandledRef.current = false;
 
     const onEnded = () => {
@@ -253,9 +252,12 @@ export function useTTS(
     audio.addEventListener("error", onError);
 
     audio.src = url;
+    audio.playbackRate = rateRef.current;
     setCurrentVerseIndex(index);
     currentIndexRef.current = index;
-    audio.play().catch((e) => {
+    audio.play().then(() => {
+      audio.playbackRate = rateRef.current;
+    }).catch((e) => {
       if (e.name !== "AbortError") {
         console.error("Audio play error:", e);
         onError();
@@ -275,7 +277,6 @@ export function useTTS(
       const url = URL.createObjectURL(blob);
       return new Promise<void>((resolve) => {
         const audio = getOrCreateAudio();
-        audio.playbackRate = rateRef.current;
         cleanupBlobUrl();
         currentBlobUrlRef.current = url;
 
@@ -298,7 +299,10 @@ export function useTTS(
         audio.addEventListener("error", onDone);
         audio.addEventListener("timeupdate", onTU);
         audio.src = url;
-        audio.play().catch(() => { cleanup(); resolve(); });
+        audio.playbackRate = rateRef.current;
+        audio.play().then(() => {
+          audio.playbackRate = rateRef.current;
+        }).catch(() => { cleanup(); resolve(); });
       });
     } catch (e: any) {
       if (e.name === "AbortError") return;
