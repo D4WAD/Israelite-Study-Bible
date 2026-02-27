@@ -12,6 +12,7 @@ import { UserMenu } from "@/components/user-menu";
 import { NotificationBell } from "@/components/notification-bell";
 import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
+import { usePageTracking } from "@/hooks/use-page-tracking";
 import { VersionProvider } from "@/lib/version-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LayoutProvider } from "@/lib/layout-context";
@@ -76,6 +77,7 @@ function App() {
   };
 
   const { setMainRef } = useScrollMemory();
+  usePageTracking();
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -432,6 +432,71 @@ Labels: ${p.labels || "None"}`;
     res.json(notif);
   });
 
+  const VALID_PANELS = new Set([
+    "read", "bible-ai", "search", "strongs", "dictionary", "crudens",
+    "kings", "prophets", "maps", "feasts", "laws", "lashawan", "translator",
+    "yahawashi", "clean-check", "music", "community", "bookmarks",
+    "notifications", "customize", "admin",
+  ]);
+  const trackRateLimit = new Map<string, number>();
+
+  app.post("/api/track", async (req, res) => {
+    try {
+      const { panelId } = req.body;
+      if (!panelId || !VALID_PANELS.has(panelId)) return res.json({ ok: true });
+
+      const ip = req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.socket.remoteAddress || "unknown";
+      const rateKey = `${ip}:${panelId}`;
+      const now = Date.now();
+      const lastTrack = trackRateLimit.get(rateKey);
+      if (lastTrack && now - lastTrack < 5000) return res.json({ ok: true });
+      trackRateLimit.set(rateKey, now);
+
+      if (trackRateLimit.size > 10000) {
+        const cutoff = now - 60000;
+        for (const [k, v] of trackRateLimit) {
+          if (v < cutoff) trackRateLimit.delete(k);
+        }
+      }
+
+      const userId = getUserId(req) || undefined;
+
+      res.json({ ok: true });
+
+      let country: string | undefined;
+      let region: string | undefined;
+      let city: string | undefined;
+
+      if (ip && ip !== "127.0.0.1" && ip !== "::1" && ip !== "unknown") {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 3000);
+          const geoRes = await fetch(`https://ipapi.co/${ip}/json/`, { signal: controller.signal });
+          clearTimeout(timeout);
+          if (geoRes.ok) {
+            const geo = await geoRes.json();
+            country = geo.country_name || undefined;
+            region = geo.region || undefined;
+            city = geo.city || undefined;
+          }
+        } catch {}
+      }
+
+      await storage.logPageView({ userId, panelId, country, region, city }).catch(() => {});
+    } catch (e) {
+      if (!res.headersSent) res.json({ ok: true });
+    }
+  });
+
+  app.get("/api/admin/analytics", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const analytics = await storage.getAnalytics();
+    res.json(analytics);
+  });
+
   app.post("/api/tts", async (req, res) => {
     try {
       const { text, voice } = req.body;

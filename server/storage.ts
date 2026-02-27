@@ -1,6 +1,6 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -89,6 +89,15 @@ export interface IStorage {
   getComments(postId: number): Promise<PostCommentWithUser[]>;
   addComment(data: InsertPostComment): Promise<PostComment>;
   deleteComment(id: number, userId: string, isAdmin?: boolean): Promise<void>;
+  logPageView(data: { userId?: string; panelId: string; country?: string; region?: string; city?: string }): Promise<void>;
+  getAnalytics(): Promise<{
+    panelStats: { panel_id: string; views: number }[];
+    totalViews: number;
+    uniqueUsers: number;
+    dailyViews: { date: string; views: number }[];
+    countryStats: { country: string; views: number; unique_users: number }[];
+    regionStats: { country: string; region: string; views: number; unique_users: number }[];
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -663,6 +672,63 @@ export class DatabaseStorage implements IStorage {
         message: `${userName} has joined the Israelite Study Bible.`,
       });
     }
+  }
+
+  async logPageView(data: { userId?: string; panelId: string; country?: string; region?: string; city?: string }) {
+    await db.insert(pageViews).values({
+      userId: data.userId || null,
+      panelId: data.panelId,
+      country: data.country || null,
+      region: data.region || null,
+      city: data.city || null,
+    });
+  }
+
+  async getAnalytics() {
+    const panelStats = await pool.query(`
+      SELECT panel_id, COUNT(*)::int as views
+      FROM page_views
+      GROUP BY panel_id
+      ORDER BY views DESC
+    `);
+
+    const totalViews = await pool.query(`SELECT COUNT(*)::int as total FROM page_views`);
+
+    const uniqueUsers = await pool.query(`SELECT COUNT(DISTINCT user_id)::int as total FROM page_views WHERE user_id IS NOT NULL`);
+
+    const dailyViews = await pool.query(`
+      SELECT DATE(created_at) as date, COUNT(*)::int as views
+      FROM page_views
+      WHERE created_at > NOW() - INTERVAL '30 days'
+      GROUP BY DATE(created_at)
+      ORDER BY date DESC
+    `);
+
+    const countryStats = await pool.query(`
+      SELECT country, COUNT(*)::int as views, COUNT(DISTINCT user_id)::int as unique_users
+      FROM page_views
+      WHERE country IS NOT NULL
+      GROUP BY country
+      ORDER BY views DESC
+    `);
+
+    const regionStats = await pool.query(`
+      SELECT country, region, COUNT(*)::int as views, COUNT(DISTINCT user_id)::int as unique_users
+      FROM page_views
+      WHERE region IS NOT NULL
+      GROUP BY country, region
+      ORDER BY views DESC
+      LIMIT 50
+    `);
+
+    return {
+      panelStats: panelStats.rows,
+      totalViews: totalViews.rows[0]?.total || 0,
+      uniqueUsers: uniqueUsers.rows[0]?.total || 0,
+      dailyViews: dailyViews.rows,
+      countryStats: countryStats.rows,
+      regionStats: regionStats.rows,
+    };
   }
 
   async getAdminUserList(): Promise<{ id: string; name: string; email: string | null; image: string | null }[]> {

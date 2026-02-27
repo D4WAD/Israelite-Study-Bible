@@ -143,6 +143,18 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, createdAt: true });
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true });
 
+export const pageViews = pgTable("page_views", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id"),
+  panelId: text("panel_id").notNull(),
+  country: text("country"),
+  region: text("region"),
+  city: text("city"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertPageViewSchema = createInsertSchema(pageViews).omit({ id: true, createdAt: true });
+
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
 export type BookWithChapterCount = Book & { chapterCount: number };
