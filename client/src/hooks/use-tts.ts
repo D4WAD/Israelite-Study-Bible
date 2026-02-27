@@ -53,7 +53,16 @@ export function useTTS(
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [currentVerseIndex, setCurrentVerseIndex] = useState(-1);
-  const [rate, setRate] = useState(1);
+  const [rate, setRate] = useState(() => {
+    try {
+      const saved = localStorage.getItem("isb_tts_rate");
+      if (saved) {
+        const parsed = parseFloat(saved);
+        if (!isNaN(parsed) && parsed >= 0.5 && parsed <= 2) return parsed;
+      }
+    } catch {}
+    return 1;
+  });
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const versesRef = useRef(verses);
   const currentIndexRef = useRef(-1);
@@ -167,6 +176,7 @@ export function useTTS(
     if (audioRef.current) {
       audioRef.current.playbackRate = rate;
     }
+    try { localStorage.setItem("isb_tts_rate", String(rate)); } catch {}
   }, [rate]);
 
   const stopPlayback = useCallback(() => {
