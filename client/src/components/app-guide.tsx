@@ -6,7 +6,7 @@ import {
   Sparkles, ScanLine, Radio, Menu, Moon, Sun, Type, ChevronDown,
   Highlighter, StickyNote, Volume2, MessageSquare, Heart, Camera,
   Barcode, ArrowRight, Hand, ChevronUp, Eye, EyeOff, Settings2,
-  LogIn, UserCircle, Shield
+  LogIn, UserCircle, Shield, Smartphone, Share, Plus, MoreVertical, Download
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
