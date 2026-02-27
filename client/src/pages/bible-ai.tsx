@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Bot, Send, Plus, Trash2, MessageSquare, Loader2, Sparkles } from "lucide-react";
+import { Bot, Send, Plus, Trash2, MessageSquare, Loader2, Sparkles, History, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -103,6 +103,20 @@ function processInline(text: string): (string | JSX.Element)[] {
   return parts.length ? parts : [text];
 }
 
+function TimeAgo({ date }: { date: string | Date }) {
+  const now = new Date();
+  const then = new Date(date);
+  const seconds = Math.floor((now.getTime() - then.getTime()) / 1000);
+  if (seconds < 60) return <span>just now</span>;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return <span>{minutes}m ago</span>;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return <span>{hours}h ago</span>;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return <span>{days}d ago</span>;
+  return <span>{then.toLocaleDateString()}</span>;
+}
+
 const SUGGESTED_QUESTIONS = [
   "What are the 10 Commandments?",
   "Explain the meaning of Yahawah",
@@ -114,6 +128,7 @@ const SUGGESTED_QUESTIONS = [
 
 const INPUT_KEY = "isb_bible_ai_input";
 const CONV_KEY = "isb_bible_ai_conv";
+const TAB_KEY = "isb_bible_ai_tab";
 
 export default function BibleAIPage() {
   const [activeConversationId, setActiveConversationId] = useState<number | null>(() => {
@@ -123,7 +138,9 @@ export default function BibleAIPage() {
   const [input, setInput] = useState(() => sessionStorage.getItem(INPUT_KEY) || "");
   const [streamingText, setStreamingText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [showSidebar, setShowSidebar] = useState(false);
+  const [activeTab, setActiveTab] = useState<"chat" | "history">(() => {
+    return (sessionStorage.getItem(TAB_KEY) as "chat" | "history") || "chat";
+  });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -138,6 +155,10 @@ export default function BibleAIPage() {
       sessionStorage.removeItem(CONV_KEY);
     }
   }, [activeConversationId]);
+
+  useEffect(() => {
+    sessionStorage.setItem(TAB_KEY, activeTab);
+  }, [activeTab]);
 
   const { data: conversations = [] } = useQuery<Conversation[]>({
     queryKey: ["/api/conversations"],
@@ -163,9 +184,9 @@ export default function BibleAIPage() {
     mutationFn: async (id: number) => {
       await apiRequest("DELETE", `/api/conversations/${id}`);
     },
-    onSuccess: () => {
+    onSuccess: (_, deletedId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
-      if (activeConversationId) {
+      if (activeConversationId === deletedId) {
         setActiveConversationId(null);
       }
     },
@@ -192,6 +213,7 @@ export default function BibleAIPage() {
     setInput("");
     setIsStreaming(true);
     setStreamingText("");
+    setActiveTab("chat");
 
     queryClient.setQueryData(
       ["/api/conversations", convId],
@@ -263,143 +285,184 @@ export default function BibleAIPage() {
   const messages = activeConversation?.messages || [];
 
   return (
-    <div className="flex bg-background h-[calc(100dvh-57px)] md:h-[calc(100dvh-57px)] pb-5 md:pb-0" data-testid="bible-ai-page">
-      <div className={cn(
-        "fixed inset-0 z-30 bg-card border-r border-border w-72 flex flex-col transition-transform md:relative md:translate-x-0 md:z-0",
-        showSidebar ? "translate-x-0" : "-translate-x-full"
-      )}>
-        <div className="p-3 border-b border-border flex items-center justify-between">
-          <h2 className="font-serif font-bold text-sm text-foreground">Conversations</h2>
-          <Button
-            data-testid="button-new-chat"
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() => {
-              setActiveConversationId(null);
-              setShowSidebar(false);
-            }}
-          >
-            <Plus className="h-4 w-4" />
-          </Button>
-        </div>
-        <ScrollArea className="flex-1">
-          <div className="p-2 space-y-1">
-            {conversations.map((conv) => (
-              <div
-                key={conv.id}
-                data-testid={`conversation-item-${conv.id}`}
-                className={cn(
-                  "group flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer text-sm transition-colors",
-                  activeConversationId === conv.id
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                )}
+    <div className="flex flex-col bg-background h-[calc(100dvh-57px)] md:h-[calc(100dvh-57px)] pb-5 md:pb-0" data-testid="bible-ai-page">
+      <div className="p-3 border-b border-border/40 bg-card/30 backdrop-blur-sm">
+        <div className="max-w-3xl mx-auto">
+          {activeTab === "chat" && !activeConversationId && messages.length === 0 && (
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                <Sparkles className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-lg font-serif font-bold text-foreground" data-testid="text-bible-ai-title">Bible AI</h1>
+                <p className="text-xs text-muted-foreground">Ask about scripture, word studies, prophecy, and doctrine</p>
+              </div>
+            </div>
+          )}
+          {activeTab === "history" && activeConversationId && (
+            <div className="flex items-center gap-2 mb-3">
+              <Button
+                data-testid="button-back-to-history"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 shrink-0"
                 onClick={() => {
-                  setActiveConversationId(conv.id);
-                  setShowSidebar(false);
+                  setActiveConversationId(null);
+                  setActiveTab("history");
                 }}
               >
-                <MessageSquare className="h-4 w-4 shrink-0" />
-                <span className="truncate flex-1">{conv.title}</span>
-                <Button
-                  data-testid={`button-delete-conversation-${conv.id}`}
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 opacity-0 group-hover:opacity-100 shrink-0"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    deleteConversation.mutate(conv.id);
-                  }}
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            ))}
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <span className="font-serif font-bold text-sm text-foreground truncate">
+                {activeConversation?.title || "Loading..."}
+              </span>
+            </div>
+          )}
+          <div className="flex gap-2">
+            <Textarea
+              ref={textareaRef}
+              data-testid="input-message"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ask about scripture, doctrine, word studies..."
+              className="min-h-[44px] max-h-32 resize-none rounded-xl bg-background border-border"
+              rows={1}
+            />
+            <Button
+              data-testid="button-send"
+              onClick={() => sendMessage(input)}
+              disabled={!input.trim() || isStreaming}
+              size="icon"
+              className="rounded-xl shrink-0"
+            >
+              <Send className="h-4 w-4" />
+            </Button>
           </div>
-        </ScrollArea>
+        </div>
       </div>
 
-      {showSidebar && (
-        <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setShowSidebar(false)} />
-      )}
+      <div className="flex border-b border-border/40 bg-card/20">
+        <button
+          data-testid="tab-chat"
+          className={cn(
+            "flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium transition-colors",
+            activeTab === "chat"
+              ? "text-primary border-b-2 border-primary"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+          onClick={() => setActiveTab("chat")}
+        >
+          <MessageSquare className="h-3.5 w-3.5" />
+          Chat
+        </button>
+        <button
+          data-testid="tab-history"
+          className={cn(
+            "flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium transition-colors relative",
+            activeTab === "history"
+              ? "text-primary border-b-2 border-primary"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+          onClick={() => setActiveTab("history")}
+        >
+          <History className="h-3.5 w-3.5" />
+          History
+          {conversations.length > 0 && (
+            <span className="ml-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
+              {conversations.length}
+            </span>
+          )}
+        </button>
+      </div>
 
-      <div className="flex flex-col flex-1 min-w-0">
-        <div className="flex items-center gap-2 p-3 border-b border-border/40 md:hidden">
-          <Button
-            data-testid="button-toggle-sidebar"
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() => setShowSidebar(true)}
-          >
-            <MessageSquare className="h-4 w-4" />
-          </Button>
-          <span className="font-serif font-bold text-sm text-foreground truncate">
-            {activeConversation?.title || "Bible AI"}
-          </span>
-        </div>
-
-        <div className="p-3 border-b border-border/40 bg-card/30 backdrop-blur-sm">
-          <div className="max-w-3xl mx-auto">
-            {!activeConversationId && messages.length === 0 && (
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <Sparkles className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h1 className="text-lg font-serif font-bold text-foreground" data-testid="text-bible-ai-title">Bible AI</h1>
-                  <p className="text-xs text-muted-foreground">Ask about scripture, word studies, prophecy, and doctrine</p>
-                </div>
+      {activeTab === "chat" ? (
+        <>
+          {!activeConversationId && messages.length === 0 ? (
+            <div className="flex-1 overflow-y-auto p-4 max-w-3xl mx-auto w-full">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-3">Suggested Questions</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {SUGGESTED_QUESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    data-testid={`button-suggestion-${q.slice(0, 20).replace(/\s/g, '-')}`}
+                    className="text-left px-4 py-3 rounded-xl border border-border bg-card hover:bg-accent text-sm text-foreground transition-colors"
+                    onClick={() => sendMessage(q)}
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
-            )}
-            <div className="flex gap-2">
-              <Textarea
-                ref={textareaRef}
-                data-testid="input-message"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Ask about scripture, doctrine, word studies..."
-                className="min-h-[44px] max-h-32 resize-none rounded-xl bg-background border-border"
-                rows={1}
-              />
-              <Button
-                data-testid="button-send"
-                onClick={() => sendMessage(input)}
-                disabled={!input.trim() || isStreaming}
-                size="icon"
-                className="rounded-xl shrink-0"
-              >
-                <Send className="h-4 w-4" />
-              </Button>
             </div>
-          </div>
-        </div>
+          ) : (
+            <ScrollArea className="flex-1">
+              <div className="max-w-3xl mx-auto w-full p-4 space-y-4">
+                {messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    data-testid={`message-${msg.role}-${msg.id}`}
+                    className={cn(
+                      "flex gap-3",
+                      msg.role === "user" ? "justify-end" : "justify-start"
+                    )}
+                  >
+                    {msg.role === "assistant" && (
+                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
+                        <Bot className="h-4 w-4 text-primary" />
+                      </div>
+                    )}
+                    <div
+                      className={cn(
+                        "rounded-2xl px-4 py-3 max-w-[85%] text-sm leading-relaxed",
+                        msg.role === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-card border border-border"
+                      )}
+                    >
+                      {msg.role === "assistant" ? (
+                        <div className="prose prose-sm dark:prose-invert max-w-none">{formatMarkdown(msg.content)}</div>
+                      ) : (
+                        msg.content
+                      )}
+                    </div>
+                  </div>
+                ))}
 
-        {!activeConversationId && messages.length === 0 ? (
-          <div className="flex-1 overflow-y-auto p-4 max-w-3xl mx-auto w-full">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-3">Suggested Questions</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {SUGGESTED_QUESTIONS.map((q) => (
-                <button
-                  key={q}
-                  data-testid={`button-suggestion-${q.slice(0, 20).replace(/\s/g, '-')}`}
-                  className="text-left px-4 py-3 rounded-xl border border-border bg-card hover:bg-accent text-sm text-foreground transition-colors"
-                  onClick={() => sendMessage(q)}
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <ScrollArea className="flex-1">
+                {isStreaming && streamingText && (
+                  <div className="flex gap-3 justify-start" data-testid="message-streaming">
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
+                      <Bot className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="rounded-2xl px-4 py-3 max-w-[85%] text-sm leading-relaxed bg-card border border-border">
+                      <div className="prose prose-sm dark:prose-invert max-w-none">{formatMarkdown(streamingText)}</div>
+                    </div>
+                  </div>
+                )}
+
+                {isStreaming && !streamingText && (
+                  <div className="flex gap-3 justify-start" data-testid="message-loading">
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
+                      <Bot className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="rounded-2xl px-4 py-3 bg-card border border-border">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    </div>
+                  </div>
+                )}
+
+                <div ref={messagesEndRef} />
+              </div>
+            </ScrollArea>
+          )}
+        </>
+      ) : (
+        <ScrollArea className="flex-1">
+          {activeConversationId && activeConversation ? (
             <div className="max-w-3xl mx-auto w-full p-4 space-y-4">
-              {messages.map((msg) => (
+              {(activeConversation.messages || []).map((msg) => (
                 <div
                   key={msg.id}
-                  data-testid={`message-${msg.role}-${msg.id}`}
+                  data-testid={`history-message-${msg.role}-${msg.id}`}
                   className={cn(
                     "flex gap-3",
                     msg.role === "user" ? "justify-end" : "justify-start"
@@ -426,34 +489,58 @@ export default function BibleAIPage() {
                   </div>
                 </div>
               ))}
-
-              {isStreaming && streamingText && (
-                <div className="flex gap-3 justify-start" data-testid="message-streaming">
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
-                    <Bot className="h-4 w-4 text-primary" />
-                  </div>
-                  <div className="rounded-2xl px-4 py-3 max-w-[85%] text-sm leading-relaxed bg-card border border-border">
-                    <div className="prose prose-sm dark:prose-invert max-w-none">{formatMarkdown(streamingText)}</div>
-                  </div>
-                </div>
-              )}
-
-              {isStreaming && !streamingText && (
-                <div className="flex gap-3 justify-start" data-testid="message-loading">
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
-                    <Bot className="h-4 w-4 text-primary" />
-                  </div>
-                  <div className="rounded-2xl px-4 py-3 bg-card border border-border">
-                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                  </div>
-                </div>
-              )}
-
-              <div ref={messagesEndRef} />
             </div>
-          </ScrollArea>
-        )}
-      </div>
+          ) : (
+            <div className="max-w-3xl mx-auto w-full p-4">
+              {conversations.length === 0 ? (
+                <div className="text-center py-12">
+                  <History className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">No search history yet</p>
+                  <p className="text-xs text-muted-foreground/70 mt-1">Your conversations will appear here</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {conversations.map((conv) => (
+                    <div
+                      key={conv.id}
+                      data-testid={`history-item-${conv.id}`}
+                      className="group flex items-center gap-3 p-3 rounded-xl border border-border bg-card hover:bg-accent cursor-pointer transition-colors"
+                      onClick={() => {
+                        setActiveConversationId(conv.id);
+                      }}
+                    >
+                      <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                        <MessageSquare className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate" data-testid={`text-history-title-${conv.id}`}>
+                          {conv.title}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          <TimeAgo date={conv.createdAt!} />
+                        </p>
+                      </div>
+                      <Button
+                        data-testid={`button-delete-history-${conv.id}`}
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 text-muted-foreground hover:text-destructive shrink-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          deleteConversation.mutate(conv.id);
+                        }}
+                        disabled={deleteConversation.isPending}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </ScrollArea>
+      )}
     </div>
   );
 }
