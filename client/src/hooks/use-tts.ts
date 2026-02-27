@@ -1,15 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
+export type TTSVoice = "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer";
+
 async function fetchTTSWithRetry(
   text: string,
   signal: AbortSignal,
+  voice: TTSVoice = "onyx",
   retries = 2
 ): Promise<Blob> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     const response = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, voice }),
       signal,
     });
     if (response.ok) {
@@ -63,6 +66,15 @@ export function useTTS(
     } catch {}
     return 1;
   });
+  const [voice, setVoice] = useState<TTSVoice>(() => {
+    try {
+      const saved = localStorage.getItem("isb_tts_voice");
+      if (saved && ["alloy", "echo", "fable", "onyx", "nova", "shimmer"].includes(saved)) {
+        return saved as TTSVoice;
+      }
+    } catch {}
+    return "onyx";
+  });
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const versesRef = useRef(verses);
   const currentIndexRef = useRef(-1);
@@ -83,8 +95,11 @@ export function useTTS(
   const chapterRef = useRef(options?.chapter ?? 1);
   const lastAnnouncedKeyRef = useRef<string>("");
 
+  const voiceRef = useRef<TTSVoice>(voice);
+
   versesRef.current = verses;
   rateRef.current = rate;
+  voiceRef.current = voice;
   onChapterCompleteRef.current = options?.onChapterComplete;
   bookNameRef.current = options?.bookName ?? "";
   chapterRef.current = options?.chapter ?? 1;
@@ -124,7 +139,7 @@ export function useTTS(
     prefetchAbortRef.current = controller;
 
     const cleanText = cleanVerseText(v[nextIndex].text);
-    fetchTTSWithRetry(cleanText, controller.signal)
+    fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current)
       .then((blob) => {
         if (controller.signal.aborted) return;
         if (prefetchedRef.current) {
@@ -178,6 +193,10 @@ export function useTTS(
     }
     try { localStorage.setItem("isb_tts_rate", String(rate)); } catch {}
   }, [rate]);
+
+  useEffect(() => {
+    try { localStorage.setItem("isb_tts_voice", voice); } catch {}
+  }, [voice]);
 
   const stopPlayback = useCallback(() => {
     abortRef.current?.abort();
@@ -272,7 +291,7 @@ export function useTTS(
     try {
       const controller = new AbortController();
       abortRef.current = controller;
-      const blob = await fetchTTSWithRetry(text, controller.signal);
+      const blob = await fetchTTSWithRetry(text, controller.signal, voiceRef.current);
       if (!isPlayingRef.current) return;
       const url = URL.createObjectURL(blob);
       return new Promise<void>((resolve) => {
@@ -356,7 +375,7 @@ export function useTTS(
       const controller = new AbortController();
       abortRef.current = controller;
 
-      const blob = await fetchTTSWithRetry(cleanText, controller.signal);
+      const blob = await fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current);
       const url = URL.createObjectURL(blob);
 
       if (!isPlayingRef.current) {
@@ -427,6 +446,8 @@ export function useTTS(
     currentVerseIndex,
     rate,
     setRate,
+    voice,
+    setVoice,
     play,
     pause,
     resume,

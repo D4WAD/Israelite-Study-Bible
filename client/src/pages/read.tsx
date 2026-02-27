@@ -1140,9 +1140,21 @@ export default function ReadPage() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <span className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground whitespace-nowrap">AI Voice</span>
-              <span className="text-xs font-sans text-foreground/70">Onyx</span>
+            <div className="flex items-center gap-1.5">
+              <label className="text-[10px] font-sans uppercase tracking-wider text-muted-foreground whitespace-nowrap">Voice</label>
+              <select
+                data-testid="select-voice"
+                className="text-xs font-sans bg-background border border-border/60 rounded-md px-2 py-1 text-foreground"
+                value={tts.voice}
+                onChange={(e) => tts.setVoice(e.target.value as any)}
+              >
+                <option value="onyx">Onyx (Deep)</option>
+                <option value="echo">Echo (Warm)</option>
+                <option value="fable">Fable (Narrative)</option>
+                <option value="alloy">Alloy (Balanced)</option>
+                <option value="nova">Nova (Bright)</option>
+                <option value="shimmer">Shimmer (Soft)</option>
+              </select>
             </div>
 
             <div className="flex items-center gap-1.5">
