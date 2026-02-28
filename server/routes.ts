@@ -8,6 +8,7 @@ import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integra
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import OpenAI from "openai";
 import xss from "xss";
+import { checkContent } from "./content-filter";
 
 function getUserId(req: any): string | undefined {
   return req.user?.claims?.sub;
@@ -165,6 +166,16 @@ export async function registerRoutes(
     const body = { ...req.body, userId };
     if (body.content) body.content = sanitize(body.content);
     if (body.title) body.title = sanitize(body.title);
+    const titleCheck = checkContent(body.title || "");
+    if (!titleCheck.allowed) {
+      storage.notifyAdminsOfBlockedContent(userId, "post title", body.title).catch(() => {});
+      return res.status(400).json({ message: titleCheck.reason });
+    }
+    const contentCheck = checkContent(body.content || "");
+    if (!contentCheck.allowed) {
+      storage.notifyAdminsOfBlockedContent(userId, "post", body.content).catch(() => {});
+      return res.status(400).json({ message: contentCheck.reason });
+    }
     const parsed = insertSharedPostSchema.safeParse(body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid post data" });
     const post = await storage.createSharedPost(parsed.data);
@@ -194,6 +205,11 @@ export async function registerRoutes(
     const userId = getUserId(req)!;
     const body = { ...req.body, postId: Number(req.params.id), userId };
     if (body.content) body.content = sanitize(body.content);
+    const contentCheck = checkContent(body.content || "");
+    if (!contentCheck.allowed) {
+      storage.notifyAdminsOfBlockedContent(userId, "comment", body.content).catch(() => {});
+      return res.status(400).json({ message: contentCheck.reason });
+    }
     const parsed = insertPostCommentSchema.safeParse(body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid comment data" });
     if (!parsed.data.content.trim()) return res.status(400).json({ message: "Comment cannot be empty" });
@@ -398,6 +414,11 @@ Labels: ${p.labels || "None"}`;
     const userId = getUserId(req)!;
     const { toUserId, message } = req.body;
     if (!toUserId || !message) return res.status(400).json({ message: "toUserId and message are required" });
+    const msgCheck = checkContent(message);
+    if (!msgCheck.allowed) {
+      storage.notifyAdminsOfBlockedContent(userId, "message", message).catch(() => {});
+      return res.status(400).json({ message: msgCheck.reason });
+    }
     const notif = await storage.sendMessageToUser(userId, toUserId, sanitize(message));
     res.json(notif);
   });

@@ -106,6 +106,7 @@ export interface IStorage {
   resolveFlag(id: number, adminUserId: string, action: "dismissed" | "removed"): Promise<Flag | undefined>;
   getFlagCount(): Promise<number>;
   hasUserFlagged(reporterId: string, targetType: string, targetId: number): Promise<boolean>;
+  notifyAdminsOfBlockedContent(userId: string, contentType: string, blockedText: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -834,6 +835,22 @@ export class DatabaseStorage implements IStorage {
       [reporterId, targetType, targetId]
     );
     return result.rows.length > 0;
+  }
+
+  async notifyAdminsOfBlockedContent(userId: string, contentType: string, blockedText: string): Promise<void> {
+    const adminUsers = await pool.query(`SELECT id FROM users WHERE is_admin = true`);
+    const userResult = await pool.query(`SELECT name FROM users WHERE id = $1`, [userId]);
+    const userName = userResult.rows[0]?.name || "Unknown User";
+    const preview = blockedText.length > 200 ? blockedText.substring(0, 200) + "..." : blockedText;
+    for (const admin of adminUsers.rows) {
+      await this.createNotification({
+        userId: admin.id,
+        fromUserId: userId,
+        type: "content_blocked",
+        title: "Inappropriate Content Blocked",
+        message: `${userName} attempted to post inappropriate content (${contentType}): "${preview}"`,
+      });
+    }
   }
 }
 
