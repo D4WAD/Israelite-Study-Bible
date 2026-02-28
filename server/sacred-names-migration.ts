@@ -4,7 +4,7 @@ export async function applySacredNameReplacements() {
   const client = await pool.connect();
   try {
     const check = await client.query(
-      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR text LIKE '%Israel%' OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%') OR (text LIKE '%God%' AND text NOT LIKE '%Yahawah%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha')))"
+      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR (text LIKE '%Israel%' AND text NOT LIKE '%Yasharahla%') OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%') OR (text LIKE '%God%' AND text NOT LIKE '%Yahawah%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR (text LIKE '%David%' AND text NOT LIKE '%Dawad%') OR (text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%')"
     );
     const remaining = parseInt(check.rows[0].cnt, 10);
     if (remaining === 0) {
@@ -132,31 +132,31 @@ export async function applySacredNameReplacements() {
     }
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Joshua', 'Joshua (Yahawashi)') WHERE text LIKE '%Joshua%' AND text NOT LIKE '%Joshua (Yahawashi)%'"
+      "UPDATE verses SET text = replace(text, 'Joshua', 'Joshua(Yahawashi)') WHERE text LIKE '%Joshua%' AND text NOT LIKE '%Joshua(Yahawashi)%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Ezra', 'Ezra (Izara)') WHERE text LIKE '%Ezra%' AND text NOT LIKE '%Ezra (Izara)%'"
+      "UPDATE verses SET text = replace(text, 'Ezra', 'Ezra(Izara)') WHERE text LIKE '%Ezra%' AND text NOT LIKE '%Ezra(Izara)%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Nehemiah', 'Nehemiah (Nachamayah)') WHERE text LIKE '%Nehemiah%' AND text NOT LIKE '%Nehemiah (Nachamayah)%'"
+      "UPDATE verses SET text = replace(text, 'Nehemiah', 'Nehemiah(Nachamayah)') WHERE text LIKE '%Nehemiah%' AND text NOT LIKE '%Nehemiah(Nachamayah)%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Esther', 'Esther (Asathar)') WHERE text LIKE '%Esther%' AND text NOT LIKE '%Esther (Asathar)%'"
+      "UPDATE verses SET text = replace(text, 'Esther', 'Esther(Asathar)') WHERE text LIKE '%Esther%' AND text NOT LIKE '%Esther(Asathar)%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Job', 'Job (Ayawab)') WHERE text LIKE '%Job%' AND text NOT LIKE '%Job (Ayawab)%'"
+      "UPDATE verses SET text = replace(text, 'Job', 'Job(Ayawab)') WHERE text LIKE '%Job%' AND text NOT LIKE '%Job(Ayawab)%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'David', 'David (Dawad)') WHERE text LIKE '%David%' AND text NOT LIKE '%David (Dawad)%'"
+      "UPDATE verses SET text = replace(text, 'David', 'David(Dawad)') WHERE text LIKE '%David%' AND text NOT LIKE '%David(Dawad)%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Psalm', 'Psalm (Zamayar)') WHERE text LIKE '%Psalm%' AND text NOT LIKE '%Psalm (Zamayar)%'"
+      "UPDATE verses SET text = replace(text, 'Psalm', 'Psalm(Zamayar)') WHERE text LIKE '%Psalm%' AND text NOT LIKE '%Psalm(Zamayar)%'"
     );
 
     await client.query(
@@ -170,19 +170,19 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Judah', 'Judah (Yahawadah)') WHERE text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%'"
+      "UPDATE verses SET text = replace(text, 'Judah', 'Judah(Yahawadah)') WHERE text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Judea', 'Judah (Yahawadah)') WHERE text LIKE '%Judea%' AND text NOT LIKE '%Judah (Yahawadah)%'"
+      "UPDATE verses SET text = replace(text, 'Judea', 'Judah(Yahawadah)') WHERE text LIKE '%Judea%' AND text NOT LIKE '%Judah(Yahawadah)%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Ephraim', 'Ephraim (Ahparyam)') WHERE text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%'"
+      "UPDATE verses SET text = replace(text, 'Ephraim', 'Ephraim(Ahparyam)') WHERE text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Jacob', 'Jacob (Yaiqab)') WHERE text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%'"
+      "UPDATE verses SET text = replace(text, 'Jacob', 'Jacob(Yaiqab)') WHERE text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%'"
     );
 
     await client.query("COMMIT");
