@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon } from "lucide-react";
 import { useTTS } from "@/hooks/use-tts";
 import { useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -772,6 +772,139 @@ export default function ReadPage() {
   const [showTTSControls, setShowTTSControls] = useState(false);
   const [scrollToVerse, setScrollToVerse] = useState<number | null>(null);
   const verseRefs = useRef<Map<number, HTMLSpanElement>>(new Map());
+  const [verseJumpInput, setVerseJumpInput] = useState("");
+  const verseJumpRef = useRef<HTMLInputElement>(null);
+
+  const BOOK_ALIASES: Record<string, string[]> = {
+    "genesis": ["gen", "ge", "gn"],
+    "exodus": ["exo", "exod", "ex"],
+    "leviticus": ["lev", "le", "lv"],
+    "numbers": ["num", "nu", "nm", "nb"],
+    "deuteronomy": ["deut", "de", "dt"],
+    "joshua": ["josh", "jos"],
+    "judges": ["judg", "jdg", "jg"],
+    "ruth": ["ru", "rth"],
+    "1 samuel": ["1sam", "1sa", "1 sam"],
+    "2 samuel": ["2sam", "2sa", "2 sam"],
+    "1 kings": ["1kgs", "1ki", "1 kgs", "1 ki"],
+    "2 kings": ["2kgs", "2ki", "2 kgs", "2 ki"],
+    "1 chronicles": ["1chr", "1ch", "1 chr", "1 ch"],
+    "2 chronicles": ["2chr", "2ch", "2 chr", "2 ch"],
+    "ezra": ["ezr"],
+    "nehemiah": ["neh", "ne"],
+    "esther": ["est", "esth"],
+    "job": ["jb"],
+    "psalms": ["ps", "psa", "psalm", "pss"],
+    "proverbs": ["prov", "pro", "pr"],
+    "ecclesiastes": ["ecc", "eccl", "eccles"],
+    "solomon's song": ["song", "sos", "sol", "song of solomon", "song of songs", "ss"],
+    "isaiah": ["isa", "is"],
+    "jeremiah": ["jer", "je"],
+    "lamentations": ["lam", "la"],
+    "ezekiel": ["eze", "ezek", "ezk"],
+    "daniel": ["dan", "da", "dn"],
+    "hosea": ["hos", "ho"],
+    "joel": ["joe", "jl"],
+    "amos": ["am"],
+    "obadiah": ["oba", "ob", "obad"],
+    "jonah": ["jon", "jnh"],
+    "micah": ["mic", "mi"],
+    "nahum": ["nah", "na"],
+    "habakkuk": ["hab"],
+    "zephaniah": ["zeph", "zep"],
+    "haggai": ["hag", "hg"],
+    "zechariah": ["zech", "zec"],
+    "malachi": ["mal", "ml"],
+    "matthew": ["matt", "mat", "mt"],
+    "mark": ["mrk", "mk", "mar"],
+    "luke": ["luk", "lk"],
+    "john": ["joh", "jn"],
+    "acts": ["act", "ac"],
+    "romans": ["rom", "ro", "rm"],
+    "1 corinthians": ["1cor", "1co", "1 cor"],
+    "2 corinthians": ["2cor", "2co", "2 cor"],
+    "galatians": ["gal", "ga"],
+    "ephesians": ["eph", "ep"],
+    "philippians": ["phil", "php", "pp"],
+    "colossians": ["col", "co"],
+    "1 thessalonians": ["1thess", "1th", "1 thess", "1 th"],
+    "2 thessalonians": ["2thess", "2th", "2 thess", "2 th"],
+    "1 timothy": ["1tim", "1ti", "1 tim", "1 ti"],
+    "2 timothy": ["2tim", "2ti", "2 tim", "2 ti"],
+    "titus": ["tit", "ti"],
+    "philemon": ["phm", "phlm"],
+    "hebrews": ["heb"],
+    "james": ["jas", "jm"],
+    "1 peter": ["1pet", "1pe", "1pt", "1 pet", "1 pe"],
+    "2 peter": ["2pet", "2pe", "2pt", "2 pet", "2 pe"],
+    "1 john": ["1jn", "1jo", "1 jn", "1 jo"],
+    "2 john": ["2jn", "2jo", "2 jn", "2 jo"],
+    "3 john": ["3jn", "3jo", "3 jn", "3 jo"],
+    "jude": ["jud", "jde"],
+    "revelation": ["rev", "re"],
+    "1 esdras": ["1esd", "1 esd"],
+    "2 esdras": ["2esd", "2 esd"],
+    "tobit": ["tob"],
+    "judith": ["jdt", "jdth"],
+    "wisdom of solomon": ["wis", "wisd", "wisdom"],
+    "sirach": ["sir", "ecclus"],
+    "baruch": ["bar"],
+    "1 maccabees": ["1macc", "1mac", "1 macc", "1 mac"],
+    "2 maccabees": ["2macc", "2mac", "2 macc", "2 mac"],
+    "3 maccabees": ["3macc", "3mac", "3 macc", "3 mac"],
+    "4 maccabees": ["4macc", "4mac", "4 macc", "4 mac"],
+  };
+
+  const parseVerseReference = useCallback((input: string) => {
+    if (!books || books.length === 0) return null;
+    const trimmed = input.trim();
+    if (!trimmed) return null;
+
+    const match = trimmed.match(/^(.+?)\s+(\d+)(?:\s*:\s*(\d+))?$/i);
+    if (!match) return null;
+
+    const [, bookStr, chapterStr, verseStr] = match;
+    const book = findBook(bookStr.trim());
+    if (!book) return null;
+
+    return {
+      bookId: book.id,
+      chapter: parseInt(chapterStr),
+      verse: verseStr ? parseInt(verseStr) : undefined,
+    };
+
+    function findBook(query: string) {
+      const q = query.toLowerCase().replace(/\.$/, "");
+      for (const book of books!) {
+        const cleanName = book.name.replace(/\s*\([^)]+\)\s*$/, "").toLowerCase();
+        if (cleanName === q) return book;
+      }
+      for (const [canonical, aliases] of Object.entries(BOOK_ALIASES)) {
+        if (q === canonical || aliases.includes(q)) {
+          return books!.find(b => {
+            const cn = b.name.replace(/\s*\([^)]+\)\s*$/, "").toLowerCase();
+            return cn === canonical;
+          });
+        }
+      }
+      for (const book of books!) {
+        const cleanName = book.name.replace(/\s*\([^)]+\)\s*$/, "").toLowerCase();
+        if (cleanName.startsWith(q)) return book;
+      }
+      return null;
+    }
+  }, [books]);
+
+  const handleVerseJump = useCallback(() => {
+    const ref = parseVerseReference(verseJumpInput);
+    if (ref) {
+      setSelectedBookId(ref.bookId);
+      setSelectedChapter(ref.chapter);
+      if (ref.verse) setScrollToVerse(ref.verse);
+      setVerseJumpInput("");
+      verseJumpRef.current?.blur();
+    }
+  }, [verseJumpInput, parseVerseReference]);
 
   useEffect(() => {
     if (books && books.length > 0 && !initialNavDone) {
@@ -1132,6 +1265,34 @@ export default function ReadPage() {
             >
               <ChevronRight className="h-5 w-5" />
             </Button>
+          </div>
+        </div>
+
+        {/* Verse Jump Bar */}
+        <div className="bg-background/60 backdrop-blur-sm border-b border-border/30 px-4 sm:px-8 py-1.5">
+          <div className="relative max-w-sm">
+            <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            <input
+              ref={verseJumpRef}
+              data-testid="input-verse-jump"
+              type="text"
+              value={verseJumpInput}
+              onChange={(e) => setVerseJumpInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleVerseJump();
+              }}
+              placeholder="Go to verse... (e.g. John 3:16)"
+              className="w-full h-8 pl-8 pr-14 text-sm font-sans rounded-md border border-border/50 bg-card/80 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-colors"
+            />
+            {verseJumpInput && (
+              <button
+                data-testid="button-verse-jump-go"
+                onClick={handleVerseJump}
+                className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-sans font-medium rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              >
+                Go
+              </button>
+            )}
           </div>
         </div>
 
