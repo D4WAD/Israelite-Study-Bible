@@ -1,22 +1,39 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchVerses } from "@/hooks/use-bible";
 import { useVersion } from "@/lib/version-context";
 import { useSearchStrongs, useSearchDictionary } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
-import { Search as SearchIcon, BookOpen, Hash, Library } from "lucide-react";
+import { Search as SearchIcon, BookOpen, Hash, Library, Clock, X, Trash2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 
 const SEARCH_KEY = "lumina_search_query";
 const TAB_KEY = "lumina_search_tab";
+const HISTORY_KEY = "isb-search-history";
+const MAX_HISTORY = 20;
+
+function getHistory(): string[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(history: string[]) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
 
 export default function SearchPage() {
   const { displayBookName } = useVersion();
   const [query, setQuery] = useState(() => sessionStorage.getItem(SEARCH_KEY) || "");
   const [debouncedQuery, setDebouncedQuery] = useState(() => sessionStorage.getItem(SEARCH_KEY) || "");
   const [activeTab, setActiveTab] = useState(() => sessionStorage.getItem(TAB_KEY) || "verses");
+  const [history, setHistory] = useState<string[]>(getHistory);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -30,9 +47,41 @@ export default function SearchPage() {
     sessionStorage.setItem(TAB_KEY, activeTab);
   }, [activeTab]);
 
+  const addToHistory = useCallback((term: string) => {
+    const trimmed = term.trim();
+    if (trimmed.length < 3) return;
+    setHistory(prev => {
+      const filtered = prev.filter(h => h.toLowerCase() !== trimmed.toLowerCase());
+      const updated = [trimmed, ...filtered].slice(0, MAX_HISTORY);
+      saveHistory(updated);
+      return updated;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (debouncedQuery.trim().length >= 3) {
+      addToHistory(debouncedQuery.trim());
+    }
+  }, [debouncedQuery, addToHistory]);
+
+  const removeFromHistory = useCallback((term: string) => {
+    setHistory(prev => {
+      const updated = prev.filter(h => h !== term);
+      saveHistory(updated);
+      return updated;
+    });
+  }, []);
+
+  const clearHistory = useCallback(() => {
+    setHistory([]);
+    saveHistory([]);
+  }, []);
+
   const { data: verseResults, isLoading: versesLoading } = useSearchVerses(debouncedQuery);
   const { data: strongsResults, isLoading: strongsLoading } = useSearchStrongs(debouncedQuery);
   const { data: dictionaryResults, isLoading: dictionaryLoading } = useSearchDictionary(debouncedQuery);
+
+  const showHistory = query.trim().length < 3 && history.length > 0;
 
   return (
     <div className="flex flex-col h-full bg-background p-6 md:p-10 max-w-5xl mx-auto w-full">
@@ -43,14 +92,76 @@ export default function SearchPage() {
             <SearchIcon className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
           </div>
           <Input
+            data-testid="input-search"
             type="text"
             className="pl-12 py-6 text-lg font-sans bg-card border-border/60 shadow-sm focus-visible:ring-primary/20 rounded-xl hover:border-border transition-colors"
             placeholder="Search verses, Strong's numbers (e.g. H7225), or dictionary..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          {query && (
+            <button
+              data-testid="button-clear-search"
+              onClick={() => { setQuery(""); setDebouncedQuery(""); }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
       </div>
+
+      {showHistory && (
+        <div className="mb-8 animate-in fade-in duration-300" data-testid="search-history-section">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Clock className="w-4 h-4" />
+              <h2 className="text-sm font-sans font-semibold uppercase tracking-wider">Recent Searches</h2>
+            </div>
+            <Button
+              data-testid="button-clear-history"
+              variant="ghost"
+              size="sm"
+              onClick={clearHistory}
+              className="text-xs text-muted-foreground hover:text-destructive gap-1.5 h-7"
+            >
+              <Trash2 className="w-3 h-3" />
+              Clear All
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {history.map((term) => (
+              <div
+                key={term}
+                className="group/item flex items-center gap-1 pl-3 pr-1 py-1.5 rounded-full bg-card border border-border/50 hover:border-primary/30 hover:bg-primary/5 transition-colors cursor-pointer"
+                data-testid={`history-item-${term.replace(/\s+/g, "-").toLowerCase()}`}
+              >
+                <button
+                  data-testid={`button-history-${term.replace(/\s+/g, "-").toLowerCase()}`}
+                  onClick={() => {
+                    setQuery(term);
+                    setDebouncedQuery(term);
+                    sessionStorage.setItem(SEARCH_KEY, term);
+                  }}
+                  className="text-sm font-sans text-foreground"
+                >
+                  {term}
+                </button>
+                <button
+                  data-testid={`button-remove-history-${term.replace(/\s+/g, "-").toLowerCase()}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeFromHistory(term);
+                  }}
+                  className="p-0.5 rounded-full text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover/item:opacity-100 transition-all"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {debouncedQuery.length > 2 && (
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
