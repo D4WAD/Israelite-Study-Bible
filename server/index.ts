@@ -28,7 +28,7 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "blob:", "https:"],
-        mediaSrc: ["'self'", "https://usa19.fastcast4u.com", "https://*.fastcast4u.com"],
+        mediaSrc: ["'self'", "blob:", "https://usa19.fastcast4u.com", "https://*.fastcast4u.com"],
         connectSrc: ["'self'", "https://bolls.life", "https://ipapi.co", "https://usa19.fastcast4u.com", "https://*.fastcast4u.com", "wss:", "ws:"],
         frameSrc: ["'self'"],
         objectSrc: ["'none'"],
