@@ -4,7 +4,7 @@ export async function applySacredNameReplacements() {
   const client = await pool.connect();
   try {
     const check = await client.query(
-      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR text LIKE '%Israel%' OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%')"
+      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR text LIKE '%Israel%' OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%') OR (text LIKE '%God%' AND text NOT LIKE '%Yahawah%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha')))"
     );
     const remaining = parseInt(check.rows[0].cnt, 10);
     if (remaining === 0) {
@@ -111,6 +111,25 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Christ', 'HaMashiach') WHERE book_id = ANY($1) AND text LIKE '%Christ%'",
       [apoBookIds]
     );
+
+    const ntApoIds = [...ntBookIds, ...apoBookIds];
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'God', 'Yahawah') WHERE book_id = ANY($1) AND text LIKE '%God%'",
+      [ntApoIds]
+    );
+
+    await client.query("UPDATE verses SET text = replace(text, 'the Yahawah', 'Yahawah') WHERE book_id = ANY($1) AND text LIKE '%the Yahawah%'", [ntApoIds]);
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah Yahawah', 'Yahawah God') WHERE book_id = ANY($1) AND text LIKE '%Yahawah Yahawah%'", [ntApoIds]);
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah thy Yahawah', 'Yahawah thy God') WHERE book_id = ANY($1) AND text LIKE '%Yahawah thy Yahawah%'", [ntApoIds]);
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah your Yahawah', 'Yahawah your God') WHERE book_id = ANY($1) AND text LIKE '%Yahawah your Yahawah%'", [ntApoIds]);
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah my Yahawah', 'Yahawah my God') WHERE book_id = ANY($1) AND text LIKE '%Yahawah my Yahawah%'", [ntApoIds]);
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah our Yahawah', 'Yahawah our God') WHERE book_id = ANY($1) AND text LIKE '%Yahawah our Yahawah%'", [ntApoIds]);
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah his Yahawah', 'Yahawah his God') WHERE book_id = ANY($1) AND text LIKE '%Yahawah his Yahawah%'", [ntApoIds]);
+    await client.query("UPDATE verses SET text = replace(text, 'Yahawah their Yahawah', 'Yahawah their God') WHERE book_id = ANY($1) AND text LIKE '%Yahawah their Yahawah%'", [ntApoIds]);
+
+    for (const [old, nw] of descriptorFixes) {
+      await client.query(`UPDATE verses SET text = replace(text, '${old}', '${nw}') WHERE book_id = ANY($1) AND text LIKE '%${old}%'`, [ntApoIds]);
+    }
 
     await client.query(
       "UPDATE verses SET text = replace(text, 'Joshua', 'Joshua (Yahawashi)') WHERE text LIKE '%Joshua%' AND text NOT LIKE '%Joshua (Yahawashi)%'"
