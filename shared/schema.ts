@@ -155,6 +155,11 @@ export const pageViews = pgTable("page_views", {
 
 export const insertPageViewSchema = createInsertSchema(pageViews).omit({ id: true, createdAt: true });
 
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
+
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
 export type BookWithChapterCount = Book & { chapterCount: number };

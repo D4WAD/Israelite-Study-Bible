@@ -497,6 +497,28 @@ Labels: ${p.labels || "None"}`;
     res.json(analytics);
   });
 
+  app.post("/api/admin/default-layout", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const { order, hidden } = req.body;
+    if (!Array.isArray(order) || !Array.isArray(hidden)) {
+      return res.status(400).json({ message: "order and hidden arrays required" });
+    }
+    await storage.setAppSetting("default_layout", JSON.stringify({ order, hidden }));
+    res.json({ ok: true });
+  });
+
+  app.get("/api/default-layout", async (_req, res) => {
+    const val = await storage.getAppSetting("default_layout");
+    if (val) {
+      res.json(JSON.parse(val));
+    } else {
+      res.json(null);
+    }
+  });
+
   app.post("/api/tts", async (req, res) => {
     try {
       const { text, voice } = req.body;

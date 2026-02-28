@@ -1,13 +1,33 @@
 import { useState } from "react";
 import { useLayout, ALL_PANELS, type PanelDef } from "@/lib/layout-context";
-import { ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2, Lock, HelpCircle } from "lucide-react";
+import { ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2, Lock, HelpCircle, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import AppGuide from "@/components/app-guide";
 
 export default function CustomizePage() {
   const { order, hidden, moveUp, moveDown, toggleVisibility, resetLayout, isDefault } = useLayout();
   const [tab, setTab] = useState<"guide" | "layout">("guide");
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [saving, setSaving] = useState(false);
+
+  const saveAsDefault = async () => {
+    setSaving(true);
+    try {
+      await apiRequest("POST", "/api/admin/default-layout", {
+        order,
+        hidden: Array.from(hidden),
+      });
+      toast({ title: "Default layout saved for all new users" });
+    } catch {
+      toast({ title: "Failed to save default layout", variant: "destructive" });
+    }
+    setSaving(false);
+  };
 
   const orderedPanels = order
     .map((id) => ALL_PANELS.find((p) => p.id === id))
@@ -56,8 +76,8 @@ export default function CustomizePage() {
         <AppGuide />
       ) : (
         <>
-          {!isDefault && (
-            <div className="flex justify-center">
+          <div className="flex justify-center gap-2 flex-wrap">
+            {!isDefault && (
               <Button
                 data-testid="button-reset-layout"
                 variant="outline"
@@ -68,8 +88,21 @@ export default function CustomizePage() {
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset to Default
               </Button>
-            </div>
-          )}
+            )}
+            {user?.isAdmin && (
+              <Button
+                data-testid="button-save-default"
+                variant="default"
+                size="sm"
+                onClick={saveAsDefault}
+                disabled={saving}
+                className="gap-2"
+              >
+                <Save className="w-3.5 h-3.5" />
+                {saving ? "Saving..." : "Set as Default for All Users"}
+              </Button>
+            )}
+          </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between px-2 mb-2">

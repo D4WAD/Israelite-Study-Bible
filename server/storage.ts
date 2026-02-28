@@ -1,6 +1,6 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -98,6 +98,8 @@ export interface IStorage {
     countryStats: { country: string; views: number; unique_users: number }[];
     regionStats: { country: string; region: string; views: number; unique_users: number }[];
   }>;
+  setAppSetting(key: string, value: string): Promise<void>;
+  getAppSetting(key: string): Promise<string | null>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -741,6 +743,22 @@ export class DatabaseStorage implements IStorage {
        ORDER BY first_name, last_name, email`
     );
     return result.rows;
+  }
+
+  async setAppSetting(key: string, value: string): Promise<void> {
+    await pool.query(
+      `INSERT INTO app_settings (key, value) VALUES ($1, $2)
+       ON CONFLICT (key) DO UPDATE SET value = $2`,
+      [key, value]
+    );
+  }
+
+  async getAppSetting(key: string): Promise<string | null> {
+    const result = await pool.query(
+      `SELECT value FROM app_settings WHERE key = $1`,
+      [key]
+    );
+    return result.rows[0]?.value || null;
   }
 }
 

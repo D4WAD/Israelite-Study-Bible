@@ -34,7 +34,6 @@ export const ALL_PANELS: PanelDef[] = [
 ];
 
 const DEFAULT_ORDER = ALL_PANELS.map((p) => p.id);
-const DEFAULT_VISIBLE = new Set(DEFAULT_ORDER);
 
 interface LayoutPrefs {
   order: string[];
@@ -43,6 +42,19 @@ interface LayoutPrefs {
 
 const STORAGE_KEY = "isb_layout";
 
+function validatePrefs(parsed: LayoutPrefs): LayoutPrefs {
+  if (!Array.isArray(parsed.order) || !Array.isArray(parsed.hidden)) {
+    return { order: DEFAULT_ORDER, hidden: [] };
+  }
+  const knownIds = new Set(ALL_PANELS.map((p) => p.id));
+  const validOrder = parsed.order.filter((id) => knownIds.has(id));
+  const missing = DEFAULT_ORDER.filter((id) => !validOrder.includes(id));
+  return {
+    order: [...validOrder, ...missing],
+    hidden: parsed.hidden.filter((id) => knownIds.has(id) && !ALL_PANELS.find((p) => p.id === id)?.fixed),
+  };
+}
+
 function loadPrefs(): LayoutPrefs {
   try {
     if (typeof window === "undefined" || !window.localStorage) {
@@ -50,17 +62,7 @@ function loadPrefs(): LayoutPrefs {
     }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as LayoutPrefs;
-      if (!Array.isArray(parsed.order) || !Array.isArray(parsed.hidden)) {
-        return { order: DEFAULT_ORDER, hidden: [] };
-      }
-      const knownIds = new Set(ALL_PANELS.map((p) => p.id));
-      const validOrder = parsed.order.filter((id) => knownIds.has(id));
-      const missing = DEFAULT_ORDER.filter((id) => !validOrder.includes(id));
-      return {
-        order: [...validOrder, ...missing],
-        hidden: parsed.hidden.filter((id) => knownIds.has(id) && !ALL_PANELS.find((p) => p.id === id)?.fixed),
-      };
+      return validatePrefs(JSON.parse(raw) as LayoutPrefs);
     }
   } catch {}
   return { order: DEFAULT_ORDER, hidden: [] };
@@ -88,10 +90,30 @@ const LayoutContext = createContext<LayoutContextValue | null>(null);
 
 export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const [prefs, setPrefs] = useState<LayoutPrefs>(loadPrefs);
+  const [defaultLoaded, setDefaultLoaded] = useState(false);
 
   useEffect(() => {
-    savePrefs(prefs);
-  }, [prefs]);
+    const hasLocalPrefs = !!localStorage.getItem(STORAGE_KEY);
+    if (!hasLocalPrefs && !defaultLoaded) {
+      fetch("/api/default-layout")
+        .then((r) => r.json())
+        .then((data) => {
+          if (data && data.order) {
+            const validated = validatePrefs(data);
+            setPrefs(validated);
+            savePrefs(validated);
+          }
+        })
+        .catch(() => {})
+        .finally(() => setDefaultLoaded(true));
+    } else {
+      setDefaultLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (defaultLoaded) savePrefs(prefs);
+  }, [prefs, defaultLoaded]);
 
   const hiddenSet = new Set(prefs.hidden);
 
