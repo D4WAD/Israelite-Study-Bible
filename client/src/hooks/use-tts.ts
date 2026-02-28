@@ -36,6 +36,7 @@ function cleanVerseText(text: string): string {
     .replace(/Yahawashi/g, "Ya-how-ah-shy")
     .replace(/HaMashiach/g, "Ha-Ma-shee-akh")
     .replace(/Yahawah/g, "Ya-how-ah")
+    .replace(/Ahlahayam/g, "Ah-la-ha-yam")
     .replace(/ahlahayam/g, "ah-la-ha-yam")
     .replace(/Yasharahlites/g, "Ya-sha-rah-lites")
     .replace(/Yasharahlite/g, "Ya-sha-rah-lite")

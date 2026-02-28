@@ -86,7 +86,7 @@ A comprehensive Bible study Progressive Web App (PWA) featuring 82 books with Se
 - `original_text` column in `verses` table stores clean KJV text (no sacred names); used when KJV version is selected
 
 ## Data Sources
-- Bible text: ISB Edition with sacred name replacements (Yahawah, Yahawashi, Yasharahla)
+- Bible text: ISB Edition with sacred name replacements (Yahawah, Yahawashi, Yasharahla); Genesis 1 uses "Ahlahayam" (H430/Elohim) instead of "Yahawah" since YHWH first appears at Gen 2:4
 - Apocrypha: scrollmapper/bible_databases
 - Good News Translation: bolls.life GNTD API (fetched on demand, not stored locally)
 - Strong's concordance: openscriptures GitHub repository
