@@ -1039,8 +1039,8 @@ export default function ReadPage() {
               value={selectedChapter.toString()}
               onValueChange={(v) => setSelectedChapter(Number(v))}
             >
-              <SelectTrigger data-testid="select-chapter" className="w-[100px] sm:w-[120px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
-                <SelectValue placeholder="Chapter" />
+              <SelectTrigger data-testid="select-chapter" className="w-[80px] sm:w-[110px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
+                <SelectValue placeholder="Ch" />
               </SelectTrigger>
               <SelectContent className="max-h-[300px]">
                 {chapters.map((ch) => (
@@ -1048,6 +1048,31 @@ export default function ReadPage() {
                     Chapter {ch}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+
+            <Select
+              value=""
+              onValueChange={(v) => {
+                const vNum = Number(v);
+                if (vNum > 0) setScrollToVerse(vNum);
+              }}
+            >
+              <SelectTrigger data-testid="select-verse" className="w-[70px] sm:w-[100px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
+                <SelectValue placeholder="Verse" />
+              </SelectTrigger>
+              <SelectContent className="max-h-[300px]">
+                {verses && verses.length > 0 ? (
+                  verses.map((v) => (
+                    <SelectItem key={v.verse} value={v.verse.toString()} className="font-sans">
+                      Verse {v.verse}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="0" disabled className="font-sans text-muted-foreground">
+                    Loading...
+                  </SelectItem>
+                )}
               </SelectContent>
             </Select>
           </div>
