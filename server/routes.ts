@@ -7,9 +7,18 @@ import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import OpenAI from "openai";
+import xss from "xss";
 
 function getUserId(req: any): string | undefined {
   return req.user?.claims?.sub;
+}
+
+function sanitize(input: string): string {
+  return xss(input, {
+    whiteList: {},
+    stripIgnoreTag: true,
+    stripIgnoreTagBody: ["script", "style"],
+  });
 }
 
 export async function registerRoutes(
@@ -122,14 +131,16 @@ export async function registerRoutes(
 
   app.post(api.notes.add.path, async (req, res) => {
     const userId = getUserId(req);
-    const parsed = insertNoteSchema.safeParse({ ...req.body, userId });
+    const body = { ...req.body, userId };
+    if (body.content) body.content = sanitize(body.content);
+    const parsed = insertNoteSchema.safeParse(body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid note data" });
     res.json(await storage.addNote(parsed.data));
   });
 
   app.patch(api.notes.update.path, async (req, res) => {
     const id = Number(req.params.id);
-    const { content } = req.body;
+    const content = req.body.content ? sanitize(req.body.content) : req.body.content;
     const userId = getUserId(req);
     if (!content) return res.status(400).json({ message: "Content is required" });
     const note = await storage.updateNote(id, content, userId);
@@ -151,7 +162,10 @@ export async function registerRoutes(
 
   app.post("/api/community/posts", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
-    const parsed = insertSharedPostSchema.safeParse({ ...req.body, userId });
+    const body = { ...req.body, userId };
+    if (body.content) body.content = sanitize(body.content);
+    if (body.title) body.title = sanitize(body.title);
+    const parsed = insertSharedPostSchema.safeParse(body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid post data" });
     const post = await storage.createSharedPost(parsed.data);
     res.json(post);
@@ -178,7 +192,9 @@ export async function registerRoutes(
 
   app.post("/api/community/posts/:id/comments", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
-    const parsed = insertPostCommentSchema.safeParse({ ...req.body, postId: Number(req.params.id), userId });
+    const body = { ...req.body, postId: Number(req.params.id), userId };
+    if (body.content) body.content = sanitize(body.content);
+    const parsed = insertPostCommentSchema.safeParse(body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid comment data" });
     if (!parsed.data.content.trim()) return res.status(400).json({ message: "Comment cannot be empty" });
     const comment = await storage.addComment(parsed.data);
@@ -382,7 +398,7 @@ Labels: ${p.labels || "None"}`;
     const userId = getUserId(req)!;
     const { toUserId, message } = req.body;
     if (!toUserId || !message) return res.status(400).json({ message: "toUserId and message are required" });
-    const notif = await storage.sendMessageToUser(userId, toUserId, message);
+    const notif = await storage.sendMessageToUser(userId, toUserId, sanitize(message));
     res.json(notif);
   });
 
@@ -394,11 +410,12 @@ Labels: ${p.labels || "None"}`;
     const userNotes = await storage.getAllNotes(userId);
     const targetNote = userNotes.find((n: any) => n.id === noteId);
     if (!targetNote) return res.status(404).json({ message: "Note not found or not owned by you" });
+    const sanitizedMsg = message ? sanitize(message) : `Shared a study note: "${sanitize(targetNote.content.substring(0, 100))}${targetNote.content.length > 100 ? '...' : ''}"`;
     const notif = await storage.shareNoteWithUser(
       userId,
       toUserId,
       noteId,
-      message || `Shared a study note: "${targetNote.content.substring(0, 100)}${targetNote.content.length > 100 ? '...' : ''}"`
+      sanitizedMsg
     );
     res.json(notif);
   });
@@ -427,7 +444,7 @@ Labels: ${p.labels || "None"}`;
       fromUserId: userId,
       type: "admin_message",
       title: "Message from Admin",
-      message,
+      message: sanitize(message),
     });
     res.json(notif);
   });

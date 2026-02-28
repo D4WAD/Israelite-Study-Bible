@@ -5,6 +5,8 @@ import { createServer } from "http";
 import { applySacredNameReplacements } from "./sacred-names-migration";
 import { fixApocryphaTestament } from "./apocrypha-migration";
 import { populateOriginalText } from "./populate-original-text";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 
 import { enrichStrongsIfNeeded } from "./strongs-migration";
 
@@ -16,6 +18,50 @@ declare module "http" {
     rawBody: unknown;
   }
 }
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        imgSrc: ["'self'", "data:", "blob:", "https:"],
+        mediaSrc: ["'self'", "https://usa19.fastcast4u.com", "https://*.fastcast4u.com"],
+        connectSrc: ["'self'", "https://bolls.life", "https://ipapi.co", "https://usa19.fastcast4u.com", "https://*.fastcast4u.com", "wss:", "ws:"],
+        frameSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        upgradeInsecureRequests: [],
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+  })
+);
+
+app.set("trust proxy", 1);
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many requests, please try again later." },
+});
+app.use("/api/", apiLimiter);
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many login attempts, please try again later." },
+});
+app.use("/api/login", authLimiter);
+app.use("/api/callback", authLimiter);
+app.use("/api/auth", authLimiter);
 
 app.use(
   express.json({
