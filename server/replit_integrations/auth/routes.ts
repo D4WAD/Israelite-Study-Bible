@@ -74,4 +74,37 @@ export function registerAuthRoutes(app: Express): void {
       res.status(500).json({ message: "Failed to update premium status" });
     }
   });
+
+  app.delete("/api/admin/users/:userId", isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const adminId = req.user.claims.sub;
+      const { userId } = req.params;
+      if (userId === adminId) {
+        return res.status(400).json({ message: "You cannot delete your own admin account from here" });
+      }
+      const targetUser = await authStorage.getUser(userId);
+      if (!targetUser) return res.status(404).json({ message: "User not found" });
+      if (targetUser.isAdmin) return res.status(403).json({ message: "Cannot delete another admin account" });
+      await authStorage.deleteUser(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  app.delete("/api/auth/account", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await authStorage.getUser(userId);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      if (user.isAdmin) return res.status(400).json({ message: "Admin accounts cannot be self-deleted. Please contact another admin." });
+      await authStorage.deleteUser(userId);
+      req.session?.destroy?.(() => {});
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      res.status(500).json({ message: "Failed to delete account" });
+    }
+  });
 }

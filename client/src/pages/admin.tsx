@@ -222,6 +222,7 @@ function AnalyticsDashboard() {
 
 function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
   const { toast } = useToast();
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const togglePremium = useMutation({
     mutationFn: () =>
@@ -238,6 +239,19 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
     },
     onError: () => {
       toast({ title: "Failed to update user", variant: "destructive" });
+    },
+  });
+
+  const deleteUser = useMutation({
+    mutationFn: () => apiRequest("DELETE", `/api/admin/users/${u.id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({ title: `Deleted ${displayName}'s account and all their data` });
+      setConfirmDelete(false);
+    },
+    onError: () => {
+      toast({ title: "Failed to delete user", variant: "destructive" });
+      setConfirmDelete(false);
     },
   });
 
@@ -287,26 +301,61 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
       </div>
 
       {!isCurrentUser && !u.isAdmin && (
-        <Button
-          data-testid={`button-toggle-premium-${u.id}`}
-          variant={u.isPremium ? "destructive" : "default"}
-          size="sm"
-          onClick={() => togglePremium.mutate()}
-          disabled={togglePremium.isPending}
-          className="shrink-0 gap-1.5"
-        >
-          {u.isPremium ? (
-            <>
-              <UserX className="w-3.5 h-3.5" />
-              {togglePremium.isPending ? "Removing..." : "Remove Premium"}
-            </>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            data-testid={`button-toggle-premium-${u.id}`}
+            variant={u.isPremium ? "destructive" : "default"}
+            size="sm"
+            onClick={() => togglePremium.mutate()}
+            disabled={togglePremium.isPending}
+            className="gap-1.5"
+          >
+            {u.isPremium ? (
+              <>
+                <UserX className="w-3.5 h-3.5" />
+                {togglePremium.isPending ? "Removing..." : "Remove Premium"}
+              </>
+            ) : (
+              <>
+                <Crown className="w-3.5 h-3.5" />
+                {togglePremium.isPending ? "Adding..." : "Make Premium"}
+              </>
+            )}
+          </Button>
+          {confirmDelete ? (
+            <div className="flex items-center gap-1.5">
+              <Button
+                data-testid={`button-confirm-delete-user-${u.id}`}
+                variant="destructive"
+                size="sm"
+                onClick={() => deleteUser.mutate()}
+                disabled={deleteUser.isPending}
+                className="gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {deleteUser.isPending ? "Deleting..." : "Confirm"}
+              </Button>
+              <Button
+                data-testid={`button-cancel-delete-user-${u.id}`}
+                variant="outline"
+                size="sm"
+                onClick={() => setConfirmDelete(false)}
+              >
+                Cancel
+              </Button>
+            </div>
           ) : (
-            <>
-              <Crown className="w-3.5 h-3.5" />
-              {togglePremium.isPending ? "Adding..." : "Make Premium"}
-            </>
+            <Button
+              data-testid={`button-delete-user-${u.id}`}
+              variant="ghost"
+              size="sm"
+              onClick={() => setConfirmDelete(true)}
+              className="text-destructive hover:text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </Button>
           )}
-        </Button>
+        </div>
       )}
     </div>
   );

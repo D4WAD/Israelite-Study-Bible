@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { Camera, User, X } from "lucide-react";
+import { Camera, User, X, Trash2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,6 +28,7 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
   const [lastName, setLastName] = useState(user?.lastName || "");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | undefined>(undefined);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const currentImage = previewUrl || user?.profileImageUrl;
 
@@ -230,6 +231,57 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
               Cancel
             </Button>
           </div>
+
+          {!user?.isAdmin && (
+            <div className="border-t border-border pt-4 mt-4">
+              {showDeleteConfirm ? (
+                <div className="space-y-3">
+                  <div className="flex items-start gap-2 p-3 rounded-lg bg-destructive/10 text-destructive">
+                    <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                    <p className="text-sm">This will permanently delete your account and all your data (highlights, notes, bookmarks, posts, and comments). This cannot be undone.</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      data-testid="button-confirm-delete-account"
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => {
+                        apiRequest("DELETE", "/api/auth/account").then(() => {
+                          window.location.href = "/";
+                        }).catch(() => {
+                          toast({ title: "Failed to delete account", variant: "destructive" });
+                          setShowDeleteConfirm(false);
+                        });
+                      }}
+                      className="gap-1.5"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Yes, Delete My Account
+                    </Button>
+                    <Button
+                      data-testid="button-cancel-delete-account"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowDeleteConfirm(false)}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  data-testid="button-delete-account"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10 gap-1.5 w-full"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete My Account
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
