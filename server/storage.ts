@@ -1,12 +1,13 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
   type PostComment, type InsertPostComment, type PostCommentWithUser,
   type Bookmark, type InsertBookmark, type BookmarkWithBook,
   type Notification, type InsertNotification, type NotificationWithUser,
+  type Flag, type InsertFlag, type FlagWithDetails,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 
@@ -100,6 +101,11 @@ export interface IStorage {
   }>;
   setAppSetting(key: string, value: string): Promise<void>;
   getAppSetting(key: string): Promise<string | null>;
+  createFlag(data: InsertFlag): Promise<Flag>;
+  getFlags(status?: string): Promise<FlagWithDetails[]>;
+  resolveFlag(id: number, adminUserId: string, action: "dismissed" | "removed"): Promise<Flag | undefined>;
+  getFlagCount(): Promise<number>;
+  hasUserFlagged(reporterId: string, targetType: string, targetId: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -759,6 +765,75 @@ export class DatabaseStorage implements IStorage {
       [key]
     );
     return result.rows[0]?.value || null;
+  }
+
+  async createFlag(data: InsertFlag): Promise<Flag> {
+    const [flag] = await db.insert(flags).values(data).returning();
+    return flag;
+  }
+
+  async getFlags(status?: string): Promise<FlagWithDetails[]> {
+    const params: string[] = [];
+    let statusClause = "";
+    if (status) {
+      params.push(status);
+      statusClause = `AND f.status = $${params.length}`;
+    }
+    const result = await pool.query(`
+      SELECT f.*,
+        u.name as reporter_name, u.image as reporter_image,
+        CASE
+          WHEN f.target_type = 'post' THEN (SELECT content FROM shared_posts WHERE id = f.target_id)
+          WHEN f.target_type = 'comment' THEN (SELECT content FROM post_comments WHERE id = f.target_id)
+          ELSE NULL
+        END as target_content,
+        CASE
+          WHEN f.target_type = 'post' THEN (SELECT u2.name FROM shared_posts sp JOIN users u2 ON u2.id = sp.user_id WHERE sp.id = f.target_id)
+          WHEN f.target_type = 'comment' THEN (SELECT u2.name FROM post_comments pc JOIN users u2 ON u2.id = pc.user_id WHERE pc.id = f.target_id)
+          ELSE NULL
+        END as target_user_name
+      FROM flags f
+      LEFT JOIN users u ON u.id = f.reporter_id
+      WHERE 1=1 ${statusClause}
+      ORDER BY f.created_at DESC
+    `, params);
+    return result.rows.map((r: any) => ({
+      id: r.id,
+      reporterId: r.reporter_id,
+      targetType: r.target_type,
+      targetId: r.target_id,
+      reason: r.reason,
+      details: r.details,
+      status: r.status,
+      resolvedBy: r.resolved_by,
+      resolvedAt: r.resolved_at,
+      createdAt: r.created_at,
+      reporterName: r.reporter_name || "Unknown",
+      reporterImage: r.reporter_image,
+      targetContent: r.target_content,
+      targetUserName: r.target_user_name,
+    }));
+  }
+
+  async resolveFlag(id: number, adminUserId: string, action: "dismissed" | "removed"): Promise<Flag | undefined> {
+    const [flag] = await db.update(flags)
+      .set({ status: action, resolvedBy: adminUserId, resolvedAt: new Date() })
+      .where(eq(flags.id, id))
+      .returning();
+    return flag;
+  }
+
+  async getFlagCount(): Promise<number> {
+    const result = await pool.query(`SELECT COUNT(*)::int as count FROM flags WHERE status = 'pending'`);
+    return result.rows[0]?.count || 0;
+  }
+
+  async hasUserFlagged(reporterId: string, targetType: string, targetId: number): Promise<boolean> {
+    const result = await pool.query(
+      `SELECT 1 FROM flags WHERE reporter_id = $1 AND target_type = $2 AND target_id = $3 LIMIT 1`,
+      [reporterId, targetType, targetId]
+    );
+    return result.rows.length > 0;
   }
 }
 

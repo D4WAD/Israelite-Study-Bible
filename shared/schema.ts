@@ -160,6 +160,21 @@ export const appSettings = pgTable("app_settings", {
   value: text("value").notNull(),
 });
 
+export const flags = pgTable("flags", {
+  id: serial("id").primaryKey(),
+  reporterId: varchar("reporter_id").notNull(),
+  targetType: text("target_type").notNull(),
+  targetId: integer("target_id").notNull(),
+  reason: text("reason").notNull(),
+  details: text("details"),
+  status: text("status").default("pending").notNull(),
+  resolvedBy: varchar("resolved_by"),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertFlagSchema = createInsertSchema(flags).omit({ id: true, status: true, resolvedBy: true, resolvedAt: true, createdAt: true });
+
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
 export type BookWithChapterCount = Book & { chapterCount: number };
@@ -205,6 +220,16 @@ export type SharedPostWithUser = SharedPost & {
   bookName?: string;
   liked: boolean;
   commentCount: number;
+};
+
+export type Flag = typeof flags.$inferSelect;
+export type InsertFlag = z.infer<typeof insertFlagSchema>;
+
+export type FlagWithDetails = Flag & {
+  reporterName: string;
+  reporterImage: string | null;
+  targetContent: string | null;
+  targetUserName: string | null;
 };
 
 export type VerseWithBook = {

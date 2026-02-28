@@ -3,7 +3,8 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import type { User } from "@shared/models/auth";
-import { Shield, Crown, UserX, Star, Search, BarChart3, Users, Globe, MapPin, Eye, TrendingUp, Activity } from "lucide-react";
+import type { FlagWithDetails } from "@shared/schema";
+import { Shield, Crown, UserX, Star, Search, BarChart3, Users, Globe, MapPin, Eye, TrendingUp, Activity, Flag, CheckCircle, XCircle, Trash2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
@@ -417,10 +418,220 @@ function UsersPanel({ user }: { user: User }) {
   );
 }
 
+function FlagsPanel() {
+  const { toast } = useToast();
+  const [filter, setFilter] = useState<"pending" | "all">("pending");
+
+  const { data: flags = [], isLoading } = useQuery<FlagWithDetails[]>({
+    queryKey: ["/api/admin/flags", filter],
+    queryFn: async () => {
+      const params = filter === "pending" ? "?status=pending" : "";
+      const res = await fetch(`/api/admin/flags${params}`);
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
+  });
+
+  const resolveMutation = useMutation({
+    mutationFn: ({ id, action }: { id: number; action: "dismissed" | "removed" }) =>
+      apiRequest("PATCH", `/api/admin/flags/${id}`, { action }),
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/flags"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/flags/count"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
+      toast({ title: vars.action === "removed" ? "Content removed" : "Report dismissed" });
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="animate-spin w-5 h-5 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4" data-testid="flags-panel">
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setFilter("pending")}
+          className={cn(
+            "text-xs px-3 py-1.5 rounded-full font-medium transition-colors",
+            filter === "pending" ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400" : "bg-muted text-muted-foreground"
+          )}
+          data-testid="button-filter-pending"
+        >
+          Pending
+        </button>
+        <button
+          onClick={() => setFilter("all")}
+          className={cn(
+            "text-xs px-3 py-1.5 rounded-full font-medium transition-colors",
+            filter === "all" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+          )}
+          data-testid="button-filter-all"
+        >
+          All Reports
+        </button>
+      </div>
+
+      {flags.length === 0 ? (
+        <div className="text-center py-8">
+          <CheckCircle className="w-10 h-10 text-green-500/30 mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground">
+            {filter === "pending" ? "No pending reports" : "No reports found"}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {flags.map((flag) => (
+            <div
+              key={flag.id}
+              className={cn(
+                "border rounded-xl p-3 space-y-2",
+                flag.status === "pending" ? "border-orange-200 dark:border-orange-800/50 bg-orange-50/50 dark:bg-orange-900/10" : "border-border/50 bg-card"
+              )}
+              data-testid={`flag-card-${flag.id}`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  {flag.reporterImage ? (
+                    <img src={flag.reporterImage} alt="" className="w-6 h-6 rounded-full shrink-0" />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-bold shrink-0">
+                      {flag.reporterName?.[0]?.toUpperCase() || "?"}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-foreground truncate">
+                      {flag.reporterName} reported a <span className="font-semibold">{flag.targetType}</span>
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {new Date(flag.createdAt!).toLocaleDateString()} · {flag.reason}
+                    </p>
+                  </div>
+                </div>
+                {flag.status !== "pending" && (
+                  <span className={cn(
+                    "text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0",
+                    flag.status === "removed" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" : "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                  )}>
+                    {flag.status === "removed" ? "Removed" : "Dismissed"}
+                  </span>
+                )}
+              </div>
+
+              {flag.details && (
+                <p className="text-xs text-muted-foreground italic pl-8">"{flag.details}"</p>
+              )}
+
+              {flag.targetContent && (
+                <div className="bg-background/80 border border-border/30 rounded-lg p-2 ml-8">
+                  <p className="text-[10px] text-muted-foreground mb-0.5">
+                    {flag.targetType === "post" ? "Post" : "Comment"} by {flag.targetUserName || "Unknown"}:
+                  </p>
+                  <p className="text-xs text-foreground/80 line-clamp-3">{flag.targetContent}</p>
+                </div>
+              )}
+
+              {!flag.targetContent && flag.status === "pending" && (
+                <p className="text-xs text-muted-foreground/60 italic pl-8">Content has been deleted</p>
+              )}
+
+              {flag.status === "pending" && (
+                <div className="flex gap-2 pl-8 pt-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-xs gap-1"
+                    onClick={() => resolveMutation.mutate({ id: flag.id, action: "dismissed" })}
+                    disabled={resolveMutation.isPending}
+                    data-testid={`button-dismiss-flag-${flag.id}`}
+                  >
+                    <XCircle className="w-3 h-3" />
+                    Dismiss
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="h-7 text-xs gap-1 bg-red-600 hover:bg-red-700 text-white"
+                    onClick={() => resolveMutation.mutate({ id: flag.id, action: "removed" })}
+                    disabled={resolveMutation.isPending}
+                    data-testid={`button-remove-flag-${flag.id}`}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    Remove Content
+                  </Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: "users" | "analytics" | "flags") => void }) {
+  const { data: flagData } = useQuery<{ count: number }>({
+    queryKey: ["/api/admin/flags/count"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/flags/count");
+      if (!res.ok) return { count: 0 };
+      return res.json();
+    },
+    refetchInterval: 30000,
+  });
+  const pendingCount = flagData?.count || 0;
+
+  return (
+    <div className="flex gap-1 p-1 bg-muted/50 rounded-lg">
+      <button
+        data-testid="button-tab-analytics"
+        onClick={() => setTab("analytics")}
+        className={cn(
+          "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors",
+          tab === "analytics" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        )}
+      >
+        <BarChart3 className="w-4 h-4" />
+        Analytics
+      </button>
+      <button
+        data-testid="button-tab-users"
+        onClick={() => setTab("users")}
+        className={cn(
+          "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors",
+          tab === "users" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        )}
+      >
+        <Users className="w-4 h-4" />
+        Users
+      </button>
+      <button
+        data-testid="button-tab-flags"
+        onClick={() => setTab("flags")}
+        className={cn(
+          "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors relative",
+          tab === "flags" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        )}
+      >
+        <Flag className="w-4 h-4" />
+        Reports
+        {pendingCount > 0 && (
+          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-4.5 h-4.5 min-w-[18px] min-h-[18px] flex items-center justify-center" data-testid="badge-flag-count">
+            {pendingCount}
+          </span>
+        )}
+      </button>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const { user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
-  const [tab, setTab] = useState<"users" | "analytics">("analytics");
+  const [tab, setTab] = useState<"users" | "analytics" | "flags">("analytics");
 
   if (authLoading) {
     return (
@@ -461,32 +672,9 @@ export default function AdminPage() {
         </p>
       </div>
 
-      <div className="flex gap-1 p-1 bg-muted/50 rounded-lg">
-        <button
-          data-testid="button-tab-analytics"
-          onClick={() => setTab("analytics")}
-          className={cn(
-            "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors",
-            tab === "analytics" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <BarChart3 className="w-4 h-4" />
-          Analytics
-        </button>
-        <button
-          data-testid="button-tab-users"
-          onClick={() => setTab("users")}
-          className={cn(
-            "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors",
-            tab === "users" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <Users className="w-4 h-4" />
-          Users
-        </button>
-      </div>
+      <FlagCountTabs tab={tab} setTab={setTab} />
 
-      {tab === "analytics" ? <AnalyticsDashboard /> : <UsersPanel user={user} />}
+      {tab === "analytics" ? <AnalyticsDashboard /> : tab === "users" ? <UsersPanel user={user} /> : <FlagsPanel />}
     </div>
   );
 }

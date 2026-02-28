@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema } from "@shared/schema";
+import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema } from "@shared/schema";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
@@ -447,6 +447,63 @@ Labels: ${p.labels || "None"}`;
       message: sanitize(message),
     });
     res.json(notif);
+  });
+
+  app.post("/api/flags", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const body = { ...req.body, reporterId: userId };
+    if (body.details) body.details = sanitize(body.details);
+    const parsed = insertFlagSchema.safeParse(body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid flag data" });
+    const { targetType, targetId } = parsed.data;
+    if (!["post", "comment"].includes(targetType)) return res.status(400).json({ message: "Invalid target type" });
+    const alreadyFlagged = await storage.hasUserFlagged(userId, targetType, targetId);
+    if (alreadyFlagged) return res.status(409).json({ message: "You have already reported this content" });
+    const flag = await storage.createFlag(parsed.data);
+    res.json(flag);
+  });
+
+  app.get("/api/admin/flags", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const status = req.query.status as string | undefined;
+    const flags = await storage.getFlags(status);
+    res.json(flags);
+  });
+
+  app.get("/api/admin/flags/count", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const count = await storage.getFlagCount();
+    res.json({ count });
+  });
+
+  app.patch("/api/admin/flags/:id", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const { action } = req.body;
+    if (!["dismissed", "removed"].includes(action)) return res.status(400).json({ message: "Invalid action" });
+    if (action === "removed") {
+      const flagId = Number(req.params.id);
+      const allFlags = await storage.getFlags("pending");
+      const flag = allFlags.find(f => f.id === flagId);
+      if (flag) {
+        if (flag.targetType === "post") {
+          try { await storage.deleteSharedPost(flag.targetId, flag.reporterId, true); } catch {}
+        } else if (flag.targetType === "comment") {
+          try { await storage.deleteComment(flag.targetId, flag.reporterId, true); } catch {}
+        }
+      }
+    }
+    const resolved = await storage.resolveFlag(Number(req.params.id), userId, action);
+    if (!resolved) return res.status(404).json({ message: "Flag not found" });
+    res.json(resolved);
   });
 
   const VALID_PANELS = new Set([

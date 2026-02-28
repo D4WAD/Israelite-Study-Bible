@@ -4,7 +4,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import type { SharedPostWithUser, BookWithChapterCount, PostCommentWithUser } from "@shared/schema";
-import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star, ChevronDown, ChevronUp } from "lucide-react";
+import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star, ChevronDown, ChevronUp, Flag, X } from "lucide-react";
 import { useVersion } from "@/lib/version-context";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +16,123 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+const FLAG_REASONS = [
+  "Inappropriate or offensive content",
+  "Spam or self-promotion",
+  "Harassment or bullying",
+  "False teaching or misinformation",
+  "Off-topic content",
+  "Other",
+];
+
+function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; targetId: number }) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [details, setDetails] = useState("");
+
+  const flagMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/flags", { targetType, targetId, reason, details: details.trim() || undefined }),
+    onSuccess: () => {
+      toast({ title: "Report submitted", description: "An admin will review this content." });
+      setOpen(false);
+      setReason("");
+      setDetails("");
+    },
+    onError: (err: any) => {
+      const msg = err?.message || "Failed to submit report";
+      if (msg.includes("already reported")) {
+        toast({ title: "Already reported", description: "You have already reported this content.", variant: "destructive" });
+      } else {
+        toast({ title: "Error", description: msg, variant: "destructive" });
+      }
+      setOpen(false);
+    },
+  });
+
+  if (!user) return null;
+
+  return (
+    <>
+      <Button
+        data-testid={`button-flag-${targetType}-${targetId}`}
+        variant="ghost"
+        size="icon"
+        className="h-6 w-6 text-muted-foreground hover:text-orange-500 shrink-0"
+        onClick={() => setOpen(true)}
+        title="Report"
+      >
+        <Flag className="w-3.5 h-3.5" />
+      </Button>
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setOpen(false)}>
+          <div
+            className="bg-card border border-border rounded-xl p-4 w-full max-w-sm space-y-3 shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+            data-testid={`dialog-flag-${targetType}-${targetId}`}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-base font-semibold text-foreground">Report {targetType === "post" ? "Post" : "Comment"}</h3>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setOpen(false)}>
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">Select a reason for reporting this content.</p>
+            <div className="space-y-1.5">
+              {FLAG_REASONS.map((r) => (
+                <button
+                  key={r}
+                  data-testid={`button-reason-${r.replace(/\s+/g, "-").toLowerCase()}`}
+                  onClick={() => setReason(r)}
+                  className={`w-full text-left text-sm px-3 py-2 rounded-lg border transition-colors ${
+                    reason === r
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border/50 text-foreground/80 hover:border-border hover:bg-muted/30"
+                  }`}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+            {reason === "Other" && (
+              <Textarea
+                data-testid="input-flag-details"
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder="Please describe the issue..."
+                className="text-sm h-20 resize-none"
+                maxLength={500}
+              />
+            )}
+            <div className="flex gap-2 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex-1"
+                onClick={() => setOpen(false)}
+                data-testid="button-cancel-flag"
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                className="flex-1 bg-orange-600 hover:bg-orange-700 text-white"
+                onClick={() => flagMutation.mutate()}
+                disabled={!reason || flagMutation.isPending}
+                data-testid="button-submit-flag"
+              >
+                {flagMutation.isPending ? "Submitting..." : "Submit Report"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
 
 function TimeAgo({ date }: { date: string | Date }) {
   const now = new Date();
@@ -223,18 +340,25 @@ function CommentSection({ postId }: { postId: number }) {
                   {comment.content}
                 </p>
               </div>
-              {(user?.id === comment.userId || user?.isAdmin) && (
-                <Button
-                  data-testid={`button-delete-comment-${comment.id}`}
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive shrink-0"
-                  onClick={() => deleteComment.mutate(comment.id)}
-                  disabled={deleteComment.isPending}
-                >
-                  <Trash2 className="w-3 h-3" />
-                </Button>
-              )}
+              <div className="flex items-center gap-0.5 shrink-0">
+                {user && user.id !== comment.userId && (
+                  <div className="opacity-0 group-hover:opacity-100">
+                    <FlagButton targetType="comment" targetId={comment.id} />
+                  </div>
+                )}
+                {(user?.id === comment.userId || user?.isAdmin) && (
+                  <Button
+                    data-testid={`button-delete-comment-${comment.id}`}
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive shrink-0"
+                    onClick={() => deleteComment.mutate(comment.id)}
+                    disabled={deleteComment.isPending}
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
         </div>
@@ -351,19 +475,24 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
           </div>
         </div>
 
-        {(user?.id === post.userId || user?.isAdmin) && (
-          <Button
-            data-testid={`button-delete-post-${post.id}`}
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
-            onClick={() => deleteMutation.mutate()}
-            disabled={deleteMutation.isPending}
-            title={user?.isAdmin && user?.id !== post.userId ? "Delete (Admin)" : "Delete"}
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-        )}
+        <div className="flex items-center gap-1 shrink-0">
+          {user && user.id !== post.userId && (
+            <FlagButton targetType="post" targetId={post.id} />
+          )}
+          {(user?.id === post.userId || user?.isAdmin) && (
+            <Button
+              data-testid={`button-delete-post-${post.id}`}
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
+              onClick={() => deleteMutation.mutate()}
+              disabled={deleteMutation.isPending}
+              title={user?.isAdmin && user?.id !== post.userId ? "Delete (Admin)" : "Delete"}
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
       <div>
