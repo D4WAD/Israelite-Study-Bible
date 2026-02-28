@@ -16,6 +16,7 @@ import { usePageTracking } from "@/hooks/use-page-tracking";
 import { VersionProvider } from "@/lib/version-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LayoutProvider } from "@/lib/layout-context";
+import { WelcomeDialog } from "@/components/welcome-dialog";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -114,6 +115,7 @@ function App() {
           </div>
           <BottomNav />
         </SidebarProvider>
+        <WelcomeDialog />
         <Toaster />
       </TooltipProvider>
       </VersionProvider>
