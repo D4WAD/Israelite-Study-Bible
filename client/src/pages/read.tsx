@@ -774,6 +774,16 @@ export default function ReadPage() {
   const verseRefs = useRef<Map<number, HTMLSpanElement>>(new Map());
   const [verseJumpInput, setVerseJumpInput] = useState("");
   const verseJumpRef = useRef<HTMLInputElement>(null);
+  const [verseJumpFocused, setVerseJumpFocused] = useState(false);
+  const VERSE_HISTORY_KEY = "isb-verse-jump-history";
+  const MAX_VERSE_HISTORY = 15;
+  const [verseJumpHistory, setVerseJumpHistory] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem("isb-verse-jump-history");
+      return raw ? JSON.parse(raw) : [];
+    } catch { return []; }
+  });
+  const verseJumpBarRef = useRef<HTMLDivElement>(null);
 
   const BOOK_ALIASES: Record<string, string[]> = {
     "genesis": ["gen", "ge", "gn"],
@@ -895,16 +905,54 @@ export default function ReadPage() {
     }
   }, [books]);
 
-  const handleVerseJump = useCallback(() => {
-    const ref = parseVerseReference(verseJumpInput);
+  const addVerseJumpHistory = useCallback((term: string) => {
+    const trimmed = term.trim();
+    if (!trimmed) return;
+    setVerseJumpHistory(prev => {
+      const filtered = prev.filter(h => h.toLowerCase() !== trimmed.toLowerCase());
+      const updated = [trimmed, ...filtered].slice(0, MAX_VERSE_HISTORY);
+      localStorage.setItem(VERSE_HISTORY_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const removeVerseJumpHistory = useCallback((term: string) => {
+    setVerseJumpHistory(prev => {
+      const updated = prev.filter(h => h !== term);
+      localStorage.setItem(VERSE_HISTORY_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const clearVerseJumpHistory = useCallback(() => {
+    setVerseJumpHistory([]);
+    localStorage.setItem(VERSE_HISTORY_KEY, JSON.stringify([]));
+  }, []);
+
+  const handleVerseJump = useCallback((overrideInput?: string) => {
+    const input = overrideInput ?? verseJumpInput;
+    const ref = parseVerseReference(input);
     if (ref) {
+      addVerseJumpHistory(input.trim());
       setSelectedBookId(ref.bookId);
       setSelectedChapter(ref.chapter);
       if (ref.verse) setScrollToVerse(ref.verse);
       setVerseJumpInput("");
+      setVerseJumpFocused(false);
       verseJumpRef.current?.blur();
     }
-  }, [verseJumpInput, parseVerseReference]);
+  }, [verseJumpInput, parseVerseReference, addVerseJumpHistory]);
+
+  useEffect(() => {
+    if (!verseJumpFocused) return;
+    const handler = (e: MouseEvent) => {
+      if (verseJumpBarRef.current && !verseJumpBarRef.current.contains(e.target as Node)) {
+        setVerseJumpFocused(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [verseJumpFocused]);
 
   useEffect(() => {
     if (books && books.length > 0 && !initialNavDone) {
@@ -1269,17 +1317,19 @@ export default function ReadPage() {
         </div>
 
         {/* Verse Jump Bar */}
-        <div className="bg-background/60 backdrop-blur-sm border-b border-border/30 px-4 sm:px-8 py-1.5">
+        <div ref={verseJumpBarRef} className="bg-background/60 backdrop-blur-sm border-b border-border/30 px-4 sm:px-8 py-1.5">
           <div className="relative max-w-sm">
-            <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none z-10" />
             <input
               ref={verseJumpRef}
               data-testid="input-verse-jump"
               type="text"
               value={verseJumpInput}
               onChange={(e) => setVerseJumpInput(e.target.value)}
+              onFocus={() => setVerseJumpFocused(true)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleVerseJump();
+                if (e.key === "Escape") { setVerseJumpFocused(false); verseJumpRef.current?.blur(); }
               }}
               placeholder="Go to verse... (e.g. John 3:16)"
               className="w-full h-8 pl-8 pr-14 text-sm font-sans rounded-md border border-border/50 bg-card/80 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-colors"
@@ -1287,11 +1337,52 @@ export default function ReadPage() {
             {verseJumpInput && (
               <button
                 data-testid="button-verse-jump-go"
-                onClick={handleVerseJump}
+                onClick={() => handleVerseJump()}
                 className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-sans font-medium rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               >
                 Go
               </button>
+            )}
+            {verseJumpFocused && !verseJumpInput && verseJumpHistory.length > 0 && (
+              <div
+                data-testid="verse-jump-history-dropdown"
+                className="absolute top-full left-0 right-0 mt-1 bg-card border border-border/60 rounded-lg shadow-lg z-50 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
+              >
+                <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/30">
+                  <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-muted-foreground">Recent</span>
+                  <button
+                    data-testid="button-clear-verse-history"
+                    onClick={clearVerseJumpHistory}
+                    className="text-[10px] font-sans text-muted-foreground hover:text-destructive transition-colors"
+                  >
+                    Clear All
+                  </button>
+                </div>
+                <div className="max-h-48 overflow-y-auto">
+                  {verseJumpHistory.map((term) => (
+                    <div
+                      key={term}
+                      className="group/vh flex items-center justify-between px-3 py-1.5 hover:bg-accent/50 cursor-pointer transition-colors"
+                      data-testid={`verse-history-item-${term.replace(/\s+/g, "-").toLowerCase()}`}
+                    >
+                      <button
+                        data-testid={`button-verse-history-${term.replace(/\s+/g, "-").toLowerCase()}`}
+                        onClick={() => handleVerseJump(term)}
+                        className="flex-1 text-left text-sm font-sans text-foreground truncate"
+                      >
+                        {term}
+                      </button>
+                      <button
+                        data-testid={`button-remove-verse-history-${term.replace(/\s+/g, "-").toLowerCase()}`}
+                        onClick={(e) => { e.stopPropagation(); removeVerseJumpHistory(term); }}
+                        className="p-0.5 rounded text-muted-foreground/40 hover:text-destructive opacity-0 group-hover/vh:opacity-100 transition-all ml-2 shrink-0"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         </div>
