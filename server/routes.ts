@@ -118,6 +118,11 @@ export async function registerRoutes(
     res.json({ success: true });
   });
 
+  app.get("/api/highlights/all", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    res.json(await storage.getAllHighlights(userId));
+  });
+
   app.get(api.notes.all.path, async (req, res) => {
     const userId = getUserId(req);
     res.json(await storage.getAllNotes(userId));

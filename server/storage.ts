@@ -76,6 +76,7 @@ export interface IStorage {
   getCrudensEntry(word: string): Promise<CrudensEntry | undefined>;
   searchCrudens(query: string): Promise<CrudensEntry[]>;
   getHighlights(bookId: number, chapter: number, userId?: string): Promise<Highlight[]>;
+  getAllHighlights(userId?: string): Promise<(Highlight & { bookName: string })[]>;
   setHighlight(data: InsertHighlight): Promise<Highlight>;
   removeHighlight(bookId: number, chapter: number, verse: number, userId?: string): Promise<void>;
   getNotes(bookId: number, chapter: number, userId?: string): Promise<Note[]>;
@@ -381,6 +382,24 @@ export class DatabaseStorage implements IStorage {
       );
     }
     return rows.rows.map((r: any) => ({ id: r.id, userId: r.user_id, bookId: r.book_id, chapter: r.chapter, verse: r.verse, color: r.color }));
+  }
+
+  async getAllHighlights(userId?: string): Promise<(Highlight & { bookName: string })[]> {
+    const rows = await db
+      .select({
+        id: highlights.id,
+        userId: highlights.userId,
+        bookId: highlights.bookId,
+        chapter: highlights.chapter,
+        verse: highlights.verse,
+        color: highlights.color,
+        bookName: books.name,
+      })
+      .from(highlights)
+      .innerJoin(books, eq(books.id, highlights.bookId))
+      .where(userId ? eq(highlights.userId, userId) : isNull(highlights.userId))
+      .orderBy(highlights.bookId, highlights.chapter, highlights.verse);
+    return rows;
   }
 
   async setHighlight(data: InsertHighlight): Promise<Highlight> {

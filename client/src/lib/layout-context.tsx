@@ -26,7 +26,7 @@ export const ALL_PANELS: PanelDef[] = [
   { id: "yahawashi", title: "Yahawashi", shortTitle: "Yahawashi", url: "/yahawashi", icon: Sparkles },
   { id: "lashawan", title: "Learn Lashawan Qadash", shortTitle: "Lashawan", url: "/lashawan-qadash", icon: Languages },
   { id: "translator", title: "Name Translator", shortTitle: "Translator", url: "/name-translator", icon: PenLine },
-  { id: "bookmarks", title: "Bookmarks", shortTitle: "Bookmarks", url: "/bookmarks", icon: Bookmark },
+  { id: "bookmarks", title: "Notes & Bookmarks", shortTitle: "Notes", url: "/bookmarks", icon: Bookmark },
   { id: "clean-check", title: "Clean or Unclean?", shortTitle: "Clean?", url: "/clean-check", icon: ScanLine },
   { id: "music", title: "Truth Muzic Radio", shortTitle: "Music", url: "/music", icon: Radio },
   { id: "community", title: "Community", shortTitle: "Community", url: "/community", icon: Users },
