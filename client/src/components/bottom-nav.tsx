@@ -10,7 +10,7 @@ export function BottomNav() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(true);
   const [expanded, setExpanded] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -23,22 +23,32 @@ export function BottomNav() {
   }, []);
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+    if (!expanded) return;
+    const handler = (e: MouseEvent | TouchEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setExpanded(false);
+      }
     };
-  }, []);
+    document.addEventListener("mousedown", handler);
+    document.addEventListener("touchstart", handler);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
+  }, [expanded]);
 
   const handleTap = useCallback(() => {
     if (expanded) return;
     setExpanded(true);
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setExpanded(false);
-    }, 2000);
   }, [expanded]);
+
+  const handleLinkClick = useCallback(() => {
+    setExpanded(false);
+  }, []);
 
   return (
     <nav
+      ref={navRef}
       className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border/50 bg-card/95 backdrop-blur-md transition-all duration-300 ease-in-out"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       onClick={handleTap}
@@ -61,6 +71,7 @@ export function BottomNav() {
             <Link
               key={item.id}
               href={item.url}
+              onClick={handleLinkClick}
               className={cn(
                 "flex flex-col items-center justify-center gap-0.5 font-sans font-medium transition-all duration-300 shrink-0",
                 expanded ? "text-[9px] px-3 min-w-[4rem]" : "text-[8px] px-2 min-w-[2.5rem]",
