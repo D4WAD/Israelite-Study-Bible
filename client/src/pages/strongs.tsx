@@ -90,6 +90,7 @@ function StrongsCard({ entry }: {
     etymology?: string | null;
   };
 }) {
+  const { t } = useLanguage();
   const lang = getLanguage(entry.strongsNumber, entry.definition);
   const style = LANG_STYLES[lang];
   const { englishUsage, derivation } = parseDefinition(entry.definition);
@@ -98,8 +99,8 @@ function StrongsCard({ entry }: {
   const isRTL = lang === "Hebrew" || lang === "Aramaic";
   const isHebrew = lang === "Hebrew" || lang === "Aramaic";
   const lexiconSource = isHebrew
-    ? "Gesenius' Hebrew-Chaldee Lexicon"
-    : "Strong's Greek Dictionary";
+    ? t.strongs.geseniusLexicon
+    : t.strongs.greekDictionary;
 
   return (
     <div className="bg-card border border-border/60 rounded-2xl shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300 overflow-hidden">
@@ -147,7 +148,7 @@ function StrongsCard({ entry }: {
         {englishUsage && (
           <div className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-3">
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-primary/70 mb-1">
-              English
+              {t.strongs.english}
             </p>
             <p className="font-sans text-base font-medium text-foreground">
               {englishUsage}
@@ -157,7 +158,7 @@ function StrongsCard({ entry }: {
         {primaryGloss && (
           <div>
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-              Definition
+              {t.strongs.definition}
             </p>
             <p className="font-sans text-sm text-foreground/90 leading-relaxed">
               {primaryGloss}
@@ -167,7 +168,7 @@ function StrongsCard({ entry }: {
         {(entry.etymology || derivation) && (
           <div>
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-              Etymology
+              {t.strongs.etymology}
             </p>
             <p className="font-sans text-sm text-muted-foreground leading-relaxed">
               {entry.etymology || derivation}
@@ -177,7 +178,7 @@ function StrongsCard({ entry }: {
 
         <div className="flex items-center gap-1.5 pt-1">
           <span className="text-[10px] font-sans text-muted-foreground/50 italic">
-            Source: {lexiconSource}
+            {t.strongs.source}: {lexiconSource}
           </span>
         </div>
 

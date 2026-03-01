@@ -136,7 +136,7 @@ function TypeBadge({ type }: { type: Feast["type"] | "custom" }) {
 }
 
 function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: number; calculatedDate?: { date: Date; endDate?: Date } }) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const locale = language === "es" ? "es-ES" : "en-US";
   const [expanded, setExpanded] = useState(false);
 
@@ -207,13 +207,13 @@ function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: numb
 
           <div className="flex items-center gap-2 text-xs font-sans text-muted-foreground">
             <CalendarDays className="w-3.5 h-3.5" />
-            <span><strong>Duration:</strong> {feast.duration}</span>
+            <span><strong>{t.feasts.duration}</strong> {feast.duration}</span>
           </div>
 
           <div>
             <div className="flex items-center gap-1.5 mb-2">
               <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                Observance
+                {t.feasts.observance}
               </span>
             </div>
             <ul className="space-y-1.5 pl-4">
@@ -229,7 +229,7 @@ function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: numb
             <div>
               <div className="flex items-center gap-1.5 mb-2">
                 <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                  Prophetic Significance
+                  {t.feasts.prophetic}
                 </span>
               </div>
               <p className="font-sans text-sm text-foreground/70 italic border-l-2 border-primary/30 pl-3">
@@ -248,7 +248,7 @@ function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: numb
             <div className="flex items-center gap-1.5 mb-2">
               <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                Scriptures
+                {t.feasts.scriptures}
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -333,7 +333,7 @@ function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { setting
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           <h3 className="font-sans font-bold text-sm text-amber-700 dark:text-amber-400 uppercase tracking-wider">
-            Upcoming Feasts & Sabbaths
+            {t.feasts.upcomingFeasts}
           </h3>
         </div>
         {userId && (
@@ -346,7 +346,7 @@ function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { setting
             data-testid="button-send-feast-notifications"
           >
             <Bell className="w-3 h-3" />
-            {notifyMutation.isPending ? "Sending..." : "Send Reminders"}
+            {notifyMutation.isPending ? t.feasts.sending : t.feasts.sendReminders}
           </Button>
         )}
       </div>
@@ -397,12 +397,13 @@ function CalendarSettingsPanel({
   settings: CalendarSettings;
   onSettingsChange: (s: CalendarSettings) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="space-y-4" data-testid="calendar-settings-panel">
       <div className="flex items-center gap-2 mb-1">
         <Settings2 className="w-4 h-4 text-muted-foreground" />
         <h3 className="font-sans font-bold text-sm uppercase tracking-wider text-muted-foreground">
-          Calendar Settings
+          {t.feasts.calendarSettings}
         </h3>
       </div>
 
@@ -410,7 +411,7 @@ function CalendarSettingsPanel({
         <div>
           <Label className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 block">
             <Moon className="w-3 h-3 inline mr-1" />
-            Moon Reckoning
+            {t.feasts.moonReckoning}
           </Label>
           <Select
             value={settings.moonType}
@@ -424,16 +425,16 @@ function CalendarSettingsPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="dark" data-testid="option-dark-moon">Dark Moon (Astronomical New Moon)</SelectItem>
-              <SelectItem value="waxing_crescent" data-testid="option-waxing-moon">Waxing Crescent (First Visible Sliver)</SelectItem>
-              <SelectItem value="lighted" data-testid="option-lighted-moon">Lighted Moon (Full Moon)</SelectItem>
+              <SelectItem value="dark" data-testid="option-dark-moon">{t.feasts.darkMoonFull}</SelectItem>
+              <SelectItem value="waxing_crescent" data-testid="option-waxing-moon">{t.feasts.waxingCrescentFull}</SelectItem>
+              <SelectItem value="lighted" data-testid="option-lighted-moon">{t.feasts.lightedMoonFull}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div>
           <Label className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 block">
-            Sabbath Reckoning
+            {t.feasts.sabbathReckoning}
           </Label>
           <Select
             value={settings.sabbathType}
@@ -447,18 +448,18 @@ function CalendarSettingsPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="saturday" data-testid="option-saturday-sabbath">Saturday (7th Day)</SelectItem>
-              <SelectItem value="lunar" data-testid="option-lunar-sabbath">Lunar Sabbaths (8th, 15th, 22nd, 29th)</SelectItem>
+              <SelectItem value="saturday" data-testid="option-saturday-sabbath">{t.feasts.saturdayFull}</SelectItem>
+              <SelectItem value="lunar" data-testid="option-lunar-sabbath">{t.feasts.lunarFull}</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
       <p className="font-sans text-[11px] text-muted-foreground/60 italic">
-        {settings.moonType === "dark" && "The dark moon (conjunction) marks the start of each Hebrew month."}
-        {settings.moonType === "waxing_crescent" && "The first visible crescent after conjunction marks the start of each Hebrew month."}
-        {settings.moonType === "lighted" && "The full moon marks the start of each Hebrew month."}
-        {settings.sabbathType === "lunar" && " Lunar sabbaths fall on the 8th, 15th, 22nd, and 29th of each Hebrew month."}
+        {settings.moonType === "dark" && t.feasts.darkMoonDesc}
+        {settings.moonType === "waxing_crescent" && t.feasts.waxingCrescentDesc}
+        {settings.moonType === "lighted" && t.feasts.lightedMoonDesc}
+        {settings.sabbathType === "lunar" && ` ${t.feasts.lunarSabbathDesc}`}
       </p>
     </div>
   );

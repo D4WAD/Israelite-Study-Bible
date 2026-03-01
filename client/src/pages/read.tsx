@@ -83,6 +83,7 @@ function WordPopup({
   onClose: () => void;
 }) {
   const { displayBookName } = useVersion();
+  const { t } = useLanguage();
   const sacredNums = getSacredNameStrongsNumbers(word);
   const primarySacredNum = sacredNums?.[0] ?? undefined;
 
@@ -149,7 +150,7 @@ function WordPopup({
         </div>
       ) : !firstEntry || !langStyle ? (
         <div className="py-2 text-center">
-          <p className="text-xs font-sans text-muted-foreground">No original word found for <em>{word}</em></p>
+          <p className="text-xs font-sans text-muted-foreground">{t.read.noOriginalWord} <em>{word}</em></p>
         </div>
       ) : (
         <div>
@@ -209,7 +210,7 @@ function WordPopup({
         className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium text-primary hover:text-primary/80 transition-colors border-t border-border/50 pt-2"
       >
         <BookOpen className="h-3 w-3" />
-        Hold to open full concordance
+        {t.read.openFullConcordance}
       </button>
     </div>
   );
@@ -247,6 +248,7 @@ function VerseAnnotationMenu({
   onClose: () => void;
   onReadAloud: () => void;
 }) {
+  const { t } = useLanguage();
   const setHighlight = useSetHighlight();
   const removeHighlight = useRemoveHighlight();
   const addNote = useAddNote();
@@ -319,13 +321,13 @@ function VerseAnnotationMenu({
         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-sans text-sm font-medium transition-colors"
       >
         <Volume2 className="w-4 h-4" />
-        Read verse aloud
+        {t.read.readAloud}
       </button>
 
       <div>
         <div className="flex items-center gap-1.5 mb-1.5">
           <Highlighter className="w-3.5 h-3.5 text-muted-foreground" />
-          <span className="text-xs font-sans font-medium text-muted-foreground">Highlight</span>
+          <span className="text-xs font-sans font-medium text-muted-foreground">{t.read.highlight}</span>
         </div>
         <div className="flex items-center gap-1.5">
           {HIGHLIGHT_COLORS.map(c => (
@@ -342,7 +344,7 @@ function VerseAnnotationMenu({
               onClick={handleRemoveHighlight}
               data-testid="button-remove-highlight"
               className="w-7 h-7 rounded-full border border-dashed border-muted-foreground/40 flex items-center justify-center hover:border-destructive hover:text-destructive transition-colors"
-              title="Remove highlight"
+              title={t.read.removeHighlight}
             >
               <X className="w-3 h-3" />
             </button>
@@ -353,7 +355,7 @@ function VerseAnnotationMenu({
       <div className="border-t border-border/50 pt-2">
         <div className="flex items-center gap-1.5 mb-1.5">
           <StickyNote className="w-3.5 h-3.5 text-muted-foreground" />
-          <span className="text-xs font-sans font-medium text-muted-foreground">Note</span>
+          <span className="text-xs font-sans font-medium text-muted-foreground">{t.read.note}</span>
         </div>
 
         {noteMode === "view" && note ? (
@@ -365,14 +367,14 @@ function VerseAnnotationMenu({
                 data-testid="button-edit-note"
                 className="flex items-center gap-1 text-xs text-primary hover:underline"
               >
-                <Pencil className="w-3 h-3" /> Edit
+                <Pencil className="w-3 h-3" /> {t.common.edit}
               </button>
               <button
                 onClick={handleDeleteNote}
                 data-testid="button-delete-note"
                 className="flex items-center gap-1 text-xs text-destructive hover:underline ml-2"
               >
-                <Trash2 className="w-3 h-3" /> Delete
+                <Trash2 className="w-3 h-3" /> {t.common.delete}
               </button>
             </div>
           </div>
@@ -381,7 +383,7 @@ function VerseAnnotationMenu({
             <textarea
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
-              placeholder="Write a note..."
+              placeholder={t.read.writeNote}
               data-testid="input-note-text"
               className="w-full min-h-[60px] rounded-lg border border-border bg-background px-3 py-2 text-sm font-serif resize-none focus:outline-none focus:ring-1 focus:ring-primary"
               autoFocus
@@ -393,14 +395,14 @@ function VerseAnnotationMenu({
                 data-testid="button-save-note"
                 className="px-3 py-1 rounded-md bg-primary text-primary-foreground text-xs font-sans font-medium hover:bg-primary/90 disabled:opacity-40 transition-colors"
               >
-                {note ? "Update" : "Save"}
+                {note ? t.read.update : t.common.save}
               </button>
               {note && (
                 <button
                   onClick={() => { setNoteMode("view"); setNoteText(note.content); }}
                   className="px-3 py-1 rounded-md bg-muted text-muted-foreground text-xs font-sans hover:bg-muted/80 transition-colors"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
               )}
             </div>
@@ -429,6 +431,7 @@ function WordToken({
   onLongPress: (w: string) => void;
   isRedLetter?: boolean;
 }) {
+  const { t: tr } = useLanguage();
   const clean = normaliseWord(word);
   if (!clean) return <>{word} </>;
 
@@ -513,7 +516,7 @@ function WordToken({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={cancelPress}
         className={`${redClass} hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none`}
-        title={pronunciation ? `${pronunciation} · Tap for original word · Hold for concordance` : `Tap for original word · Hold for concordance`}
+        title={pronunciation ? `${pronunciation} · ${tr.read.tapForOriginalHoldConcordance}` : tr.read.tapForOriginalHoldConcordance}
       >
         {pronunciation ? (
           <ruby className="inline">
@@ -535,6 +538,7 @@ function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string
   const [expanded, setExpanded] = useState(false);
   const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
   const { displayBookName } = useVersion();
+  const { t } = useLanguage();
   const limit = 8;
 
   if (isLoading) {
@@ -558,7 +562,7 @@ function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string
     <div className="pt-2">
       <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
         <BookOpen className="w-3.5 h-3.5" />
-        Verses ({verses.length})
+        {t.common.verses} ({verses.length})
       </p>
       <div className="space-y-1.5">
         {shown.map(({ verse, book }) => (
@@ -584,9 +588,9 @@ function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string
           className="mt-2 text-xs font-sans text-primary hover:underline flex items-center gap-1"
         >
           {expanded ? (
-            <><ChevronUp className="w-3 h-3" /> Show fewer</>
+            <><ChevronUp className="w-3 h-3" /> {t.common.showFewer}</>
           ) : (
-            <><ChevronDown className="w-3 h-3" /> Show all {verses.length} verses</>
+            <><ChevronDown className="w-3 h-3" /> {t.common.showAll} {verses.length} {t.common.verses.toLowerCase()}</>
           )}
         </button>
       )}
@@ -605,6 +609,7 @@ function StrongsPanel({
   onClose: () => void;
   onVerseNavigate?: (bookId: number, chapter: number, verse: number) => void;
 }) {
+  const { t } = useLanguage();
   const sacredNums = getSacredNameStrongsNumbers(word);
   const primarySacredNum = sacredNums?.[0] ?? undefined;
 
@@ -633,7 +638,7 @@ function StrongsPanel({
           </Button>
         </div>
         <p className="text-sm text-muted-foreground font-sans mt-1">
-          Concordance entries matching this word
+          {t.strongs.subtitle}
         </p>
       </SheetHeader>
 
@@ -652,7 +657,7 @@ function StrongsPanel({
           ) : !results || results.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-muted-foreground font-sans">
-                No Strong's entries found for <strong className="text-foreground">"{word}"</strong>.
+                {t.strongs.noEntriesFound} <strong className="text-foreground">"{word}"</strong>.
               </p>
             </div>
           ) : (
@@ -712,7 +717,7 @@ function StrongsPanel({
                     {englishUsage && (
                       <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
                         <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary/60 mb-0.5">
-                          English
+                          {t.strongs.english}
                         </p>
                         <p className="font-sans text-sm font-medium text-foreground">
                           {englishUsage}
@@ -722,7 +727,7 @@ function StrongsPanel({
                     {primaryGloss && (
                       <div>
                         <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-                          Definition
+                          {t.strongs.definition}
                         </p>
                         <p className="font-sans text-xs text-foreground/80 leading-relaxed">
                           {primaryGloss}
@@ -735,7 +740,7 @@ function StrongsPanel({
                       </p>
                     )}
                     <p className="text-[9px] font-sans text-muted-foreground/40 italic">
-                      Source: {isHebrew ? "Gesenius' Hebrew-Chaldee Lexicon" : "Strong's Greek Dictionary"}
+                      {t.strongs.source}: {isHebrew ? t.strongs.geseniusLexicon : t.strongs.greekDictionary}
                     </p>
                     <div className="border-t border-border/40 pt-3 mt-3">
                       <StrongsVerseList strongsNumber={entry.strongsNumber} onNavigate={onVerseNavigate} />

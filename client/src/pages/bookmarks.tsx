@@ -22,16 +22,16 @@ const HIGHLIGHT_DOT_COLORS: Record<string, string> = {
   purple: "bg-purple-400 dark:bg-purple-500",
 };
 
-function timeAgo(date: string | Date | null): string {
+function timeAgo(date: string | Date | null, labels: { justNow: string; minutesAgo: string; hoursAgo: string; daysAgo: string }, locale: string): string {
   if (!date) return "";
   const now = Date.now();
   const then = new Date(date).getTime();
   const diff = Math.floor((now - then) / 1000);
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
-  return new Date(date).toLocaleDateString();
+  if (diff < 60) return labels.justNow;
+  if (diff < 3600) return labels.minutesAgo.replace("{n}", String(Math.floor(diff / 60)));
+  if (diff < 86400) return labels.hoursAgo.replace("{n}", String(Math.floor(diff / 3600)));
+  if (diff < 604800) return labels.daysAgo.replace("{n}", String(Math.floor(diff / 86400)));
+  return new Date(date).toLocaleDateString(locale);
 }
 
 type Tab = "notes" | "bookmarks" | "highlights";
@@ -39,7 +39,9 @@ type Tab = "notes" | "bookmarks" | "highlights";
 export default function BookmarksPage() {
   const { user, isLoading: authLoading } = useAuth();
   const { displayBookName } = useVersion();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const locale = language === "es" ? "es-ES" : "en-US";
+  const timeAgoLabels = t.bookmarks;
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [tab, setTab] = useState<Tab>("notes");
@@ -188,7 +190,7 @@ export default function BookmarksPage() {
                       {displayBookName(note.bookName)} {note.chapter}:{note.verse}
                     </p>
                     <p className="text-xs font-sans text-muted-foreground mt-0.5">
-                      {timeAgo(note.createdAt)}
+                      {timeAgo(note.createdAt, timeAgoLabels, locale)}
                     </p>
                     <p className="text-sm font-sans text-muted-foreground mt-1.5 line-clamp-2" data-testid={`text-note-content-${note.id}`}>
                       {note.content}
@@ -249,7 +251,7 @@ export default function BookmarksPage() {
                       {bm.label || `${displayBookName(bm.bookName)} ${bm.chapter}${bm.verse ? `:${bm.verse}` : ""}`}
                     </p>
                     <p className="text-xs font-sans text-muted-foreground">
-                      {displayBookName(bm.bookName)} {bm.chapter}{bm.verse ? `:${bm.verse}` : ""} · {timeAgo(bm.createdAt)}
+                      {displayBookName(bm.bookName)} {bm.chapter}{bm.verse ? `:${bm.verse}` : ""} · {timeAgo(bm.createdAt, timeAgoLabels, locale)}
                     </p>
                   </div>
                 </button>
