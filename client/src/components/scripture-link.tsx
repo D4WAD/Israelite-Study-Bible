@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 const BOOK_NAME_TO_ID: Record<string, number> = {
   "Genesis": 1, "Exodus": 2, "Leviticus": 3, "Numbers": 4, "Deuteronomy": 5,
@@ -26,6 +27,42 @@ const BOOK_NAME_TO_ID: Record<string, number> = {
   "1 Maccabees": 79, "2 Maccabees": 80, "3 Maccabees": 81, "4 Maccabees": 82,
 };
 
+const ENGLISH_TO_SPANISH_BOOKS: Record<string, string> = {
+  "Genesis": "Génesis", "Exodus": "Éxodo", "Leviticus": "Levítico", "Numbers": "Números", "Deuteronomy": "Deuteronomio",
+  "Joshua": "Josué", "Judges": "Jueces", "Ruth": "Rut", "1 Samuel": "1 Samuel", "2 Samuel": "2 Samuel",
+  "1 Kings": "1 Reyes", "2 Kings": "2 Reyes", "1 Chronicles": "1 Crónicas", "2 Chronicles": "2 Crónicas",
+  "Ezra": "Esdras", "Nehemiah": "Nehemías", "Esther": "Ester", "Job": "Job", "Psalms": "Salmos",
+  "Psalm": "Salmo", "Proverbs": "Proverbios", "Ecclesiastes": "Eclesiastés", "Isaiah": "Isaías", "Jeremiah": "Jeremías",
+  "Lamentations": "Lamentaciones", "Ezekiel": "Ezequiel", "Daniel": "Daniel", "Hosea": "Oseas",
+  "Joel": "Joel", "Amos": "Amós", "Obadiah": "Abdías", "Jonah": "Jonás", "Micah": "Miqueas",
+  "Nahum": "Nahúm", "Habakkuk": "Habacuc", "Zephaniah": "Sofonías", "Haggai": "Hageo",
+  "Zechariah": "Zacarías", "Malachi": "Malaquías", "Matthew": "Mateo", "Mark": "Marcos",
+  "Luke": "Lucas", "John": "Juan", "Acts": "Hechos", "Romans": "Romanos",
+  "1 Corinthians": "1 Corintios", "2 Corinthians": "2 Corintios", "Galatians": "Gálatas",
+  "Ephesians": "Efesios", "Philippians": "Filipenses", "Colossians": "Colosenses",
+  "1 Thessalonians": "1 Tesalonicenses", "2 Thessalonians": "2 Tesalonicenses", "1 Timothy": "1 Timoteo",
+  "2 Timothy": "2 Timoteo", "Titus": "Tito", "Philemon": "Filemón", "Hebrews": "Hebreos",
+  "James": "Santiago", "1 Peter": "1 Pedro", "2 Peter": "2 Pedro", "1 John": "1 Juan",
+  "2 John": "2 Juan", "3 John": "3 Juan", "Jude": "Judas", "Revelation": "Apocalipsis",
+  "Solomon's Song": "Cantar de Salomón", "Song of Solomon": "Cantar de Salomón",
+  "1 Esdras": "1 Esdras", "2 Esdras": "2 Esdras", "Tobit": "Tobías",
+  "Judith": "Judit", "Additions to Esther": "Adiciones a Ester", "Wisdom of Solomon": "Sabiduría de Salomón",
+  "Sirach": "Eclesiástico", "Baruch": "Baruc", "Prayer of Azariah": "Oración de Azarías", "Susanna": "Susana",
+  "Bel and the Dragon": "Bel y el Dragón", "Prayer of Manasseh": "Oración de Manasés",
+  "1 Maccabees": "1 Macabeos", "2 Maccabees": "2 Macabeos", "3 Maccabees": "3 Macabeos", "4 Maccabees": "4 Macabeos",
+};
+
+function translateReference(reference: string, language: string): string {
+  if (language !== "es") return reference;
+  return reference.replace(
+    /(\d?\s?[A-Za-z]+(?:'s)?(?:\s(?:of\s)?[A-Za-z]+)*?)(\s+\d)/g,
+    (_, bookName, rest) => {
+      const trimmed = bookName.trim();
+      return (ENGLISH_TO_SPANISH_BOOKS[trimmed] ?? trimmed) + rest;
+    }
+  );
+}
+
 export function parseScriptureRef(ref: string): { bookId: number; chapter: number; verse?: number } | null {
   const firstPart = ref.split(";")[0].trim();
   const match = firstPart.match(/^(\d?\s?[A-Za-z]+(?:\s[A-Za-z]+)?(?:\s[A-Za-z]+)?)\s+(\d+)(?::(\d+))?/);
@@ -40,6 +77,7 @@ export function parseScriptureRef(ref: string): { bookId: number; chapter: numbe
 
 export function ScriptureLink({ reference, className }: { reference: string; className?: string }) {
   const [, navigate] = useLocation();
+  const { language } = useLanguage();
   const parsed = parseScriptureRef(reference);
 
   const handleClick = () => {
@@ -51,6 +89,8 @@ export function ScriptureLink({ reference, className }: { reference: string; cla
       navigate(`/?${params.toString()}`);
     }
   };
+
+  const displayRef = translateReference(reference, language);
 
   return (
     <button
@@ -64,7 +104,7 @@ export function ScriptureLink({ reference, className }: { reference: string; cla
         className
       )}
     >
-      {reference}
+      {displayRef}
     </button>
   );
 }
