@@ -698,6 +698,19 @@ Labels: ${p.labels || "None"}`;
     res.json(feast);
   });
 
+  app.patch("/api/custom-feasts/:id", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    const updateSchema = insertCustomFeastSchema.pick({ name: true, hebrewName: true, date: true, description: true }).partial();
+    const parsed = updateSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const updates = Object.fromEntries(Object.entries(parsed.data).filter(([, v]) => v !== undefined));
+    if (Object.keys(updates).length === 0) return res.status(400).json({ message: "No fields to update" });
+    const feast = await storage.updateCustomFeast(Number(req.params.id), userId, updates);
+    if (!feast) return res.status(404).json({ message: "Feast not found" });
+    res.json(feast);
+  });
+
   app.delete("/api/custom-feasts/:id", isAuthenticated, async (req, res) => {
     const userId = getUserId(req);
     if (!userId) return res.status(401).json({ message: "Unauthorized" });

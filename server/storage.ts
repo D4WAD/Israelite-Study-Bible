@@ -112,6 +112,7 @@ export interface IStorage {
   notifyAdminsOfBlockedContent(userId: string, contentType: string, blockedText: string): Promise<void>;
   getCustomFeasts(userId: string): Promise<CustomFeast[]>;
   createCustomFeast(data: InsertCustomFeast): Promise<CustomFeast>;
+  updateCustomFeast(id: number, userId: string, data: Partial<Pick<InsertCustomFeast, "name" | "hebrewName" | "date" | "description">>): Promise<CustomFeast>;
   deleteCustomFeast(id: number, userId: string): Promise<void>;
   savePushSubscription(data: InsertPushSubscription): Promise<PushSubscription>;
   deletePushSubscription(userId: string, endpoint: string): Promise<void>;
@@ -888,6 +889,11 @@ export class DatabaseStorage implements IStorage {
 
   async createCustomFeast(data: InsertCustomFeast): Promise<CustomFeast> {
     const [feast] = await db.insert(customFeasts).values(data).returning();
+    return feast;
+  }
+
+  async updateCustomFeast(id: number, userId: string, data: Partial<Pick<InsertCustomFeast, "name" | "hebrewName" | "date" | "description">>): Promise<CustomFeast> {
+    const [feast] = await db.update(customFeasts).set(data).where(and(eq(customFeasts.id, id), eq(customFeasts.userId, userId))).returning();
     return feast;
   }
 

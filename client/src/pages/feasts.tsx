@@ -1,7 +1,7 @@
-import { useState, useMemo, useCallback, useRef } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import {
   ChevronDown, ChevronUp, ChevronLeft, ChevronRight, BookOpen, CalendarDays,
-  Search, Moon, Settings2, Plus, Trash2, Camera, Upload, Bell, X, List, Calendar
+  Search, Moon, Settings2, Plus, Trash2, Camera, Upload, Bell, X, List, Calendar, Pencil, Check
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -140,7 +140,7 @@ function TypeBadge({ type }: { type: Feast["type"] | "custom" }) {
   );
 }
 
-function FeastCard({ feast, index }: { feast: Feast; index: number }) {
+function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: number; calculatedDate?: { date: Date; endDate?: Date } }) {
   const [expanded, setExpanded] = useState(false);
 
   const typeColors: Record<string, string> = {
@@ -188,6 +188,13 @@ function FeastCard({ feast, index }: { feast: Feast; index: number }) {
             <span className="text-border">|</span>
             <span>{feast.date}</span>
           </div>
+          {calculatedDate && (
+            <div className="text-xs font-sans text-primary/80 mt-0.5" data-testid={`feast-gregorian-date-${index}`}>
+              {calculatedDate.endDate
+                ? `${calculatedDate.date.toLocaleDateString("en-US", { month: "long", day: "numeric" })} – ${calculatedDate.endDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
+                : calculatedDate.date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+            </div>
+          )}
         </div>
 
         <div className="flex-shrink-0 mt-1 text-muted-foreground">
@@ -867,12 +874,40 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
   );
 }
 
-function CustomFeastsManager({ customFeasts }: { customFeasts: any[] }) {
+function CustomFeastRow({ feast }: { feast: any }) {
   const { toast } = useToast();
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState(feast.name);
+  const [editDate, setEditDate] = useState(feast.date);
+  const [editDescription, setEditDescription] = useState(feast.description || "");
+
+  useEffect(() => {
+    setEditName(feast.name);
+    setEditDate(feast.date);
+    setEditDescription(feast.description || "");
+  }, [feast.name, feast.date, feast.description]);
+
+  const matchedId = matchCustomToLevitical(feast.name);
+
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("PATCH", `/api/custom-feasts/${feast.id}`, {
+        name: editName,
+        date: editDate,
+        description: editDescription || null,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/custom-feasts"] });
+      toast({ title: "Feast date updated" });
+      setEditing(false);
+    },
+    onError: () => toast({ title: "Failed to update", variant: "destructive" }),
+  });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/custom-feasts/${id}`);
+    mutationFn: async () => {
+      await apiRequest("DELETE", `/api/custom-feasts/${feast.id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/custom-feasts"] });
@@ -880,6 +915,102 @@ function CustomFeastsManager({ customFeasts }: { customFeasts: any[] }) {
     },
   });
 
+  if (editing) {
+    return (
+      <div className="bg-muted/30 rounded-lg px-3 py-3 space-y-2" data-testid={`custom-feast-edit-${feast.id}`}>
+        <div className="flex gap-2">
+          <Input
+            data-testid={`input-edit-feast-name-${feast.id}`}
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
+            placeholder="Feast name"
+            className="h-8 text-sm"
+          />
+          <Input
+            data-testid={`input-edit-feast-date-${feast.id}`}
+            type="date"
+            value={editDate}
+            onChange={(e) => setEditDate(e.target.value)}
+            className="h-8 text-sm w-[150px] shrink-0"
+          />
+        </div>
+        <Input
+          data-testid={`input-edit-feast-desc-${feast.id}`}
+          value={editDescription}
+          onChange={(e) => setEditDescription(e.target.value)}
+          placeholder="Description (optional)"
+          className="h-8 text-sm"
+        />
+        <div className="flex justify-end gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => {
+              setEditName(feast.name);
+              setEditDate(feast.date);
+              setEditDescription(feast.description || "");
+              setEditing(false);
+            }}
+            data-testid={`button-cancel-edit-${feast.id}`}
+          >
+            Cancel
+          </Button>
+          <Button
+            size="sm"
+            className="h-7 text-xs gap-1"
+            onClick={() => updateMutation.mutate()}
+            disabled={!editName.trim() || !editDate || updateMutation.isPending}
+            data-testid={`button-save-feast-${feast.id}`}
+          >
+            <Check className="w-3 h-3" />
+            {updateMutation.isPending ? "Saving..." : "Save"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="flex items-center justify-between bg-muted/30 rounded-lg px-3 py-2"
+      data-testid={`custom-feast-${feast.id}`}
+    >
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="font-sans text-sm font-medium text-foreground truncate">{feast.name}</span>
+        {matchedId && (
+          <Badge variant="outline" className="text-[10px] shrink-0">overrides</Badge>
+        )}
+        <span className="font-sans text-xs text-muted-foreground shrink-0">
+          {new Date(feast.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+        </span>
+      </div>
+      <div className="flex items-center gap-0.5 shrink-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          onClick={() => setEditing(true)}
+          data-testid={`button-edit-feast-${feast.id}`}
+        >
+          <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          onClick={() => deleteMutation.mutate()}
+          disabled={deleteMutation.isPending}
+          data-testid={`button-delete-feast-${feast.id}`}
+        >
+          <Trash2 className="w-3.5 h-3.5 text-destructive" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function CustomFeastsManager({ customFeasts }: { customFeasts: any[] }) {
   if (customFeasts.length === 0) return null;
 
   return (
@@ -889,33 +1020,8 @@ function CustomFeastsManager({ customFeasts }: { customFeasts: any[] }) {
       </h4>
       <div className="space-y-2">
         {customFeasts.map((feast: any) => {
-          const matchedId = matchCustomToLevitical(feast.name);
           return (
-            <div
-              key={feast.id}
-              className="flex items-center justify-between bg-muted/30 rounded-lg px-3 py-2"
-              data-testid={`custom-feast-${feast.id}`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="font-sans text-sm font-medium text-foreground truncate">{feast.name}</span>
-                {matchedId && (
-                  <Badge variant="outline" className="text-[10px] shrink-0">overrides</Badge>
-                )}
-                <span className="font-sans text-xs text-muted-foreground shrink-0">
-                  {new Date(feast.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 shrink-0"
-                onClick={() => deleteMutation.mutate(feast.id)}
-                disabled={deleteMutation.isPending}
-                data-testid={`button-delete-feast-${feast.id}`}
-              >
-                <Trash2 className="w-3.5 h-3.5 text-destructive" />
-              </Button>
-            </div>
+            <CustomFeastRow key={feast.id} feast={feast} />
           );
         })}
       </div>
@@ -971,6 +1077,25 @@ export default function FeastsPage() {
   const fallFeasts = filtered.filter((f) => f.type === "fall");
   const sabbath = filtered.filter((f) => f.type === "sabbath");
   const other = filtered.filter((f) => f.type === "other");
+
+  const feastDateMap = useMemo(() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const levitical = getLeviticalFeasts(year, settings.moonType);
+    const overridden = userCustomFeasts.length > 0 ? applyCustomFeastOverrides(levitical, userCustomFeasts) : levitical;
+    const map = new Map<string, { date: Date; endDate?: Date }>();
+    for (const f of overridden) {
+      const existing = map.get(f.feastId);
+      if (!existing) {
+        map.set(f.feastId, { date: f.gregorianDate });
+      } else {
+        if (f.gregorianDate > existing.date) {
+          map.set(f.feastId, { date: existing.date, endDate: f.gregorianDate });
+        }
+      }
+    }
+    return map;
+  }, [settings.moonType, userCustomFeasts]);
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
@@ -1058,8 +1183,8 @@ export default function FeastsPage() {
                   The Weekly Sabbath
                 </h2>
                 <div className="space-y-3">
-                  {sabbath.map((feast, i) => (
-                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
+                  {sabbath.map((feast) => (
+                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} calculatedDate={feastDateMap.get(feast.id)} />
                   ))}
                 </div>
               </section>
@@ -1073,7 +1198,7 @@ export default function FeastsPage() {
                 </h2>
                 <div className="space-y-3">
                   {springFeasts.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
+                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} calculatedDate={feastDateMap.get(feast.id)} />
                   ))}
                 </div>
               </section>
@@ -1087,7 +1212,7 @@ export default function FeastsPage() {
                 </h2>
                 <div className="space-y-3">
                   {fallFeasts.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
+                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} calculatedDate={feastDateMap.get(feast.id)} />
                   ))}
                 </div>
               </section>
@@ -1101,7 +1226,7 @@ export default function FeastsPage() {
                 </h2>
                 <div className="space-y-3">
                   {other.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
+                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} calculatedDate={feastDateMap.get(feast.id)} />
                   ))}
                 </div>
               </section>
