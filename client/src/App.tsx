@@ -17,6 +17,7 @@ import { VersionProvider } from "@/lib/version-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LayoutProvider } from "@/lib/layout-context";
 import { WelcomeDialog } from "@/components/welcome-dialog";
+import { VerseOfTheDay } from "@/components/verse-of-the-day";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -116,6 +117,7 @@ function App() {
           <BottomNav />
         </SidebarProvider>
         <WelcomeDialog />
+        <VerseOfTheDay />
         <Toaster />
       </TooltipProvider>
       </VersionProvider>

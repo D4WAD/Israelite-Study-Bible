@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema } from "@shared/schema";
 import { sendPushToUser } from "./push";
+import { getServerVotd, startDailyVotdPush } from "./votd";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
@@ -804,6 +805,13 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
       res.status(500).json({ error: "Failed to generate speech" });
     }
   });
+
+  app.get("/api/votd", (_req, res) => {
+    const verse = getServerVotd();
+    res.json(verse);
+  });
+
+  startDailyVotdPush();
 
   return httpServer;
 }
