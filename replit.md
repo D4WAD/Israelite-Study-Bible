@@ -21,7 +21,8 @@ Key architectural decisions include:
 - **Multi-version Bible Support**: Six integrated Bible versions, including the ISB Edition (sacred names), KJV with Apocrypha, NLT, NIV, ESV, and GNT.
 - **User Authentication & Authorization**: Replit Auth integration for secure sign-in (Google, GitHub, Apple, email), supporting user-scoped features like notes, highlights, and community interactions. An admin system allows for user management, content moderation, and analytics access.
 - **Content Moderation**: Server-side content filtering with keyword/regex patterns to block inappropriate user-generated content, with admin notifications and content flagging capabilities.
-- **PWA Features**: Offline-capable service worker, manifest for app installation, and responsive design with mobile-first considerations for safe area padding.
+- **PWA Features**: Offline-capable service worker, manifest for app installation, responsive design with mobile-first considerations for safe area padding, and Web Push notifications for mobile/desktop alerts.
+- **Web Push Notifications**: VAPID-based push subscription system using `web-push` package. Users can enable/disable push from the Notifications page. Push alerts are sent for messages, shared notes, admin notifications, and feast reminders. Push subscriptions stored in `push_subscriptions` table. VAPID keys stored in env vars `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VITE_VAPID_PUBLIC_KEY`.
 - **Modular Data Management**: Drizzle ORM for database interactions, with a clear separation of schema definitions, authentication models, and data storage logic.
 - **Dynamic Layout Customization**: Users can reorder, show, or hide navigation panels, with preferences persisted locally.
 - **AI Audiobook Integration**: OpenAI TTS for continuous audio playback of Bible text across chapters.

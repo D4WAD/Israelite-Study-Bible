@@ -2,7 +2,8 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema } from "@shared/schema";
+import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema } from "@shared/schema";
+import { sendPushToUser } from "./push";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
@@ -425,6 +426,7 @@ Labels: ${p.labels || "None"}`;
       return res.status(400).json({ message: msgCheck.reason });
     }
     const notif = await storage.sendMessageToUser(userId, toUserId, sanitize(message));
+    sendPushToUser(toUserId, { title: "New Message", body: sanitize(message).slice(0, 200) }).catch(() => {});
     res.json(notif);
   });
 
@@ -443,6 +445,7 @@ Labels: ${p.labels || "None"}`;
       noteId,
       sanitizedMsg
     );
+    sendPushToUser(toUserId, { title: "Shared Note", body: sanitizedMsg.slice(0, 200) }).catch(() => {});
     res.json(notif);
   });
 
@@ -472,7 +475,39 @@ Labels: ${p.labels || "None"}`;
       title: "Message from Admin",
       message: sanitize(message),
     });
+    sendPushToUser(toUserId, { title: "Message from Admin", body: sanitize(message).slice(0, 200) }).catch(() => {});
     res.json(notif);
+  });
+
+  app.get("/api/push/vapid-key", (_req, res) => {
+    res.json({ publicKey: process.env.VAPID_PUBLIC_KEY || "" });
+  });
+
+  app.post("/api/push/subscribe", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    const { subscription } = req.body;
+    if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
+      return res.status(400).json({ message: "Invalid push subscription" });
+    }
+    const parsed = insertPushSubscriptionSchema.safeParse({
+      userId,
+      endpoint: subscription.endpoint,
+      p256dh: subscription.keys.p256dh,
+      auth: subscription.keys.auth,
+    });
+    if (!parsed.success) return res.status(400).json({ message: "Invalid subscription data" });
+    await storage.savePushSubscription(parsed.data);
+    res.json({ ok: true });
+  });
+
+  app.post("/api/push/unsubscribe", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    const { endpoint } = req.body;
+    if (!endpoint) return res.status(400).json({ message: "Endpoint required" });
+    await storage.deletePushSubscription(userId, endpoint);
+    res.json({ ok: true });
   });
 
   app.post("/api/flags", isAuthenticated, async (req, res) => {
@@ -669,6 +704,14 @@ Labels: ${p.labels || "None"}`;
           message: `${safeName} (${safeHebrew}) is ${safeTimeLabel} — ${safeDate}. ${safeDesc}`.trim(),
         });
         created++;
+      }
+
+      if (created > 0) {
+        sendPushToUser(userId, {
+          title: "Feast Day Reminders",
+          body: `${created} upcoming feast${created > 1 ? "s" : ""} and sabbath${created > 1 ? "s" : ""} added to your notifications`,
+          url: "/notifications",
+        }).catch(() => {});
       }
 
       res.json({ created });

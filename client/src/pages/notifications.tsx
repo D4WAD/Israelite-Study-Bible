@@ -7,9 +7,10 @@ import type { NotificationWithUser } from "@shared/schema";
 import type { Note } from "@shared/schema";
 import { useState } from "react";
 import {
-  Bell, CheckCheck, Trash2, Mail, Send, Share2, Star,
-  UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search
+  Bell, BellRing, CheckCheck, Trash2, Mail, Send, Share2, Star,
+  UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search, Smartphone
 } from "lucide-react";
+import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -392,6 +393,7 @@ export default function NotificationsPage() {
   const [showShareNote, setShowShareNote] = useState(false);
   const [filter, setFilter] = useState<"all" | "unread" | "messages" | "new_users">("all");
   const { toast } = useToast();
+  const push = usePushNotifications();
 
   const { data: notifications = [], isLoading } = useQuery<NotificationWithUser[]>({
     queryKey: ["/api/notifications"],
@@ -447,7 +449,6 @@ export default function NotificationsPage() {
       </div>
     );
   }
-
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const filtered = notifications.filter((n) => {
@@ -480,6 +481,68 @@ export default function NotificationsPage() {
           </div>
         )}
       </div>
+
+      {push.state !== "unsupported" && (
+        <div className={`flex items-center justify-between gap-3 rounded-xl border p-3 ${
+          push.state === "subscribed"
+            ? "bg-emerald-500/5 border-emerald-500/20"
+            : push.state === "denied"
+              ? "bg-destructive/5 border-destructive/20"
+              : "bg-muted/50 border-border"
+        }`} data-testid="push-notification-banner">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`p-2 rounded-lg ${
+              push.state === "subscribed" ? "bg-emerald-500/10" : "bg-muted"
+            }`}>
+              {push.state === "subscribed" ? (
+                <BellRing className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Smartphone className="w-4 h-4 text-muted-foreground" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="font-sans text-sm font-medium text-foreground">
+                {push.state === "subscribed"
+                  ? "Phone notifications enabled"
+                  : push.state === "denied"
+                    ? "Notifications blocked"
+                    : "Enable phone notifications"}
+              </p>
+              <p className="font-sans text-xs text-muted-foreground truncate">
+                {push.state === "subscribed"
+                  ? "You'll receive alerts for messages, shared notes, and feast reminders"
+                  : push.state === "denied"
+                    ? "Allow notifications in your browser settings to enable this"
+                    : "Get notified about messages and feast days on your phone"}
+              </p>
+            </div>
+          </div>
+          {push.state === "subscribed" ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="font-sans text-xs flex-shrink-0"
+              onClick={push.unsubscribe}
+              disabled={push.state === "loading" as any}
+              data-testid="button-disable-push"
+            >
+              Disable
+            </Button>
+          ) : push.state !== "denied" ? (
+            <Button
+              variant="default"
+              size="sm"
+              className="font-sans text-xs flex-shrink-0 gap-1"
+              onClick={push.subscribe}
+              disabled={push.state === "loading" as any}
+              data-testid="button-enable-push"
+            >
+              <BellRing className="w-3 h-3" />
+              Enable
+            </Button>
+          ) : null}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <Button

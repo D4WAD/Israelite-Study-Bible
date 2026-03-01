@@ -188,6 +188,17 @@ export const customFeasts = pgTable("custom_feasts", {
 
 export const insertCustomFeastSchema = createInsertSchema(customFeasts).omit({ id: true, createdAt: true });
 
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  endpoint: text("endpoint").notNull(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions).omit({ id: true, createdAt: true });
+
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
 export type BookWithChapterCount = Book & { chapterCount: number };
@@ -247,6 +258,9 @@ export type FlagWithDetails = Flag & {
 
 export type CustomFeast = typeof customFeasts.$inferSelect;
 export type InsertCustomFeast = z.infer<typeof insertCustomFeastSchema>;
+
+export type PushSubscription = typeof pushSubscriptions.$inferSelect;
+export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema>;
 
 export type VerseWithBook = {
   verse: Verse;

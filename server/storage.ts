@@ -1,6 +1,6 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -9,6 +9,7 @@ import {
   type Notification, type InsertNotification, type NotificationWithUser,
   type Flag, type InsertFlag, type FlagWithDetails,
   type CustomFeast, type InsertCustomFeast,
+  type PushSubscription, type InsertPushSubscription,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 
@@ -112,6 +113,11 @@ export interface IStorage {
   getCustomFeasts(userId: string): Promise<CustomFeast[]>;
   createCustomFeast(data: InsertCustomFeast): Promise<CustomFeast>;
   deleteCustomFeast(id: number, userId: string): Promise<void>;
+  savePushSubscription(data: InsertPushSubscription): Promise<PushSubscription>;
+  deletePushSubscription(userId: string, endpoint: string): Promise<void>;
+  getPushSubscriptions(userId: string): Promise<PushSubscription[]>;
+  getAllPushSubscriptions(): Promise<PushSubscription[]>;
+  deletePushSubscriptionByEndpoint(endpoint: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -887,6 +893,32 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCustomFeast(id: number, userId: string): Promise<void> {
     await db.delete(customFeasts).where(and(eq(customFeasts.id, id), eq(customFeasts.userId, userId)));
+  }
+
+  async savePushSubscription(data: InsertPushSubscription): Promise<PushSubscription> {
+    await db.delete(pushSubscriptions).where(
+      and(eq(pushSubscriptions.userId, data.userId), eq(pushSubscriptions.endpoint, data.endpoint))
+    );
+    const [row] = await db.insert(pushSubscriptions).values(data).returning();
+    return row;
+  }
+
+  async deletePushSubscription(userId: string, endpoint: string): Promise<void> {
+    await db.delete(pushSubscriptions).where(
+      and(eq(pushSubscriptions.userId, userId), eq(pushSubscriptions.endpoint, endpoint))
+    );
+  }
+
+  async getPushSubscriptions(userId: string): Promise<PushSubscription[]> {
+    return await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
+  }
+
+  async getAllPushSubscriptions(): Promise<PushSubscription[]> {
+    return await db.select().from(pushSubscriptions);
+  }
+
+  async deletePushSubscriptionByEndpoint(endpoint: string): Promise<void> {
+    await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint));
   }
 }
 

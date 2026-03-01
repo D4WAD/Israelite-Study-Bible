@@ -19,15 +19,56 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+
+  let data;
+  try {
+    data = event.data.json();
+  } catch (e) {
+    data = { title: 'Israelite Study Bible', body: event.data.text() };
+  }
+
+  const options = {
+    body: data.body || '',
+    icon: data.icon || '/icon-192.png',
+    badge: '/icon-192.png',
+    data: { url: data.url || '/notifications' },
+    vibrate: [200, 100, 200],
+    tag: data.tag || 'isb-notification',
+    renotify: true,
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Israelite Study Bible', options)
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  const url = event.notification.data?.url || '/notifications';
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if (client.url.includes(self.location.origin) && 'focus' in client) {
+          client.navigate(url);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
+});
+
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Always go network-first for API calls — never cache them
   if (url.pathname.startsWith('/api/')) {
     return;
   }
 
-  // For navigation requests (HTML pages), serve from cache or network
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -41,7 +82,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For all other GET requests (JS, CSS, fonts, images): cache-first
   if (event.request.method === 'GET') {
     event.respondWith(
       caches.match(event.request).then((cached) => {
