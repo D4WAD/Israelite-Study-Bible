@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ChevronDown, ChevronUp, BookOpen, Scale, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { LAWS, type Law, type LawCategory } from "@/lib/laws-data";
+import { LAWS, getLocalizedLaws, type Law, type LawCategory, type LocalizedLaw } from "@/lib/laws-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
 
@@ -40,7 +40,7 @@ function CategoryBadge({ category, t }: { category: LawCategory; t: ReturnType<t
   );
 }
 
-function LawCard({ law, isExpanded, onToggle, t }: { law: Law; isExpanded: boolean; onToggle: () => void; t: ReturnType<typeof useLanguage>["t"] }) {
+function LawCard({ law, isExpanded, onToggle, t }: { law: LocalizedLaw; isExpanded: boolean; onToggle: () => void; t: ReturnType<typeof useLanguage>["t"] }) {
   return (
     <div
       className={cn(
@@ -100,12 +100,14 @@ function LawCard({ law, isExpanded, onToggle, t }: { law: Law; isExpanded: boole
 const ALL_CATEGORIES: LawCategory[] = ["moral", "ceremonial", "civil", "dietary", "purity", "agricultural", "social", "judicial"];
 
 export default function LawsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<LawCategory | "all">("all");
 
-  const filtered = LAWS.filter((law) => {
+  const localized = useMemo(() => getLocalizedLaws(language), [language]);
+
+  const filtered = localized.filter((law) => {
     const matchesCategory = selectedCategory === "all" || law.category === selectedCategory;
     const q = searchQuery.toLowerCase();
     const matchesSearch = !q ||
@@ -117,7 +119,7 @@ export default function LawsPage() {
 
   const categoryCounts = ALL_CATEGORIES.map(cat => ({
     category: cat,
-    count: LAWS.filter(l => l.category === cat).length,
+    count: localized.filter(l => l.category === cat).length,
   }));
 
   return (

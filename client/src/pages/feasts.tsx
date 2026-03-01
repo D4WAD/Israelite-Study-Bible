@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
-import { FEASTS, type Feast } from "@/lib/feasts-data";
+import { FEASTS, getLocalizedFeasts, type Feast, type LocalizedFeast } from "@/lib/feasts-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import {
   type MoonType, type SabbathType, type FeastDate, type CalendarSettings,
@@ -135,7 +135,7 @@ function TypeBadge({ type }: { type: Feast["type"] | "custom" }) {
   );
 }
 
-function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: number; calculatedDate?: { date: Date; endDate?: Date } }) {
+function FeastCard({ feast, index, calculatedDate }: { feast: LocalizedFeast; index: number; calculatedDate?: { date: Date; endDate?: Date } }) {
   const { t, language } = useLanguage();
   const locale = language === "es" ? "es-ES" : "en-US";
   const [expanded, setExpanded] = useState(false);
@@ -1040,8 +1040,9 @@ export default function FeastsPage() {
   const [activeTab, setActiveTab] = useState("calendar");
   const [showSettings, setShowSettings] = useState(false);
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
+  const localized = useMemo(() => getLocalizedFeasts(language), [language]);
 
   const { data: userCustomFeasts = [] } = useQuery<any[]>({
     queryKey: ["/api/custom-feasts"],
@@ -1067,7 +1068,7 @@ export default function FeastsPage() {
     },
   });
 
-  const filtered = FEASTS.filter((feast) => {
+  const filtered = localized.filter((feast) => {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return (
@@ -1186,11 +1187,11 @@ export default function FeastsPage() {
               <section>
                 <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-sabbath">
                   <div className="w-2 h-2 rounded-full bg-violet-500" />
-                  The Weekly Sabbath
+                  {t.feasts.weeklySabbath}
                 </h2>
                 <div className="space-y-3">
                   {sabbath.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} calculatedDate={feastDateMap.get(feast.id)} />
+                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} />
                   ))}
                 </div>
               </section>
@@ -1200,11 +1201,11 @@ export default function FeastsPage() {
               <section>
                 <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-spring">
                   <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                  Spring Feasts
+                  {t.feasts.springFeasts}
                 </h2>
                 <div className="space-y-3">
                   {springFeasts.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} calculatedDate={feastDateMap.get(feast.id)} />
+                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} />
                   ))}
                 </div>
               </section>
@@ -1214,11 +1215,11 @@ export default function FeastsPage() {
               <section>
                 <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-fall">
                   <div className="w-2 h-2 rounded-full bg-amber-500" />
-                  Fall Feasts
+                  {t.feasts.fallFeasts}
                 </h2>
                 <div className="space-y-3">
                   {fallFeasts.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} calculatedDate={feastDateMap.get(feast.id)} />
+                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} />
                   ))}
                 </div>
               </section>
@@ -1228,11 +1229,11 @@ export default function FeastsPage() {
               <section>
                 <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-other">
                   <div className="w-2 h-2 rounded-full bg-sky-500" />
-                  Other Appointed Times
+                  {t.feasts.otherAppointed}
                 </h2>
                 <div className="space-y-3">
                   {other.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} calculatedDate={feastDateMap.get(feast.id)} />
+                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} />
                   ))}
                 </div>
               </section>

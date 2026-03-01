@@ -1,21 +1,21 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ChevronDown, ChevronUp, BookOpen, Crown, Scroll, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { PROPHETS, type Prophet } from "@/lib/prophets-data";
+import { PROPHETS, getLocalizedProphets, type Prophet, type LocalizedProphet } from "@/lib/prophets-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
 
-function CategoryBadge({ category, t }: { category: Prophet["category"]; t: ReturnType<typeof useLanguage>["t"] }) {
-  const styles: Record<Prophet["category"], string> = {
+function CategoryBadge({ category, t }: { category: string; t: ReturnType<typeof useLanguage>["t"] }) {
+  const styles: Record<string, string> = {
     "Major": "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30",
     "Minor": "bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30",
     "Pre-Exilic": "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
     "Non-Writing": "bg-slate-500/15 text-slate-700 dark:text-slate-400 border-slate-500/30",
   };
 
-  const categoryLabels: Record<Prophet["category"], string> = {
+  const categoryLabels: Record<string, string> = {
     "Major": t.prophets.major,
     "Minor": t.prophets.minor,
     "Pre-Exilic": t.prophets.preExilic,
@@ -29,10 +29,10 @@ function CategoryBadge({ category, t }: { category: Prophet["category"]; t: Retu
   );
 }
 
-function ProphetCard({ prophet, index, t }: { prophet: Prophet; index: number; t: ReturnType<typeof useLanguage>["t"] }) {
+function ProphetCard({ prophet, index, t }: { prophet: LocalizedProphet; index: number; t: ReturnType<typeof useLanguage>["t"] }) {
   const [expanded, setExpanded] = useState(false);
 
-  const categoryColors: Record<Prophet["category"], string> = {
+  const categoryColors: Record<string, string> = {
     "Major": "border-l-indigo-500",
     "Minor": "border-l-teal-500",
     "Pre-Exilic": "border-l-amber-500",
@@ -135,9 +135,11 @@ function ProphetCard({ prophet, index, t }: { prophet: Prophet; index: number; t
 }
 
 export default function ProphetsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [filter, setFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+
+  const localized = useMemo(() => getLocalizedProphets(language), [language]);
 
   const categories = ["all", "Major", "Minor", "Non-Writing"] as const;
 
@@ -148,7 +150,7 @@ export default function ProphetsPage() {
     "Non-Writing": t.prophets.nonWriting,
   };
 
-  const filtered = PROPHETS.filter((p) => {
+  const filtered = localized.filter((p) => {
     const matchesSearch = !filter ||
       p.name.toLowerCase().includes(filter.toLowerCase()) ||
       p.kings.some((k) => k.toLowerCase().includes(filter.toLowerCase()));
@@ -167,7 +169,7 @@ export default function ProphetsPage() {
             {t.prophets.title}
           </h1>
           <p className="text-sm font-sans text-muted-foreground max-w-md mx-auto">
-            {t.prophets.subtitle.replace("{count}", String(PROPHETS.length))}
+            {t.prophets.subtitle.replace("{count}", String(localized.length))}
           </p>
         </div>
 

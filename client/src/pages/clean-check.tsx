@@ -84,7 +84,7 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
 }
 
 export default function CleanCheckPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const [mode, setMode] = useState<"photo" | "barcode" | "link" | "search" | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -106,7 +106,7 @@ export default function CleanCheckPage() {
       const res = await fetch("/api/clean-check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, language }),
       });
       if (!res.ok) {
         const err = await res.json();

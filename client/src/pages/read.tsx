@@ -1339,7 +1339,7 @@ export default function ReadPage() {
                 if (e.key === "Enter") handleVerseJump();
                 if (e.key === "Escape") { setVerseJumpFocused(false); verseJumpRef.current?.blur(); }
               }}
-              placeholder="Go to verse... (e.g. John 3:16)"
+              placeholder={t.read.goToVerse}
               className="w-full h-8 pl-8 pr-14 text-sm font-sans rounded-md border border-border/50 bg-card/80 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 transition-colors"
             />
             {verseJumpInput && (
@@ -1348,7 +1348,7 @@ export default function ReadPage() {
                 onClick={() => handleVerseJump()}
                 className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-sans font-medium rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               >
-                Go
+                {t.read.go}
               </button>
             )}
             {verseJumpFocused && !verseJumpInput && verseJumpHistory.length > 0 && (

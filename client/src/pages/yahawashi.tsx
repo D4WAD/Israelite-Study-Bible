@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ChevronDown, ChevronUp, Search, BookOpen, Star, GraduationCap, Sparkles, Crown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import {
   PROPHECIES,
   TEACHINGS,
   MIRACLES,
+  getLocalizedYahawashi,
   type Prophecy,
   type Teaching,
   type Miracle,
@@ -302,12 +303,14 @@ const TEACHING_CATEGORIES: Teaching["category"][] = ["Parable", "Sermon", "Disco
 const MIRACLE_CATEGORIES: Miracle["category"][] = ["Healing", "Nature", "Resurrection", "Deliverance", "Provision"];
 
 export default function YahawashiPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [section, setSection] = useState<Section>("genealogy");
   const [search, setSearch] = useState("");
   const [prophecyFilter, setProphecyFilter] = useState<string>("All");
   const [teachingFilter, setTeachingFilter] = useState<string>("All");
   const [miracleFilter, setMiracleFilter] = useState<string>("All");
+
+  const localized = useMemo(() => getLocalizedYahawashi(language), [language]);
 
   const sectionLabels: Record<Section, string> = {
     genealogy: t.yahawashi.genealogy,
@@ -349,26 +352,26 @@ export default function YahawashiPage() {
 
   const lowerSearch = search.toLowerCase();
 
-  const filteredProphecies = PROPHECIES.filter((p) => {
+  const filteredProphecies = localized.prophecies.filter((p) => {
     if (prophecyFilter !== "All" && p.status !== prophecyFilter && p.category !== prophecyFilter) return false;
     if (search && !p.title.toLowerCase().includes(lowerSearch) && !p.prophecy.toLowerCase().includes(lowerSearch) && !(p.fulfillment?.toLowerCase().includes(lowerSearch))) return false;
     return true;
   });
 
-  const filteredTeachings = TEACHINGS.filter((t) => {
+  const filteredTeachings = localized.teachings.filter((t) => {
     if (teachingFilter !== "All" && t.category !== teachingFilter) return false;
     if (search && !t.title.toLowerCase().includes(lowerSearch) && !t.summary.toLowerCase().includes(lowerSearch) && !t.scripture.toLowerCase().includes(lowerSearch)) return false;
     return true;
   });
 
-  const filteredMiracles = MIRACLES.filter((m) => {
+  const filteredMiracles = localized.miracles.filter((m) => {
     if (miracleFilter !== "All" && m.category !== miracleFilter) return false;
     if (search && !m.title.toLowerCase().includes(lowerSearch) && !m.scripture.toLowerCase().includes(lowerSearch)) return false;
     return true;
   });
 
-  const fulfilledCount = PROPHECIES.filter((p) => p.status === "Fulfilled").length;
-  const unfulfilledCount = PROPHECIES.filter((p) => p.status === "Unfulfilled").length;
+  const fulfilledCount = localized.prophecies.filter((p) => p.status === "Fulfilled").length;
+  const unfulfilledCount = localized.prophecies.filter((p) => p.status === "Unfulfilled").length;
 
   return (
     <div className="max-w-3xl mx-auto p-5 md:p-10 space-y-6">
@@ -392,11 +395,11 @@ export default function YahawashiPage() {
           </span>
           <span className="text-xs text-border">|</span>
           <span className="text-xs font-sans text-muted-foreground">
-            <strong className="text-primary">{MIRACLES.length}</strong> {t.yahawashi.recordedMiracles}
+            <strong className="text-primary">{localized.miracles.length}</strong> {t.yahawashi.recordedMiracles}
           </span>
           <span className="text-xs text-border">|</span>
           <span className="text-xs font-sans text-muted-foreground">
-            <strong className="text-primary">{TEACHINGS.length}</strong> {t.yahawashi.teachingsParables}
+            <strong className="text-primary">{localized.teachings.length}</strong> {t.yahawashi.teachingsParables}
           </span>
         </div>
       </div>
@@ -446,10 +449,10 @@ export default function YahawashiPage() {
           <div className="relative">
             <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-primary/20 -translate-x-1/2" />
             <div className="space-y-0">
-              {GENEALOGY_MATTHEW.map((person, i) => (
+              {localized.genealogy.map((person, i) => (
                 <div key={i} className="relative flex items-center justify-center" data-testid={`genealogy-person-${i}`}>
                   <div className="absolute left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-primary/30 border-2 border-background z-10" />
-                  {i < GENEALOGY_MATTHEW.length - 1 ? (
+                  {i < localized.genealogy.length - 1 ? (
                     <div className={cn(
                       "relative z-10 px-4 py-2.5 rounded-xl border border-border/50 bg-card max-w-xs w-full",
                       i % 2 === 0 ? "mr-auto ml-[52%] pl-6" : "ml-auto mr-[52%] pr-6 text-right"
@@ -504,7 +507,7 @@ export default function YahawashiPage() {
                         : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    {t.common.all} ({PROPHECIES.length})
+                    {t.common.all} ({localized.prophecies.length})
                   </button>
                 );
               }
@@ -526,7 +529,7 @@ export default function YahawashiPage() {
             })}
           </div>
           <p className="text-xs font-sans text-muted-foreground">
-            {t.yahawashi.showing} {filteredProphecies.length} {t.yahawashi.ofTotal} {PROPHECIES.length} {t.yahawashi.prophecies.toLowerCase()}
+            {t.yahawashi.showing} {filteredProphecies.length} {t.yahawashi.ofTotal} {localized.prophecies.length} {t.yahawashi.prophecies.toLowerCase()}
           </p>
           <div className="space-y-3">
             {filteredProphecies.map((p, i) => (
@@ -549,7 +552,7 @@ export default function YahawashiPage() {
                   : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
               )}
             >
-              {t.common.all} ({TEACHINGS.length})
+              {t.common.all} ({localized.teachings.length})
             </button>
             {TEACHING_CATEGORIES.map((c) => (
               <button
@@ -568,7 +571,7 @@ export default function YahawashiPage() {
             ))}
           </div>
           <p className="text-xs font-sans text-muted-foreground">
-            {t.yahawashi.showing} {filteredTeachings.length} {t.yahawashi.ofTotal} {TEACHINGS.length} {t.yahawashi.teachingsParables}
+            {t.yahawashi.showing} {filteredTeachings.length} {t.yahawashi.ofTotal} {localized.teachings.length} {t.yahawashi.teachingsParables}
           </p>
           <div className="space-y-3">
             {filteredTeachings.map((t, i) => (
@@ -591,7 +594,7 @@ export default function YahawashiPage() {
                   : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
               )}
             >
-              {t.common.all} ({MIRACLES.length})
+              {t.common.all} ({localized.miracles.length})
             </button>
             {MIRACLE_CATEGORIES.map((c) => (
               <button
@@ -610,7 +613,7 @@ export default function YahawashiPage() {
             ))}
           </div>
           <p className="text-xs font-sans text-muted-foreground">
-            {t.yahawashi.showing} {filteredMiracles.length} {t.yahawashi.ofTotal} {MIRACLES.length} {t.yahawashi.miracles.toLowerCase()}
+            {t.yahawashi.showing} {filteredMiracles.length} {t.yahawashi.ofTotal} {localized.miracles.length} {t.yahawashi.miracles.toLowerCase()}
           </p>
           <div className="space-y-2">
             {filteredMiracles.map((m, i) => (

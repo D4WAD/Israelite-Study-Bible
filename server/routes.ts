@@ -275,7 +275,7 @@ If you cannot identify the item, set verdict to "uncertain" and explain why. Alw
 
   app.post("/api/clean-check", async (req, res) => {
     try {
-      const { type, data } = req.body;
+      const { type, data, language } = req.body;
       if (!type || !data) {
         return res.status(400).json({ message: "Missing type or data" });
       }
@@ -324,10 +324,14 @@ Labels: ${p.labels || "None"}`;
         return res.status(400).json({ message: "Invalid type. Use 'image', 'barcode', 'link', or 'search'" });
       }
 
+      const langInstruction = language === "es"
+        ? "\n\nIMPORTANT: Respond entirely in Spanish. The item name, explanation, ingredients, warnings, and all text values in the JSON must be in Spanish. Keep scripture references in their standard format (e.g. Levítico 11:X, Deuteronomio 14:X)."
+        : "";
+
       const completion = await cleanCheckOpenai.chat.completions.create({
         model: "gpt-4o",
         messages: [
-          { role: "system", content: CLEAN_CHECK_SYSTEM_PROMPT },
+          { role: "system", content: CLEAN_CHECK_SYSTEM_PROMPT + langInstruction },
           { role: "user", content: userContent }
         ],
         max_tokens: 1000,

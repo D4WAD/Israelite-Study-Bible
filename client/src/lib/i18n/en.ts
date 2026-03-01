@@ -155,6 +155,8 @@ const en = {
     tapGreek: "Tap any word to see the original Greek · Hold for full concordance",
     tapVerseNumber: "Tap verse number to highlight or add notes",
     goodNewsTranslation: "Good News Translation",
+    goToVerse: "Go to verse... (e.g. John 3:16)",
+    go: "Go",
   },
   search: {
     title: "Search",
@@ -388,6 +390,8 @@ const en = {
     failedToShare: "Failed to share post",
     noComments: "No comments yet",
     failedToComment: "Failed to add comment",
+    showOriginal: "Show Original",
+    showTranslation: "Show Translation",
   },
   customize: {
     title: "Settings",
@@ -701,6 +705,7 @@ const en = {
     translate: "Translate",
     translating: "Translating...",
     showOriginal: "Show Original",
+    showTranslation: "Show Translation",
     translated: "Translated",
     flagReasons: {
       inappropriate: "Inappropriate or offensive content",

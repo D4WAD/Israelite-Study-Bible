@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ChevronDown, ChevronUp, BookOpen, MapPin, Search, Globe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
-import { BIBLE_MAPS, type BibleMap } from "@/lib/maps-data";
+import { BIBLE_MAPS, getLocalizedMaps, type BibleMap, type LocalizedBibleMap } from "@/lib/maps-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
 
@@ -29,7 +29,7 @@ function LocationBadge({ location }: { location: string }) {
   );
 }
 
-function MapCard({ map, index }: { map: BibleMap; index: number }) {
+function MapCard({ map, index }: { map: LocalizedBibleMap; index: number }) {
   const [expanded, setExpanded] = useState(false);
   const { t } = useLanguage();
 
@@ -153,10 +153,12 @@ function TimelineBar() {
 }
 
 export default function MapsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [filter, setFilter] = useState("");
 
-  const filtered = BIBLE_MAPS.filter((m) => {
+  const localized = useMemo(() => getLocalizedMaps(language), [language]);
+
+  const filtered = localized.filter((m) => {
     if (!filter) return true;
     const q = filter.toLowerCase();
     return (
@@ -179,7 +181,7 @@ export default function MapsPage() {
             {t.maps.title}
           </h1>
           <p className="text-sm font-sans text-muted-foreground max-w-md mx-auto">
-            {t.maps.subtitle.replace("{count}", String(BIBLE_MAPS.length))}
+            {t.maps.subtitle.replace("{count}", String(localized.length))}
           </p>
         </div>
 

@@ -157,6 +157,8 @@ const es: TranslationKeys = {
     tapVerseNumber: "Toca el número del versículo para resaltar o agregar notas",
     goodNewsTranslation: "Traducción Buenas Nuevas",
     stopAudio: "Detener audio",
+    goToVerse: "Ir a versículo... (ej. Juan 3:16)",
+    go: "Ir",
   },
   search: {
     title: "Buscar",
@@ -390,6 +392,8 @@ const es: TranslationKeys = {
     failedToShare: "Error al compartir la publicación",
     noComments: "Aún no hay comentarios",
     failedToComment: "Error al agregar comentario",
+    showOriginal: "Mostrar Original",
+    showTranslation: "Mostrar Traducción",
   },
   customize: {
     title: "Configuración",
@@ -703,6 +707,7 @@ const es: TranslationKeys = {
     translate: "Traducir",
     translating: "Traduciendo...",
     showOriginal: "Mostrar Original",
+    showTranslation: "Mostrar Traducción",
     translated: "Traducido",
     flagReasons: {
       inappropriate: "Contenido inapropiado u ofensivo",

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Crown, ChevronDown, ChevronUp, BookOpen, Shield, Scroll } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -7,7 +7,9 @@ import {
   UNITED_KINGDOM,
   KINGS_OF_JUDAH,
   KINGS_OF_ISRAEL,
+  getLocalizedKings,
   type King,
+  type LocalizedKing,
 } from "@/lib/kings-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
@@ -28,7 +30,7 @@ function CharacterBadge({ character }: { character: King["character"] }) {
   );
 }
 
-function KingCard({ king, index }: { king: King; index: number }) {
+function KingCard({ king, index }: { king: LocalizedKing; index: number }) {
   const [expanded, setExpanded] = useState(false);
   const { t } = useLanguage();
 
@@ -68,14 +70,14 @@ function KingCard({ king, index }: { king: King; index: number }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h3 className="font-serif text-lg font-bold text-foreground leading-tight">
-              {king.name}
+              {king.displayName}
             </h3>
             <CharacterBadge character={king.character} />
           </div>
           <div className="flex items-center gap-3 text-xs font-sans text-muted-foreground flex-wrap">
             <span>{king.reignYears}</span>
             <span className="text-border">|</span>
-            <span>{king.reignLength}</span>
+            <span>{king.displayReignLength}</span>
           </div>
         </div>
 
@@ -86,9 +88,9 @@ function KingCard({ king, index }: { king: King; index: number }) {
 
       {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
-          {king.notes && (
+          {king.displayNotes && (
             <p className="font-sans text-sm text-foreground/80 italic border-l-2 border-primary/30 pl-3">
-              {king.notes}
+              {king.displayNotes}
             </p>
           )}
 
@@ -164,7 +166,7 @@ function KingdomSection({
 }: {
   title: string;
   subtitle: string;
-  kings: King[];
+  kings: LocalizedKing[];
   color: string;
   icon: typeof Crown;
 }) {
@@ -188,12 +190,14 @@ function KingdomSection({
 }
 
 export default function KingsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeSection, setActiveSection] = useState<"all" | "united" | "judah" | "israel">("all");
 
-  const totalKings = UNITED_KINGDOM.length + KINGS_OF_JUDAH.length + KINGS_OF_ISRAEL.length;
-  const goodKings = [...UNITED_KINGDOM, ...KINGS_OF_JUDAH, ...KINGS_OF_ISRAEL].filter(k => k.character === "good").length;
-  const evilKings = [...UNITED_KINGDOM, ...KINGS_OF_JUDAH, ...KINGS_OF_ISRAEL].filter(k => k.character === "evil").length;
+  const localized = useMemo(() => getLocalizedKings(language), [language]);
+  const allKings = [...localized.united, ...localized.judah, ...localized.israel];
+  const totalKings = allKings.length;
+  const goodKings = allKings.filter(k => k.character === "good").length;
+  const evilKings = allKings.filter(k => k.character === "evil").length;
 
   return (
     <div className="flex flex-col min-h-full bg-background p-5 md:p-10 max-w-4xl mx-auto w-full">
@@ -247,7 +251,7 @@ export default function KingsPage() {
         <KingdomSection
           title={t.kings.unitedKingdom}
           subtitle={t.kings.unitedSubtitle}
-          kings={UNITED_KINGDOM}
+          kings={localized.united}
           color="text-amber-500"
           icon={Crown}
         />
@@ -257,7 +261,7 @@ export default function KingsPage() {
         <KingdomSection
           title={t.kings.judahTitle}
           subtitle={t.kings.judahSubtitle}
-          kings={KINGS_OF_JUDAH}
+          kings={localized.judah}
           color="text-blue-500"
           icon={Shield}
         />
@@ -267,7 +271,7 @@ export default function KingsPage() {
         <KingdomSection
           title={t.kings.israelTitle}
           subtitle={t.kings.israelSubtitle}
-          kings={KINGS_OF_ISRAEL}
+          kings={localized.israel}
           color="text-emerald-500"
           icon={Crown}
         />

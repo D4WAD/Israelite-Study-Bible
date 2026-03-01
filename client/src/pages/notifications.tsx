@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useLanguage } from "@/lib/i18n";
 import {
   Bell, BellRing, CheckCheck, Trash2, Mail, Send, Share2, Star,
-  UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search, Smartphone, Megaphone
+  UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search, Smartphone, Megaphone, Globe, Loader2
 } from "lucide-react";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { Button } from "@/components/ui/button";
@@ -61,7 +61,37 @@ function NotificationCard({
   onMarkRead: (id: number) => void;
   onDelete: (id: number) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [translatedTitle, setTranslatedTitle] = useState<string | null>(null);
+  const [translatedMessage, setTranslatedMessage] = useState<string | null>(null);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
+
+  const handleTranslate = async () => {
+    if (translatedTitle !== null) {
+      setShowOriginal(!showOriginal);
+      return;
+    }
+    setIsTranslating(true);
+    try {
+      const targetLang = language === "es" ? "Spanish" : "English";
+      const res = await fetch("/api/community/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: notif.title, content: notif.message, targetLanguage: targetLang }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setTranslatedTitle(data.translatedTitle || data.translatedContent);
+        setTranslatedMessage(data.translatedContent);
+      }
+    } catch {}
+    setIsTranslating(false);
+  };
+
+  const displayTitle = (translatedTitle && !showOriginal) ? translatedTitle : notif.title;
+  const displayMessage = (translatedMessage && !showOriginal) ? translatedMessage : notif.message;
+
   return (
     <div
       data-testid={`card-notification-${notif.id}`}
@@ -98,10 +128,30 @@ function NotificationCard({
               {timeAgo(notif.createdAt, t.notifications)}
             </span>
           </div>
-          <p className="text-sm font-medium text-foreground mb-0.5">{notif.title}</p>
-          <p className="text-sm text-muted-foreground">{notif.message}</p>
+          <p className="text-sm font-medium text-foreground mb-0.5">{displayTitle}</p>
+          <p className="text-sm text-muted-foreground">{displayMessage}</p>
+          {translatedTitle && !showOriginal && (
+            <button onClick={() => setShowOriginal(true)} className="text-[10px] text-primary hover:underline mt-1 font-sans">
+              {t.community.showOriginal}
+            </button>
+          )}
+          {showOriginal && (
+            <button onClick={() => setShowOriginal(false)} className="text-[10px] text-primary hover:underline mt-1 font-sans">
+              {t.community.showTranslation}
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-muted-foreground"
+            onClick={handleTranslate}
+            disabled={isTranslating}
+            data-testid={`button-translate-notif-${notif.id}`}
+          >
+            {isTranslating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
+          </Button>
           {!notif.read && (
             <Button
               data-testid={`button-mark-read-${notif.id}`}

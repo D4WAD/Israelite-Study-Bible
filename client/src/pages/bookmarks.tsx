@@ -7,7 +7,7 @@ import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
 import { useLocation } from "wouter";
 import type { BookmarkWithBook, Note, Highlight } from "@shared/schema";
-import { Bookmark, Trash2, BookOpen, StickyNote, Highlighter } from "lucide-react";
+import { Bookmark, Trash2, BookOpen, StickyNote, Highlighter, Globe, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type NoteWithBook = Note & { bookName: string };
@@ -35,6 +35,104 @@ function timeAgo(date: string | Date | null, labels: { justNow: string; minutesA
 }
 
 type Tab = "notes" | "bookmarks" | "highlights";
+
+function NoteCard({ note, onDelete, isPending, goToVerse, displayBookName, timeAgoLabels, locale }: {
+  note: NoteWithBook;
+  onDelete: (id: number) => void;
+  isPending: boolean;
+  goToVerse: (bookId: number, chapter: number, verse: number) => void;
+  displayBookName: (name: string) => string;
+  timeAgoLabels: { justNow: string; minutesAgo: string; hoursAgo: string; daysAgo: string };
+  locale: string;
+}) {
+  const { t, language } = useLanguage();
+  const [translatedContent, setTranslatedContent] = useState<string | null>(null);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
+
+  const handleTranslate = async () => {
+    if (translatedContent !== null) {
+      setShowOriginal(!showOriginal);
+      return;
+    }
+    setIsTranslating(true);
+    try {
+      const targetLang = language === "es" ? "Spanish" : "English";
+      const res = await fetch("/api/community/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "", content: note.content, targetLanguage: targetLang }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setTranslatedContent(data.translatedContent);
+      }
+    } catch {}
+    setIsTranslating(false);
+  };
+
+  const displayContent = (translatedContent && !showOriginal) ? translatedContent : note.content;
+
+  return (
+    <div
+      data-testid={`card-note-${note.id}`}
+      className="flex items-start gap-3 p-3 rounded-lg border border-border/50 bg-card hover:border-primary/30 transition-colors group"
+    >
+      <button
+        data-testid={`button-goto-note-${note.id}`}
+        onClick={() => goToVerse(note.bookId, note.chapter, note.verse)}
+        className="flex-1 flex items-start gap-3 text-left min-w-0"
+      >
+        <div className="w-10 h-10 rounded-lg bg-amber-500/10 dark:bg-amber-400/10 flex items-center justify-center shrink-0 mt-0.5">
+          <StickyNote className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-serif text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+            {displayBookName(note.bookName)} {note.chapter}:{note.verse}
+          </p>
+          <p className="text-xs font-sans text-muted-foreground mt-0.5">
+            {timeAgo(note.createdAt, timeAgoLabels, locale)}
+          </p>
+          <p className="text-sm font-sans text-muted-foreground mt-1.5 line-clamp-2" data-testid={`text-note-content-${note.id}`}>
+            {displayContent}
+          </p>
+          {translatedContent && !showOriginal && (
+            <span onClick={(e) => { e.stopPropagation(); setShowOriginal(true); }} className="text-[10px] text-primary hover:underline mt-1 inline-block cursor-pointer font-sans">
+              {t.community.showOriginal}
+            </span>
+          )}
+          {showOriginal && (
+            <span onClick={(e) => { e.stopPropagation(); setShowOriginal(false); }} className="text-[10px] text-primary hover:underline mt-1 inline-block cursor-pointer font-sans">
+              {t.community.showTranslation}
+            </span>
+          )}
+        </div>
+      </button>
+      <div className="flex flex-col items-center gap-1 shrink-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={handleTranslate}
+          disabled={isTranslating}
+          data-testid={`button-translate-note-${note.id}`}
+        >
+          {isTranslating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
+        </Button>
+        <Button
+          data-testid={`button-delete-note-${note.id}`}
+          variant="ghost"
+          size="icon"
+          className="shrink-0 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={() => onDelete(note.id)}
+          disabled={isPending}
+        >
+          <Trash2 className="w-4 h-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export default function BookmarksPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -172,42 +270,16 @@ export default function BookmarksPage() {
         ) : notes.length > 0 ? (
           <div className="space-y-2">
             {notes.map((note) => (
-              <div
+              <NoteCard
                 key={note.id}
-                data-testid={`card-note-${note.id}`}
-                className="flex items-start gap-3 p-3 rounded-lg border border-border/50 bg-card hover:border-primary/30 transition-colors group"
-              >
-                <button
-                  data-testid={`button-goto-note-${note.id}`}
-                  onClick={() => goToVerse(note.bookId, note.chapter, note.verse)}
-                  className="flex-1 flex items-start gap-3 text-left min-w-0"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/10 dark:bg-amber-400/10 flex items-center justify-center shrink-0 mt-0.5">
-                    <StickyNote className="w-5 h-5 text-amber-500 dark:text-amber-400" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-serif text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                      {displayBookName(note.bookName)} {note.chapter}:{note.verse}
-                    </p>
-                    <p className="text-xs font-sans text-muted-foreground mt-0.5">
-                      {timeAgo(note.createdAt, timeAgoLabels, locale)}
-                    </p>
-                    <p className="text-sm font-sans text-muted-foreground mt-1.5 line-clamp-2" data-testid={`text-note-content-${note.id}`}>
-                      {note.content}
-                    </p>
-                  </div>
-                </button>
-                <Button
-                  data-testid={`button-delete-note-${note.id}`}
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity mt-0.5"
-                  onClick={() => deleteNote.mutate(note.id)}
-                  disabled={deleteNote.isPending}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
+                note={note}
+                onDelete={(id) => deleteNote.mutate(id)}
+                isPending={deleteNote.isPending}
+                goToVerse={goToVerse}
+                displayBookName={displayBookName}
+                timeAgoLabels={timeAgoLabels}
+                locale={locale}
+              />
             ))}
           </div>
         ) : (
