@@ -751,7 +751,7 @@ function StrongsPanel({
 }
 
 export default function ReadPage() {
-  const { version, displayBookName } = useVersion();
+  const { version, displayBookName, isSpanish } = useVersion();
   const { data: books, isLoading: booksLoading } = useBooks();
   const searchString = useSearch();
 
@@ -1036,6 +1036,7 @@ export default function ReadPage() {
     onChapterComplete: () => handleNextChapterRef.current(),
     bookName: selectedBook?.name,
     chapter: selectedChapter,
+    isSpanish,
   });
 
   useEffect(() => {

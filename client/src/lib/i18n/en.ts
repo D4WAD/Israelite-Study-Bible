@@ -315,6 +315,11 @@ const en = {
     niv: "New International Version",
     esv: "English Standard Version",
     gnt: "Good News Translation",
+    isbEs: "ISB Spanish Edition",
+    isbEsDesc: "Sacred names in Spanish (Yahawah, Yahawashi)",
+    rv1960: "Reina-Valera 1960",
+    nviEs: "New International Version (Spanish)",
+    lbla: "La Biblia de las Américas",
   },
   admin: {
     title: "Admin Panel",

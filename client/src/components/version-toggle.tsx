@@ -1,4 +1,5 @@
-import { useVersion, type BibleVersion } from "@/lib/version-context";
+import { useVersion, type BibleVersion, ENGLISH_VERSIONS, SPANISH_VERSIONS } from "@/lib/version-context";
+import { useLanguage } from "@/lib/i18n";
 import { BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,13 +9,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const VERSIONS: { id: BibleVersion; name: string; desc: string }[] = [
+interface VersionInfo { id: BibleVersion; name: string; desc: string }
+
+const EN_VERSIONS: VersionInfo[] = [
   { id: "isb", name: "ISB Edition", desc: "Sacred names (Yahawah, Yahawashi)" },
   { id: "kjv", name: "KJV + Apocrypha", desc: "Clean King James Version" },
   { id: "nlt", name: "NLT", desc: "New Living Translation" },
   { id: "niv", name: "NIV", desc: "New International Version" },
   { id: "esv", name: "ESV", desc: "English Standard Version" },
   { id: "gnt", name: "Good News", desc: "Good News Translation" },
+];
+
+const ES_VERSIONS: VersionInfo[] = [
+  { id: "isb-es", name: "ISB Edición", desc: "Nombres sagrados (Yahawah, Yahawashi)" },
+  { id: "rv1960", name: "RV1960", desc: "Reina-Valera 1960" },
+  { id: "nvi-es", name: "NVI", desc: "Nueva Versión Internacional" },
+  { id: "lbla", name: "LBLA", desc: "La Biblia de las Américas" },
 ];
 
 const SHORT_LABELS: Record<BibleVersion, string> = {
@@ -24,10 +34,17 @@ const SHORT_LABELS: Record<BibleVersion, string> = {
   niv: "NIV",
   esv: "ESV",
   gnt: "GNT",
+  "isb-es": "ISB",
+  rv1960: "RV60",
+  "nvi-es": "NVI",
+  lbla: "LBLA",
 };
 
 export function VersionToggle() {
   const { version, setVersion } = useVersion();
+  const { language } = useLanguage();
+
+  const versions = language === "es" ? ES_VERSIONS : EN_VERSIONS;
 
   return (
     <DropdownMenu>
@@ -43,7 +60,7 @@ export function VersionToggle() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {VERSIONS.map((v) => (
+        {versions.map((v) => (
           <DropdownMenuItem
             key={v.id}
             onClick={() => setVersion(v.id)}

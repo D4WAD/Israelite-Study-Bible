@@ -53,6 +53,51 @@ function reverseSacredNames(text: string): string {
   return t;
 }
 
+function applySpanishSacredNames(text: string): string {
+  let t = text;
+  t = t.replace(/\bJesucristo\b/g, "Yahawashi HaMashiach (Jesucristo)");
+  t = t.replace(/\bJesús\b/g, "Yahawashi (Jesús)");
+  t = t.replace(/\bJESÚS\b/g, "YAHAWASHI (JESÚS)");
+  t = t.replace(/\bCristo\b/g, "HaMashiach (Cristo)");
+  t = t.replace(/\bel SEÑOR Dios\b/g, "Yahawah Ahlahayam (Dios)");
+  t = t.replace(/\bel SEÑOR tu Dios\b/g, "Yahawah tu Ahlahayam (Dios)");
+  t = t.replace(/\bel SEÑOR su Dios\b/g, "Yahawah su Ahlahayam (Dios)");
+  t = t.replace(/\bel SEÑOR nuestro Dios\b/g, "Yahawah nuestro Ahlahayam (Dios)");
+  t = t.replace(/\bel SEÑOR mi Dios\b/g, "Yahawah mi Ahlahayam (Dios)");
+  t = t.replace(/\bel SEÑOR vuestro Dios\b/g, "Yahawah vuestro Ahlahayam (Dios)");
+  t = t.replace(/\bSEÑOR\b/g, "Yahawah");
+  t = t.replace(/\bJehová\b/g, "Yahawah");
+  t = t.replace(/\bDios\b/g, "Ahlahayam (Dios)");
+  t = t.replace(/\bIsrael\b/g, "Yasharahla (Israel)");
+  t = t.replace(/\bisraelitas\b/g, "Yasharahlitas (israelitas)");
+  t = t.replace(/\bisraelita\b/g, "Yasharahlita (israelita)");
+  t = t.replace(/\bJosué\b/g, "Yahawashi (Josué)");
+  t = t.replace(/\bMoisés\b/g, "Mashah (Moisés)");
+  t = t.replace(/\bAbraham\b/g, "Abaraham");
+  t = t.replace(/\bAbram\b/g, "Abaram");
+  t = t.replace(/\bIsaac\b/g, "Yatazachaq (Isaac)");
+  t = t.replace(/\bJacob\b/g, "Yaiqab (Jacob)");
+  t = t.replace(/\bDavid\b/g, "Dawad (David)");
+  t = t.replace(/\bJudá\b/g, "Yahawadah (Judá)");
+  t = t.replace(/\bEfraín\b/g, "Ahparyam (Efraín)");
+  t = t.replace(/\bNoé\b/g, "Nach (Noé)");
+  t = t.replace(/\bEva\b/g, "Chawah (Eva)");
+  t = t.replace(/\bJuan\b/g, "Yawachanan (Juan)");
+  t = t.replace(/\bEsdras\b/g, "Izara (Esdras)");
+  t = t.replace(/\bNehemías\b/g, "Nachamayah (Nehemías)");
+  t = t.replace(/\bEster\b/g, "Asathar (Ester)");
+  t = t.replace(/\bJob\b/g, "Ayawab (Job)");
+  t = t.replace(/\bEnoc\b/g, "Chanawak (Enoc)");
+  t = t.replace(/\bCaín\b/g, "Qayan (Caín)");
+  t = t.replace(/\bAbel\b/g, "Habal (Abel)");
+  t = t.replace(/\bSet\b/g, "Shath (Set)");
+  t = t.replace(/\bSem\b/g, "Sham (Sem)");
+  t = t.replace(/\bCam\b/g, "Chaim (Cam)");
+  t = t.replace(/\bEdom\b/g, "Ahdawam (Edom)");
+  t = t.replace(/Ahlahayam \(Dios\) Ahlahayam \(Dios\)/g, "Ahlahayam (Dios)");
+  return t;
+}
+
 const DB_BOOK_TO_GNT_API = new Map<number, number>([
   [1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,9],[10,10],
   [11,11],[12,12],[13,13],[14,14],[15,15],[16,16],[17,17],[18,18],[19,19],[20,20],
@@ -145,6 +190,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]> {
+    if (version === "isb-es") {
+      const rows = await this.getApiChapter(bookId, chapter, "RV1960");
+      return rows.map(r => ({ ...r, text: applySpanishSacredNames(r.text) }));
+    }
+    if (version === "rv1960") {
+      return this.getApiChapter(bookId, chapter, "RV1960");
+    }
+    if (version === "nvi-es") {
+      return this.getApiChapter(bookId, chapter, "NVI");
+    }
+    if (version === "lbla") {
+      return this.getApiChapter(bookId, chapter, "LBLA");
+    }
     if (version === "gnt") {
       return this.getGntChapter(bookId, chapter);
     }

@@ -814,17 +814,18 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
 
   app.post("/api/tts", async (req, res) => {
     try {
-      const { text, voice } = req.body;
+      const { text, voice, lang } = req.body;
       if (!text || typeof text !== "string") {
         return res.status(400).json({ error: "Text is required" });
       }
       const validVoices = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"] as const;
       const selectedVoice = validVoices.includes(voice) ? voice : "onyx";
+      const ttsText = lang === "es" ? `[Speak the following text in Spanish] ${text}` : text;
 
       let lastError: any;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          const audioBuffer = await textToSpeech(text, selectedVoice, "mp3");
+          const audioBuffer = await textToSpeech(ttsText, selectedVoice, "mp3");
           res.setHeader("Content-Type", "audio/mpeg");
           res.setHeader("Content-Length", audioBuffer.length.toString());
           return res.send(audioBuffer);

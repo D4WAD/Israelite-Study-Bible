@@ -317,6 +317,11 @@ const es: TranslationKeys = {
     niv: "New International Version",
     esv: "English Standard Version",
     gnt: "Good News Translation",
+    isbEs: "ISB Edición Española",
+    isbEsDesc: "Nombres sagrados en español (Yahawah, Yahawashi)",
+    rv1960: "Reina-Valera 1960",
+    nviEs: "Nueva Versión Internacional",
+    lbla: "La Biblia de las Américas",
   },
   admin: {
     title: "Panel de Administración",

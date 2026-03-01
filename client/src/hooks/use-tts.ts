@@ -6,13 +6,14 @@ async function fetchTTSWithRetry(
   text: string,
   signal: AbortSignal,
   voice: TTSVoice = "onyx",
-  retries = 2
+  retries = 2,
+  lang: string = "en"
 ): Promise<Blob> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     const response = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice }),
+      body: JSON.stringify({ text, voice, lang }),
       signal,
     });
     if (response.ok) {
@@ -93,10 +94,48 @@ function cleanVerseText(text: string): string {
     .replace(/Lawad/g, "La-wad");
 }
 
+function cleanSpanishVerseText(text: string): string {
+  return text
+    .replace(/^#\s*/, "")
+    .replace(/\[([^\]]+)\]/g, "$1")
+    .replace(/\w+\s*\(([^)]+)\)/g, "$1")
+    .replace(/YAHAWASHI/g, "Ya-how-ah-shy")
+    .replace(/Yahawashi/g, "Ya-how-ah-shy")
+    .replace(/HaMashiach/g, "Ha-Ma-shee-akh")
+    .replace(/Yahawah/g, "Ya-how-ah")
+    .replace(/Ahlahayam/g, "Ah-la-ha-yam")
+    .replace(/ahlahayam/g, "ah-la-ha-yam")
+    .replace(/Yasharahlitas/g, "Ya-sha-rah-litas")
+    .replace(/Yasharahlita/g, "Ya-sha-rah-lita")
+    .replace(/Yasharahla/g, "Ya-sha-rah-la")
+    .replace(/Yahawadah/g, "Ya-how-ah-dah")
+    .replace(/Ahparyam/g, "Ah-par-yam")
+    .replace(/Nachamayah/g, "Na-cha-ma-yah")
+    .replace(/Yatazachaq/g, "Ya-ta-za-chaq")
+    .replace(/Yaiqab/g, "Yigh-qab")
+    .replace(/Dawad/g, "Da-wad")
+    .replace(/Abaraham/g, "A-ba-ra-ham")
+    .replace(/Abaram/g, "A-ba-ram")
+    .replace(/Mashah/g, "Ma-shah")
+    .replace(/Chawah/g, "Cha-wah")
+    .replace(/Chanawak/g, "Cha-na-wak")
+    .replace(/Qayan/g, "Qa-yan")
+    .replace(/Habal/g, "Ha-bal")
+    .replace(/Shath/g, "Shath")
+    .replace(/Sham\b/g, "Sham")
+    .replace(/Chaim/g, "Cha-eem")
+    .replace(/Ahdawam/g, "Ah-da-wam")
+    .replace(/Yawachanan/g, "Ya-wa-cha-nan")
+    .replace(/Izara/g, "I-za-ra")
+    .replace(/Asathar/g, "A-sa-thar")
+    .replace(/Ayawab/g, "A-ya-wab");
+}
+
 interface UseTTSOptions {
   onChapterComplete?: () => void;
   bookName?: string;
   chapter?: number;
+  isSpanish?: boolean;
 }
 
 function cleanBookNameForTTS(name: string): string {
@@ -156,10 +195,12 @@ export function useTTS(
   const lastAnnouncedKeyRef = useRef<string>("");
 
   const voiceRef = useRef<TTSVoice>(voice);
+  const isSpanishRef = useRef(options?.isSpanish ?? false);
 
   versesRef.current = verses;
   rateRef.current = rate;
   voiceRef.current = voice;
+  isSpanishRef.current = options?.isSpanish ?? false;
   onChapterCompleteRef.current = options?.onChapterComplete;
   bookNameRef.current = options?.bookName ?? "";
   chapterRef.current = options?.chapter ?? 1;
@@ -198,8 +239,9 @@ export function useTTS(
     const controller = new AbortController();
     prefetchAbortRef.current = controller;
 
-    const cleanText = cleanVerseText(v[nextIndex].text);
-    fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current)
+    const cleanText = isSpanishRef.current ? cleanSpanishVerseText(v[nextIndex].text) : cleanVerseText(v[nextIndex].text);
+    const lang = isSpanishRef.current ? "es" : "en";
+    fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current, 2, lang)
       .then((blob) => {
         if (controller.signal.aborted) return;
         if (prefetchedRef.current) {
@@ -351,7 +393,8 @@ export function useTTS(
     try {
       const controller = new AbortController();
       abortRef.current = controller;
-      const blob = await fetchTTSWithRetry(text, controller.signal, voiceRef.current);
+      const announceLang = isSpanishRef.current ? "es" : "en";
+      const blob = await fetchTTSWithRetry(text, controller.signal, voiceRef.current, 2, announceLang);
       if (!isPlayingRef.current) return;
       const url = URL.createObjectURL(blob);
       return new Promise<void>((resolve) => {
@@ -429,13 +472,14 @@ export function useTTS(
       return;
     }
 
-    const cleanText = cleanVerseText(v[index].text);
+    const cleanText = isSpanishRef.current ? cleanSpanishVerseText(v[index].text) : cleanVerseText(v[index].text);
+    const verseLang = isSpanishRef.current ? "es" : "en";
 
     try {
       const controller = new AbortController();
       abortRef.current = controller;
 
-      const blob = await fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current);
+      const blob = await fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current, 2, verseLang);
       const url = URL.createObjectURL(blob);
 
       if (!isPlayingRef.current) {
