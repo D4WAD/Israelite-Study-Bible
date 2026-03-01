@@ -15,12 +15,15 @@ export function useBooks() {
 }
 
 export function useChapter(bookId?: number, chapter?: number) {
-  const { version } = useVersion();
+  const { version, sacredNameStyle } = useVersion();
   return useQuery({
-    queryKey: ['chapter', bookId, chapter, version],
+    queryKey: ['chapter', bookId, chapter, version, sacredNameStyle],
     queryFn: async () => {
       if (!bookId || !chapter) return [];
-      const url = buildUrl(api.verses.list.path, { bookId, chapter }) + `?version=${version}`;
+      let url = buildUrl(api.verses.list.path, { bookId, chapter }) + `?version=${version}`;
+      if (sacredNameStyle !== "yahawah") {
+        url += `&nameStyle=${sacredNameStyle}`;
+      }
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch chapter");
       return api.verses.list.responses[200].parse(await res.json());

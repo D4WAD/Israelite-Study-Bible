@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLayout, ALL_PANELS, type PanelDef } from "@/lib/layout-context";
-import { ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2, Lock, HelpCircle, Save, Globe } from "lucide-react";
+import { ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2, Lock, HelpCircle, Save, Globe, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import AppGuide from "@/components/app-guide";
 import { useLanguage } from "@/lib/i18n";
+import { useVersion, type SacredNameStyle } from "@/lib/version-context";
 
 export default function CustomizePage() {
   const { order, hidden, moveUp, moveDown, toggleVisibility, resetLayout, isDefault } = useLayout();
@@ -16,6 +17,7 @@ export default function CustomizePage() {
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const { t, language, setLanguage } = useLanguage();
+  const { sacredNameStyle, setSacredNameStyle } = useVersion();
   const isEs = language === "es";
 
   const toggleLanguage = () => {
@@ -54,19 +56,63 @@ export default function CustomizePage() {
         </p>
       </div>
 
-      <button
-        data-testid="button-toggle-language"
-        onClick={toggleLanguage}
-        className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors"
-      >
-        <Globe className="w-5 h-5 text-primary" />
-        <span className="font-sans text-sm font-semibold text-foreground">
-          English / En Español
-        </span>
-        <span className="ml-auto text-xs font-sans font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-          {isEs ? "ES" : "EN"}
-        </span>
-      </button>
+      <div className="space-y-3">
+        <button
+          data-testid="button-toggle-language"
+          onClick={toggleLanguage}
+          className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors"
+        >
+          <Globe className="w-5 h-5 text-primary" />
+          <span className="font-sans text-sm font-semibold text-foreground">
+            English / En Español
+          </span>
+          <span className="ml-auto text-xs font-sans font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+            {isEs ? "ES" : "EN"}
+          </span>
+        </button>
+
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-primary" />
+            <span className="font-sans text-sm font-semibold text-foreground">
+              {isEs ? "Nombres Sagrados" : "Sacred Names"}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground font-sans">
+            {isEs
+              ? "Elige el estilo de nombres sagrados usado en las versiones ISB"
+              : "Choose the sacred name style used in ISB versions"}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              data-testid="button-name-yahawah"
+              onClick={() => setSacredNameStyle("yahawah")}
+              className={cn(
+                "py-3 px-3 rounded-lg border text-center transition-all",
+                sacredNameStyle === "yahawah"
+                  ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                  : "border-border hover:border-primary/40"
+              )}
+            >
+              <div className="font-serif text-sm font-bold text-foreground">Yahawah</div>
+              <div className="font-serif text-xs text-muted-foreground mt-0.5">& Yahawashi</div>
+            </button>
+            <button
+              data-testid="button-name-yahuah"
+              onClick={() => setSacredNameStyle("yahuah")}
+              className={cn(
+                "py-3 px-3 rounded-lg border text-center transition-all",
+                sacredNameStyle === "yahuah"
+                  ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                  : "border-border hover:border-primary/40"
+              )}
+            >
+              <div className="font-serif text-sm font-bold text-foreground">Yahuah</div>
+              <div className="font-serif text-xs text-muted-foreground mt-0.5">& Yahusha</div>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div className="flex gap-1 p-1 bg-muted/50 rounded-lg">
         <button

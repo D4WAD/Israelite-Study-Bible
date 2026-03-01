@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, type React
 import { useLanguage } from "@/lib/i18n";
 
 export type BibleVersion = "isb" | "kjv" | "nlt" | "niv" | "esv" | "gnt" | "isb-es" | "rv1960" | "nvi-es" | "lbla";
+export type SacredNameStyle = "yahawah" | "yahuah";
 
 interface VersionContextType {
   version: BibleVersion;
@@ -9,6 +10,8 @@ interface VersionContextType {
   label: string;
   displayBookName: (name: string) => string;
   isSpanish: boolean;
+  sacredNameStyle: SacredNameStyle;
+  setSacredNameStyle: (s: SacredNameStyle) => void;
 }
 
 function stripTransliteration(name: string): string {
@@ -124,6 +127,8 @@ const VersionContext = createContext<VersionContextType>({
   label: "ISB Edition",
   displayBookName: (n) => n,
   isSpanish: false,
+  sacredNameStyle: "yahawah",
+  setSacredNameStyle: () => {},
 });
 
 export function VersionProvider({ children }: { children: ReactNode }) {
@@ -134,6 +139,17 @@ export function VersionProvider({ children }: { children: ReactNode }) {
     if (saved && ALL_VALID_VERSIONS.has(saved)) return saved as BibleVersion;
     return "isb";
   });
+
+  const [sacredNameStyle, setSacredNameStyleState] = useState<SacredNameStyle>(() => {
+    const saved = localStorage.getItem("isb-sacred-name-style");
+    if (saved === "yahuah") return "yahuah";
+    return "yahawah";
+  });
+
+  const setSacredNameStyle = useCallback((s: SacredNameStyle) => {
+    setSacredNameStyleState(s);
+    localStorage.setItem("isb-sacred-name-style", s);
+  }, []);
 
   useEffect(() => {
     const isCurrentSpanish = SPANISH_VERSIONS.includes(version);
@@ -175,7 +191,7 @@ export function VersionProvider({ children }: { children: ReactNode }) {
   }, [version, isSpanish]);
 
   return (
-    <VersionContext.Provider value={{ version, setVersion, label, displayBookName, isSpanish }}>
+    <VersionContext.Provider value={{ version, setVersion, label, displayBookName, isSpanish, sacredNameStyle, setSacredNameStyle }}>
       {children}
     </VersionContext.Provider>
   );

@@ -24,6 +24,25 @@ function sanitize(input: string): string {
   });
 }
 
+function convertToYahuahStyle(text: string): string {
+  let t = text;
+  t = t.replace(/YAHAWASHI/g, "YAHUSHA");
+  t = t.replace(/Yahawashi/g, "Yahusha");
+  t = t.replace(/yahawashi/g, "yahusha");
+  t = t.replace(/Yahawah/g, "Yahuah");
+  t = t.replace(/YAHAWAH/g, "YAHUAH");
+  t = t.replace(/yahawah/g, "yahuah");
+  t = t.replace(/Ahlahayam/g, "Elohim");
+  t = t.replace(/ahlahayam/g, "elohim");
+  t = t.replace(/AHLAHAYAM/g, "ELOHIM");
+  t = t.replace(/Yasharahla/g, "Yisrael");
+  t = t.replace(/YASHARAHLA/g, "YISRAEL");
+  t = t.replace(/Yasharahlites/g, "Yisraelites");
+  t = t.replace(/Yasharahlite/g, "Yisraelite");
+  t = t.replace(/HaMashiach/g, "HaMashiach");
+  return t;
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -42,7 +61,14 @@ export async function registerRoutes(
     const bookId = Number(req.params.bookId);
     const chapter = Number(req.params.chapter);
     const version = (req.query.version as string) || "isb";
-    const chapterVerses = await storage.getChapter(bookId, chapter, version);
+    const nameStyle = (req.query.nameStyle as string) || "yahawah";
+    let chapterVerses = await storage.getChapter(bookId, chapter, version);
+    if (nameStyle === "yahuah" && (version === "isb" || version === "isb-es")) {
+      chapterVerses = chapterVerses.map(v => ({
+        ...v,
+        text: convertToYahuahStyle(v.text),
+      }));
+    }
     res.json(chapterVerses);
   });
 
