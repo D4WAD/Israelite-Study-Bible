@@ -381,13 +381,62 @@ export type LocalizedProphet = {
   notes?: string;
 };
 
+const KING_NAME_ES: Record<string, string> = {
+  "Saul": "Saúl",
+  "David": "David",
+  "David (anointed)": "David (ungido)",
+  "Solomon": "Salomón",
+  "Rehoboam": "Roboam",
+  "Abijam": "Abías",
+  "Asa": "Asa",
+  "Jehoshaphat": "Josafat",
+  "Jotham": "Jotam",
+  "Ahaz": "Acaz",
+  "Hezekiah": "Ezequías",
+  "Manasseh": "Manasés",
+  "Amon": "Amón",
+  "Josiah": "Josías",
+  "Jehoahaz": "Joacaz",
+  "Jehoiakim": "Joacim",
+  "Jehoiachin": "Joaquín",
+  "Jehoiachin (exiled)": "Joaquín (exiliado)",
+  "Zedekiah": "Sedequías",
+  "Zedekiah (aftermath)": "Sedequías (después)",
+  "Jeroboam I": "Jeroboam I",
+  "Jeroboam II (Yasharahla/Ephraim (Ahparyam))": "Jeroboam II (Yasharahla/Efraín (Ahparyam))",
+  "Baasha (Yasharahla/Ephraim (Ahparyam))": "Baasa (Yasharahla/Efraín (Ahparyam))",
+  "Ahab (Yasharahla/Ephraim (Ahparyam))": "Acab (Yasharahla/Efraín (Ahparyam))",
+  "Ahaziah (Yasharahla/Ephraim (Ahparyam))": "Ocozías (Yasharahla/Efraín (Ahparyam))",
+  "Jehoram (Yahawadah)": "Joram (Yahawadah)",
+  "Joram (Yasharahla/Ephraim (Ahparyam))": "Joram (Yasharahla/Efraín (Ahparyam))",
+  "Jehu (Yasharahla/Ephraim (Ahparyam))": "Jehú (Yasharahla/Efraín (Ahparyam))",
+  "Jehoahaz (Yasharahla/Ephraim (Ahparyam))": "Joacaz (Yasharahla/Efraín (Ahparyam))",
+  "Jehoash (Yasharahla/Ephraim (Ahparyam))": "Joás (Yasharahla/Efraín (Ahparyam))",
+  "Joash (Yahawadah)": "Joás (Yahawadah)",
+  "Joash (Yahawadah) (probable)": "Joás (Yahawadah) (probable)",
+  "Uzziah (Yahawadah)": "Uzías (Yahawadah)",
+  "Nebuchadnezzar (Babylon)": "Nabucodonosor (Babilonia)",
+  "Belshazzar (Babylon)": "Belsasar (Babilonia)",
+  "Darius (Persia)": "Darío (Persia)",
+  "Darius I (Persia)": "Darío I (Persia)",
+  "Cyrus (Persia)": "Ciro (Persia)",
+  "Artaxerxes I (Persia)": "Artajerjes I (Persia)",
+  "Nehemiah (Governor)": "Nehemías (Gobernador)",
+  "Zerubbabel (Governor)": "Zorobabel (Gobernador)",
+};
+
+function translateKingNames(names: string[], language: string): string[] {
+  if (language !== "es") return names;
+  return names.map((n) => KING_NAME_ES[n] ?? n);
+}
+
 export function getLocalizedProphets(language: string): LocalizedProphet[] {
   const isEs = language === "es";
   return PROPHETS.map((p) => ({
     name: isEs && p.nameEs ? p.nameEs : p.name,
     yearsActive: p.yearsActive,
     category: p.category,
-    kings: p.kings,
+    kings: translateKingNames(p.kings, language),
     scriptures: p.scriptures,
     notes: isEs && p.notesEs ? p.notesEs : p.notes,
   }));

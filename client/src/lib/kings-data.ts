@@ -572,6 +572,61 @@ export const KINGS_OF_ISRAEL: King[] = [
   },
 ];
 
+const PERSON_NAME_ES: Record<string, string> = {
+  "Samuel": "Samuel",
+  "Nathan": "Natán",
+  "Gad": "Gad",
+  "Ahijah": "Ahías",
+  "Shemaiah": "Semaías",
+  "Azariah": "Azarías",
+  "Hanani": "Hanani",
+  "Jehu (son of Hanani)": "Jehú (hijo de Hanani)",
+  "Eliezer": "Eliezer",
+  "Jahaziel": "Jahaziel",
+  "Elijah": "Elías",
+  "Elisha": "Eliseo",
+  "Micaiah": "Micaías",
+  "Jonah": "Jonás",
+  "Amos": "Amós",
+  "Hosea": "Oseas",
+  "Isaiah": "Isaías",
+  "Micah": "Miqueas",
+  "Nahum": "Nahúm",
+  "Zephaniah": "Sofonías",
+  "Jeremiah": "Jeremías",
+  "Huldah": "Hulda",
+  "Habakkuk": "Habacuc",
+  "Daniel": "Daniel",
+  "Ezekiel": "Ezequiel",
+  "Zechariah": "Zacarías",
+  "Zechariah (son of Jehoiada)": "Zacarías (hijo de Joiada)",
+  "Man of God from Judah (Yahawadah)": "Hombre de Dios de Judá (Yahawadah)",
+  "450 prophets of Baal": "450 profetas de Baal",
+  "400 prophets of Asherah": "400 profetas de Asera",
+  "Abiathar": "Abiatar",
+  "Zadok": "Sadoc",
+  "Ahijah (son of Ahitub)": "Ahías (hijo de Ahitob)",
+  "Ahimelech": "Ahimelec",
+  "Azariah (son of Zadok)": "Azarías (hijo de Sadoc)",
+  "Azariah (son of Oded)": "Azarías (hijo de Oded)",
+  "Amariah (chief priest)": "Amarías (sumo sacerdote)",
+  "Jehoiada": "Joiada",
+  "Azariah (who opposed Uzziah)": "Azarías (que se opuso a Uzías)",
+  "Urijah": "Urías",
+  "Azariah (son of Johanan)": "Azarías (hijo de Johanán)",
+  "Levites who cleansed the Temple": "Levitas que purificaron el Templo",
+  "Hilkiah": "Hilcías",
+  "Seraiah (chief priest)": "Seraías (sumo sacerdote)",
+  "Zephaniah (second priest)": "Sofonías (segundo sacerdote)",
+  "Non-Levitical priests appointed by Jeroboam": "Sacerdotes no levíticos nombrados por Jeroboam",
+  "Amaziah (priest of Bethel)": "Amasías (sacerdote de Betel)",
+};
+
+function translateNames(names: string[], language: string): string[] {
+  if (language !== "es") return names;
+  return names.map((n) => PERSON_NAME_ES[n] ?? n);
+}
+
 export type LocalizedKing = Omit<King, "nameEs" | "notesEs" | "reignLengthEs"> & {
   displayName: string;
   displayNotes?: string;
@@ -582,6 +637,8 @@ function localizeKing(king: King, language: string): LocalizedKing {
   const { nameEs, notesEs, reignLengthEs, ...rest } = king;
   return {
     ...rest,
+    prophets: translateNames(king.prophets, language),
+    priests: translateNames(king.priests, language),
     displayName: language === "es" && nameEs ? nameEs : king.name,
     displayNotes: language === "es" && notesEs ? notesEs : king.notes,
     displayReignLength: language === "es" && reignLengthEs ? reignLengthEs : king.reignLength,
