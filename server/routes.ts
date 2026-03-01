@@ -480,6 +480,31 @@ Labels: ${p.labels || "None"}`;
     res.json(notif);
   });
 
+  app.post("/api/admin/broadcast", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const { title, message } = req.body;
+    if (!title || !message) return res.status(400).json({ message: "title and message are required" });
+    const safeTitle = sanitize(title);
+    const safeMessage = sanitize(message);
+    const allUsers = await authStorage.getAllUsers();
+    let sent = 0;
+    for (const user of allUsers) {
+      await storage.createNotification({
+        userId: user.id,
+        fromUserId: userId,
+        type: "admin_message",
+        title: safeTitle,
+        message: safeMessage,
+      });
+      sendPushToUser(user.id, { title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
+      sent++;
+    }
+    res.json({ sent });
+  });
+
   app.get("/api/push/vapid-key", (_req, res) => {
     res.json({ publicKey: process.env.VAPID_PUBLIC_KEY || "" });
   });

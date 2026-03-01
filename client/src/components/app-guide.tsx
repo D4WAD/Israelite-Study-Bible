@@ -6,7 +6,8 @@ import {
   Sparkles, ScanLine, Radio, Menu, Moon, Sun, Type, ChevronDown,
   Highlighter, StickyNote, Volume2, MessageSquare, Heart, Camera,
   Barcode, ArrowRight, Hand, ChevronUp, Eye, EyeOff, Settings2,
-  LogIn, UserCircle, Shield, Smartphone, Share, Plus, MoreVertical, Download
+  LogIn, UserCircle, Shield, Smartphone, Share, Plus, MoreVertical, Download,
+  Star, BellRing
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
@@ -320,7 +321,7 @@ function HistoryFeaturesSection() {
       <FeatureCard
         icon={CalendarDays}
         title="Feast Days"
-        description="Learn about the Biblical feast days and holy days commanded in scripture, including their dates and significance."
+        description="Learn about the Biblical feast days and holy days commanded in scripture. View them on an interactive calendar with configurable moon reckoning and sabbath type. Add your own observed dates to override calculated feast dates."
         link="/feasts"
       />
       <FeatureCard
@@ -485,6 +486,55 @@ function CommunitySection() {
         description="Get notified when someone shares a note with you, sends you a message, or when a new user joins. Admin messages also appear here."
         link="/notifications"
       />
+    </div>
+  );
+}
+
+function DailyFeaturesSection() {
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-foreground leading-relaxed">
+        Daily inspiration and alerts to keep you connected with scripture.
+      </p>
+
+      <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <h4 className="font-serif text-sm font-bold text-foreground mb-2">Verse of the Day</h4>
+        <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+          Each day when you open the app, a curated scripture verse appears in a popup dialog. The verse changes daily and is the same for all users.
+        </p>
+        <StepList steps={[
+          { icon: BookOpen, text: "A verse of the day popup appears once per day when you open the app" },
+          { icon: Star, text: "On feast days, an additional feast-specific verse is shown alongside the daily verse, highlighted in gold" },
+          { text: "Tap \"Read Chapter\" to jump directly to the chapter where the verse is found" },
+          { text: "Tap \"Continue\" to dismiss the popup \u2014 it will not appear again until the next day" },
+        ]} />
+      </div>
+
+      <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <h4 className="font-serif text-sm font-bold text-foreground mb-2">Push Notifications</h4>
+        <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+          Get real-time alerts on your phone even when the app is closed. Enable push notifications from the Notifications page.
+        </p>
+        <StepList steps={[
+          { icon: BellRing, text: "Go to Notifications and tap \"Enable phone notifications\" to subscribe to push alerts" },
+          { text: "You will receive a daily Verse of the Day push notification each morning" },
+          { text: "Push alerts are also sent for messages, shared notes, admin announcements, and feast reminders" },
+          { text: "You can disable push notifications at any time from the Notifications page" },
+        ]} />
+      </div>
+
+      <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
+        <h4 className="font-serif text-sm font-bold text-foreground mb-2">Custom Feast Date Overrides</h4>
+        <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+          If you observe a Biblical feast on a different date than the calculated one, you can override it.
+        </p>
+        <StepList steps={[
+          { icon: CalendarDays, text: "Go to Feast Days and tap the \"+\" button to add a custom feast" },
+          { text: "If your custom feast name matches an existing feast (like \"Passover\" or \"Tabernacles\"), the calendar will use your date instead of the calculated one" },
+          { text: "The feast appears at your chosen date on the calendar and in the upcoming feasts banner" },
+          { icon: Settings2, text: "Manage your date overrides in the calendar settings panel (gear icon) under \"Your Observed Dates\"" },
+        ]} />
+      </div>
     </div>
   );
 }
@@ -747,6 +797,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   { id: "history", title: "History & Law", icon: Crown, color: "text-amber-500", content: <HistoryFeaturesSection /> },
   { id: "language", title: "Language Tools", icon: Languages, color: "text-teal-500", content: <LanguageToolsSection /> },
   { id: "lifestyle", title: "Lifestyle Tools", icon: ScanLine, color: "text-rose-500", content: <LifestyleToolsSection /> },
+  { id: "daily", title: "Daily Features & Alerts", icon: Star, color: "text-amber-500", content: <DailyFeaturesSection /> },
   { id: "community", title: "Community & Social", icon: Users, color: "text-indigo-500", content: <CommunitySection /> },
   { id: "customize", title: "Customizing Your Layout", icon: Settings2, color: "text-orange-500", content: <CustomizingSection /> },
 ];

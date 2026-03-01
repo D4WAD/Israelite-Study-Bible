@@ -8,7 +8,7 @@ import type { Note } from "@shared/schema";
 import { useState } from "react";
 import {
   Bell, BellRing, CheckCheck, Trash2, Mail, Send, Share2, Star,
-  UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search, Smartphone
+  UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search, Smartphone, Megaphone
 } from "lucide-react";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { Button } from "@/components/ui/button";
@@ -245,6 +245,77 @@ function SendMessageDialog({
   );
 }
 
+function BroadcastDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { toast } = useToast();
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
+
+  const broadcast = useMutation({
+    mutationFn: () =>
+      apiRequest("POST", "/api/admin/broadcast", { title, message }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+      toast({ title: "Update notification sent to all users" });
+      setTitle("");
+      setMessage("");
+      onOpenChange(false);
+    },
+    onError: () => toast({ title: "Failed to send broadcast", variant: "destructive" }),
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Megaphone className="w-5 h-5 text-primary" />
+            Broadcast Update
+          </DialogTitle>
+          <DialogDescription>
+            Send a notification to all users about a new update or feature.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 mt-2">
+          <div>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Title</label>
+            <Input
+              data-testid="input-broadcast-title"
+              placeholder="e.g. New Feature: Verse of the Day"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Message</label>
+            <Textarea
+              data-testid="input-broadcast-message"
+              placeholder="Describe the update..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              rows={4}
+            />
+          </div>
+          <Button
+            data-testid="button-send-broadcast"
+            onClick={() => broadcast.mutate()}
+            disabled={!title.trim() || !message.trim() || broadcast.isPending}
+            className="w-full gap-2"
+          >
+            <Megaphone className="w-4 h-4" />
+            {broadcast.isPending ? "Sending to all users..." : "Send to All Users"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function ShareNoteDialog({
   open,
   onOpenChange,
@@ -391,6 +462,7 @@ export default function NotificationsPage() {
   const [, navigate] = useLocation();
   const [showSendMessage, setShowSendMessage] = useState(false);
   const [showShareNote, setShowShareNote] = useState(false);
+  const [showBroadcast, setShowBroadcast] = useState(false);
   const [filter, setFilter] = useState<"all" | "unread" | "messages" | "new_users">("all");
   const { toast } = useToast();
   const push = usePushNotifications();
@@ -555,6 +627,18 @@ export default function NotificationsPage() {
           <Send className="w-3.5 h-3.5" />
           {user.isAdmin ? "Message User" : "Send Message"}
         </Button>
+        {user.isAdmin && (
+          <Button
+            data-testid="button-broadcast"
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => setShowBroadcast(true)}
+          >
+            <Megaphone className="w-3.5 h-3.5" />
+            Broadcast Update
+          </Button>
+        )}
         {!user.isAdmin && (
           <Button
             data-testid="button-share-note"
@@ -640,6 +724,12 @@ export default function NotificationsPage() {
         open={showShareNote}
         onOpenChange={setShowShareNote}
       />
+      {user.isAdmin && (
+        <BroadcastDialog
+          open={showBroadcast}
+          onOpenChange={setShowBroadcast}
+        />
+      )}
     </div>
   );
 }
