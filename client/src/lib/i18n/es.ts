@@ -188,6 +188,7 @@ const es: TranslationKeys = {
     greek: "Griego",
     definition: "Definición",
     english: "Inglés",
+    spanish: "Español",
     etymology: "Etimología",
     source: "Fuente",
     geseniusLexicon: "Léxico Hebreo-Caldeo de Gesenius",

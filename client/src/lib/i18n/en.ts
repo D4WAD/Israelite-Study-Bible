@@ -186,6 +186,7 @@ const en = {
     greek: "Greek",
     definition: "Definition",
     english: "English",
+    spanish: "Spanish",
     etymology: "Etymology",
     source: "Source",
     geseniusLexicon: "Gesenius' Hebrew-Chaldee Lexicon",

@@ -188,7 +188,7 @@ function StrongsCard({ entry }: {
         {(displayUsage || englishUsage) && (
           <div className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-3">
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-primary/70 mb-1">
-              {t.strongs.english}
+              {translated ? t.strongs.spanish : t.strongs.english}
             </p>
             <p className="font-sans text-base font-medium text-foreground">
               {displayUsage}
