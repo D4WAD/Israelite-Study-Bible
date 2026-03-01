@@ -98,7 +98,7 @@ export async function registerRoutes(
         messages: [
           {
             role: "system",
-            content: `You are a biblical lexicon translator. Translate the following Strong's Concordance entry fields to ${targetLanguage}. Keep the section labels (DEFINITION:, GLOSS:, ETYMOLOGY:) exactly as-is. Keep all transliterations, original Hebrew/Greek/Aramaic words, Strong's numbers, and scripture references unchanged. Translate only the English explanatory text. Return ONLY the translated sections.`,
+            content: `You are a biblical lexicon translator. Translate the following Strong's Concordance entry fields to ${targetLanguage}. Keep the section labels (DEFINITION:, GLOSS:, ETYMOLOGY:) exactly as-is. Keep all transliterations, original Hebrew/Greek/Aramaic words, Strong's numbers, and scripture references unchanged. Translate only the English explanatory text. When referring to the divine name, always use "Jehová (Yahawah)" instead of just "Jehová" or "the LORD". Return ONLY the translated sections.`,
           },
           { role: "user", content: parts.join("\n\n") },
         ],

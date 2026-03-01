@@ -28,6 +28,66 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 
+const FEAST_NAME_ES: Record<string, string> = {
+  "Passover": "Pascua",
+  "Unleavened Bread": "Panes sin Levadura",
+  "Unleavened Bread (begins)": "Panes sin Levadura (comienza)",
+  "Unleavened Bread (ends)": "Panes sin Levadura (termina)",
+  "Firstfruits": "Primicias",
+  "Feast of Weeks / Pentecost": "Fiesta de las Semanas / Pentecostés",
+  "Feast of Trumpets": "Fiesta de las Trompetas",
+  "Day of Atonement": "Día de la Expiación",
+  "Tabernacles": "Tabernáculos",
+  "Tabernacles (begins)": "Tabernáculos (comienza)",
+  "Tabernacles (ends)": "Tabernáculos (termina)",
+  "The Last Great Day": "El Último Gran Día",
+  "Dedication": "Dedicación",
+  "Dedication (begins)": "Dedicación (comienza)",
+  "Dedication (ends)": "Dedicación (termina)",
+  "Day of Nicanor": "Día de Nicanor",
+  "Purim (Day 1)": "Purim (Día 1)",
+  "Purim (Day 2)": "Purim (Día 2)",
+  "Day of Simon": "Día de Simón",
+  "Sabbath": "Shabat",
+};
+
+const FEAST_DESC_ES: Record<string, string> = {
+  "The Lamb is slain at twilight": "El cordero es sacrificado al atardecer",
+  "Holy convocation — no servile work": "Santa convocación — no hacer trabajo servil",
+  "Eat unleavened bread": "Comer pan sin levadura",
+  "Wave sheaf offering — the day after the Sabbath": "Ofrenda de la gavilla mecida — el día después del Shabat",
+  "50 days after Firstfruits — holy convocation": "50 días después de Primicias — santa convocación",
+  "Blowing of the shofar — holy convocation": "Toque del shofar — santa convocación",
+  "Afflict your souls — the most solemn day": "Afligid vuestras almas — el día más solemne",
+  "Holy convocation — dwell in booths": "Santa convocación — habitar en cabañas",
+  "Dwell in booths": "Habitar en cabañas",
+  "Solemn assembly — holy convocation": "Asamblea solemne — santa convocación",
+  "Feast of Lights — Temple rededication": "Fiesta de las Luces — rededicación del Templo",
+  "Victory of Judas Maccabeus": "Victoria de Judas Macabeo",
+  "Deliverance through Queen Esther": "Liberación a través de la Reina Ester",
+  "Cleansing of the citadel": "Limpieza de la ciudadela",
+};
+
+function translateFeastName(name: string, language: string): string {
+  if (language !== "es") return name;
+  if (FEAST_NAME_ES[name]) return FEAST_NAME_ES[name];
+  const newMoonMatch = name.match(/^New Moon \(Month (\d+)\)$/);
+  if (newMoonMatch) return `Luna Nueva (Mes ${newMoonMatch[1]})`;
+  const lunarSabbathMatch = name.match(/^Lunar Sabbath/);
+  if (lunarSabbathMatch) return name.replace("Lunar Sabbath", "Shabat Lunar");
+  return name;
+}
+
+function translateFeastDesc(desc: string, language: string): string {
+  if (language !== "es") return desc;
+  if (FEAST_DESC_ES[desc]) return FEAST_DESC_ES[desc];
+  const beginMatch = desc.match(/^Beginning of (.+)$/);
+  if (beginMatch) return `Comienzo de ${beginMatch[1]}`;
+  const lunarMatch = desc.match(/^Lunar Sabbath — (.+), Day (\d+)$/);
+  if (lunarMatch) return `Shabat Lunar — ${lunarMatch[1]}, Día ${lunarMatch[2]}`;
+  return desc;
+}
+
 const FEAST_NAME_MAP: Record<string, string> = {
   "passover": "passover",
   "pesach": "passover",
@@ -367,7 +427,7 @@ function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { setting
                   feast.type === "sabbath" ? "bg-violet-500" :
                   feast.type === "custom" ? "bg-pink-500" : "bg-sky-500"
                 )} />
-                <span className="font-sans text-sm text-foreground truncate">{feast.name}</span>
+                <span className="font-sans text-sm text-foreground truncate">{translateFeastName(feast.name, language)}</span>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <span className="font-sans text-xs text-muted-foreground">
@@ -466,7 +526,7 @@ function CalendarSettingsPanel({
 }
 
 function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSettings; customFeasts?: any[] }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const now = new Date();
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
@@ -620,7 +680,7 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
                 <div className="mt-auto">
                   <div className="w-full bg-violet-500/20 rounded-sm px-0.5 py-px">
                     <span className="font-sans text-[7px] sm:text-[8px] text-violet-700 dark:text-violet-400 font-semibold truncate block">
-                      Sabbath
+                      {language === "es" ? "Shabat" : "Sabbath"}
                     </span>
                   </div>
                 </div>
@@ -647,12 +707,12 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
                       f.type === "custom" ? "text-pink-700 dark:text-pink-400" :
                       "text-sky-700 dark:text-sky-400"
                     )}>
-                      {f.name.replace(/\(.*\)/, "").trim()}
+                      {translateFeastName(f.name, language).replace(/\(.*\)/, "").trim()}
                     </span>
                   </div>
                 ))}
                 {dayFeasts.length > 2 && (
-                  <span className="font-sans text-[7px] text-muted-foreground">+{dayFeasts.length - 2} more</span>
+                  <span className="font-sans text-[7px] text-muted-foreground">+{dayFeasts.length - 2} {language === "es" ? "más" : "more"}</span>
                 )}
               </div>
             </button>
@@ -669,7 +729,7 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
               </h4>
               {selectedHebrew && (
                 <p className="font-sans text-xs text-muted-foreground">
-                  {selectedHebrew.month}, Day {selectedHebrew.day}
+                  {selectedHebrew.month}, {language === "es" ? "Día" : "Day"} {selectedHebrew.day}
                 </p>
               )}
             </div>
@@ -682,7 +742,9 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
             <div className="flex items-center gap-2 mb-3 bg-violet-500/10 rounded-lg p-2">
               <div className="w-2 h-2 rounded-full bg-violet-500" />
               <span className="font-sans text-sm text-violet-700 dark:text-violet-400 font-medium">
-                {settings.sabbathType === "lunar" ? "Lunar Sabbath" : "Weekly Sabbath (Shabbat)"}
+                {language === "es"
+                  ? (settings.sabbathType === "lunar" ? "Shabat Lunar" : "Shabat Semanal (Shabbat)")
+                  : (settings.sabbathType === "lunar" ? "Lunar Sabbath" : "Weekly Sabbath (Shabbat)")}
               </span>
             </div>
           )}
@@ -699,15 +761,15 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
                   "bg-sky-500/5 border-l-sky-500"
                 )}>
                   <div className="flex items-center gap-2 mb-1">
-                    <h5 className="font-serif font-bold text-sm text-foreground">{feast.name}</h5>
+                    <h5 className="font-serif font-bold text-sm text-foreground">{translateFeastName(feast.name, language)}</h5>
                     <span className="font-sans text-xs italic text-muted-foreground">{feast.hebrewName}</span>
                   </div>
-                  <p className="font-sans text-xs text-foreground/70">{feast.description}</p>
+                  <p className="font-sans text-xs text-foreground/70">{translateFeastDesc(feast.description, language)}</p>
                 </div>
               ))}
             </div>
           ) : !selectedIsSabbath ? (
-            <p className="font-sans text-sm text-muted-foreground italic">No feasts on this day</p>
+            <p className="font-sans text-sm text-muted-foreground italic">{language === "es" ? "No hay fiestas este día" : "No feasts on this day"}</p>
           ) : null}
         </div>
       )}

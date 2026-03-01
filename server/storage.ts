@@ -44,7 +44,7 @@ async function translateVersesToSpanish(englishVerses: Verse[], bookId: number, 
         messages: [
           {
             role: "system",
-            content: `You are a biblical Scripture translator specializing in the Deuterocanonical/Apocrypha books. Translate the following Bible verses from English to Spanish. Maintain the solemn, reverent tone appropriate for Scripture. Keep verse numbers in [brackets] exactly as given. Keep proper nouns (names of people and places) in their standard Spanish biblical forms. Return ONLY the translated verses, one per line, preserving the [number] format.`,
+            content: `You are a biblical Scripture translator specializing in the Deuterocanonical/Apocrypha books. Translate the following Bible verses from English to Spanish. Maintain the solemn, reverent tone appropriate for Scripture. Keep verse numbers in [brackets] exactly as given. Keep proper nouns (names of people and places) in their standard Spanish biblical forms. When referring to the divine name, always use "Jehová (Yahawah)" instead of just "Jehová" or "the LORD". Return ONLY the translated verses, one per line, preserving the [number] format.`,
           },
           { role: "user", content: numberedText },
         ],
