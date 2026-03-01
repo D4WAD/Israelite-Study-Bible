@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchVerses } from "@/hooks/use-bible";
 import { useVersion } from "@/lib/version-context";
+import { useLanguage } from "@/lib/i18n";
 import { useSearchStrongs, useSearchDictionary } from "@/hooks/use-reference";
 import { Input } from "@/components/ui/input";
 import { Search as SearchIcon, BookOpen, Hash, Library, Clock, X, Trash2 } from "lucide-react";
@@ -30,6 +31,7 @@ function saveHistory(history: string[]) {
 
 export default function SearchPage() {
   const { displayBookName } = useVersion();
+  const { t } = useLanguage();
   const [query, setQuery] = useState(() => sessionStorage.getItem(SEARCH_KEY) || "");
   const [debouncedQuery, setDebouncedQuery] = useState(() => sessionStorage.getItem(SEARCH_KEY) || "");
   const [activeTab, setActiveTab] = useState(() => sessionStorage.getItem(TAB_KEY) || "verses");
@@ -86,7 +88,7 @@ export default function SearchPage() {
   return (
     <div className="flex flex-col h-full bg-background p-6 md:p-10 max-w-5xl mx-auto w-full">
       <div className="mb-10 animate-in fade-in slide-in-from-top-4 duration-500">
-        <h1 className="text-4xl font-serif font-bold text-foreground mb-4">Search the Scriptures</h1>
+        <h1 className="text-4xl font-serif font-bold text-foreground mb-4">{t.search.heading}</h1>
         <div className="relative group">
           <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             <SearchIcon className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
@@ -95,7 +97,7 @@ export default function SearchPage() {
             data-testid="input-search"
             type="text"
             className="pl-12 py-6 text-lg font-sans bg-card border-border/60 shadow-sm focus-visible:ring-primary/20 rounded-xl hover:border-border transition-colors"
-            placeholder="Search verses, Strong's numbers (e.g. H7225), or dictionary..."
+            placeholder={t.search.fullPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -116,7 +118,7 @@ export default function SearchPage() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Clock className="w-4 h-4" />
-              <h2 className="text-sm font-sans font-semibold uppercase tracking-wider">Recent Searches</h2>
+              <h2 className="text-sm font-sans font-semibold uppercase tracking-wider">{t.search.recentSearches}</h2>
             </div>
             <Button
               data-testid="button-clear-history"
@@ -126,7 +128,7 @@ export default function SearchPage() {
               className="text-xs text-muted-foreground hover:text-destructive gap-1.5 h-7"
             >
               <Trash2 className="w-3 h-3" />
-              Clear All
+              {t.search.clearHistory}
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -167,13 +169,13 @@ export default function SearchPage() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1">
           <TabsList className="grid w-full grid-cols-3 mb-8 bg-card border border-border/50 p-1 rounded-xl shadow-sm">
             <TabsTrigger value="verses" className="font-sans rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
-              <BookOpen className="w-4 h-4 mr-2" /> Verses
+              <BookOpen className="w-4 h-4 mr-2" /> {t.search.verses}
             </TabsTrigger>
             <TabsTrigger value="strongs" className="font-sans rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
-              <Hash className="w-4 h-4 mr-2" /> Strong's
+              <Hash className="w-4 h-4 mr-2" /> {t.search.strongsTab}
             </TabsTrigger>
             <TabsTrigger value="dictionary" className="font-sans rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
-              <Library className="w-4 h-4 mr-2" /> Dictionary
+              <Library className="w-4 h-4 mr-2" /> {t.search.dictionaryTab}
             </TabsTrigger>
           </TabsList>
 
@@ -181,7 +183,7 @@ export default function SearchPage() {
             {versesLoading ? (
               <LoadingSkeletons />
             ) : verseResults?.length === 0 ? (
-              <EmptyState message="No verses found matching your query." />
+              <EmptyState message={t.search.noVersesFound} />
             ) : (
               <div className="grid gap-4">
                 {verseResults?.map((result, i) => (
@@ -206,7 +208,7 @@ export default function SearchPage() {
              {strongsLoading ? (
               <LoadingSkeletons />
             ) : strongsResults?.length === 0 ? (
-              <EmptyState message="No Strong's entries found matching your query." />
+              <EmptyState message={t.search.noStrongsFound} />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {strongsResults?.map((result) => (
@@ -232,7 +234,7 @@ export default function SearchPage() {
              {dictionaryLoading ? (
               <LoadingSkeletons />
             ) : dictionaryResults?.length === 0 ? (
-              <EmptyState message="No dictionary entries found matching your query." />
+              <EmptyState message={t.search.noDictionaryFound} />
             ) : (
               <div className="grid gap-4">
                 {dictionaryResults?.map((result) => (

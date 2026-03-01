@@ -4,6 +4,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useVersion } from "@/lib/version-context";
+import { useLanguage } from "@/lib/i18n";
 import { useLocation } from "wouter";
 import type { BookmarkWithBook, Note, Highlight } from "@shared/schema";
 import { Bookmark, Trash2, BookOpen, StickyNote, Highlighter } from "lucide-react";
@@ -38,6 +39,7 @@ type Tab = "notes" | "bookmarks" | "highlights";
 export default function BookmarksPage() {
   const { user, isLoading: authLoading } = useAuth();
   const { displayBookName } = useVersion();
+  const { t } = useLanguage();
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [tab, setTab] = useState<Tab>("notes");
@@ -94,22 +96,22 @@ export default function BookmarksPage() {
       <div className="max-w-2xl mx-auto p-4 text-center py-20">
         <BookOpen className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
         <h1 className="font-serif text-2xl font-bold text-foreground mb-2" data-testid="text-sign-in-required">
-          Sign In Required
+          {t.common.signIn}
         </h1>
         <p className="font-sans text-muted-foreground mb-4">
-          Sign in to view your notes and bookmarks.
+          {t.bookmarks.signInPrompt}
         </p>
         <Button asChild data-testid="button-sign-in">
-          <a href="/api/login">Sign In</a>
+          <a href="/api/login">{t.common.signIn}</a>
         </Button>
       </div>
     );
   }
 
   const tabs: { key: Tab; label: string; icon: typeof StickyNote; count: number }[] = [
-    { key: "notes", label: "Notes", icon: StickyNote, count: notes.length },
-    { key: "bookmarks", label: "Bookmarks", icon: Bookmark, count: bookmarks.length },
-    { key: "highlights", label: "Highlights", icon: Highlighter, count: highlights.length },
+    { key: "notes", label: t.bookmarks.notes, icon: StickyNote, count: notes.length },
+    { key: "bookmarks", label: t.bookmarks.bookmarks, icon: Bookmark, count: bookmarks.length },
+    { key: "highlights", label: t.bookmarks.highlights, icon: Highlighter, count: highlights.length },
   ];
 
   const groupedHighlights = highlights.reduce<Record<string, HighlightWithBook[]>>((acc, hl) => {
@@ -125,33 +127,33 @@ export default function BookmarksPage() {
         <div className="flex items-center gap-2 mb-1">
           <BookOpen className="w-6 h-6 text-primary" />
           <h1 className="font-serif text-2xl font-bold text-foreground" data-testid="text-notes-bookmarks-title">
-            Notes & Bookmarks
+            {t.bookmarks.title}
           </h1>
         </div>
         <p className="font-sans text-sm text-muted-foreground">
-          Your study annotations across the Bible
+          {t.bookmarks.subtitle}
         </p>
       </div>
 
       <div className="flex gap-1 p-1 rounded-lg bg-muted/50 border border-border/50" data-testid="tabs-notes-bookmarks">
-        {tabs.map((t) => (
+        {tabs.map((item) => (
           <button
-            key={t.key}
-            data-testid={`tab-${t.key}`}
-            onClick={() => setTab(t.key)}
+            key={item.key}
+            data-testid={`tab-${item.key}`}
+            onClick={() => setTab(item.key)}
             className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-sm font-sans font-medium transition-all ${
-              tab === t.key
+              tab === item.key
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <t.icon className="w-4 h-4" />
-            <span className="hidden sm:inline">{t.label}</span>
-            {t.count > 0 && (
+            <item.icon className="w-4 h-4" />
+            <span className="hidden sm:inline">{item.label}</span>
+            {item.count > 0 && (
               <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                tab === t.key ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+                tab === item.key ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
               }`}>
-                {t.count}
+                {item.count}
               </span>
             )}
           </button>
@@ -210,10 +212,10 @@ export default function BookmarksPage() {
           <div className="text-center py-12">
             <StickyNote className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="font-sans text-muted-foreground" data-testid="text-no-notes">
-              No notes yet
+              {t.bookmarks.noNotes}
             </p>
             <p className="font-sans text-sm text-muted-foreground/70 mt-1">
-              Tap any verse while reading to add a study note
+              {t.bookmarks.noNotesHint}
             </p>
           </div>
         )
@@ -268,10 +270,10 @@ export default function BookmarksPage() {
           <div className="text-center py-12">
             <Bookmark className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="font-sans text-muted-foreground" data-testid="text-no-bookmarks">
-              No bookmarks yet
+              {t.bookmarks.noBookmarks}
             </p>
             <p className="font-sans text-sm text-muted-foreground/70 mt-1">
-              Tap the bookmark icon while reading to save your place
+              {t.bookmarks.noBookmarksHint}
             </p>
           </div>
         )
@@ -325,10 +327,10 @@ export default function BookmarksPage() {
           <div className="text-center py-12">
             <Highlighter className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="font-sans text-muted-foreground" data-testid="text-no-highlights">
-              No highlights yet
+              {t.bookmarks.noHighlights}
             </p>
             <p className="font-sans text-sm text-muted-foreground/70 mt-1">
-              Tap any verse while reading to highlight it
+              {t.bookmarks.noHighlightsHint}
             </p>
           </div>
         )

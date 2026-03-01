@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
 import { useVersion } from "@/lib/version-context";
+import { useLanguage } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, BookMarked, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
@@ -46,6 +47,7 @@ function highlightWord(text: string, word: string) {
 function VerseList({ searchWord, limit = 10 }: { searchWord: string; limit?: number }) {
   const [expanded, setExpanded] = useState(false);
   const [, navigate] = useLocation();
+  const { t } = useLanguage();
   const { data: verses, isLoading } = useVerseSearch(searchWord, searchWord.length > 1);
   const { displayBookName } = useVersion();
 
@@ -68,7 +70,7 @@ function VerseList({ searchWord, limit = 10 }: { searchWord: string; limit?: num
   if (!verses || verses.length === 0) {
     return (
       <p className="text-sm font-sans text-muted-foreground italic">
-        No matching verses found in the Bible text.
+        {t.common.noMatchingVerses}
       </p>
     );
   }
@@ -103,9 +105,9 @@ function VerseList({ searchWord, limit = 10 }: { searchWord: string; limit?: num
           className="mt-3 text-sm font-sans text-primary hover:underline flex items-center gap-1"
         >
           {expanded ? (
-            <><ChevronUp className="w-3.5 h-3.5" /> Show fewer</>
+            <><ChevronUp className="w-3.5 h-3.5" /> {t.common.showFewer}</>
           ) : (
-            <><ChevronDown className="w-3.5 h-3.5" /> Show all {verses.length} matching verses</>
+            <><ChevronDown className="w-3.5 h-3.5" /> {t.common.showAll} {verses.length} {t.common.matchingVerses}</>
           )}
         </button>
       )}
@@ -114,6 +116,7 @@ function VerseList({ searchWord, limit = 10 }: { searchWord: string; limit?: num
 }
 
 export default function CrudensPage() {
+  const { t } = useLanguage();
   const searchParams = new URLSearchParams(window.location.search);
   const urlWord = searchParams.get("word") || "";
   const initialWord = urlWord || sessionStorage.getItem("lumina_crudens_word") || "";
@@ -136,10 +139,10 @@ export default function CrudensPage() {
     <div className="flex flex-col h-full bg-background p-6 md:p-12 max-w-4xl mx-auto w-full">
       <div className="mb-12">
         <h1 className="text-3xl font-serif font-bold text-foreground mb-2 flex items-center gap-3">
-          <BookMarked className="w-8 h-8 text-primary" /> Cruden&apos;s Concordance
+          <BookMarked className="w-8 h-8 text-primary" /> {t.crudens.title}
         </h1>
         <p className="font-sans text-muted-foreground">
-          Look up words to find every reference in the Apocrypha where they appear.
+          {t.crudens.subtitle}
         </p>
       </div>
 
@@ -147,13 +150,13 @@ export default function CrudensPage() {
         <Input
           data-testid="input-crudens-search"
           type="text"
-          placeholder="e.g., Wisdom, Prayer, Righteousness..."
+          placeholder={t.crudens.searchPlaceholder}
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           className="max-w-md font-sans text-lg py-6 bg-card border-border/80 focus-visible:ring-primary shadow-sm"
         />
         <Button data-testid="button-crudens-lookup" type="submit" size="lg" className="py-6 px-8">
-          <Search className="w-5 h-5 mr-2" /> Lookup
+          <Search className="w-5 h-5 mr-2" /> {t.crudens.lookup}
         </Button>
       </form>
 
@@ -170,13 +173,13 @@ export default function CrudensPage() {
           <div className="space-y-8">
             <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
               <p className="text-lg font-sans text-muted-foreground">
-                No Cruden&apos;s entry found for <strong className="text-foreground">{searchWord}</strong>.
+                {t.crudens.noEntryFound} <strong className="text-foreground">{searchWord}</strong>.
               </p>
             </div>
             <div>
               <h3 className="text-sm font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4" />
-                Bible Verses — &ldquo;{searchWord}&rdquo;
+                {t.common.bibleVerses} — &ldquo;{searchWord}&rdquo;
               </h3>
               <VerseList searchWord={searchWord} />
             </div>
@@ -189,7 +192,7 @@ export default function CrudensPage() {
               </h2>
 
               <div className="prose prose-lg dark:prose-invert max-w-none font-sans text-foreground/90 leading-loose">
-                <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground mb-4">References in the Apocrypha</h3>
+                <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground mb-4">{t.crudens.referencesInApocrypha}</h3>
                 <p className="whitespace-pre-wrap text-justify">{entry.references}</p>
               </div>
             </div>
@@ -197,7 +200,7 @@ export default function CrudensPage() {
             <div>
               <h3 className="text-sm font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4" />
-                Bible Verses — &ldquo;{entry.word}&rdquo;
+                {t.common.bibleVerses} — &ldquo;{entry.word}&rdquo;
               </h3>
               <VerseList searchWord={entry.word} />
             </div>

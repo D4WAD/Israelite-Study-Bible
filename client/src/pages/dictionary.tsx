@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useDictionary } from "@/hooks/use-reference";
+import { useLanguage } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Library } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DictionaryPage() {
+  const { t } = useLanguage();
   const searchParams = new URLSearchParams(window.location.search);
   const urlWord = searchParams.get("word") || "";
   const initialWord = urlWord || sessionStorage.getItem("lumina_dict_word") || "";
@@ -28,23 +30,23 @@ export default function DictionaryPage() {
     <div className="flex flex-col h-full bg-background p-6 md:p-12 max-w-4xl mx-auto w-full">
       <div className="mb-12">
         <h1 className="text-3xl font-serif font-bold text-foreground mb-2 flex items-center gap-3">
-          <Library className="w-8 h-8 text-primary" /> Zondervan's Compact Bible Dictionary
+          <Library className="w-8 h-8 text-primary" /> {t.dictionary.title}
         </h1>
         <p className="font-sans text-muted-foreground">
-          379 entries — people, places, theology, and key biblical events. Includes Lashawan Qadash: Hebrew and Greek vocabulary from the original scriptures (YHWH, Elohim, Ruach, Chesed, Agape, Logos, and more).
+          {t.dictionary.subtitle}
         </p>
       </div>
 
       <form onSubmit={handleSearch} className="flex gap-3 mb-12 relative z-10">
         <Input
           type="text"
-          placeholder="e.g., Shalom, Elohim, Chesed, Ruach, Yeshua, Pesach..."
+          placeholder={t.dictionary.searchPlaceholder}
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           className="max-w-md font-sans text-lg py-6 bg-card border-border/80 focus-visible:ring-primary shadow-sm"
         />
         <Button type="submit" size="lg" className="py-6 px-8 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-md transition-all active:scale-95">
-          <Search className="w-5 h-5 mr-2" /> Define
+          <Search className="w-5 h-5 mr-2" /> {t.dictionary.define}
         </Button>
       </form>
 
@@ -60,7 +62,7 @@ export default function DictionaryPage() {
         ) : searchWord && !entry ? (
           <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
             <p className="text-lg font-sans text-muted-foreground">
-              No dictionary entry found for <strong className="text-foreground">{searchWord}</strong>.
+              {t.dictionary.noEntryFound} <strong className="text-foreground">{searchWord}</strong>.
             </p>
           </div>
         ) : entry ? (

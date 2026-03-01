@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { SharedPostWithUser, BookWithChapterCount, PostCommentWithUser } from "@shared/schema";
 import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star, ChevronDown, ChevronUp, Flag, X } from "lucide-react";
 import { useVersion } from "@/lib/version-context";
+import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ const FLAG_REASONS = [
 function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; targetId: number }) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
@@ -36,7 +38,7 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
   const flagMutation = useMutation({
     mutationFn: () => apiRequest("POST", "/api/flags", { targetType, targetId, reason, details: details.trim() || undefined }),
     onSuccess: () => {
-      toast({ title: "Report submitted", description: "An admin will review this content." });
+      toast({ title: t.common.reportSubmitted, description: t.common.reportDesc });
       setOpen(false);
       setReason("");
       setDetails("");
@@ -44,7 +46,7 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
     onError: (err: any) => {
       const msg = err?.message || "Failed to submit report";
       if (msg.includes("already reported")) {
-        toast({ title: "Already reported", description: "You have already reported this content.", variant: "destructive" });
+        toast({ title: t.common.alreadyReported, variant: "destructive" });
       } else {
         toast({ title: "Error", description: msg, variant: "destructive" });
       }
@@ -62,7 +64,7 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
         size="icon"
         className="h-6 w-6 text-muted-foreground hover:text-orange-500 shrink-0"
         onClick={() => setOpen(true)}
-        title="Report"
+        title={t.common.report}
       >
         <Flag className="w-3.5 h-3.5" />
       </Button>
@@ -75,7 +77,7 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
             data-testid={`dialog-flag-${targetType}-${targetId}`}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-base font-semibold text-foreground">Report {targetType === "post" ? "Post" : "Comment"}</h3>
+              <h3 className="font-serif text-base font-semibold text-foreground">{targetType === "post" ? t.common.reportPost : t.common.reportComment}</h3>
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setOpen(false)}>
                 <X className="w-4 h-4" />
               </Button>
@@ -115,7 +117,7 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
                 onClick={() => setOpen(false)}
                 data-testid="button-cancel-flag"
               >
-                Cancel
+                {t.common.cancel}
               </Button>
               <Button
                 size="sm"
@@ -124,7 +126,7 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
                 disabled={!reason || flagMutation.isPending}
                 data-testid="button-submit-flag"
               >
-                {flagMutation.isPending ? "Submitting..." : "Submit Report"}
+                {flagMutation.isPending ? t.common.submitting : t.common.submitReport}
               </Button>
             </div>
           </div>
@@ -151,6 +153,7 @@ function TimeAgo({ date }: { date: string | Date }) {
 function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
   const { displayBookName } = useVersion();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [type, setType] = useState("note");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -173,10 +176,10 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
       setBookId("");
       setChapter("");
       setVerse("");
-      toast({ title: "Post shared with the community" });
+      toast({ title: t.common.postShared });
     },
     onError: () => {
-      toast({ title: "Failed to share post", variant: "destructive" });
+      toast({ title: t.community.failedToShare, variant: "destructive" });
     },
   });
 
@@ -185,7 +188,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
   return (
     <div className="bg-card border border-border/50 rounded-xl p-4 space-y-3">
       <h3 className="font-serif text-lg font-semibold text-foreground" data-testid="text-new-post-title">
-        Share with the Community
+        {t.community.shareWithCommunity}
       </h3>
 
       <Select value={type} onValueChange={setType}>
@@ -193,15 +196,15 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="note">Study Note</SelectItem>
-          <SelectItem value="scripture">Scripture Reflection</SelectItem>
-          <SelectItem value="discussion">Discussion</SelectItem>
+          <SelectItem value="note">{t.community.studyNote}</SelectItem>
+          <SelectItem value="scripture">{t.community.scriptureReflection}</SelectItem>
+          <SelectItem value="discussion">{t.community.discussion}</SelectItem>
         </SelectContent>
       </Select>
 
       <Input
         data-testid="input-post-title"
-        placeholder="Title"
+        placeholder={t.community.titlePlaceholder}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         className="bg-background"
@@ -209,7 +212,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
 
       <Textarea
         data-testid="input-post-content"
-        placeholder="Share your thoughts, notes, or scripture insights..."
+        placeholder={t.community.shareThought}
         value={content}
         onChange={(e) => setContent(e.target.value)}
         rows={4}
@@ -219,7 +222,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
       <div className="flex flex-wrap gap-2">
         <Select value={bookId} onValueChange={setBookId}>
           <SelectTrigger data-testid="select-post-book" className="w-48">
-            <SelectValue placeholder="Book (optional)" />
+            <SelectValue placeholder={t.community.bookOptional} />
           </SelectTrigger>
           <SelectContent>
             {books.map((b) => (
@@ -263,7 +266,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
         className="w-full gap-2"
       >
         <Send className="w-4 h-4" />
-        {createPost.isPending ? "Sharing..." : "Share"}
+        {createPost.isPending ? t.common.sharing : t.common.share}
       </Button>
     </div>
   );
@@ -272,6 +275,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
 function CommentSection({ postId }: { postId: number }) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [commentText, setCommentText] = useState("");
 
   const { data: comments = [], isLoading } = useQuery<PostCommentWithUser[]>({
@@ -291,7 +295,7 @@ function CommentSection({ postId }: { postId: number }) {
       queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
     },
     onError: () => {
-      toast({ title: "Failed to add comment", variant: "destructive" });
+      toast({ title: t.community.failedToComment, variant: "destructive" });
     },
   });
 
@@ -363,7 +367,7 @@ function CommentSection({ postId }: { postId: number }) {
           ))}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground text-center py-1">No comments yet</p>
+        <p className="text-xs text-muted-foreground text-center py-1">{t.community.noComments}</p>
       )}
 
       {user ? (
@@ -378,7 +382,7 @@ function CommentSection({ postId }: { postId: number }) {
                 addComment.mutate();
               }
             }}
-            placeholder="Write a comment..."
+            placeholder={t.community.writeComment}
             className="h-8 text-sm bg-background"
           />
           <Button
@@ -392,7 +396,7 @@ function CommentSection({ postId }: { postId: number }) {
           </Button>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground text-center">Sign in to comment</p>
+        <p className="text-xs text-muted-foreground text-center">{t.common.signInToComment}</p>
       )}
     </div>
   );
@@ -402,6 +406,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
   const { user } = useAuth();
   const { displayBookName } = useVersion();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [showComments, setShowComments] = useState(false);
 
   const likeMutation = useMutation({
@@ -415,7 +420,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
     mutationFn: () => apiRequest("DELETE", `/api/community/posts/${post.id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
-      toast({ title: "Post deleted" });
+      toast({ title: t.common.postDeleted });
     },
   });
 
@@ -430,10 +435,10 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
 
   const typeLabel =
     post.type === "scripture"
-      ? "Scripture Reflection"
+      ? t.community.scriptureReflection
       : post.type === "discussion"
-        ? "Discussion"
-        : "Study Note";
+        ? t.community.discussion
+        : t.community.studyNote;
 
   return (
     <div
@@ -519,7 +524,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
           className={`gap-1.5 h-8 px-3 ${post.liked ? "text-red-500" : "text-muted-foreground"}`}
           onClick={() => {
             if (!user) {
-              toast({ title: "Sign in to like posts", variant: "destructive" });
+              toast({ title: t.common.signInToLike, variant: "destructive" });
               return;
             }
             likeMutation.mutate();
@@ -552,6 +557,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
 export default function CommunityPage() {
   const { user, isLoading: authLoading } = useAuth();
   const { displayBookName } = useVersion();
+  const { t } = useLanguage();
 
   const { data: posts = [], isLoading: postsLoading } = useQuery<SharedPostWithUser[]>({
     queryKey: ["/api/community/posts"],
@@ -565,10 +571,10 @@ export default function CommunityPage() {
     <div className="max-w-2xl mx-auto p-4 space-y-6">
       <div>
         <h1 className="font-serif text-2xl font-bold text-foreground" data-testid="text-page-title">
-          Community
+          {t.community.title}
         </h1>
         <p className="font-sans text-sm text-muted-foreground mt-1">
-          Share notes, scriptures, and discussions with fellow students
+          {t.community.subtitle}
         </p>
       </div>
 
@@ -582,7 +588,7 @@ export default function CommunityPage() {
         <div className="bg-card border border-border/50 rounded-xl p-6 text-center space-y-3">
           <LogIn className="w-8 h-8 text-primary mx-auto" />
           <p className="font-sans text-sm text-muted-foreground">
-            Sign in to share notes and scriptures with the community
+            {t.common.signInToCommunity}
           </p>
           <Button
             data-testid="button-login-community"
@@ -620,7 +626,7 @@ export default function CommunityPage() {
           <div className="text-center py-12">
             <MessageSquare className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="font-sans text-muted-foreground">
-              No posts yet. Be the first to share!
+              {t.community.noSharedPosts}
             </p>
           </div>
         ) : (

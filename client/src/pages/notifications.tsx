@@ -6,6 +6,7 @@ import { useLocation } from "wouter";
 import type { NotificationWithUser } from "@shared/schema";
 import type { Note } from "@shared/schema";
 import { useState } from "react";
+import { useLanguage } from "@/lib/i18n";
 import {
   Bell, BellRing, CheckCheck, Trash2, Mail, Send, Share2, Star,
   UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search, Smartphone, Megaphone
@@ -466,6 +467,7 @@ export default function NotificationsPage() {
   const [filter, setFilter] = useState<"all" | "unread" | "messages" | "new_users">("all");
   const { toast } = useToast();
   const push = usePushNotifications();
+  const { t } = useLanguage();
 
   const { data: notifications = [], isLoading } = useQuery<NotificationWithUser[]>({
     queryKey: ["/api/notifications"],
@@ -537,19 +539,19 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-2 mb-1">
             <Bell className="w-6 h-6 text-primary" />
             <h1 className="font-serif text-2xl font-bold text-foreground" data-testid="text-notifications-title">
-              {user.isAdmin ? "Admin Notifications" : "Notifications"}
+              {user.isAdmin ? t.notifications.adminTitle : t.notifications.title}
             </h1>
           </div>
           <p className="font-sans text-sm text-muted-foreground">
             {user.isAdmin
-              ? "Messages, user activity, and system notifications"
-              : "Your messages and shared notes"}
+              ? t.notifications.adminSubtitle
+              : t.notifications.subtitle}
           </p>
         </div>
         {unreadCount > 0 && (
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-semibold">
             <span data-testid="text-unread-count">{unreadCount}</span>
-            <span>unread</span>
+            <span>{t.notifications.unreadLabel}</span>
           </div>
         )}
       </div>
@@ -575,17 +577,17 @@ export default function NotificationsPage() {
             <div className="min-w-0">
               <p className="font-sans text-sm font-medium text-foreground">
                 {push.state === "subscribed"
-                  ? "Phone notifications enabled"
+                  ? t.notifications.pushEnabled
                   : push.state === "denied"
-                    ? "Notifications blocked"
-                    : "Enable phone notifications"}
+                    ? t.notifications.pushDenied
+                    : t.notifications.enablePushLabel}
               </p>
               <p className="font-sans text-xs text-muted-foreground truncate">
                 {push.state === "subscribed"
-                  ? "You'll receive alerts for messages, shared notes, and feast reminders"
+                  ? t.notifications.pushEnabledDesc
                   : push.state === "denied"
-                    ? "Allow notifications in your browser settings to enable this"
-                    : "Get notified about messages and feast days on your phone"}
+                    ? t.notifications.pushDeniedDesc
+                    : t.notifications.pushPromptDesc}
               </p>
             </div>
           </div>
@@ -598,7 +600,7 @@ export default function NotificationsPage() {
               disabled={push.state === "loading" as any}
               data-testid="button-disable-push"
             >
-              Disable
+              {t.notifications.disable}
             </Button>
           ) : push.state !== "denied" ? (
             <Button
@@ -610,7 +612,7 @@ export default function NotificationsPage() {
               data-testid="button-enable-push"
             >
               <BellRing className="w-3 h-3" />
-              Enable
+              {t.notifications.enable}
             </Button>
           ) : null}
         </div>
@@ -625,7 +627,7 @@ export default function NotificationsPage() {
           onClick={() => setShowSendMessage(true)}
         >
           <Send className="w-3.5 h-3.5" />
-          {user.isAdmin ? "Message User" : "Send Message"}
+          {user.isAdmin ? t.notifications.messageUser : t.notifications.sendMessage}
         </Button>
         {user.isAdmin && (
           <Button
@@ -636,7 +638,7 @@ export default function NotificationsPage() {
             onClick={() => setShowBroadcast(true)}
           >
             <Megaphone className="w-3.5 h-3.5" />
-            Broadcast Update
+            {t.notifications.broadcastUpdate}
           </Button>
         )}
         {!user.isAdmin && (
@@ -648,7 +650,7 @@ export default function NotificationsPage() {
             onClick={() => setShowShareNote(true)}
           >
             <Share2 className="w-3.5 h-3.5" />
-            Share Note
+            {t.notifications.shareNote}
           </Button>
         )}
         {unreadCount > 0 && (
@@ -661,7 +663,7 @@ export default function NotificationsPage() {
             disabled={markAllRead.isPending}
           >
             <CheckCheck className="w-3.5 h-3.5" />
-            Mark All Read
+            {t.notifications.markAllRead}
           </Button>
         )}
       </div>
@@ -678,7 +680,7 @@ export default function NotificationsPage() {
                 : "bg-muted text-muted-foreground hover:bg-accent"
             }`}
           >
-            {f === "all" ? "All" : f === "unread" ? "Unread" : f === "messages" ? "Messages" : "New Users"}
+            {f === "all" ? t.notifications.all : f === "unread" ? t.notifications.unread : f === "messages" ? t.notifications.messages : t.notifications.newUsers}
           </button>
         ))}
       </div>
@@ -705,12 +707,12 @@ export default function NotificationsPage() {
           <MessageSquare className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
           <p className="font-sans text-muted-foreground" data-testid="text-no-notifications">
             {filter === "all"
-              ? "No notifications yet"
+              ? t.notifications.noNotifications
               : filter === "unread"
-              ? "No unread notifications"
+              ? t.notifications.noUnread
               : filter === "messages"
-              ? "No messages yet"
-              : "No new user notifications"}
+              ? t.notifications.noMessages
+              : t.notifications.noNewUsers}
           </p>
         </div>
       )}

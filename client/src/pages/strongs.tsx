@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStrongs, useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
+import { useLanguage } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Hash, BookText, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
@@ -21,6 +22,7 @@ function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?
   const [, navigate] = useLocation();
   const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
   const { displayBookName } = useVersion();
+  const { t } = useLanguage();
 
   if (isLoading) {
     return (
@@ -42,7 +44,7 @@ function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?
     <div className="pt-2">
       <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
         <BookOpen className="w-3.5 h-3.5" />
-        Verses ({verses.length})
+        {t.common.verses} ({verses.length})
       </p>
       <div className="space-y-2">
         {shown.map(({ verse, book }) => (
@@ -67,9 +69,9 @@ function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?
           className="mt-2 text-xs font-sans text-primary hover:underline flex items-center gap-1"
         >
           {expanded ? (
-            <><ChevronUp className="w-3 h-3" /> Show fewer</>
+            <><ChevronUp className="w-3 h-3" /> {t.common.showFewer}</>
           ) : (
-            <><ChevronDown className="w-3 h-3" /> Show all {verses.length} verses</>
+            <><ChevronDown className="w-3 h-3" /> {t.common.showAll} {verses.length} {t.common.verses.toLowerCase()}</>
           )}
         </button>
       )}
@@ -206,6 +208,7 @@ function LoadingSkeleton() {
 }
 
 function NumberLookup({ query }: { query: string }) {
+  const { t } = useLanguage();
   const normalized = query.toUpperCase();
   const { data: entry, isLoading, isError } = useStrongs(normalized);
 
@@ -214,7 +217,7 @@ function NumberLookup({ query }: { query: string }) {
     return (
       <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
         <p className="text-lg font-sans text-muted-foreground">
-          No Strong's entry found for{" "}
+          {t.strongs.noEntryFound}{" "}
           <strong className="text-foreground">{normalized}</strong>.
         </p>
       </div>
@@ -224,6 +227,7 @@ function NumberLookup({ query }: { query: string }) {
 }
 
 function WordSearch({ query }: { query: string }) {
+  const { t } = useLanguage();
   const { data: results, isLoading } = useSearchStrongs(query);
 
   if (isLoading) return <LoadingSkeleton />;
@@ -231,7 +235,7 @@ function WordSearch({ query }: { query: string }) {
     return (
       <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
         <p className="text-lg font-sans text-muted-foreground">
-          No Strong's entries found for{" "}
+          {t.strongs.noEntriesFound}{" "}
           <strong className="text-foreground">"{query}"</strong>.
         </p>
       </div>
@@ -240,7 +244,7 @@ function WordSearch({ query }: { query: string }) {
   return (
     <div className="space-y-4">
       <p className="text-sm font-sans text-muted-foreground px-1">
-        {results.length} {results.length === 1 ? "result" : "results"} for &ldquo;{query}&rdquo;
+        {results.length} {results.length === 1 ? t.common.result : t.common.results} {t.common.resultsFor} &ldquo;{query}&rdquo;
       </p>
       {results.map((entry) => (
         <StrongsCard key={entry.strongsNumber} entry={entry} />
@@ -250,6 +254,7 @@ function WordSearch({ query }: { query: string }) {
 }
 
 export default function StrongsPage() {
+  const { t } = useLanguage();
   const searchParams = new URLSearchParams(window.location.search);
   const urlVal = searchParams.get("id") || searchParams.get("q") || "";
   const initialVal = urlVal || sessionStorage.getItem("lumina_strongs_query") || "";
@@ -278,15 +283,10 @@ export default function StrongsPage() {
     <div className="flex flex-col min-h-full bg-background p-5 md:p-12 max-w-4xl mx-auto w-full">
       <div className="mb-8">
         <h1 className="text-3xl font-serif font-bold text-foreground mb-2 flex items-center gap-3">
-          <Hash className="w-8 h-8 text-primary" /> Strong&apos;s Concordance
+          <Hash className="w-8 h-8 text-primary" /> {t.strongs.title}
         </h1>
         <p className="font-sans text-muted-foreground text-sm">
-          Search by number (e.g.{" "}
-          <span className="font-medium text-foreground">H7225</span>,{" "}
-          <span className="font-medium text-foreground">G2316</span>) or by
-          English word (e.g.{" "}
-          <span className="font-medium text-foreground">love</span>,{" "}
-          <span className="font-medium text-foreground">grace</span>).
+          {t.strongs.subtitle}
         </p>
       </div>
 
@@ -294,7 +294,7 @@ export default function StrongsPage() {
         <div className="relative flex-1 max-w-md">
           <Input
             type="text"
-            placeholder="H7225, G2316, love, grace…"
+            placeholder={t.strongs.searchPlaceholder}
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             data-testid="input-strongs-search"

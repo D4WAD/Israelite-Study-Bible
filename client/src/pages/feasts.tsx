@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import { FEASTS, type Feast } from "@/lib/feasts-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import {
@@ -1035,6 +1036,7 @@ export default function FeastsPage() {
   const [activeTab, setActiveTab] = useState("calendar");
   const [showSettings, setShowSettings] = useState(false);
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { toast } = useToast();
 
   const { data: userCustomFeasts = [] } = useQuery<any[]>({
@@ -1103,10 +1105,10 @@ export default function FeastsPage() {
         <div className="flex items-start justify-between gap-4 mb-2">
           <div>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground" data-testid="text-feasts-title">
-              Feast Days
+              {t.feasts.title}
             </h1>
             <p className="font-sans text-sm text-muted-foreground leading-relaxed mt-1" data-testid="text-feasts-subtitle">
-              The appointed feasts and holy days of Yahawah — from Leviticus 23 and throughout Scripture
+              {t.feasts.subtitle}
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -1148,11 +1150,11 @@ export default function FeastsPage() {
           <TabsList className="font-sans">
             <TabsTrigger value="calendar" className="gap-1.5" data-testid="tab-calendar">
               <Calendar className="w-3.5 h-3.5" />
-              Calendar
+              {t.feasts.calendar}
             </TabsTrigger>
             <TabsTrigger value="list" className="gap-1.5" data-testid="tab-list">
               <List className="w-3.5 h-3.5" />
-              Feast List
+              {t.feasts.feastList}
             </TabsTrigger>
           </TabsList>
           <AddFeastDialog onAdd={(feast) => addFeastMutation.mutate(feast)} />
