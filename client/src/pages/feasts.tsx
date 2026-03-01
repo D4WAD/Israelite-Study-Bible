@@ -18,7 +18,7 @@ import { ScriptureLink } from "@/components/scripture-link";
 import {
   type MoonType, type SabbathType, type FeastDate, type CalendarSettings,
   getAllFeastsForMonth, getUpcomingFeasts, getWeeklySabbaths,
-  getHebrewMonths,
+  getHebrewMonths, getLeviticalFeasts, getLunarSabbaths,
   loadCalendarSettings, saveCalendarSettings,
   getMoonTypeLabel, getSabbathTypeLabel,
 } from "@/lib/hebrew-calendar";
@@ -26,6 +26,88 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+
+const FEAST_NAME_MAP: Record<string, string> = {
+  "passover": "passover",
+  "pesach": "passover",
+  "unleavened bread": "unleavened-bread",
+  "feast of unleavened bread": "unleavened-bread",
+  "chag hamatzot": "unleavened-bread",
+  "firstfruits": "firstfruits",
+  "yom habikkurim": "firstfruits",
+  "pentecost": "pentecost",
+  "feast of weeks": "pentecost",
+  "shavuot": "pentecost",
+  "trumpets": "trumpets",
+  "feast of trumpets": "trumpets",
+  "yom teruah": "trumpets",
+  "atonement": "atonement",
+  "day of atonement": "atonement",
+  "yom kippur": "atonement",
+  "tabernacles": "tabernacles",
+  "feast of tabernacles": "tabernacles",
+  "sukkot": "tabernacles",
+  "last great day": "last-great-day",
+  "the last great day": "last-great-day",
+  "shemini atzeret": "last-great-day",
+  "dedication": "feast-of-dedication",
+  "feast of dedication": "feast-of-dedication",
+  "chanukah": "feast-of-dedication",
+  "hanukkah": "feast-of-dedication",
+};
+
+function matchCustomToLevitical(customName: string): string | null {
+  const normalized = customName.toLowerCase().trim();
+  if (FEAST_NAME_MAP[normalized]) return FEAST_NAME_MAP[normalized];
+  for (const [key, feastId] of Object.entries(FEAST_NAME_MAP)) {
+    if (normalized.includes(key) || key.includes(normalized)) return feastId;
+  }
+  return null;
+}
+
+function applyCustomFeastOverrides(feasts: FeastDate[], customFeasts: any[]): FeastDate[] {
+  const overrides = new Map<string, Date>();
+  const unmatched: any[] = [];
+
+  for (const cf of customFeasts) {
+    const matchedId = matchCustomToLevitical(cf.name);
+    if (matchedId) {
+      overrides.set(matchedId, new Date(cf.date + "T00:00:00"));
+    } else {
+      unmatched.push(cf);
+    }
+  }
+
+  const result: FeastDate[] = [];
+  const replacedIds = new Set<string>();
+
+  for (const f of feasts) {
+    const override = overrides.get(f.feastId);
+    if (override) {
+      if (!replacedIds.has(f.feastId)) {
+        replacedIds.add(f.feastId);
+        result.push({ ...f, gregorianDate: override });
+      }
+    } else {
+      result.push(f);
+    }
+  }
+
+  for (const cf of unmatched) {
+    result.push({
+      feastId: `custom-${cf.id}`,
+      name: cf.name,
+      hebrewName: cf.hebrewName || "",
+      type: "custom" as const,
+      gregorianDate: new Date(cf.date + "T00:00:00"),
+      hebrewMonth: 0,
+      hebrewDay: 0,
+      description: cf.description || "Custom feast",
+    });
+  }
+
+  return result;
+}
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -179,29 +261,30 @@ function FeastCard({ feast, index }: { feast: Feast; index: number }) {
 
 function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { settings: CalendarSettings; customFeasts?: any[]; userId?: string }) {
   const upcoming = useMemo(() => {
-    const base = getUpcomingFeasts(settings, 7);
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const endDate = new Date(today);
     endDate.setDate(endDate.getDate() + 7);
 
-    const customUpcoming: FeastDate[] = customFeasts
-      .filter((cf: any) => {
-        const d = new Date(cf.date + "T00:00:00");
-        return d >= today && d <= endDate;
-      })
-      .map((cf: any) => ({
-        feastId: `custom-${cf.id}`,
-        name: cf.name,
-        hebrewName: cf.hebrewName || "",
-        type: "custom" as const,
-        gregorianDate: new Date(cf.date + "T00:00:00"),
-        hebrewMonth: 0,
-        hebrewDay: 0,
-        description: cf.description || "Custom feast",
-      }));
+    const base = getUpcomingFeasts(settings, 7);
+    const hasOverrides = customFeasts.some((cf: any) => matchCustomToLevitical(cf.name) !== null);
 
-    return [...base, ...customUpcoming].sort((a, b) => a.gregorianDate.getTime() - b.gregorianDate.getTime());
+    let allFeastsOverridden: FeastDate[];
+    if (hasOverrides) {
+      const allFeasts = getLeviticalFeasts(now.getFullYear(), settings.moonType);
+      allFeastsOverridden = applyCustomFeastOverrides(allFeasts, customFeasts);
+      if (settings.sabbathType === "lunar") {
+        allFeastsOverridden.push(...getLunarSabbaths(now.getFullYear(), settings.moonType));
+      }
+      const sabbathEntries = base.filter(f => f.type === "sabbath");
+      allFeastsOverridden.push(...sabbathEntries);
+    } else {
+      allFeastsOverridden = applyCustomFeastOverrides(base, customFeasts);
+    }
+
+    return allFeastsOverridden
+      .filter(f => f.gregorianDate >= today && f.gregorianDate <= endDate)
+      .sort((a, b) => a.gregorianDate.getTime() - b.gregorianDate.getTime());
   }, [settings, customFeasts]);
 
   const { toast } = useToast();
@@ -309,7 +392,7 @@ function CalendarSettingsPanel({
   onSettingsChange: (s: CalendarSettings) => void;
 }) {
   return (
-    <div className="bg-card border border-border/50 rounded-xl p-4 mb-6 space-y-4" data-testid="calendar-settings-panel">
+    <div className="space-y-4" data-testid="calendar-settings-panel">
       <div className="flex items-center gap-2 mb-1">
         <Settings2 className="w-4 h-4 text-muted-foreground" />
         <h3 className="font-sans font-bold text-sm uppercase tracking-wider text-muted-foreground">
@@ -392,22 +475,20 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
 
   const feasts = useMemo(() => {
     const calFeasts = getAllFeastsForMonth(viewYear, viewMonth, settings);
-    const customFeastDates: FeastDate[] = customFeasts
-      .filter((cf: any) => {
-        const d = new Date(cf.date + "T00:00:00");
-        return d.getFullYear() === viewYear && d.getMonth() === viewMonth;
-      })
-      .map((cf: any) => ({
-        feastId: `custom-${cf.id}`,
-        name: cf.name,
-        hebrewName: cf.hebrewName || "",
-        type: "custom" as const,
-        gregorianDate: new Date(cf.date + "T00:00:00"),
-        hebrewMonth: 0,
-        hebrewDay: 0,
-        description: cf.description || "Custom feast",
-      }));
-    return [...calFeasts, ...customFeastDates].sort((a, b) => a.gregorianDate.getTime() - b.gregorianDate.getTime());
+    const hasOverrides = customFeasts.some((cf: any) => matchCustomToLevitical(cf.name) !== null);
+    if (!hasOverrides) {
+      return applyCustomFeastOverrides(calFeasts, customFeasts)
+        .sort((a, b) => a.gregorianDate.getTime() - b.gregorianDate.getTime());
+    }
+    const yearFeasts = getLeviticalFeasts(viewYear, settings.moonType);
+    const overridden = applyCustomFeastOverrides(yearFeasts, customFeasts);
+    if (settings.sabbathType === "lunar") {
+      overridden.push(...getLunarSabbaths(viewYear, settings.moonType));
+    }
+    const inMonth = overridden.filter(f =>
+      f.gregorianDate.getFullYear() === viewYear && f.gregorianDate.getMonth() === viewMonth
+    );
+    return inMonth.sort((a, b) => a.gregorianDate.getTime() - b.gregorianDate.getTime());
   }, [viewYear, viewMonth, settings, customFeasts]);
 
   const saturdaySabbaths = useMemo(() => {
@@ -786,14 +867,8 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
   );
 }
 
-function CustomFeastsList() {
-  const { user } = useAuth();
+function CustomFeastsManager({ customFeasts }: { customFeasts: any[] }) {
   const { toast } = useToast();
-
-  const { data: customFeasts = [], isLoading } = useQuery<any[]>({
-    queryKey: ["/api/custom-feasts"],
-    enabled: !!user,
-  });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -801,53 +876,50 @@ function CustomFeastsList() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/custom-feasts"] });
-      toast({ title: "Custom feast removed" });
+      toast({ title: "Custom feast date removed" });
     },
   });
 
-  if (!user) return null;
-  if (isLoading) return <div className="font-sans text-sm text-muted-foreground">Loading custom feasts...</div>;
   if (customFeasts.length === 0) return null;
 
   return (
-    <section data-testid="custom-feasts-list">
-      <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full bg-pink-500" />
-        Your Custom Feasts
-      </h2>
-      <div className="space-y-3">
-        {customFeasts.map((feast: any) => (
-          <div
-            key={feast.id}
-            className="bg-card border border-border/50 rounded-xl p-4 border-l-4 border-l-pink-500 flex items-center justify-between"
-            data-testid={`custom-feast-${feast.id}`}
-          >
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h3 className="font-serif font-bold text-foreground">{feast.name}</h3>
-                {feast.hebrewName && (
-                  <span className="font-sans text-xs italic text-muted-foreground">{feast.hebrewName}</span>
-                )}
-                <TypeBadge type="custom" />
-              </div>
-              <div className="font-sans text-xs text-muted-foreground">
-                {feast.date}
-                {feast.description && <span className="ml-2">— {feast.description}</span>}
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => deleteMutation.mutate(feast.id)}
-              disabled={deleteMutation.isPending}
-              data-testid={`button-delete-feast-${feast.id}`}
+    <div className="mt-4 pt-4 border-t border-border/30" data-testid="custom-feasts-manager">
+      <h4 className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+        Your Observed Dates
+      </h4>
+      <div className="space-y-2">
+        {customFeasts.map((feast: any) => {
+          const matchedId = matchCustomToLevitical(feast.name);
+          return (
+            <div
+              key={feast.id}
+              className="flex items-center justify-between bg-muted/30 rounded-lg px-3 py-2"
+              data-testid={`custom-feast-${feast.id}`}
             >
-              <Trash2 className="w-4 h-4 text-destructive" />
-            </Button>
-          </div>
-        ))}
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-sans text-sm font-medium text-foreground truncate">{feast.name}</span>
+                {matchedId && (
+                  <Badge variant="outline" className="text-[10px] shrink-0">overrides</Badge>
+                )}
+                <span className="font-sans text-xs text-muted-foreground shrink-0">
+                  {new Date(feast.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                </span>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 shrink-0"
+                onClick={() => deleteMutation.mutate(feast.id)}
+                disabled={deleteMutation.isPending}
+                data-testid={`button-delete-feast-${feast.id}`}
+              >
+                <Trash2 className="w-3.5 h-3.5 text-destructive" />
+              </Button>
+            </div>
+          );
+        })}
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -936,7 +1008,12 @@ export default function FeastsPage() {
       </div>
 
       {showSettings && (
-        <CalendarSettingsPanel settings={settings} onSettingsChange={setSettings} />
+        <div className="bg-card border border-border/50 rounded-xl p-4 mb-6">
+          <CalendarSettingsPanel settings={settings} onSettingsChange={setSettings} />
+          {user && userCustomFeasts.length > 0 && (
+            <CustomFeastsManager customFeasts={userCustomFeasts} />
+          )}
+        </div>
       )}
 
       <UpcomingFeastsBanner settings={settings} customFeasts={userCustomFeasts} userId={user?.id} />
@@ -973,7 +1050,6 @@ export default function FeastsPage() {
           </div>
 
           <div className="space-y-8">
-            <CustomFeastsList />
 
             {sabbath.length > 0 && (
               <section>
