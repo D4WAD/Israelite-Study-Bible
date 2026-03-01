@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLayout, ALL_PANELS, type PanelDef } from "@/lib/layout-context";
-import { ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2, Lock, HelpCircle, Save } from "lucide-react";
+import { ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2, Lock, HelpCircle, Save, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -15,7 +15,12 @@ export default function CustomizePage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
-  const { t } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
+  const isEs = language === "es";
+
+  const toggleLanguage = () => {
+    setLanguage(isEs ? "en" : "es");
+  };
 
   const saveAsDefault = async () => {
     setSaving(true);
@@ -48,6 +53,20 @@ export default function CustomizePage() {
           {t.customize.subtitle}
         </p>
       </div>
+
+      <button
+        data-testid="button-toggle-language"
+        onClick={toggleLanguage}
+        className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-colors"
+      >
+        <Globe className="w-5 h-5 text-primary" />
+        <span className="font-sans text-sm font-semibold text-foreground">
+          English / En Español
+        </span>
+        <span className="ml-auto text-xs font-sans font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+          {isEs ? "ES" : "EN"}
+        </span>
+      </button>
 
       <div className="flex gap-1 p-1 bg-muted/50 rounded-lg">
         <button
