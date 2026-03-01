@@ -850,14 +850,20 @@ export class DatabaseStorage implements IStorage {
       `SELECT id FROM users WHERE is_admin = true`
     );
     const userName = [newUser.firstName, newUser.lastName].filter(Boolean).join(" ") || newUser.email || "Unknown User";
+    const title = "New User Joined";
+    const message = `${userName} has joined the Israelite Study Bible.`;
     for (const admin of adminUsers.rows) {
       await this.createNotification({
         userId: admin.id,
         fromUserId: newUser.id,
         type: "new_user",
-        title: "New User Joined",
-        message: `${userName} has joined the Israelite Study Bible.`,
+        title,
+        message,
       });
+      try {
+        const { sendPushToUser } = await import("./push");
+        sendPushToUser(admin.id, { title, body: message }).catch(() => {});
+      } catch {}
     }
   }
 
