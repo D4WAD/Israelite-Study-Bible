@@ -1229,12 +1229,12 @@ export default function ReadPage() {
               onValueChange={(v) => setSelectedChapter(Number(v))}
             >
               <SelectTrigger data-testid="select-chapter" className="w-[80px] sm:w-[110px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
-                <SelectValue placeholder="Ch" />
+                <SelectValue placeholder={t.read.chapter} />
               </SelectTrigger>
               <SelectContent className="max-h-[300px]">
                 {chapters.map((ch) => (
                   <SelectItem key={ch} value={ch.toString()} className="font-sans">
-                    Chapter {ch}
+                    {t.read.chapter} {ch}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -1248,13 +1248,13 @@ export default function ReadPage() {
               }}
             >
               <SelectTrigger data-testid="select-verse" className="w-[70px] sm:w-[100px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
-                <SelectValue placeholder="Verse" />
+                <SelectValue placeholder={t.read.verse} />
               </SelectTrigger>
               <SelectContent className="max-h-[300px]">
                 {verses && verses.length > 0 ? (
                   verses.map((v) => (
                     <SelectItem key={v.verse} value={v.verse.toString()} className="font-sans">
-                      Verse {v.verse}
+                      {t.read.verse} {v.verse}
                     </SelectItem>
                   ))
                 ) : (

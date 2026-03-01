@@ -71,6 +71,65 @@ export async function registerRoutes(
     res.json(results);
   });
 
+  const strongsTranslationCache = new Map<string, { definition: string; gloss: string; etymology: string }>();
+
+  app.post("/api/strongs/translate", async (req, res) => {
+    try {
+      const { strongsNumber, definition, gloss, etymology, targetLanguage } = req.body;
+      if (!strongsNumber || !targetLanguage) {
+        return res.status(400).json({ message: "Missing strongsNumber or targetLanguage" });
+      }
+      const cacheKey = `${strongsNumber}_${targetLanguage}`;
+      const cached = strongsTranslationCache.get(cacheKey);
+      if (cached) return res.json(cached);
+
+      const translateOpenai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const parts: string[] = [];
+      if (definition) parts.push(`DEFINITION: ${definition}`);
+      if (gloss) parts.push(`GLOSS: ${gloss}`);
+      if (etymology) parts.push(`ETYMOLOGY: ${etymology}`);
+
+      const completion = await translateOpenai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a biblical lexicon translator. Translate the following Strong's Concordance entry fields to ${targetLanguage}. Keep the section labels (DEFINITION:, GLOSS:, ETYMOLOGY:) exactly as-is. Keep all transliterations, original Hebrew/Greek/Aramaic words, Strong's numbers, and scripture references unchanged. Translate only the English explanatory text. Return ONLY the translated sections.`,
+          },
+          { role: "user", content: parts.join("\n\n") },
+        ],
+        max_tokens: 2000,
+        temperature: 0.3,
+      });
+
+      const translated = completion.choices[0]?.message?.content || "";
+      const defMatch = translated.match(/DEFINITION:\s*([\s\S]*?)(?=\n\nGLOSS:|\n\nETYMOLOGY:|$)/);
+      const glossMatch = translated.match(/GLOSS:\s*([\s\S]*?)(?=\n\nDEFINITION:|\n\nETYMOLOGY:|$)/);
+      const etymMatch = translated.match(/ETYMOLOGY:\s*([\s\S]*?)(?=\n\nDEFINITION:|\n\nGLOSS:|$)/);
+
+      const result = {
+        definition: defMatch ? defMatch[1].trim() : definition || "",
+        gloss: glossMatch ? glossMatch[1].trim() : gloss || "",
+        etymology: etymMatch ? etymMatch[1].trim() : etymology || "",
+      };
+
+      strongsTranslationCache.set(cacheKey, result);
+      if (strongsTranslationCache.size > 5000) {
+        const firstKey = strongsTranslationCache.keys().next().value;
+        if (firstKey) strongsTranslationCache.delete(firstKey);
+      }
+
+      res.json(result);
+    } catch (error: any) {
+      console.error("Strong's translation error:", error);
+      res.status(500).json({ message: "Failed to translate Strong's entry" });
+    }
+  });
+
   app.get(api.dictionary.get.path, async (req, res) => {
     const entry = await storage.getDictionaryEntry(req.params.word);
     if (!entry) return res.status(404).json({ message: "Dictionary entry not found" });

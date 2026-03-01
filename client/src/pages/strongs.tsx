@@ -1,16 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useStrongs, useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Hash, BookText, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
+import { Search, Hash, BookText, BookOpen, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate, PRONUNCIATION_GUIDES } from "@/lib/transliterate";
 import { useLocation } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
 
 function isStrongsNumber(val: string) {
   return /^[HhGg]\d+$/.test(val.trim());
@@ -90,7 +91,7 @@ function StrongsCard({ entry }: {
     etymology?: string | null;
   };
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const lang = getLanguage(entry.strongsNumber, entry.definition);
   const style = LANG_STYLES[lang];
   const { englishUsage, derivation } = parseDefinition(entry.definition);
@@ -102,9 +103,43 @@ function StrongsCard({ entry }: {
     ? t.strongs.geseniusLexicon
     : t.strongs.greekDictionary;
 
+  const [translated, setTranslated] = useState<{ definition: string; gloss: string; etymology: string } | null>(null);
+  const [translating, setTranslating] = useState(false);
+
+  useEffect(() => {
+    if (language !== "es") {
+      setTranslated(null);
+      return;
+    }
+    let cancelled = false;
+    const doTranslate = async () => {
+      setTranslating(true);
+      try {
+        const res = await apiRequest("POST", "/api/strongs/translate", {
+          strongsNumber: entry.strongsNumber,
+          definition: primaryGloss || "",
+          gloss: englishUsage || "",
+          etymology: entry.etymology || derivation || "",
+          targetLanguage: "Spanish",
+        });
+        const data = await res.json();
+        if (!cancelled) setTranslated(data);
+      } catch {
+        if (!cancelled) setTranslated(null);
+      } finally {
+        if (!cancelled) setTranslating(false);
+      }
+    };
+    doTranslate();
+    return () => { cancelled = true; };
+  }, [language, entry.strongsNumber]);
+
+  const displayGloss = translated?.definition || primaryGloss;
+  const displayUsage = translated?.gloss || englishUsage;
+  const displayEtymology = translated?.etymology || entry.etymology || derivation;
+
   return (
     <div className="bg-card border border-border/60 rounded-2xl shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300 overflow-hidden">
-      {/* Original-language word hero block */}
       <div className={cn("flex flex-col items-center justify-center py-8 px-6 border-b border-border/50", style.heroBg)}>
         <span
           className="font-serif text-foreground leading-none text-center"
@@ -133,7 +168,7 @@ function StrongsCard({ entry }: {
             {entry.strongsNumber}
           </span>
           <Badge variant="outline" className={cn("text-xs font-sans font-medium", style.badge)}>
-            {style.label}
+            {lang === "Hebrew" ? t.strongs.hebrew : lang === "Aramaic" ? t.strongs.aramaic : t.strongs.greek}
           </Badge>
           {entry.partOfSpeech && (
             <Badge variant="outline" className="text-xs font-sans text-muted-foreground border-border/60">
@@ -143,35 +178,40 @@ function StrongsCard({ entry }: {
         </div>
       </div>
 
-      {/* Definition body */}
       <div className="p-6 md:p-8 space-y-4">
-        {englishUsage && (
+        {language === "es" && translating && (
+          <div className="flex items-center gap-2 text-xs font-sans text-muted-foreground animate-pulse">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            {t.strongs.translating}
+          </div>
+        )}
+        {(displayUsage || englishUsage) && (
           <div className="rounded-lg bg-primary/10 border border-primary/20 px-4 py-3">
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-primary/70 mb-1">
               {t.strongs.english}
             </p>
             <p className="font-sans text-base font-medium text-foreground">
-              {englishUsage}
+              {displayUsage}
             </p>
           </div>
         )}
-        {primaryGloss && (
+        {displayGloss && (
           <div>
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
               {t.strongs.definition}
             </p>
             <p className="font-sans text-sm text-foreground/90 leading-relaxed">
-              {primaryGloss}
+              {displayGloss}
             </p>
           </div>
         )}
-        {(entry.etymology || derivation) && (
+        {displayEtymology && (
           <div>
             <p className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
               {t.strongs.etymology}
             </p>
             <p className="font-sans text-sm text-muted-foreground leading-relaxed">
-              {entry.etymology || derivation}
+              {displayEtymology}
             </p>
           </div>
         )}
@@ -315,7 +355,7 @@ export default function StrongsPage() {
           className="py-5 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-md transition-all active:scale-95"
           data-testid="button-strongs-search"
         >
-          <Search className="w-5 h-5 mr-2" /> Search
+          <Search className="w-5 h-5 mr-2" /> {t.common.search}
         </Button>
       </form>
 
