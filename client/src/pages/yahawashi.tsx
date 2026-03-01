@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ScriptureLink } from "@/components/scripture-link";
+import { useLanguage } from "@/lib/i18n";
 import {
   GENEALOGY_MATTHEW,
   PROPHECIES,
@@ -16,27 +17,62 @@ import {
 
 type Section = "genealogy" | "prophecies" | "teachings" | "miracles";
 
-const SECTION_TABS: { id: Section; label: string; icon: typeof Crown }[] = [
-  { id: "genealogy", label: "Genealogy", icon: Crown },
-  { id: "prophecies", label: "Prophecies", icon: Star },
-  { id: "teachings", label: "Teachings", icon: GraduationCap },
-  { id: "miracles", label: "Miracles", icon: Sparkles },
+const SECTION_TABS: { id: Section; icon: typeof Crown }[] = [
+  { id: "genealogy", icon: Crown },
+  { id: "prophecies", icon: Star },
+  { id: "teachings", icon: GraduationCap },
+  { id: "miracles", icon: Sparkles },
 ];
 
+const PROPHECY_STATUS_KEYS: Record<Prophecy["status"], string> = {
+  "Fulfilled": "fulfilled",
+  "Unfulfilled": "unfulfilled",
+  "Partially Fulfilled": "partiallyFulfilled",
+};
+
+const PROPHECY_CATEGORY_KEYS: Record<Prophecy["category"], string> = {
+  "Birth": "birth",
+  "Ministry": "ministry",
+  "Suffering": "suffering",
+  "Death": "death",
+  "Resurrection": "resurrection",
+  "Second Coming": "secondComing",
+  "Kingdom": "kingdom",
+};
+
+const TEACHING_CATEGORY_KEYS: Record<Teaching["category"], string> = {
+  "Parable": "parable",
+  "Sermon": "sermon",
+  "Discourse": "discourse",
+  "Command": "command",
+  "Prayer": "prayer",
+};
+
+const MIRACLE_CATEGORY_KEYS: Record<Miracle["category"], string> = {
+  "Healing": "healing",
+  "Nature": "nature",
+  "Resurrection": "resurrection",
+  "Deliverance": "deliverance",
+  "Provision": "provision",
+};
+
 function ProphecyStatusBadge({ status }: { status: Prophecy["status"] }) {
+  const { t } = useLanguage();
   const styles: Record<Prophecy["status"], string> = {
     "Fulfilled": "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
     "Unfulfilled": "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
     "Partially Fulfilled": "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30",
   };
+  const label = t.yahawashi[PROPHECY_STATUS_KEYS[status] as keyof typeof t.yahawashi] as string;
   return (
     <Badge variant="outline" className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[status])}>
-      {status}
+      {label}
     </Badge>
   );
 }
 
 function ProphecyCategoryBadge({ category }: { category: Prophecy["category"] }) {
+  const { t } = useLanguage();
   const styles: Record<Prophecy["category"], string> = {
     "Birth": "bg-pink-500/15 text-pink-700 dark:text-pink-400 border-pink-500/30",
     "Ministry": "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30",
@@ -46,14 +82,16 @@ function ProphecyCategoryBadge({ category }: { category: Prophecy["category"] })
     "Second Coming": "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30",
     "Kingdom": "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
   };
+  const label = t.yahawashi[PROPHECY_CATEGORY_KEYS[category] as keyof typeof t.yahawashi] as string;
   return (
     <Badge variant="outline" className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[category])}>
-      {category}
+      {label}
     </Badge>
   );
 }
 
 function TeachingCategoryBadge({ category }: { category: Teaching["category"] }) {
+  const { t } = useLanguage();
   const styles: Record<Teaching["category"], string> = {
     "Parable": "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30",
     "Sermon": "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
@@ -61,14 +99,16 @@ function TeachingCategoryBadge({ category }: { category: Teaching["category"] })
     "Command": "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
     "Prayer": "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30",
   };
+  const label = t.yahawashi[TEACHING_CATEGORY_KEYS[category] as keyof typeof t.yahawashi] as string;
   return (
     <Badge variant="outline" className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[category])}>
-      {category}
+      {label}
     </Badge>
   );
 }
 
 function MiracleCategoryBadge({ category }: { category: Miracle["category"] }) {
+  const { t } = useLanguage();
   const styles: Record<Miracle["category"], string> = {
     "Healing": "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
     "Nature": "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30",
@@ -76,14 +116,16 @@ function MiracleCategoryBadge({ category }: { category: Miracle["category"] }) {
     "Deliverance": "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30",
     "Provision": "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
   };
+  const label = t.yahawashi[MIRACLE_CATEGORY_KEYS[category] as keyof typeof t.yahawashi] as string;
   return (
     <Badge variant="outline" className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[category])}>
-      {category}
+      {label}
     </Badge>
   );
 }
 
 function ProphecyCard({ prophecy, index }: { prophecy: Prophecy; index: number }) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const borderColor: Record<Prophecy["status"], string> = {
     "Fulfilled": "border-l-emerald-500",
@@ -129,7 +171,7 @@ function ProphecyCard({ prophecy, index }: { prophecy: Prophecy; index: number }
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="border-t border-border/30 pt-3" />
           <div>
-            <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">Prophecy</p>
+            <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">{t.yahawashi.prophecy}</p>
             <div className="flex flex-wrap gap-1.5">
               {prophecy.prophecy.split(";").map((ref, i) => (
                 <ScriptureLink key={i} reference={ref.trim()} />
@@ -138,7 +180,7 @@ function ProphecyCard({ prophecy, index }: { prophecy: Prophecy; index: number }
           </div>
           {prophecy.fulfillment && (
             <div>
-              <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">Fulfillment</p>
+              <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">{t.yahawashi.fulfillment}</p>
               <div className="flex flex-wrap gap-1.5">
                 {prophecy.fulfillment.split(";").map((ref, i) => (
                   <ScriptureLink key={i} reference={ref.trim()} />
@@ -147,7 +189,7 @@ function ProphecyCard({ prophecy, index }: { prophecy: Prophecy; index: number }
             </div>
           )}
           {prophecy.status === "Unfulfilled" && (
-            <p className="text-xs font-sans text-muted-foreground italic">Awaiting fulfillment at the Second Coming</p>
+            <p className="text-xs font-sans text-muted-foreground italic">{t.yahawashi.awaitingSecondComing}</p>
           )}
         </div>
       )}
@@ -156,6 +198,7 @@ function ProphecyCard({ prophecy, index }: { prophecy: Prophecy; index: number }
 }
 
 function TeachingCard({ teaching, index }: { teaching: Teaching; index: number }) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const borderColor: Record<Teaching["category"], string> = {
     "Parable": "border-l-indigo-500",
@@ -205,7 +248,7 @@ function TeachingCard({ teaching, index }: { teaching: Teaching; index: number }
           <div className="border-t border-border/30 pt-3" />
           <p className="text-sm font-sans text-foreground/80 leading-relaxed">{teaching.summary}</p>
           <div>
-            <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">Scripture</p>
+            <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">{t.yahawashi.scripture}</p>
             <ScriptureLink reference={teaching.scripture} />
           </div>
         </div>
@@ -259,11 +302,50 @@ const TEACHING_CATEGORIES: Teaching["category"][] = ["Parable", "Sermon", "Disco
 const MIRACLE_CATEGORIES: Miracle["category"][] = ["Healing", "Nature", "Resurrection", "Deliverance", "Provision"];
 
 export default function YahawashiPage() {
+  const { t } = useLanguage();
   const [section, setSection] = useState<Section>("genealogy");
   const [search, setSearch] = useState("");
   const [prophecyFilter, setProphecyFilter] = useState<string>("All");
   const [teachingFilter, setTeachingFilter] = useState<string>("All");
   const [miracleFilter, setMiracleFilter] = useState<string>("All");
+
+  const sectionLabels: Record<Section, string> = {
+    genealogy: t.yahawashi.genealogy,
+    prophecies: t.yahawashi.prophecies,
+    teachings: t.yahawashi.teachings,
+    miracles: t.yahawashi.miracles,
+  };
+
+  const prophecyStatusLabels: Record<string, string> = {
+    "Fulfilled": t.yahawashi.fulfilled,
+    "Unfulfilled": t.yahawashi.unfulfilled,
+  };
+
+  const prophecyCategoryLabels: Record<string, string> = {
+    "Birth": t.yahawashi.birth,
+    "Ministry": t.yahawashi.ministry,
+    "Suffering": t.yahawashi.suffering,
+    "Death": t.yahawashi.death,
+    "Resurrection": t.yahawashi.resurrection,
+    "Second Coming": t.yahawashi.secondComing,
+    "Kingdom": t.yahawashi.kingdom,
+  };
+
+  const teachingCategoryLabels: Record<string, string> = {
+    "Parable": t.yahawashi.parable,
+    "Sermon": t.yahawashi.sermon,
+    "Discourse": t.yahawashi.discourse,
+    "Command": t.yahawashi.command,
+    "Prayer": t.yahawashi.prayer,
+  };
+
+  const miracleCategoryLabels: Record<string, string> = {
+    "Healing": t.yahawashi.healing,
+    "Nature": t.yahawashi.nature,
+    "Resurrection": t.yahawashi.resurrection,
+    "Deliverance": t.yahawashi.deliverance,
+    "Provision": t.yahawashi.provision,
+  };
 
   const lowerSearch = search.toLowerCase();
 
@@ -295,26 +377,26 @@ export default function YahawashiPage() {
           <BookOpen className="w-8 h-8 text-primary" />
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground tracking-tight" data-testid="text-yahawashi-title">
-          Yahawashi HaMashiach
+          {t.yahawashi.title}
         </h1>
         <p className="font-sans text-sm text-muted-foreground max-w-xl mx-auto">
-          The life, lineage, prophecies, teachings, and miracles of the Anointed One — from Genesis to Revelation
+          {t.yahawashi.subtitle}
         </p>
         <div className="flex items-center justify-center gap-3 flex-wrap">
           <span className="text-xs font-sans text-muted-foreground">
-            <strong className="text-emerald-600 dark:text-emerald-400">{fulfilledCount}</strong> prophecies fulfilled
+            <strong className="text-emerald-600 dark:text-emerald-400">{fulfilledCount}</strong> {t.yahawashi.propheciesFulfilled}
           </span>
           <span className="text-xs text-border">|</span>
           <span className="text-xs font-sans text-muted-foreground">
-            <strong className="text-amber-600 dark:text-amber-400">{unfulfilledCount}</strong> awaiting fulfillment
+            <strong className="text-amber-600 dark:text-amber-400">{unfulfilledCount}</strong> {t.yahawashi.awaitingFulfillment}
           </span>
           <span className="text-xs text-border">|</span>
           <span className="text-xs font-sans text-muted-foreground">
-            <strong className="text-primary">{MIRACLES.length}</strong> recorded miracles
+            <strong className="text-primary">{MIRACLES.length}</strong> {t.yahawashi.recordedMiracles}
           </span>
           <span className="text-xs text-border">|</span>
           <span className="text-xs font-sans text-muted-foreground">
-            <strong className="text-primary">{TEACHINGS.length}</strong> teachings & parables
+            <strong className="text-primary">{TEACHINGS.length}</strong> {t.yahawashi.teachingsParables}
           </span>
         </div>
       </div>
@@ -333,7 +415,7 @@ export default function YahawashiPage() {
             )}
           >
             <tab.icon className="w-3.5 h-3.5" />
-            {tab.label}
+            {sectionLabels[tab.id]}
           </button>
         ))}
       </div>
@@ -343,7 +425,7 @@ export default function YahawashiPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             data-testid="input-search"
-            placeholder={`Search ${section}...`}
+            placeholder={t.yahawashi.searchPlaceholder.replace("{section}", sectionLabels[section].toLowerCase())}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 font-sans"
@@ -354,8 +436,8 @@ export default function YahawashiPage() {
       {section === "genealogy" && (
         <div className="space-y-4">
           <div className="text-center">
-            <p className="text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">Royal Lineage</p>
-            <p className="text-sm font-sans text-muted-foreground">From Abraham to Yahawashi — 42 generations</p>
+            <p className="text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">{t.yahawashi.royalLineage}</p>
+            <p className="text-sm font-sans text-muted-foreground">{t.yahawashi.fromAbraham}</p>
             <div className="flex justify-center gap-2 mt-2">
               <ScriptureLink reference="Matthew 1:1-17" />
               <ScriptureLink reference="Luke 3:23-38" />
@@ -405,7 +487,7 @@ export default function YahawashiPage() {
                         : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    {f}
+                    {prophecyStatusLabels[f]}
                   </button>
                 );
               }
@@ -422,7 +504,7 @@ export default function YahawashiPage() {
                         : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    All ({PROPHECIES.length})
+                    {t.common.all} ({PROPHECIES.length})
                   </button>
                 );
               }
@@ -438,13 +520,13 @@ export default function YahawashiPage() {
                       : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  {f}
+                  {prophecyCategoryLabels[f] || f}
                 </button>
               );
             })}
           </div>
           <p className="text-xs font-sans text-muted-foreground">
-            Showing {filteredProphecies.length} of {PROPHECIES.length} prophecies
+            {t.yahawashi.showing} {filteredProphecies.length} {t.yahawashi.ofTotal} {PROPHECIES.length} {t.yahawashi.prophecies.toLowerCase()}
           </p>
           <div className="space-y-3">
             {filteredProphecies.map((p, i) => (
@@ -467,7 +549,7 @@ export default function YahawashiPage() {
                   : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
               )}
             >
-              All ({TEACHINGS.length})
+              {t.common.all} ({TEACHINGS.length})
             </button>
             {TEACHING_CATEGORIES.map((c) => (
               <button
@@ -481,12 +563,12 @@ export default function YahawashiPage() {
                     : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
                 )}
               >
-                {c}
+                {teachingCategoryLabels[c] || c}
               </button>
             ))}
           </div>
           <p className="text-xs font-sans text-muted-foreground">
-            Showing {filteredTeachings.length} of {TEACHINGS.length} teachings & parables
+            {t.yahawashi.showing} {filteredTeachings.length} {t.yahawashi.ofTotal} {TEACHINGS.length} {t.yahawashi.teachingsParables}
           </p>
           <div className="space-y-3">
             {filteredTeachings.map((t, i) => (
@@ -509,7 +591,7 @@ export default function YahawashiPage() {
                   : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
               )}
             >
-              All ({MIRACLES.length})
+              {t.common.all} ({MIRACLES.length})
             </button>
             {MIRACLE_CATEGORIES.map((c) => (
               <button
@@ -523,12 +605,12 @@ export default function YahawashiPage() {
                     : "bg-card border border-border/50 text-muted-foreground hover:text-foreground"
                 )}
               >
-                {c}
+                {miracleCategoryLabels[c] || c}
               </button>
             ))}
           </div>
           <p className="text-xs font-sans text-muted-foreground">
-            Showing {filteredMiracles.length} of {MIRACLES.length} miracles
+            {t.yahawashi.showing} {filteredMiracles.length} {t.yahawashi.ofTotal} {MIRACLES.length} {t.yahawashi.miracles.toLowerCase()}
           </p>
           <div className="space-y-2">
             {filteredMiracles.map((m, i) => (

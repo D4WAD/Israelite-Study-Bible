@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import AppGuide from "@/components/app-guide";
+import { useLanguage } from "@/lib/i18n";
 
 export default function CustomizePage() {
   const { order, hidden, moveUp, moveDown, toggleVisibility, resetLayout, isDefault } = useLayout();
@@ -14,6 +15,7 @@ export default function CustomizePage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
+  const { t } = useLanguage();
 
   const saveAsDefault = async () => {
     setSaving(true);
@@ -22,9 +24,9 @@ export default function CustomizePage() {
         order,
         hidden: Array.from(hidden),
       });
-      toast({ title: "Default layout saved for all new users" });
+      toast({ title: t.customize.defaultSaved });
     } catch {
-      toast({ title: "Failed to save default layout", variant: "destructive" });
+      toast({ title: t.customize.defaultFailed, variant: "destructive" });
     }
     setSaving(false);
   };
@@ -40,10 +42,10 @@ export default function CustomizePage() {
           <Settings2 className="w-8 h-8 text-primary" />
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground tracking-tight" data-testid="text-customize-title">
-          Settings
+          {t.customize.title}
         </h1>
         <p className="font-sans text-sm text-muted-foreground max-w-md mx-auto">
-          Learn how to use the app and customize your navigation layout.
+          {t.customize.subtitle}
         </p>
       </div>
 
@@ -57,7 +59,7 @@ export default function CustomizePage() {
           )}
         >
           <HelpCircle className="w-4 h-4" />
-          App Guide
+          {t.customize.appGuide}
         </button>
         <button
           data-testid="button-tab-layout"
@@ -68,7 +70,7 @@ export default function CustomizePage() {
           )}
         >
           <Settings2 className="w-4 h-4" />
-          Layout
+          {t.customize.layout}
         </button>
       </div>
 
@@ -86,7 +88,7 @@ export default function CustomizePage() {
                 className="gap-2 text-muted-foreground"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Reset to Default
+                {t.customize.resetDefault}
               </Button>
             )}
             {user?.isAdmin && (
@@ -99,7 +101,7 @@ export default function CustomizePage() {
                 className="gap-2"
               >
                 <Save className="w-3.5 h-3.5" />
-                {saving ? "Saving..." : "Set as Default for All Users"}
+                {saving ? t.customize.saving : t.customize.setDefaultAll}
               </Button>
             )}
           </div>
@@ -107,10 +109,10 @@ export default function CustomizePage() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between px-2 mb-2">
               <p className="text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground">
-                Navigation Panels
+                {t.customize.navPanels}
               </p>
               <p className="text-xs font-sans text-muted-foreground">
-                {order.length - hidden.size} of {order.length} visible
+                {order.length - hidden.size} {t.customize.of} {order.length} {t.customize.visible}
               </p>
             </div>
 
@@ -155,7 +157,7 @@ export default function CustomizePage() {
                       {panel.title}
                     </p>
                     {panel.fixed && (
-                      <p className="text-[10px] font-sans text-primary/60">Always visible</p>
+                      <p className="text-[10px] font-sans text-primary/60">{t.customize.alwaysVisible}</p>
                     )}
                   </div>
 
@@ -204,7 +206,7 @@ export default function CustomizePage() {
 
           <div className="text-center pt-2">
             <p className="text-xs font-sans text-muted-foreground/60">
-              Changes are saved automatically to your device
+              {t.customize.changesSaved}
             </p>
           </div>
         </>

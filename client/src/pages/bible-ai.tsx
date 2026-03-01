@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 import type { Conversation, Message } from "@shared/schema";
 
 function formatMarkdown(text: string) {
@@ -103,17 +104,17 @@ function processInline(text: string): (string | JSX.Element)[] {
   return parts.length ? parts : [text];
 }
 
-function TimeAgo({ date }: { date: string | Date }) {
+function TimeAgo({ date, t }: { date: string | Date; t: any }) {
   const now = new Date();
   const then = new Date(date);
   const seconds = Math.floor((now.getTime() - then.getTime()) / 1000);
-  if (seconds < 60) return <span>just now</span>;
+  if (seconds < 60) return <span>{t.bibleAI.justNow}</span>;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return <span>{minutes}m ago</span>;
+  if (minutes < 60) return <span>{t.bibleAI.minutesAgo.replace("{n}", String(minutes))}</span>;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return <span>{hours}h ago</span>;
+  if (hours < 24) return <span>{t.bibleAI.hoursAgo.replace("{n}", String(hours))}</span>;
   const days = Math.floor(hours / 24);
-  if (days < 30) return <span>{days}d ago</span>;
+  if (days < 30) return <span>{t.bibleAI.daysAgo.replace("{n}", String(days))}</span>;
   return <span>{then.toLocaleDateString()}</span>;
 }
 
@@ -131,6 +132,7 @@ const CONV_KEY = "isb_bible_ai_conv";
 const TAB_KEY = "isb_bible_ai_tab";
 
 export default function BibleAIPage() {
+  const { t } = useLanguage();
   const [activeConversationId, setActiveConversationId] = useState<number | null>(() => {
     const saved = sessionStorage.getItem(CONV_KEY);
     return saved ? parseInt(saved) : null;
@@ -294,8 +296,8 @@ export default function BibleAIPage() {
                 <Sparkles className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <h1 className="text-lg font-serif font-bold text-foreground" data-testid="text-bible-ai-title">Bible AI</h1>
-                <p className="text-xs text-muted-foreground">Ask about scripture, word studies, prophecy, and doctrine</p>
+                <h1 className="text-lg font-serif font-bold text-foreground" data-testid="text-bible-ai-title">{t.bibleAI.title}</h1>
+                <p className="text-xs text-muted-foreground">{t.bibleAI.subtitle}</p>
               </div>
             </div>
           )}
@@ -314,7 +316,7 @@ export default function BibleAIPage() {
                 <ArrowLeft className="h-4 w-4" />
               </Button>
               <span className="font-serif font-bold text-sm text-foreground truncate">
-                {activeConversation?.title || "Loading..."}
+                {activeConversation?.title || t.common.loading}
               </span>
             </div>
           )}
@@ -325,7 +327,7 @@ export default function BibleAIPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about scripture, doctrine, word studies..."
+              placeholder={t.bibleAI.placeholder}
               className="min-h-[44px] max-h-32 resize-none rounded-xl bg-background border-border"
               rows={1}
             />
@@ -354,7 +356,7 @@ export default function BibleAIPage() {
           onClick={() => setActiveTab("chat")}
         >
           <MessageSquare className="h-3.5 w-3.5" />
-          Chat
+          {t.bibleAI.chat}
         </button>
         <button
           data-testid="tab-history"
@@ -367,7 +369,7 @@ export default function BibleAIPage() {
           onClick={() => setActiveTab("history")}
         >
           <History className="h-3.5 w-3.5" />
-          History
+          {t.bibleAI.history}
           {conversations.length > 0 && (
             <span className="ml-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
               {conversations.length}
@@ -380,7 +382,7 @@ export default function BibleAIPage() {
         <>
           {!activeConversationId && messages.length === 0 ? (
             <div className="flex-1 overflow-y-auto p-4 max-w-3xl mx-auto w-full">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-3">Suggested Questions</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-3">{t.bibleAI.suggestedQuestions}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {SUGGESTED_QUESTIONS.map((q) => (
                   <button
@@ -495,8 +497,8 @@ export default function BibleAIPage() {
               {conversations.length === 0 ? (
                 <div className="text-center py-12">
                   <History className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
-                  <p className="text-sm text-muted-foreground">No search history yet</p>
-                  <p className="text-xs text-muted-foreground/70 mt-1">Your conversations will appear here</p>
+                  <p className="text-sm text-muted-foreground">{t.bibleAI.noHistory}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-1">{t.bibleAI.noHistoryHint}</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -517,7 +519,7 @@ export default function BibleAIPage() {
                           {conv.title}
                         </p>
                         <p className="text-[11px] text-muted-foreground">
-                          <TimeAgo date={conv.createdAt!} />
+                          <TimeAgo date={conv.createdAt!} t={t} />
                         </p>
                       </div>
                       <Button

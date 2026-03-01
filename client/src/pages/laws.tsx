@@ -5,28 +5,42 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { LAWS, type Law, type LawCategory } from "@/lib/laws-data";
 import { ScriptureLink } from "@/components/scripture-link";
+import { useLanguage } from "@/lib/i18n";
 
-const CATEGORY_STYLES: Record<LawCategory, { label: string; class: string }> = {
-  moral: { label: "Moral", class: "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30" },
-  ceremonial: { label: "Ceremonial", class: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" },
-  civil: { label: "Civil", class: "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30" },
-  dietary: { label: "Dietary", class: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30" },
-  purity: { label: "Purity", class: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30" },
-  agricultural: { label: "Agricultural", class: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" },
-  social: { label: "Social", class: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30" },
-  judicial: { label: "Judicial", class: "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30" },
+const CATEGORY_CLASSES: Record<LawCategory, string> = {
+  moral: "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30",
+  ceremonial: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  civil: "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30",
+  dietary: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30",
+  purity: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30",
+  agricultural: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+  social: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30",
+  judicial: "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30",
 };
 
-function CategoryBadge({ category }: { category: LawCategory }) {
-  const style = CATEGORY_STYLES[category];
+function getCategoryLabel(category: LawCategory, t: ReturnType<typeof useLanguage>["t"]): string {
+  const labels: Record<LawCategory, string> = {
+    moral: t.laws.moral,
+    ceremonial: t.laws.ceremonial,
+    civil: t.laws.civil,
+    dietary: t.laws.dietary,
+    purity: t.laws.purity,
+    agricultural: t.laws.agricultural,
+    social: t.laws.social,
+    judicial: t.laws.judicial,
+  };
+  return labels[category];
+}
+
+function CategoryBadge({ category, t }: { category: LawCategory; t: ReturnType<typeof useLanguage>["t"] }) {
   return (
-    <Badge variant="outline" className={cn("text-[10px] font-sans font-semibold uppercase tracking-wider border px-1.5 py-0", style.class)} data-testid={`badge-category-${category}`}>
-      {style.label}
+    <Badge variant="outline" className={cn("text-[10px] font-sans font-semibold uppercase tracking-wider border px-1.5 py-0", CATEGORY_CLASSES[category])} data-testid={`badge-category-${category}`}>
+      {getCategoryLabel(category, t)}
     </Badge>
   );
 }
 
-function LawCard({ law, isExpanded, onToggle }: { law: Law; isExpanded: boolean; onToggle: () => void }) {
+function LawCard({ law, isExpanded, onToggle, t }: { law: Law; isExpanded: boolean; onToggle: () => void; t: ReturnType<typeof useLanguage>["t"] }) {
   return (
     <div
       className={cn(
@@ -48,7 +62,7 @@ function LawCard({ law, isExpanded, onToggle }: { law: Law; isExpanded: boolean;
             <h3 className={cn("font-serif text-base font-semibold", isExpanded ? "text-primary" : "text-foreground")}>
               {law.title}
             </h3>
-            <CategoryBadge category={law.category} />
+            <CategoryBadge category={law.category} t={t} />
           </div>
         </div>
         {isExpanded ? (
@@ -68,7 +82,7 @@ function LawCard({ law, isExpanded, onToggle }: { law: Law; isExpanded: boolean;
             <div className="flex items-center gap-1.5 mb-1.5">
               <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-[10px] font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                Scripture References
+                {t.laws.scriptureReferences}
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -86,6 +100,7 @@ function LawCard({ law, isExpanded, onToggle }: { law: Law; isExpanded: boolean;
 const ALL_CATEGORIES: LawCategory[] = ["moral", "ceremonial", "civil", "dietary", "purity", "agricultural", "social", "judicial"];
 
 export default function LawsPage() {
+  const { t } = useLanguage();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<LawCategory | "all">("all");
@@ -109,18 +124,18 @@ export default function LawsPage() {
     <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-6">
       <div className="text-center space-y-2">
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground" data-testid="text-page-title">
-          Laws of Moses
+          {t.laws.title}
         </h1>
         <p className="font-serif text-base text-muted-foreground italic max-w-lg mx-auto">
-          "Think not that I am come to destroy the law, or the prophets: I am not come to destroy, but to fulfil."
+          &ldquo;{t.laws.quote}&rdquo;
         </p>
-        <p className="text-xs font-sans text-primary font-medium">— Matthew 5:17</p>
+        <p className="text-xs font-sans text-primary font-medium">— {t.laws.quoteRef}</p>
         <div className="flex items-center justify-center gap-2 pt-1">
           <Badge variant="outline" className="text-xs font-sans">
-            {LAWS.length} Laws
+            {LAWS.length} {t.laws.laws}
           </Badge>
           <Badge variant="outline" className="text-xs font-sans">
-            {ALL_CATEGORIES.length} Categories
+            {ALL_CATEGORIES.length} {t.laws.categories}
           </Badge>
         </div>
       </div>
@@ -128,7 +143,7 @@ export default function LawsPage() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
-          placeholder="Search laws, scriptures..."
+          placeholder={t.laws.searchPlaceholder}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-10 font-sans bg-card/60 border-border/50"
@@ -147,7 +162,7 @@ export default function LawsPage() {
               : "bg-card/60 text-muted-foreground border-border/50 hover:border-primary/30"
           )}
         >
-          All ({LAWS.length})
+          {t.common.all} ({LAWS.length})
         </button>
         {categoryCounts.map(({ category, count }) => (
           <button
@@ -161,7 +176,7 @@ export default function LawsPage() {
                 : "bg-card/60 text-muted-foreground border-border/50 hover:border-primary/30"
             )}
           >
-            {CATEGORY_STYLES[category].label} ({count})
+            {getCategoryLabel(category, t)} ({count})
           </button>
         ))}
       </div>
@@ -170,7 +185,7 @@ export default function LawsPage() {
         {filtered.length === 0 ? (
           <div className="text-center py-12">
             <Scale className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-muted-foreground font-sans text-sm">No laws found matching your search</p>
+            <p className="text-muted-foreground font-sans text-sm">{t.laws.noResults}</p>
           </div>
         ) : (
           filtered.map((law) => (
@@ -179,6 +194,7 @@ export default function LawsPage() {
               law={law}
               isExpanded={expandedId === law.id}
               onToggle={() => setExpandedId(expandedId === law.id ? null : law.id)}
+              t={t}
             />
           ))
         )}

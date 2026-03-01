@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { Languages, ArrowRight, Sparkles, Copy, Check, BookOpen } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 interface LetterEntry {
   lashawan: string;
@@ -302,6 +303,7 @@ const EXAMPLE_NAMES = [
 ];
 
 export default function NameTranslatorPage() {
+  const { t } = useLanguage();
   const [inputName, setInputName] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -353,18 +355,18 @@ export default function NameTranslatorPage() {
           <div className="inline-flex items-center gap-2 mb-4">
             <Languages className="h-8 w-8 text-primary" />
             <h1 data-testid="text-page-title" className="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight">
-              Name Translator
+              {t.translator.title}
             </h1>
           </div>
           <p className="text-muted-foreground font-sans max-w-2xl mx-auto">
-            Translate names into Lashawan Qadash based on the Strong's Concordance Hebrew spellings. See each name in Ancient Hebrew and Modern Hebrew with a letter-by-letter breakdown.
+            {t.translator.subtitle}
           </p>
         </div>
 
         <div className="space-y-8">
           <section className="bg-card rounded-xl border border-border p-6 shadow-md">
             <label htmlFor="name-input" className="block text-sm font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Enter a Name
+              {t.translator.enterName}
             </label>
             <input
               id="name-input"
@@ -372,12 +374,12 @@ export default function NameTranslatorPage() {
               type="text"
               value={inputName}
               onChange={(e) => setInputName(e.target.value)}
-              placeholder="Type a name..."
+              placeholder={t.translator.placeholder}
               className="w-full px-4 py-3 text-lg font-serif rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors"
             />
 
             <div className="flex flex-wrap gap-2 mt-4">
-              <span className="text-xs font-sans text-muted-foreground mr-1 self-center">Try:</span>
+              <span className="text-xs font-sans text-muted-foreground mr-1 self-center">{t.translator.try}</span>
               {EXAMPLE_NAMES.map((name) => (
                 <button
                   key={name}
@@ -414,7 +416,7 @@ export default function NameTranslatorPage() {
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-5 w-5 text-primary" />
-                    <h2 className="font-serif text-xl font-bold text-foreground">Translation Result</h2>
+                    <h2 className="font-serif text-xl font-bold text-foreground">{t.translator.translationResult}</h2>
                   </div>
                   <button
                     data-testid="button-copy"
@@ -422,58 +424,58 @@ export default function NameTranslatorPage() {
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans rounded-lg border border-border hover:bg-primary/10 hover:border-primary/40 text-muted-foreground transition-colors"
                   >
                     {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copied ? "Copied" : "Copy"}
+                    {copied ? t.translator.copied : t.translator.copy}
                   </button>
                 </div>
 
                 {strongsMatch && (
                   <div data-testid="text-name-meaning" className="mb-6 p-4 rounded-lg bg-primary/5 border border-primary/20 text-center">
-                    <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-1">Meaning of {inputName}</span>
+                    <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-1">{t.translator.meaningOf} {inputName}</span>
                     <span className="text-xl font-serif font-bold text-foreground italic">"{strongsMatch.meaning}"</span>
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
                   <div className="p-4 rounded-lg bg-background border border-border">
-                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">English</span>
+                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.translator.english}</span>
                     <span data-testid="text-english-name" className="text-2xl font-serif font-bold text-foreground">{inputName}</span>
                   </div>
                   <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 relative">
                     <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                    <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">Lashawan Qadash</span>
+                    <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">{t.translator.lashawanQadash}</span>
                     <span data-testid="text-lashawan-name" className="text-2xl font-serif font-bold text-primary">{lashawanName}</span>
                   </div>
                   <div className="p-4 rounded-lg bg-background border border-border relative">
                     <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ancient Hebrew</span>
+                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.translator.ancientHebrew}</span>
                     <span data-testid="text-ancient-name" className="text-3xl font-bold text-foreground" dir="rtl">{ancientName}</span>
                   </div>
                   <div className="p-4 rounded-lg bg-background border border-border relative">
                     <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">Modern Hebrew</span>
+                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.translator.modernHebrew}</span>
                     <span data-testid="text-modern-name" className="text-3xl font-bold text-foreground" dir="rtl">{modernName}</span>
                   </div>
                 </div>
               </section>
 
               <section className="bg-card rounded-xl border border-border p-6 shadow-md">
-                <h2 className="font-serif text-xl font-bold text-foreground mb-1">Letter-by-Letter Breakdown</h2>
+                <h2 className="font-serif text-xl font-bold text-foreground mb-1">{t.translator.letterBreakdown}</h2>
                 {strongsMatch && (
-                  <p className="text-xs text-muted-foreground font-sans mb-4">Based on Strong's Concordance ({strongsMatch.strongs}) Hebrew spelling</p>
+                  <p className="text-xs text-muted-foreground font-sans mb-4">{t.translator.strongsBased.replace("{number}", strongsMatch.strongs)}</p>
                 )}
                 {!strongsMatch && (
-                  <p className="text-xs text-muted-foreground font-sans mb-4">General transliteration — try a biblical name for Strong's Concordance spelling</p>
+                  <p className="text-xs text-muted-foreground font-sans mb-4">{t.translator.generalTranslit}</p>
                 )}
                 <div className="overflow-x-auto">
                   <table data-testid="table-breakdown" className="w-full text-sm font-sans">
                     <thead>
                       <tr className="bg-primary/10 border-b border-border">
-                        <th className="px-3 py-3 text-left font-semibold text-primary">{strongsMatch ? "Hebrew" : "English"}</th>
-                        <th className="px-3 py-3 text-left font-semibold text-primary">Letter Name</th>
-                        <th className="px-3 py-3 text-left font-semibold text-primary">Sound</th>
-                        <th className="px-3 py-3 text-left font-semibold text-primary">Pictograph</th>
-                        <th className="px-3 py-3 text-center font-semibold text-primary">Ancient</th>
-                        <th className="px-3 py-3 text-center font-semibold text-primary">Modern</th>
+                        <th className="px-3 py-3 text-left font-semibold text-primary">{strongsMatch ? t.translator.hebrew : t.translator.english}</th>
+                        <th className="px-3 py-3 text-left font-semibold text-primary">{t.translator.letterName}</th>
+                        <th className="px-3 py-3 text-left font-semibold text-primary">{t.translator.sound}</th>
+                        <th className="px-3 py-3 text-left font-semibold text-primary">{t.translator.pictograph}</th>
+                        <th className="px-3 py-3 text-center font-semibold text-primary">{t.translator.ancient}</th>
+                        <th className="px-3 py-3 text-center font-semibold text-primary">{t.translator.modern}</th>
                       </tr>
                     </thead>
                     <tbody>

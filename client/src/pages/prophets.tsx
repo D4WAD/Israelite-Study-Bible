@@ -5,8 +5,9 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { PROPHETS, type Prophet } from "@/lib/prophets-data";
 import { ScriptureLink } from "@/components/scripture-link";
+import { useLanguage } from "@/lib/i18n";
 
-function CategoryBadge({ category }: { category: Prophet["category"] }) {
+function CategoryBadge({ category, t }: { category: Prophet["category"]; t: ReturnType<typeof useLanguage>["t"] }) {
   const styles: Record<Prophet["category"], string> = {
     "Major": "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30",
     "Minor": "bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30",
@@ -14,14 +15,21 @@ function CategoryBadge({ category }: { category: Prophet["category"] }) {
     "Non-Writing": "bg-slate-500/15 text-slate-700 dark:text-slate-400 border-slate-500/30",
   };
 
+  const categoryLabels: Record<Prophet["category"], string> = {
+    "Major": t.prophets.major,
+    "Minor": t.prophets.minor,
+    "Pre-Exilic": t.prophets.preExilic,
+    "Non-Writing": t.prophets.nonWriting,
+  };
+
   return (
     <Badge variant="outline" className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[category])}>
-      {category}
+      {categoryLabels[category]}
     </Badge>
   );
 }
 
-function ProphetCard({ prophet, index }: { prophet: Prophet; index: number }) {
+function ProphetCard({ prophet, index, t }: { prophet: Prophet; index: number; t: ReturnType<typeof useLanguage>["t"] }) {
   const [expanded, setExpanded] = useState(false);
 
   const categoryColors: Record<Prophet["category"], string> = {
@@ -65,7 +73,7 @@ function ProphetCard({ prophet, index }: { prophet: Prophet; index: number }) {
             <h3 className="font-serif text-lg font-bold text-foreground leading-tight">
               {prophet.name}
             </h3>
-            <CategoryBadge category={prophet.category} />
+            <CategoryBadge category={prophet.category} t={t} />
           </div>
           <div className="flex items-center gap-3 text-xs font-sans text-muted-foreground flex-wrap">
             <span>{prophet.yearsActive}</span>
@@ -90,7 +98,7 @@ function ProphetCard({ prophet, index }: { prophet: Prophet; index: number }) {
               <div className="flex items-center gap-1.5 mb-2">
                 <Crown className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                  Kings During Lifetime
+                  {t.prophets.kingsDuringLifetime}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -111,7 +119,7 @@ function ProphetCard({ prophet, index }: { prophet: Prophet; index: number }) {
             <div className="flex items-center gap-1.5 mb-2">
               <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                Scriptures
+                {t.prophets.scriptures}
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -127,10 +135,18 @@ function ProphetCard({ prophet, index }: { prophet: Prophet; index: number }) {
 }
 
 export default function ProphetsPage() {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
   const categories = ["all", "Major", "Minor", "Non-Writing"] as const;
+
+  const categoryLabels: Record<string, string> = {
+    "all": t.common.all,
+    "Major": t.prophets.major,
+    "Minor": t.prophets.minor,
+    "Non-Writing": t.prophets.nonWriting,
+  };
 
   const filtered = PROPHETS.filter((p) => {
     const matchesSearch = !filter ||
@@ -148,10 +164,10 @@ export default function ProphetsPage() {
             <Scroll className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground mb-2">
-            Prophets of Scripture
+            {t.prophets.title}
           </h1>
           <p className="text-sm font-sans text-muted-foreground max-w-md mx-auto">
-            {PROPHETS.length} prophets — tap to expand and see kings, years of ministry, and scripture references
+            {t.prophets.subtitle.replace("{count}", String(PROPHETS.length))}
           </p>
         </div>
 
@@ -160,7 +176,7 @@ export default function ProphetsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               data-testid="input-prophet-search"
-              placeholder="Search prophets or kings..."
+              placeholder={t.prophets.searchPlaceholder}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               className="pl-9 font-sans"
@@ -180,7 +196,7 @@ export default function ProphetsPage() {
                     : "bg-card text-muted-foreground border-border hover:bg-accent"
                 )}
               >
-                {cat === "all" ? "All" : cat}
+                {categoryLabels[cat] || cat}
               </button>
             ))}
           </div>
@@ -188,12 +204,12 @@ export default function ProphetsPage() {
 
         <div className="space-y-3">
           {filtered.map((prophet, i) => (
-            <ProphetCard key={prophet.name} prophet={prophet} index={i} />
+            <ProphetCard key={prophet.name} prophet={prophet} index={i} t={t} />
           ))}
           {filtered.length === 0 && (
             <div className="text-center py-12 text-muted-foreground font-sans">
               <Scroll className="w-8 h-8 mx-auto mb-3 opacity-30" />
-              <p>No prophets match your search.</p>
+              <p>{t.prophets.noResults}</p>
             </div>
           )}
         </div>

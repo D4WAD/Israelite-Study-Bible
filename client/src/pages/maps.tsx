@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
 import { BIBLE_MAPS, type BibleMap } from "@/lib/maps-data";
 import { ScriptureLink } from "@/components/scripture-link";
+import { useLanguage } from "@/lib/i18n";
 
 function LocationBadge({ location }: { location: string }) {
   const [, navigate] = useLocation();
@@ -30,6 +31,7 @@ function LocationBadge({ location }: { location: string }) {
 
 function MapCard({ map, index }: { map: BibleMap; index: number }) {
   const [expanded, setExpanded] = useState(false);
+  const { t } = useLanguage();
 
   return (
     <div
@@ -93,7 +95,7 @@ function MapCard({ map, index }: { map: BibleMap; index: number }) {
             <div className="flex items-center gap-1.5 mb-2">
               <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                Key Locations
+                {t.maps.keyLocations}
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -107,7 +109,7 @@ function MapCard({ map, index }: { map: BibleMap; index: number }) {
             <div className="flex items-center gap-1.5 mb-2">
               <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                Scriptures
+                {t.maps.scriptures}
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -123,15 +125,16 @@ function MapCard({ map, index }: { map: BibleMap; index: number }) {
 }
 
 function TimelineBar() {
+  const { t } = useLanguage();
   const eras = [
-    { label: "Patriarchs", color: "bg-amber-500" },
-    { label: "Exodus", color: "bg-orange-500" },
-    { label: "Conquest", color: "bg-red-500" },
-    { label: "Judges", color: "bg-rose-500" },
-    { label: "United Kingdom", color: "bg-purple-500" },
-    { label: "Divided Kingdom", color: "bg-indigo-500" },
-    { label: "Exile & Empires", color: "bg-blue-500" },
-    { label: "Return & NT", color: "bg-teal-500" },
+    { label: t.maps.patriarchs, color: "bg-amber-500" },
+    { label: t.maps.exodus, color: "bg-orange-500" },
+    { label: t.maps.conquest, color: "bg-red-500" },
+    { label: t.maps.judges, color: "bg-rose-500" },
+    { label: t.maps.unitedKingdom, color: "bg-purple-500" },
+    { label: t.maps.dividedKingdom, color: "bg-indigo-500" },
+    { label: t.maps.exileEmpires, color: "bg-blue-500" },
+    { label: t.maps.returnNT, color: "bg-teal-500" },
   ];
 
   return (
@@ -150,6 +153,7 @@ function TimelineBar() {
 }
 
 export default function MapsPage() {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState("");
 
   const filtered = BIBLE_MAPS.filter((m) => {
@@ -172,10 +176,10 @@ export default function MapsPage() {
             <Globe className="w-7 h-7 text-sky-600 dark:text-sky-400" />
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground mb-2">
-            Biblical Maps
+            {t.maps.title}
           </h1>
           <p className="text-sm font-sans text-muted-foreground max-w-md mx-auto">
-            {BIBLE_MAPS.length} maps in chronological order — tap to expand and see key locations, descriptions, and scripture references
+            {t.maps.subtitle.replace("{count}", String(BIBLE_MAPS.length))}
           </p>
         </div>
 
@@ -186,7 +190,7 @@ export default function MapsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               data-testid="input-map-search"
-              placeholder="Search maps, locations, or scriptures..."
+              placeholder={t.maps.searchPlaceholder}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               className="pl-9 font-sans"
@@ -201,7 +205,7 @@ export default function MapsPage() {
           {filtered.length === 0 && (
             <div className="text-center py-12 text-muted-foreground font-sans">
               <Globe className="w-8 h-8 mx-auto mb-3 opacity-30" />
-              <p>No maps match your search.</p>
+              <p>{t.maps.noResults}</p>
             </div>
           )}
         </div>

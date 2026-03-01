@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 interface AnalyticsData {
   panelStats: { panel_id: string; views: number }[];
@@ -68,6 +69,7 @@ function BarGraph({ items, maxValue }: { items: { label: string; value: number }
 }
 
 function AnalyticsDashboard() {
+  const { t } = useLanguage();
   const { data, isLoading } = useQuery<AnalyticsData>({
     queryKey: ["/api/admin/analytics"],
   });
@@ -83,7 +85,7 @@ function AnalyticsDashboard() {
   }
 
   if (!data) {
-    return <p className="text-muted-foreground text-sm text-center py-8">No analytics data yet</p>;
+    return <p className="text-muted-foreground text-sm text-center py-8">{t.admin.noAnalytics}</p>;
   }
 
   const panelItems = data.panelStats.map((s) => ({
@@ -105,29 +107,29 @@ function AnalyticsDashboard() {
         <div className="bg-card border border-border/50 rounded-xl p-4 text-center">
           <Eye className="w-5 h-5 text-primary mx-auto mb-1" />
           <p className="text-2xl font-bold text-foreground" data-testid="text-total-views">{data.totalViews.toLocaleString()}</p>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Total Views</p>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t.admin.totalViews}</p>
         </div>
         <div className="bg-card border border-border/50 rounded-xl p-4 text-center">
           <Users className="w-5 h-5 text-primary mx-auto mb-1" />
           <p className="text-2xl font-bold text-foreground" data-testid="text-unique-users">{data.uniqueUsers.toLocaleString()}</p>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Unique Users</p>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t.admin.uniqueUsers}</p>
         </div>
         <div className="bg-card border border-border/50 rounded-xl p-4 text-center">
           <Activity className="w-5 h-5 text-primary mx-auto mb-1" />
           <p className="text-2xl font-bold text-foreground" data-testid="text-country-count">{data.countryStats.length}</p>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Countries</p>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t.admin.countries}</p>
         </div>
       </div>
 
       <div className="bg-card border border-border/50 rounded-xl p-4">
         <div className="flex items-center gap-2 mb-4">
           <BarChart3 className="w-4 h-4 text-primary" />
-          <h3 className="font-serif font-semibold text-foreground" data-testid="text-panel-usage-title">Panel Usage</h3>
+          <h3 className="font-serif font-semibold text-foreground" data-testid="text-panel-usage-title">{t.admin.panelUsage}</h3>
         </div>
         {panelItems.length > 0 ? (
           <BarGraph items={panelItems} maxValue={maxPanelViews} />
         ) : (
-          <p className="text-sm text-muted-foreground text-center py-4">No page view data yet. Data will appear as users navigate the app.</p>
+          <p className="text-sm text-muted-foreground text-center py-4">{t.admin.noPageViews}</p>
         )}
       </div>
 
@@ -135,7 +137,7 @@ function AnalyticsDashboard() {
         <div className="bg-card border border-border/50 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="w-4 h-4 text-primary" />
-            <h3 className="font-serif font-semibold text-foreground" data-testid="text-daily-usage-title">Daily Usage (Last 30 Days)</h3>
+            <h3 className="font-serif font-semibold text-foreground" data-testid="text-daily-usage-title">{t.admin.dailyUsage}</h3>
           </div>
           <div className="space-y-1.5 max-h-64 overflow-y-auto">
             {data.dailyViews.map((d) => {
@@ -163,7 +165,7 @@ function AnalyticsDashboard() {
       <div className="bg-card border border-border/50 rounded-xl p-4">
         <div className="flex items-center gap-2 mb-4">
           <Globe className="w-4 h-4 text-primary" />
-          <h3 className="font-serif font-semibold text-foreground" data-testid="text-country-title">Users by Country</h3>
+          <h3 className="font-serif font-semibold text-foreground" data-testid="text-country-title">{t.admin.usersByCountry}</h3>
         </div>
         {countryItems.length > 0 ? (
           <div className="space-y-2">
@@ -176,14 +178,14 @@ function AnalyticsDashboard() {
                     style={{ width: `${(c.value / maxCountryViews) * 100}%` }}
                   />
                   <span className="absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-foreground mix-blend-difference">
-                    {c.value} views · {c.uniqueUsers} users
+                    {c.value} {t.admin.views} · {c.uniqueUsers} {t.admin.users2}
                   </span>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground text-center py-4">No geographic data yet.</p>
+          <p className="text-sm text-muted-foreground text-center py-4">{t.admin.noGeoData}</p>
         )}
       </div>
 
@@ -191,7 +193,7 @@ function AnalyticsDashboard() {
         <div className="bg-card border border-border/50 rounded-xl p-4">
           <div className="flex items-center gap-2 mb-4">
             <MapPin className="w-4 h-4 text-primary" />
-            <h3 className="font-serif font-semibold text-foreground" data-testid="text-region-title">Users by Region / State</h3>
+            <h3 className="font-serif font-semibold text-foreground" data-testid="text-region-title">{t.admin.usersByRegion}</h3>
           </div>
           <div className="space-y-1.5 max-h-72 overflow-y-auto">
             {data.regionStats.map((r) => {
@@ -207,7 +209,7 @@ function AnalyticsDashboard() {
                       style={{ width: `${(r.views / maxRegion) * 100}%` }}
                     />
                     <span className="absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-foreground mix-blend-difference">
-                      {r.views} views · {r.unique_users} users
+                      {r.views} {t.admin.views} · {r.unique_users} {t.admin.users2}
                     </span>
                   </div>
                 </div>
@@ -222,7 +224,11 @@ function AnalyticsDashboard() {
 
 function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const displayName = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || "Unknown User";
+  const isCurrentUser = u.id === currentUserId;
 
   const togglePremium = useMutation({
     mutationFn: () =>
@@ -233,12 +239,12 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
       toast({
         title: u.isPremium
-          ? `Removed premium from ${u.firstName || u.email || "user"}`
-          : `${u.firstName || u.email || "User"} is now premium`,
+          ? `${t.admin.removePremium}: ${u.firstName || u.email || "user"}`
+          : `${u.firstName || u.email || "User"} → ${t.admin.premium}`,
       });
     },
     onError: () => {
-      toast({ title: "Failed to update user", variant: "destructive" });
+      toast({ title: t.admin.failedUpdate, variant: "destructive" });
     },
   });
 
@@ -246,17 +252,14 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
     mutationFn: () => apiRequest("DELETE", `/api/admin/users/${u.id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
-      toast({ title: `Deleted ${displayName}'s account and all their data` });
+      toast({ title: `${t.common.delete}: ${displayName}` });
       setConfirmDelete(false);
     },
     onError: () => {
-      toast({ title: "Failed to delete user", variant: "destructive" });
+      toast({ title: t.admin.failedDelete, variant: "destructive" });
       setConfirmDelete(false);
     },
   });
-
-  const displayName = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || "Unknown User";
-  const isCurrentUser = u.id === currentUserId;
 
   return (
     <div
@@ -293,9 +296,9 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
             )}
           </div>
           <p className="text-xs text-muted-foreground truncate">
-            {u.email || "No email"}
-            {u.isAdmin ? " · Admin" : ""}
-            {u.isPremium ? " · Premium" : ""}
+            {u.email || t.admin.noEmail}
+            {u.isAdmin ? ` · ${t.admin.administrators}` : ""}
+            {u.isPremium ? ` · ${t.admin.premium}` : ""}
           </p>
         </div>
       </div>
@@ -313,12 +316,12 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
             {u.isPremium ? (
               <>
                 <UserX className="w-3.5 h-3.5" />
-                {togglePremium.isPending ? "Removing..." : "Remove Premium"}
+                {togglePremium.isPending ? t.admin.removing : t.admin.removePremium}
               </>
             ) : (
               <>
                 <Crown className="w-3.5 h-3.5" />
-                {togglePremium.isPending ? "Adding..." : "Make Premium"}
+                {togglePremium.isPending ? t.admin.adding : t.admin.makePremium}
               </>
             )}
           </Button>
@@ -333,7 +336,7 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
                 className="gap-1"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                {deleteUser.isPending ? "Deleting..." : "Confirm"}
+                {deleteUser.isPending ? t.admin.deleting : t.common.confirm}
               </Button>
               <Button
                 data-testid={`button-cancel-delete-user-${u.id}`}
@@ -341,7 +344,7 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
                 size="sm"
                 onClick={() => setConfirmDelete(false)}
               >
-                Cancel
+                {t.common.cancel}
               </Button>
             </div>
           ) : (
@@ -363,6 +366,7 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
 
 function UsersPanel({ user }: { user: User }) {
   const [searchQuery, setSearchQuery] = useState("");
+  const { t } = useLanguage();
 
   const { data: users = [], isLoading: usersLoading } = useQuery<User[]>({
     queryKey: ["/api/admin/users"],
@@ -385,12 +389,12 @@ function UsersPanel({ user }: { user: User }) {
       <div className="flex items-center gap-4 text-sm font-sans">
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary">
           <span className="font-semibold" data-testid="text-total-users">{users.length}</span>
-          <span>Total Users</span>
+          <span>{t.admin.totalUsers}</span>
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
           <Crown className="w-3.5 h-3.5" />
           <span className="font-semibold" data-testid="text-premium-count">{users.filter(u => u.isPremium).length}</span>
-          <span>Premium</span>
+          <span>{t.admin.premium}</span>
         </div>
       </div>
 
@@ -398,7 +402,7 @@ function UsersPanel({ user }: { user: User }) {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           data-testid="input-search-users"
-          placeholder="Search users by name or email..."
+          placeholder={t.admin.searchUsers}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-10 bg-background"
@@ -417,7 +421,7 @@ function UsersPanel({ user }: { user: User }) {
             <div className="space-y-2">
               <h2 className="font-serif text-lg font-semibold text-foreground flex items-center gap-2">
                 <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                Administrators
+                {t.admin.administrators}
               </h2>
               <div className="space-y-2">
                 {adminUsers.map((u) => (
@@ -431,7 +435,7 @@ function UsersPanel({ user }: { user: User }) {
             <div className="space-y-2">
               <h2 className="font-serif text-lg font-semibold text-foreground flex items-center gap-2">
                 <Crown className="w-4 h-4 text-primary" />
-                Premium Users ({premiumUsers.length})
+                {t.admin.premiumUsers} ({premiumUsers.length})
               </h2>
               <div className="space-y-2">
                 {premiumUsers.map((u) => (
@@ -444,7 +448,7 @@ function UsersPanel({ user }: { user: User }) {
           {regularUsers.length > 0 && (
             <div className="space-y-2">
               <h2 className="font-serif text-lg font-semibold text-foreground">
-                Regular Users ({regularUsers.length})
+                {t.admin.regularUsers} ({regularUsers.length})
               </h2>
               <div className="space-y-2">
                 {regularUsers.map((u) => (
@@ -457,7 +461,7 @@ function UsersPanel({ user }: { user: User }) {
           {filtered.length === 0 && (
             <div className="text-center py-8">
               <p className="font-sans text-muted-foreground">
-                {searchQuery ? "No users match your search" : "No users found"}
+                {searchQuery ? t.admin.noUsersMatch : t.admin.noUsersFound}
               </p>
             </div>
           )}
@@ -469,6 +473,7 @@ function UsersPanel({ user }: { user: User }) {
 
 function FlagsPanel() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [filter, setFilter] = useState<"pending" | "all">("pending");
 
   const { data: flags = [], isLoading } = useQuery<FlagWithDetails[]>({
@@ -488,7 +493,7 @@ function FlagsPanel() {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/flags"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/flags/count"] });
       queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
-      toast({ title: vars.action === "removed" ? "Content removed" : "Report dismissed" });
+      toast({ title: vars.action === "removed" ? t.admin.contentRemoved : t.admin.reportDismissed });
     },
   });
 
@@ -511,7 +516,7 @@ function FlagsPanel() {
           )}
           data-testid="button-filter-pending"
         >
-          Pending
+          {t.admin.pending}
         </button>
         <button
           onClick={() => setFilter("all")}
@@ -521,7 +526,7 @@ function FlagsPanel() {
           )}
           data-testid="button-filter-all"
         >
-          All Reports
+          {t.admin.allReports}
         </button>
       </div>
 
@@ -529,7 +534,7 @@ function FlagsPanel() {
         <div className="text-center py-8">
           <CheckCircle className="w-10 h-10 text-green-500/30 mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">
-            {filter === "pending" ? "No pending reports" : "No reports found"}
+            {filter === "pending" ? t.admin.noPending : t.admin.noReports}
           </p>
         </div>
       ) : (
@@ -554,7 +559,7 @@ function FlagsPanel() {
                   )}
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-foreground truncate">
-                      {flag.reporterName} reported a <span className="font-semibold">{flag.targetType}</span>
+                      {flag.reporterName} {t.admin.reported} <span className="font-semibold">{flag.targetType}</span>
                     </p>
                     <p className="text-[10px] text-muted-foreground">
                       {new Date(flag.createdAt!).toLocaleDateString()} · {flag.reason}
@@ -566,7 +571,7 @@ function FlagsPanel() {
                     "text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0",
                     flag.status === "removed" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400" : "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
                   )}>
-                    {flag.status === "removed" ? "Removed" : "Dismissed"}
+                    {flag.status === "removed" ? t.admin.removeContent : t.admin.dismiss}
                   </span>
                 )}
               </div>
@@ -599,7 +604,7 @@ function FlagsPanel() {
                     data-testid={`button-dismiss-flag-${flag.id}`}
                   >
                     <XCircle className="w-3 h-3" />
-                    Dismiss
+                    {t.admin.dismiss}
                   </Button>
                   <Button
                     size="sm"
@@ -609,7 +614,7 @@ function FlagsPanel() {
                     data-testid={`button-remove-flag-${flag.id}`}
                   >
                     <Trash2 className="w-3 h-3" />
-                    Remove Content
+                    {t.admin.removeContent}
                   </Button>
                 </div>
               )}
@@ -622,6 +627,7 @@ function FlagsPanel() {
 }
 
 function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: "users" | "analytics" | "flags") => void }) {
+  const { t } = useLanguage();
   const { data: flagData } = useQuery<{ count: number }>({
     queryKey: ["/api/admin/flags/count"],
     queryFn: async () => {
@@ -644,7 +650,7 @@ function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: "users" | "an
         )}
       >
         <BarChart3 className="w-4 h-4" />
-        Analytics
+        {t.admin.analytics}
       </button>
       <button
         data-testid="button-tab-users"
@@ -655,7 +661,7 @@ function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: "users" | "an
         )}
       >
         <Users className="w-4 h-4" />
-        Users
+        {t.admin.users}
       </button>
       <button
         data-testid="button-tab-flags"
@@ -666,7 +672,7 @@ function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: "users" | "an
         )}
       >
         <Flag className="w-4 h-4" />
-        Reports
+        {t.admin.reports}
         {pendingCount > 0 && (
           <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-4.5 h-4.5 min-w-[18px] min-h-[18px] flex items-center justify-center" data-testid="badge-flag-count">
             {pendingCount}
@@ -681,6 +687,7 @@ export default function AdminPage() {
   const { user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
   const [tab, setTab] = useState<"users" | "analytics" | "flags">("analytics");
+  const { t } = useLanguage();
 
   if (authLoading) {
     return (
@@ -695,13 +702,13 @@ export default function AdminPage() {
       <div className="max-w-2xl mx-auto p-4 text-center py-20">
         <Shield className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
         <h1 className="font-serif text-2xl font-bold text-foreground mb-2" data-testid="text-access-denied">
-          Access Denied
+          {t.admin.accessDenied}
         </h1>
         <p className="font-sans text-muted-foreground mb-4">
-          This page is only available to administrators.
+          {t.admin.adminOnly}
         </p>
         <Button onClick={() => navigate("/")} data-testid="button-go-home">
-          Go Home
+          {t.admin.goHome}
         </Button>
       </div>
     );
@@ -713,11 +720,11 @@ export default function AdminPage() {
         <div className="flex items-center gap-2 mb-1">
           <Shield className="w-6 h-6 text-primary" />
           <h1 className="font-serif text-2xl font-bold text-foreground" data-testid="text-admin-title">
-            Admin Panel
+            {t.admin.title}
           </h1>
         </div>
         <p className="font-sans text-sm text-muted-foreground">
-          Manage users and view app analytics
+          {t.admin.subtitle}
         </p>
       </div>
 

@@ -536,6 +536,48 @@ Labels: ${p.labels || "None"}`;
     res.json({ ok: true });
   });
 
+  app.post("/api/community/translate", async (req, res) => {
+    try {
+      const { title, content, targetLanguage } = req.body;
+      if (!content || !targetLanguage) {
+        return res.status(400).json({ message: "Missing content or targetLanguage" });
+      }
+      const translateOpenai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+      const textToTranslate = title ? `Title: ${title}\n\nContent: ${content}` : content;
+      const completion = await translateOpenai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a translator. Translate the following text to ${targetLanguage}. If the text contains a "Title:" and "Content:" section, preserve that structure in your response. Return ONLY the translated text, nothing else. Keep any proper nouns, scripture references, and sacred names (like Yahawah, Yahawashi, etc.) unchanged.`,
+          },
+          { role: "user", content: textToTranslate },
+        ],
+        max_tokens: 2000,
+        temperature: 0.3,
+      });
+      const translated = completion.choices[0]?.message?.content || "";
+      let translatedTitle = "";
+      let translatedContent = translated;
+      if (title && translated.includes("Title:") && translated.includes("Content:")) {
+        const titleMatch = translated.match(/Title:\s*(.*?)(?:\n|$)/);
+        const contentMatch = translated.match(/Content:\s*([\s\S]*)/);
+        if (titleMatch) translatedTitle = titleMatch[1].trim();
+        if (contentMatch) translatedContent = contentMatch[1].trim();
+      } else if (title) {
+        translatedTitle = translated.split("\n")[0] || "";
+        translatedContent = translated.split("\n").slice(1).join("\n").trim() || translated;
+      }
+      res.json({ translatedTitle, translatedContent });
+    } catch (error: any) {
+      console.error("Translation error:", error);
+      res.status(500).json({ message: "Failed to translate" });
+    }
+  });
+
   app.post("/api/flags", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
     const body = { ...req.body, reporterId: userId };

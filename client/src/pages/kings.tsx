@@ -10,14 +10,16 @@ import {
   type King,
 } from "@/lib/kings-data";
 import { ScriptureLink } from "@/components/scripture-link";
+import { useLanguage } from "@/lib/i18n";
 
 function CharacterBadge({ character }: { character: King["character"] }) {
+  const { t } = useLanguage();
   const styles = {
     good: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
     evil: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
     mixed: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
   };
-  const labels = { good: "Righteous", evil: "Wicked", mixed: "Mixed" };
+  const labels = { good: t.kings.righteous, evil: t.kings.wicked, mixed: t.kings.mixed };
 
   return (
     <Badge variant="outline" className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[character])}>
@@ -28,6 +30,7 @@ function CharacterBadge({ character }: { character: King["character"] }) {
 
 function KingCard({ king, index }: { king: King; index: number }) {
   const [expanded, setExpanded] = useState(false);
+  const { t } = useLanguage();
 
   const kingdomColors = {
     United: "border-l-amber-500",
@@ -94,7 +97,7 @@ function KingCard({ king, index }: { king: King; index: number }) {
               <div className="flex items-center gap-1.5 mb-2">
                 <Scroll className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                  Prophets
+                  {t.kings.prophets}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -116,7 +119,7 @@ function KingCard({ king, index }: { king: King; index: number }) {
               <div className="flex items-center gap-1.5 mb-2">
                 <Shield className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                  Priests
+                  {t.kings.priests}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -137,7 +140,7 @@ function KingCard({ king, index }: { king: King; index: number }) {
             <div className="flex items-center gap-1.5 mb-2">
               <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-xs font-sans font-semibold uppercase tracking-widest text-muted-foreground">
-                Scriptures
+                {t.kings.scriptures}
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -185,6 +188,7 @@ function KingdomSection({
 }
 
 export default function KingsPage() {
+  const { t } = useLanguage();
   const [activeSection, setActiveSection] = useState<"all" | "united" | "judah" | "israel">("all");
 
   const totalKings = UNITED_KINGDOM.length + KINGS_OF_JUDAH.length + KINGS_OF_ISRAEL.length;
@@ -196,33 +200,32 @@ export default function KingsPage() {
       <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
         <h1 className="text-3xl sm:text-4xl font-serif font-bold text-foreground mb-3 flex items-center gap-3">
           <Crown className="w-8 h-8 text-primary" />
-          Kings of Yasharahla/Ephraim (Ahparyam) & Judah (Yahawadah)
+          {t.kings.title}
         </h1>
         <p className="font-sans text-muted-foreground leading-relaxed max-w-2xl">
-          A chronological listing of every king from the United Monarchy through the fall of Jerusalem,
-          with their reign years, prophets who served during their time, and scripture references.
+          {t.kings.subtitle}
         </p>
 
         <div className="flex gap-4 mt-5 flex-wrap">
           <div className="flex items-center gap-2 bg-card border border-border/50 rounded-lg px-3 py-2">
             <Crown className="w-4 h-4 text-primary" />
-            <span className="text-sm font-sans font-medium text-foreground">{totalKings} Kings</span>
+            <span className="text-sm font-sans font-medium text-foreground">{totalKings} {t.kings.kings}</span>
           </div>
           <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2">
-            <span className="text-sm font-sans font-medium text-emerald-700 dark:text-emerald-400">{goodKings} Righteous</span>
+            <span className="text-sm font-sans font-medium text-emerald-700 dark:text-emerald-400">{goodKings} {t.kings.righteous}</span>
           </div>
           <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-            <span className="text-sm font-sans font-medium text-red-700 dark:text-red-400">{evilKings} Wicked</span>
+            <span className="text-sm font-sans font-medium text-red-700 dark:text-red-400">{evilKings} {t.kings.wicked}</span>
           </div>
         </div>
       </div>
 
       <div className="flex gap-2 mb-8 flex-wrap">
         {[
-          { key: "all" as const, label: "All" },
-          { key: "united" as const, label: "United Kingdom" },
-          { key: "judah" as const, label: "Judah (Yahawadah)" },
-          { key: "israel" as const, label: "Yasharahla/Ephraim (Ahparyam)" },
+          { key: "all" as const, label: t.common.all },
+          { key: "united" as const, label: t.kings.unitedKingdom },
+          { key: "judah" as const, label: t.kings.judah },
+          { key: "israel" as const, label: t.kings.israel },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -242,8 +245,8 @@ export default function KingsPage() {
 
       {(activeSection === "all" || activeSection === "united") && (
         <KingdomSection
-          title="United Kingdom"
-          subtitle="Before the kingdom divided — c. 1050–931 BC"
+          title={t.kings.unitedKingdom}
+          subtitle={t.kings.unitedSubtitle}
           kings={UNITED_KINGDOM}
           color="text-amber-500"
           icon={Crown}
@@ -252,8 +255,8 @@ export default function KingsPage() {
 
       {(activeSection === "all" || activeSection === "judah") && (
         <KingdomSection
-          title="Kingdom of Judah (Yahawadah)"
-          subtitle="Southern kingdom (tribes of Judah & Benjamin) — c. 931–586 BC"
+          title={t.kings.judahTitle}
+          subtitle={t.kings.judahSubtitle}
           kings={KINGS_OF_JUDAH}
           color="text-blue-500"
           icon={Shield}
@@ -262,8 +265,8 @@ export default function KingsPage() {
 
       {(activeSection === "all" || activeSection === "israel") && (
         <KingdomSection
-          title="Kingdom of Yasharahla/Ephraim (Ahparyam)"
-          subtitle="Northern kingdom (ten tribes) — c. 931–722 BC"
+          title={t.kings.israelTitle}
+          subtitle={t.kings.israelSubtitle}
           kings={KINGS_OF_ISRAEL}
           color="text-emerald-500"
           icon={Crown}

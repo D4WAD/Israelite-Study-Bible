@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/lib/i18n";
 
 type Verdict = "clean" | "unclean" | "uncertain";
 
@@ -17,10 +18,11 @@ interface AnalysisResult {
 }
 
 function VerdictDisplay({ result }: { result: AnalysisResult }) {
+  const { t } = useLanguage();
   const verdictConfig = {
-    clean: { icon: CheckCircle2, color: "text-green-600 dark:text-green-400", bg: "bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800", label: "Clean" },
-    unclean: { icon: XCircle, color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800", label: "Unclean" },
-    uncertain: { icon: AlertTriangle, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800", label: "Uncertain" },
+    clean: { icon: CheckCircle2, color: "text-green-600 dark:text-green-400", bg: "bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800", label: t.cleanCheck.clean },
+    unclean: { icon: XCircle, color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800", label: t.cleanCheck.unclean },
+    uncertain: { icon: AlertTriangle, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800", label: t.cleanCheck.uncertain },
   };
 
   const config = verdictConfig[result.verdict];
@@ -43,7 +45,7 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
 
         {result.ingredients && result.ingredients.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Key Ingredients</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{t.cleanCheck.keyIngredients}</p>
             <div className="flex flex-wrap gap-1.5">
               {result.ingredients.map((ing, i) => (
                 <span key={i} className="text-xs bg-muted/50 rounded-full px-2.5 py-1 text-foreground/70">{ing}</span>
@@ -54,7 +56,7 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
 
         {result.warnings && result.warnings.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-1">Warnings</p>
+            <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-1">{t.cleanCheck.warnings}</p>
             <ul className="space-y-1">
               {result.warnings.map((w, i) => (
                 <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
@@ -68,7 +70,7 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
 
         {result.scriptures.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-1">Scripture References</p>
+            <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-1">{t.cleanCheck.scriptureReferences}</p>
             <div className="flex flex-wrap gap-1.5">
               {result.scriptures.map((s, i) => (
                 <span key={i} className="text-xs bg-primary/10 text-primary rounded-full px-2.5 py-1 font-medium">{s}</span>
@@ -82,8 +84,9 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
 }
 
 export default function CleanCheckPage() {
+  const { t } = useLanguage();
   const { toast } = useToast();
-  const [mode, setMode] = useState<"photo" | "barcode" | "link" | null>(null);
+  const [mode, setMode] = useState<"photo" | "barcode" | "link" | "search" | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
@@ -107,16 +110,16 @@ export default function CleanCheckPage() {
       });
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.message || "Analysis failed");
+        throw new Error(err.message || t.cleanCheck.failedAnalyze);
       }
       const data = await res.json();
       setResult(data);
     } catch (error: any) {
-      toast({ title: error.message || "Failed to analyze item", variant: "destructive" });
+      toast({ title: error.message || t.cleanCheck.failedAnalyze, variant: "destructive" });
     } finally {
       setIsAnalyzing(false);
     }
-  }, [toast]);
+  }, [toast, t]);
 
   const handlePhotoCapture = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -174,9 +177,9 @@ export default function CleanCheckPage() {
       );
     } catch (err: any) {
       setIsScanning(false);
-      toast({ title: "Could not access camera for scanning", variant: "destructive" });
+      toast({ title: t.cleanCheck.cameraError, variant: "destructive" });
     }
-  }, [analyzeWithAI, toast]);
+  }, [analyzeWithAI, toast, t]);
 
   const stopScanner = useCallback(() => {
     if (scannerRef.current) {
@@ -199,9 +202,9 @@ export default function CleanCheckPage() {
   return (
     <div className="max-w-2xl mx-auto p-4 space-y-4">
       <div>
-        <h1 className="font-serif text-2xl font-bold text-foreground" data-testid="text-page-title">Clean or Unclean?</h1>
+        <h1 className="font-serif text-2xl font-bold text-foreground" data-testid="text-page-title">{t.cleanCheck.title}</h1>
         <p className="font-sans text-sm text-muted-foreground mt-1">
-          Check if food or products are clean according to the Law of Moses (Leviticus 11, Deuteronomy 14)
+          {t.cleanCheck.subtitle}
         </p>
       </div>
 
@@ -219,8 +222,8 @@ export default function CleanCheckPage() {
               <Camera className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <p className="font-medium text-foreground text-sm">Take a Photo</p>
-              <p className="text-xs text-muted-foreground">Snap a picture of the item or its ingredients</p>
+              <p className="font-medium text-foreground text-sm">{t.cleanCheck.takePhoto}</p>
+              <p className="text-xs text-muted-foreground">{t.cleanCheck.takePhotoDesc}</p>
             </div>
           </button>
 
@@ -233,8 +236,8 @@ export default function CleanCheckPage() {
               <Barcode className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <p className="font-medium text-foreground text-sm">Scan Barcode</p>
-              <p className="text-xs text-muted-foreground">Scan or enter a product barcode</p>
+              <p className="font-medium text-foreground text-sm">{t.cleanCheck.scanBarcode}</p>
+              <p className="text-xs text-muted-foreground">{t.cleanCheck.scanBarcodeDesc}</p>
             </div>
           </button>
 
@@ -247,8 +250,8 @@ export default function CleanCheckPage() {
               <Link2 className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <p className="font-medium text-foreground text-sm">Paste a Link</p>
-              <p className="text-xs text-muted-foreground">Paste a product URL to check it</p>
+              <p className="font-medium text-foreground text-sm">{t.cleanCheck.pasteLink}</p>
+              <p className="text-xs text-muted-foreground">{t.cleanCheck.pasteLinkDesc}</p>
             </div>
           </button>
 
@@ -261,8 +264,8 @@ export default function CleanCheckPage() {
               <Search className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <p className="font-medium text-foreground text-sm">Search by Name</p>
-              <p className="text-xs text-muted-foreground">Type a food or product name to check it</p>
+              <p className="font-medium text-foreground text-sm">{t.cleanCheck.searchByName}</p>
+              <p className="text-xs text-muted-foreground">{t.cleanCheck.searchByNameDesc}</p>
             </div>
           </button>
         </div>
@@ -281,10 +284,10 @@ export default function CleanCheckPage() {
       {mode === "photo" && !capturedImage && !isAnalyzing && !result && (
         <div className="bg-card border border-border/50 rounded-xl p-6 text-center space-y-3">
           <Camera className="h-10 w-10 text-muted-foreground/40 mx-auto" />
-          <p className="text-sm text-muted-foreground">Tap below to take a photo or choose from gallery</p>
+          <p className="text-sm text-muted-foreground">{t.cleanCheck.tapToPhoto}</p>
           <Button data-testid="button-take-photo" onClick={() => fileInputRef.current?.click()} className="gap-2">
             <Camera className="h-4 w-4" />
-            Open Camera
+            {t.cleanCheck.openCamera}
           </Button>
         </div>
       )}
@@ -304,20 +307,20 @@ export default function CleanCheckPage() {
           {!isScanning && (
             <Button data-testid="button-start-scan" onClick={startBarcodeScanner} className="w-full gap-2">
               <Camera className="h-4 w-4" />
-              Scan with Camera
+              {t.cleanCheck.scanWithCamera}
             </Button>
           )}
 
           {isScanning && (
             <Button data-testid="button-stop-scan" variant="outline" onClick={stopScanner} className="w-full gap-2">
               <X className="h-4 w-4" />
-              Stop Scanning
+              {t.cleanCheck.stopScanning}
             </Button>
           )}
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
-            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">or enter manually</span></div>
+            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">{t.cleanCheck.orEnterManually}</span></div>
           </div>
 
           <div className="flex gap-2">
@@ -327,7 +330,7 @@ export default function CleanCheckPage() {
               value={barcodeValue}
               onChange={(e) => setBarcodeValue(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleBarcodeSubmit(); }}
-              placeholder="Enter barcode number..."
+              placeholder={t.cleanCheck.enterBarcode}
               className="bg-background"
             />
             <Button
@@ -335,7 +338,7 @@ export default function CleanCheckPage() {
               onClick={handleBarcodeSubmit}
               disabled={!barcodeValue.trim() || isAnalyzing}
             >
-              Check
+              {t.cleanCheck.checkButton}
             </Button>
           </div>
         </div>
@@ -343,14 +346,14 @@ export default function CleanCheckPage() {
 
       {mode === "link" && !result && (
         <div className="bg-card border border-border/50 rounded-xl p-4 space-y-3">
-          <p className="text-sm text-muted-foreground">Paste a link to a food product page</p>
+          <p className="text-sm text-muted-foreground">{t.cleanCheck.pasteProductLink}</p>
           <div className="flex gap-2">
             <Input
               data-testid="input-link"
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleLinkSubmit(); }}
-              placeholder="https://example.com/product..."
+              placeholder={t.cleanCheck.pasteProductUrl}
               className="bg-background"
             />
             <Button
@@ -358,7 +361,7 @@ export default function CleanCheckPage() {
               onClick={handleLinkSubmit}
               disabled={!linkUrl.trim() || isAnalyzing}
             >
-              Check
+              {t.cleanCheck.checkButton}
             </Button>
           </div>
         </div>
@@ -366,14 +369,14 @@ export default function CleanCheckPage() {
 
       {mode === "search" && !result && (
         <div className="bg-card border border-border/50 rounded-xl p-4 space-y-3">
-          <p className="text-sm text-muted-foreground">Type the name of a food or product</p>
+          <p className="text-sm text-muted-foreground">{t.cleanCheck.typeFoodName}</p>
           <div className="flex gap-2">
             <Input
               data-testid="input-search-name"
               value={searchName}
               onChange={(e) => setSearchName(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleSearchSubmit(); }}
-              placeholder="e.g. shrimp, beef jerky, gummy bears..."
+              placeholder={t.cleanCheck.searchPlaceholder}
               className="bg-background"
               autoFocus
             />
@@ -382,7 +385,7 @@ export default function CleanCheckPage() {
               onClick={handleSearchSubmit}
               disabled={!searchName.trim() || isAnalyzing}
             >
-              Check
+              {t.cleanCheck.checkButton}
             </Button>
           </div>
         </div>
@@ -391,7 +394,7 @@ export default function CleanCheckPage() {
       {isAnalyzing && (
         <div className="flex flex-col items-center justify-center py-8 gap-3" data-testid="analyzing-spinner">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground font-medium">Analyzing according to Torah law...</p>
+          <p className="text-sm text-muted-foreground font-medium">{t.cleanCheck.analyzing}</p>
         </div>
       )}
 
@@ -405,7 +408,7 @@ export default function CleanCheckPage() {
           className="w-full gap-2"
         >
           <RotateCcw className="h-4 w-4" />
-          Check Another Item
+          {t.cleanCheck.checkAnother}
         </Button>
       )}
     </div>

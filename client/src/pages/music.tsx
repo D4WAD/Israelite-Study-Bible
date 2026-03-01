@@ -3,6 +3,7 @@ import { Play, Pause, Volume2, VolumeX, Radio, Music, ExternalLink } from "lucid
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
 
 const STREAM_URL = "https://usa19.fastcast4u.com/truthmuzic";
 const API_BASE = "https://usa19.fastcast4u.com:6310";
@@ -48,6 +49,7 @@ function TrackCard({ track, isCurrent }: { track: Track; isCurrent?: boolean }) 
 }
 
 export default function MusicPage() {
+  const { t } = useLanguage();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(80);
@@ -125,9 +127,9 @@ export default function MusicPage() {
     <div className="max-w-2xl mx-auto p-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-serif text-2xl font-bold text-foreground" data-testid="text-page-title">Truth Muzic Radio</h1>
+          <h1 className="font-serif text-2xl font-bold text-foreground" data-testid="text-page-title">{t.music.title}</h1>
           <p className="font-sans text-sm text-muted-foreground mt-1">
-            Israelite praise and worship music
+            {t.music.subtitle}
           </p>
         </div>
         <a
@@ -150,13 +152,13 @@ export default function MusicPage() {
               <div className="absolute bottom-0 left-0 right-0 p-4">
                 <div className="flex items-center gap-1.5 mb-1">
                   <Radio className="h-3 w-3 text-red-400 animate-pulse" />
-                  <span className="text-[10px] text-red-300 uppercase tracking-wider font-semibold">Live</span>
+                  <span className="text-[10px] text-red-300 uppercase tracking-wider font-semibold">{t.music.live}</span>
                 </div>
                 <p className="text-white font-serif font-bold text-lg leading-tight truncate" data-testid="text-now-playing-title">
-                  {currentTrack?.title || "Truth Muzic Radio"}
+                  {currentTrack?.title || t.music.title}
                 </p>
                 <p className="text-white/70 text-sm truncate" data-testid="text-now-playing-artist">
-                  {currentTrack?.artist || "Loading..."}
+                  {currentTrack?.artist || t.common.loading}
                 </p>
               </div>
             </div>
@@ -164,10 +166,10 @@ export default function MusicPage() {
             <div className="h-48 sm:h-56 bg-gradient-to-br from-primary/20 to-primary/5 flex flex-col items-center justify-center">
               <Radio className="h-12 w-12 text-primary/40 mb-3" />
               <p className="text-foreground font-serif font-bold text-lg" data-testid="text-now-playing-title">
-                {currentTrack?.title || "Truth Muzic Radio"}
+                {currentTrack?.title || t.music.title}
               </p>
               <p className="text-muted-foreground text-sm" data-testid="text-now-playing-artist">
-                {currentTrack?.artist || "Tap play to listen"}
+                {currentTrack?.artist || t.music.tapToListen}
               </p>
             </div>
           )}
@@ -219,7 +221,7 @@ export default function MusicPage() {
 
       {upcoming.length > 0 && (
         <div>
-          <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-3">Coming Up</p>
+          <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold mb-3">{t.music.comingUp}</p>
           <div className="space-y-2">
             {upcoming.map((track, i) => (
               <TrackCard key={`${track.title}-${i}`} track={track} />
@@ -236,7 +238,7 @@ export default function MusicPage() {
           className="text-xs text-muted-foreground hover:text-primary transition-colors"
           data-testid="link-visit-truthmuzic"
         >
-          Visit TruthMuzic.com
+          {t.music.visitTruthMuzic}
         </a>
       </div>
     </div>

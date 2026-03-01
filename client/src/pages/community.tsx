@@ -4,7 +4,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import type { SharedPostWithUser, BookWithChapterCount, PostCommentWithUser } from "@shared/schema";
-import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star, ChevronDown, ChevronUp, Flag, X } from "lucide-react";
+import { Heart, Trash2, Send, BookOpen, StickyNote, MessageSquare, LogIn, Star, ChevronDown, ChevronUp, Flag, X, Globe } from "lucide-react";
 import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -18,25 +18,30 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const FLAG_REASONS = [
-  "Inappropriate or offensive content",
-  "Spam or self-promotion",
-  "Harassment or bullying",
-  "False teaching or misinformation",
-  "Off-topic content",
-  "Other",
-];
+function useFlagReasons() {
+  const { t } = useLanguage();
+  return [
+    { key: "inappropriate", label: t.community2.flagReasons.inappropriate },
+    { key: "spam", label: t.community2.flagReasons.spam },
+    { key: "harassment", label: t.community2.flagReasons.harassment },
+    { key: "falseTeaching", label: t.community2.flagReasons.falseTeaching },
+    { key: "offTopic", label: t.community2.flagReasons.offTopic },
+    { key: "other", label: t.community2.flagReasons.other },
+  ];
+}
 
 function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; targetId: number }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const flagReasons = useFlagReasons();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
 
+  const selectedReasonLabel = flagReasons.find(r => r.key === reason)?.label || reason;
   const flagMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/flags", { targetType, targetId, reason, details: details.trim() || undefined }),
+    mutationFn: () => apiRequest("POST", "/api/flags", { targetType, targetId, reason: selectedReasonLabel, details: details.trim() || undefined }),
     onSuccess: () => {
       toast({ title: t.common.reportSubmitted, description: t.common.reportDesc });
       setOpen(false);
@@ -82,29 +87,29 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
                 <X className="w-4 h-4" />
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">Select a reason for reporting this content.</p>
+            <p className="text-xs text-muted-foreground">{t.community2.selectReason}</p>
             <div className="space-y-1.5">
-              {FLAG_REASONS.map((r) => (
+              {flagReasons.map((r) => (
                 <button
-                  key={r}
-                  data-testid={`button-reason-${r.replace(/\s+/g, "-").toLowerCase()}`}
-                  onClick={() => setReason(r)}
+                  key={r.key}
+                  data-testid={`button-reason-${r.key}`}
+                  onClick={() => setReason(r.key)}
                   className={`w-full text-left text-sm px-3 py-2 rounded-lg border transition-colors ${
-                    reason === r
+                    reason === r.key
                       ? "border-primary bg-primary/10 text-foreground"
                       : "border-border/50 text-foreground/80 hover:border-border hover:bg-muted/30"
                   }`}
                 >
-                  {r}
+                  {r.label}
                 </button>
               ))}
             </div>
-            {reason === "Other" && (
+            {reason === "other" && (
               <Textarea
                 data-testid="input-flag-details"
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                placeholder="Please describe the issue..."
+                placeholder={t.community2.describeIssue}
                 className="text-sm h-20 resize-none"
                 maxLength={500}
               />
@@ -137,16 +142,17 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
 }
 
 function TimeAgo({ date }: { date: string | Date }) {
+  const { t } = useLanguage();
   const now = new Date();
   const then = new Date(date);
   const seconds = Math.floor((now.getTime() - then.getTime()) / 1000);
-  if (seconds < 60) return <span>just now</span>;
+  if (seconds < 60) return <span>{t.community2.timeAgo.justNow}</span>;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return <span>{minutes}m ago</span>;
+  if (minutes < 60) return <span>{t.community2.timeAgo.minutesAgo.replace("{n}", String(minutes))}</span>;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return <span>{hours}h ago</span>;
+  if (hours < 24) return <span>{t.community2.timeAgo.hoursAgo.replace("{n}", String(hours))}</span>;
   const days = Math.floor(hours / 24);
-  if (days < 30) return <span>{days}d ago</span>;
+  if (days < 30) return <span>{t.community2.timeAgo.daysAgo.replace("{n}", String(days))}</span>;
   return <span>{then.toLocaleDateString()}</span>;
 }
 
@@ -406,8 +412,11 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
   const { user } = useAuth();
   const { displayBookName } = useVersion();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [showComments, setShowComments] = useState(false);
+  const [showTranslation, setShowTranslation] = useState(false);
+  const [translatedTitle, setTranslatedTitle] = useState("");
+  const [translatedContent, setTranslatedContent] = useState("");
 
   const likeMutation = useMutation({
     mutationFn: () => apiRequest("POST", `/api/community/posts/${post.id}/like`),
@@ -421,6 +430,26 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
       toast({ title: t.common.postDeleted });
+    },
+  });
+
+  const translateMutation = useMutation({
+    mutationFn: async () => {
+      const targetLanguage = language === "en" ? "English" : "Spanish";
+      const res = await apiRequest("POST", "/api/community/translate", {
+        title: post.title,
+        content: post.content,
+        targetLanguage,
+      });
+      return (await res.json()) as { translatedTitle: string; translatedContent: string };
+    },
+    onSuccess: (data: { translatedTitle: string; translatedContent: string }) => {
+      setTranslatedTitle(data.translatedTitle);
+      setTranslatedContent(data.translatedContent);
+      setShowTranslation(true);
+    },
+    onError: () => {
+      toast({ title: t.common.error, variant: "destructive" });
     },
   });
 
@@ -502,7 +531,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
 
       <div>
         <h4 className="font-serif text-base font-semibold text-foreground mb-1" data-testid={`text-post-title-${post.id}`}>
-          {post.title}
+          {showTranslation && translatedTitle ? translatedTitle : post.title}
         </h4>
         {post.bookName && (
           <p className="text-xs text-primary/80 font-sans mb-2" data-testid={`text-post-reference-${post.id}`}>
@@ -512,8 +541,13 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
           </p>
         )}
         <p className="font-sans text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed" data-testid={`text-post-content-${post.id}`}>
-          {post.content}
+          {showTranslation && translatedContent ? translatedContent : post.content}
         </p>
+        {showTranslation && (
+          <p className="text-xs text-muted-foreground mt-2 italic" data-testid={`text-translated-label-${post.id}`}>
+            {t.community2.translated}
+          </p>
+        )}
       </div>
 
       <div className="flex items-center gap-2 pt-1">
@@ -544,6 +578,31 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
           <MessageSquare className="w-4 h-4" />
           <span className="text-xs font-medium">{post.commentCount || 0}</span>
           {showComments ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+        </Button>
+        <Button
+          data-testid={`button-translate-post-${post.id}`}
+          variant="ghost"
+          size="sm"
+          className={`gap-1.5 h-8 px-3 ${showTranslation ? "text-primary" : "text-muted-foreground"}`}
+          onClick={() => {
+            if (showTranslation) {
+              setShowTranslation(false);
+            } else if (translatedContent) {
+              setShowTranslation(true);
+            } else {
+              translateMutation.mutate();
+            }
+          }}
+          disabled={translateMutation.isPending}
+        >
+          <Globe className="w-4 h-4" />
+          <span className="text-xs font-medium">
+            {translateMutation.isPending
+              ? t.community2.translating
+              : showTranslation
+                ? t.community2.showOriginal
+                : t.community2.translate}
+          </span>
         </Button>
       </div>
 
@@ -596,7 +655,7 @@ export default function CommunityPage() {
             className="gap-2"
           >
             <LogIn className="w-4 h-4" />
-            Sign In
+            {t.common.signIn}
           </Button>
         </div>
       )}
