@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useLayout } from "@/lib/layout-context";
+import { useLanguage } from "@/lib/i18n";
 import { BookOpen, ScrollText, Shield, Settings2 } from "lucide-react";
 import {
   Sidebar,
@@ -17,15 +18,43 @@ import {
 } from "@/components/ui/sidebar";
 import { useCallback } from "react";
 
+const PANEL_TITLE_KEYS: Record<string, string> = {
+  read: "readBible",
+  "bible-ai": "bibleAI",
+  search: "search",
+  strongs: "strongs",
+  dictionary: "dictionary",
+  crudens: "crudens",
+  kings: "kings",
+  prophets: "prophets",
+  maps: "maps",
+  feasts: "feasts",
+  laws: "laws",
+  yahawashi: "yahawashi",
+  lashawan: "lashawan",
+  translator: "translator",
+  bookmarks: "bookmarks",
+  "clean-check": "cleanCheck",
+  music: "music",
+  community: "community",
+  notifications: "notifications",
+};
+
 export function AppSidebar() {
   const [location] = useLocation();
   const { user } = useAuth();
   const { panels } = useLayout();
   const { setOpenMobile } = useSidebar();
+  const { t } = useLanguage();
 
   const handleLinkClick = useCallback(() => {
     setOpenMobile(false);
   }, [setOpenMobile]);
+
+  const getPanelTitle = useCallback((panel: { id: string; title: string }) => {
+    const key = PANEL_TITLE_KEYS[panel.id];
+    return key ? (t.nav as Record<string, string>)[key] || panel.title : panel.title;
+  }, [t]);
 
   return (
     <Sidebar className="border-r border-sidebar-border">
@@ -33,14 +62,14 @@ export function AppSidebar() {
         <div className="flex items-center gap-2 px-2">
           <BookOpen className="w-6 h-6 text-sidebar-primary" />
           <span className="font-serif font-bold text-xl tracking-tight text-sidebar-foreground">
-            Israelite Study Bible
+            {t.app.title}
           </span>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="font-sans text-xs uppercase tracking-wider text-sidebar-foreground/60 mt-4">
-            Navigation
+            {t.nav.navigation}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -58,7 +87,7 @@ export function AppSidebar() {
                     >
                       <Link href={item.url} className="flex items-center gap-3 py-2">
                         <item.icon className="w-4 h-4" />
-                        <span>{item.title}</span>
+                        <span>{getPanelTitle(item)}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -75,7 +104,7 @@ export function AppSidebar() {
                 >
                   <Link href="/customize" className="flex items-center gap-3 py-2">
                     <Settings2 className="w-4 h-4" />
-                    <span>Settings</span>
+                    <span>{t.nav.settings}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -91,7 +120,7 @@ export function AppSidebar() {
                   >
                     <Link href="/admin" className="flex items-center gap-3 py-2">
                       <Shield className="w-4 h-4" />
-                      <span>Admin Panel</span>
+                      <span>{t.nav.adminPanel}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -106,32 +135,32 @@ export function AppSidebar() {
           <div className="flex items-center gap-1.5 text-sidebar-foreground/50">
             <ScrollText className="w-3 h-3" />
             <span className="text-[10px] font-sans font-semibold uppercase tracking-widest">
-              Textual Sources
+              {t.sidebar.textualSources}
             </span>
           </div>
           <div className="space-y-1.5 pl-0.5">
             <div className="flex items-start gap-2">
               <span className="text-[10px] font-sans font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide leading-tight min-w-[24px]">OT</span>
               <div>
-                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">Masoretic Text</p>
-                <p className="text-[10px] font-sans text-sidebar-foreground/40 leading-tight">Confirmed by Dead Sea Scrolls</p>
+                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">{t.sidebar.masoretic}</p>
+                <p className="text-[10px] font-sans text-sidebar-foreground/40 leading-tight">{t.sidebar.confirmedDSS}</p>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-[10px] font-sans font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wide leading-tight min-w-[24px]">APO</span>
               <div>
-                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">Septuagint (LXX)</p>
+                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">{t.sidebar.septuagint}</p>
               </div>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-[10px] font-sans font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wide leading-tight min-w-[24px]">NT</span>
               <div>
-                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">Textus Receptus</p>
+                <p className="text-[10px] font-sans text-sidebar-foreground/70 leading-tight font-medium">{t.sidebar.textusReceptus}</p>
               </div>
             </div>
           </div>
           <p className="text-[9px] font-sans text-sidebar-foreground/30 leading-tight pt-0.5">
-            Israelite Study Bible
+            {t.app.title}
           </p>
         </div>
       </SidebarFooter>

@@ -3,10 +3,34 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronsRight } from "lucide-react";
 import { useLayout } from "@/lib/layout-context";
+import { useLanguage } from "@/lib/i18n";
+
+const SHORT_TITLE_KEYS: Record<string, string> = {
+  read: "readBible",
+  "bible-ai": "bibleAI",
+  search: "search",
+  strongs: "strongs",
+  dictionary: "dictionary",
+  crudens: "crudens",
+  kings: "kings",
+  prophets: "prophets",
+  maps: "maps",
+  feasts: "feasts",
+  laws: "laws",
+  yahawashi: "yahawashi",
+  lashawan: "lashawan",
+  translator: "translator",
+  bookmarks: "bookmarks",
+  "clean-check": "cleanCheck",
+  music: "music",
+  community: "community",
+  notifications: "notifications",
+};
 
 export function BottomNav() {
   const [location] = useLocation();
   const { panels } = useLayout();
+  const { t } = useLanguage();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(true);
   const [expanded, setExpanded] = useState(false);
@@ -89,7 +113,9 @@ export function BottomNav() {
                 strokeWidth={isActive ? 2.5 : 1.75}
               />
               {expanded && (
-                <span className="whitespace-nowrap">{item.shortTitle}</span>
+                <span className="whitespace-nowrap">
+                  {(SHORT_TITLE_KEYS[item.id] && (t.navShort as Record<string, string>)[SHORT_TITLE_KEYS[item.id]]) || item.shortTitle}
+                </span>
               )}
             </Link>
           );

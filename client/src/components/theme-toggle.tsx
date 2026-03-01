@@ -1,7 +1,9 @@
-import { Moon, Sun, Palette, RotateCcw } from "lucide-react";
+import { Moon, Sun, Palette, RotateCcw, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTheme } from "@/lib/theme-context";
+import { useLanguage } from "@/lib/i18n";
+import { LANGUAGES } from "@/lib/i18n";
 import { useRef, useState } from "react";
 
 const PRESET_COLORS = [
@@ -21,6 +23,7 @@ const PRESET_COLORS = [
 
 export function ThemeToggle() {
   const { mode, accentColor, setMode, setAccentColor, resetTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const colorInputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -46,7 +49,7 @@ export function ThemeToggle() {
         sideOffset={8}
       >
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mode</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.theme.mode}</p>
           <div className="flex gap-2">
             <button
               data-testid="button-mode-light"
@@ -58,7 +61,7 @@ export function ThemeToggle() {
               }`}
             >
               <Sun className="h-4 w-4" />
-              Light
+              {t.theme.light}
             </button>
             <button
               data-testid="button-mode-dark"
@@ -70,13 +73,34 @@ export function ThemeToggle() {
               }`}
             >
               <Moon className="h-4 w-4" />
-              Dark
+              {t.theme.dark}
             </button>
           </div>
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Accent Color</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.theme.language}</p>
+          <div className="flex gap-2">
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang.code}
+                data-testid={`button-lang-${lang.code}`}
+                onClick={() => setLanguage(lang.code)}
+                className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                  language === lang.code
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border text-muted-foreground hover:border-primary/40"
+                }`}
+              >
+                <Globe className="h-4 w-4" />
+                {lang.nativeLabel}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.theme.accentColor}</p>
           <div className="grid grid-cols-6 gap-2">
             {PRESET_COLORS.map((c) => (
               <button
@@ -103,7 +127,7 @@ export function ThemeToggle() {
                 className="w-4 h-4 rounded-full border border-border"
                 style={{ backgroundColor: accentColor || "#9B6B52" }}
               />
-              Custom Color
+              {t.theme.customColor}
             </button>
             <input
               ref={colorInputRef}
@@ -123,7 +147,7 @@ export function ThemeToggle() {
             className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm text-muted-foreground hover:bg-accent transition-colors"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset to default
+            {t.theme.resetDefault}
           </button>
         )}
       </PopoverContent>

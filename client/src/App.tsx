@@ -16,6 +16,8 @@ import { usePageTracking } from "@/hooks/use-page-tracking";
 import { VersionProvider } from "@/lib/version-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LayoutProvider } from "@/lib/layout-context";
+import { LanguageProvider } from "@/lib/language-context";
+import { useLanguage } from "@/lib/i18n";
 import { WelcomeDialog } from "@/components/welcome-dialog";
 import { VerseOfTheDay } from "@/components/verse-of-the-day";
 import NotFound from "@/pages/not-found";
@@ -72,6 +74,29 @@ function Router() {
   );
 }
 
+function AppHeader({ setMainRef }: { setMainRef: (el: HTMLElement | null) => void }) {
+  const { t } = useLanguage();
+  return (
+    <header className="flex items-center justify-between p-3 border-b border-border/40 bg-card/50 backdrop-blur-sm z-20 sticky top-0">
+      <div className="flex items-center gap-4">
+        <SidebarTrigger 
+          className="text-muted-foreground hover:text-foreground hover:bg-accent transition-colors rounded-lg" 
+        />
+        <div className="md:hidden font-serif font-bold text-lg text-primary">
+          {t.app.title}
+        </div>
+      </div>
+      <div className="flex items-center gap-1">
+        <VersionToggle />
+        <TextSizeControl />
+        <ThemeToggle />
+        <NotificationBell />
+        <UserMenu />
+      </div>
+    </header>
+  );
+}
+
 function App() {
   const style = {
     "--sidebar-width": "16rem",
@@ -83,6 +108,7 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
       <ThemeProvider>
       <LayoutProvider>
       <VersionProvider>
@@ -91,24 +117,7 @@ function App() {
           <div className="flex h-screen w-full bg-background overflow-hidden selection:bg-primary/20 selection:text-primary">
             <AppSidebar />
             <div className="flex flex-col flex-1 min-w-0">
-              <header className="flex items-center justify-between p-3 border-b border-border/40 bg-card/50 backdrop-blur-sm z-20 sticky top-0">
-                <div className="flex items-center gap-4">
-                  <SidebarTrigger 
-                    className="text-muted-foreground hover:text-foreground hover:bg-accent transition-colors rounded-lg" 
-                  />
-                  <div className="md:hidden font-serif font-bold text-lg text-primary">
-                    Israelite Study Bible
-                  </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <VersionToggle />
-                  <TextSizeControl />
-                  <ThemeToggle />
-                  <NotificationBell />
-                  <UserMenu />
-                </div>
-              </header>
-              
+              <AppHeader setMainRef={setMainRef} />
               <main ref={setMainRef} className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background pb-5 md:pb-0">
                 <Router />
               </main>
@@ -123,6 +132,7 @@ function App() {
       </VersionProvider>
       </LayoutProvider>
       </ThemeProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }
