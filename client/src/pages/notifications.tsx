@@ -30,15 +30,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-function timeAgo(date: string | Date | null): string {
+function timeAgo(date: string | Date | null, notif: { justNow: string; minutesAgo: string; hoursAgo: string; daysAgo: string }): string {
   if (!date) return "";
   const now = Date.now();
   const then = new Date(date).getTime();
   const diff = Math.floor((now - then) / 1000);
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+  if (diff < 60) return notif.justNow;
+  if (diff < 3600) return notif.minutesAgo.replace("{n}", String(Math.floor(diff / 60)));
+  if (diff < 86400) return notif.hoursAgo.replace("{n}", String(Math.floor(diff / 3600)));
+  if (diff < 604800) return notif.daysAgo.replace("{n}", String(Math.floor(diff / 86400)));
   return new Date(date).toLocaleDateString();
 }
 
@@ -61,6 +61,7 @@ function NotificationCard({
   onMarkRead: (id: number) => void;
   onDelete: (id: number) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div
       data-testid={`card-notification-${notif.id}`}
@@ -88,13 +89,13 @@ function NotificationCard({
               </div>
             ) : null}
             <span className="text-xs font-medium text-foreground">
-              {notif.fromUserName || "System"}
+              {notif.fromUserName || t.notifications.system}
             </span>
             {notif.fromUserIsAdmin && (
               <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
             )}
             <span className="text-xs text-muted-foreground ml-auto">
-              {timeAgo(notif.createdAt)}
+              {timeAgo(notif.createdAt, t.notifications)}
             </span>
           </div>
           <p className="text-sm font-medium text-foreground mb-0.5">{notif.title}</p>
@@ -136,6 +137,7 @@ function SendMessageDialog({
   onOpenChange: (open: boolean) => void;
   isAdmin: boolean;
 }) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [toUserId, setToUserId] = useState("");
   const [message, setMessage] = useState("");
@@ -154,12 +156,12 @@ function SendMessageDialog({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
-      toast({ title: "Message sent" });
+      toast({ title: t.notifications.messageSent });
       setToUserId("");
       setMessage("");
       onOpenChange(false);
     },
-    onError: () => toast({ title: "Failed to send message", variant: "destructive" }),
+    onError: () => toast({ title: t.notifications.failedSendMessage, variant: "destructive" }),
   });
 
   const filteredUsers = userList.filter((u) => {
@@ -174,20 +176,20 @@ function SendMessageDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {isAdmin ? <Star className="w-5 h-5 text-amber-500 fill-amber-500" /> : <Send className="w-5 h-5" />}
-            {isAdmin ? "Send Admin Message" : "Send Message"}
+            {isAdmin ? t.notifications.sendAdminMessage : t.notifications.sendMessage}
           </DialogTitle>
           <DialogDescription>
-            {isAdmin ? "Send a message to a user as admin" : "Send a message to another user"}
+            {isAdmin ? t.notifications.sendAdminDesc : t.notifications.sendMessageDesc}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 pt-2">
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Recipient</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.recipient}</label>
             <div className="relative mb-2">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input
                 data-testid="input-user-search"
-                placeholder="Search users..."
+                placeholder={t.notifications.searchUsers}
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 className="pl-9 h-9"
@@ -212,20 +214,20 @@ function SendMessageDialog({
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="font-medium truncate">{u.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">{u.email || "No email"}</p>
+                    <p className="text-xs text-muted-foreground truncate">{u.email || t.notifications.noEmail}</p>
                   </div>
                 </button>
               ))}
               {filteredUsers.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-3">No users found</p>
+                <p className="text-sm text-muted-foreground text-center py-3">{t.notifications.noUsersFound}</p>
               )}
             </div>
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Message</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.messageLabel}</label>
             <Textarea
               data-testid="input-message-text"
-              placeholder="Type your message..."
+              placeholder={t.notifications.typeMessage}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={3}
@@ -238,7 +240,7 @@ function SendMessageDialog({
             className="w-full gap-2"
           >
             <Send className="w-4 h-4" />
-            {sendMessage.isPending ? "Sending..." : "Send Message"}
+            {sendMessage.isPending ? t.notifications.sending : t.notifications.sendMessage}
           </Button>
         </div>
       </DialogContent>
@@ -253,6 +255,7 @@ function BroadcastDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
@@ -262,12 +265,12 @@ function BroadcastDialog({
       apiRequest("POST", "/api/admin/broadcast", { title, message }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
-      toast({ title: "Update notification sent to all users" });
+      toast({ title: t.notifications.broadcastSent });
       setTitle("");
       setMessage("");
       onOpenChange(false);
     },
-    onError: () => toast({ title: "Failed to send broadcast", variant: "destructive" }),
+    onError: () => toast({ title: t.notifications.failedSendBroadcast, variant: "destructive" }),
   });
 
   return (
@@ -276,27 +279,27 @@ function BroadcastDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Megaphone className="w-5 h-5 text-primary" />
-            Broadcast Update
+            {t.notifications.broadcastTitle}
           </DialogTitle>
           <DialogDescription>
-            Send a notification to all users about a new update or feature.
+            {t.notifications.broadcastDesc}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 mt-2">
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Title</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.titleLabel}</label>
             <Input
               data-testid="input-broadcast-title"
-              placeholder="e.g. New Feature: Verse of the Day"
+              placeholder={t.notifications.broadcastTitlePlaceholder}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Message</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.messageLabel}</label>
             <Textarea
               data-testid="input-broadcast-message"
-              placeholder="Describe the update..."
+              placeholder={t.notifications.describeUpdate}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={4}
@@ -309,7 +312,7 @@ function BroadcastDialog({
             className="w-full gap-2"
           >
             <Megaphone className="w-4 h-4" />
-            {broadcast.isPending ? "Sending to all users..." : "Send to All Users"}
+            {broadcast.isPending ? t.notifications.broadcastSending : t.notifications.broadcastSend}
           </Button>
         </div>
       </DialogContent>
@@ -324,6 +327,7 @@ function ShareNoteDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [toUserId, setToUserId] = useState("");
   const [noteId, setNoteId] = useState("");
@@ -349,13 +353,13 @@ function ShareNoteDialog({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
-      toast({ title: "Note shared" });
+      toast({ title: t.notifications.noteShared });
       setToUserId("");
       setNoteId("");
       setCustomMessage("");
       onOpenChange(false);
     },
-    onError: () => toast({ title: "Failed to share note", variant: "destructive" }),
+    onError: () => toast({ title: t.notifications.failedShareNote, variant: "destructive" }),
   });
 
   const filteredUsers = userList.filter((u) => {
@@ -370,19 +374,19 @@ function ShareNoteDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Share2 className="w-5 h-5 text-green-500" />
-            Share a Study Note
+            {t.notifications.shareStudyNote}
           </DialogTitle>
           <DialogDescription>
-            Share one of your saved study notes with another user
+            {t.notifications.shareStudyNoteDesc}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 pt-2">
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Select Note</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.selectNote}</label>
             {notes.length > 0 ? (
               <Select value={noteId} onValueChange={setNoteId}>
                 <SelectTrigger data-testid="select-note">
-                  <SelectValue placeholder="Choose a note to share" />
+                  <SelectValue placeholder={t.notifications.chooseNote} />
                 </SelectTrigger>
                 <SelectContent>
                   {notes.map((n) => (
@@ -395,17 +399,17 @@ function ShareNoteDialog({
               </Select>
             ) : (
               <p className="text-sm text-muted-foreground py-2">
-                You don't have any saved notes yet. Add notes while reading to share them.
+                {t.notifications.noSavedNotes}
               </p>
             )}
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Recipient</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.recipient}</label>
             <div className="relative mb-2">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <Input
                 data-testid="input-share-user-search"
-                placeholder="Search users..."
+                placeholder={t.notifications.searchUsers}
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 className="pl-9 h-9"
@@ -434,10 +438,10 @@ function ShareNoteDialog({
             </div>
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Add a message (optional)</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.addMessageOptional}</label>
             <Textarea
               data-testid="input-share-message"
-              placeholder="Add a personal message..."
+              placeholder={t.notifications.addPersonalMessage}
               value={customMessage}
               onChange={(e) => setCustomMessage(e.target.value)}
               rows={2}
@@ -450,7 +454,7 @@ function ShareNoteDialog({
             className="w-full gap-2"
           >
             <Share2 className="w-4 h-4" />
-            {shareNote.isPending ? "Sharing..." : "Share Note"}
+            {shareNote.isPending ? t.notifications.sharing : t.notifications.shareNote}
           </Button>
         </div>
       </DialogContent>

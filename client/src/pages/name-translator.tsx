@@ -342,7 +342,7 @@ export default function NameTranslatorPage() {
   }, [breakdown]);
 
   const handleCopy = () => {
-    const text = `${inputName} → ${lashawanName} | Ancient: ${ancientName} | Modern: ${modernName}`;
+    const text = `${inputName} → ${lashawanName} | ${t.translator.ancient}: ${ancientName} | ${t.translator.modern}: ${modernName}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

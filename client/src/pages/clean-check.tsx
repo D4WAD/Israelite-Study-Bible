@@ -294,7 +294,7 @@ export default function CleanCheckPage() {
 
       {mode === "photo" && capturedImage && (
         <div className="rounded-xl overflow-hidden border border-border">
-          <img src={capturedImage} alt="Captured item" className="w-full max-h-64 object-contain bg-muted/20" data-testid="img-captured" />
+          <img src={capturedImage} alt={t.cleanCheck.capturedItem} className="w-full max-h-64 object-contain bg-muted/20" data-testid="img-captured" />
         </div>
       )}
 

@@ -110,14 +110,8 @@ function applyCustomFeastOverrides(feasts: FeastDate[], customFeasts: any[]): Fe
   return result;
 }
 
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"
-];
-
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 function TypeBadge({ type }: { type: Feast["type"] | "custom" }) {
+  const { t } = useLanguage();
   const styles: Record<string, string> = {
     sabbath: "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30",
     spring: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
@@ -126,8 +120,8 @@ function TypeBadge({ type }: { type: Feast["type"] | "custom" }) {
     custom: "bg-pink-500/15 text-pink-700 dark:text-pink-400 border-pink-500/30",
   };
   const labels: Record<string, string> = {
-    sabbath: "Weekly", spring: "Spring Feast", fall: "Fall Feast",
-    other: "Appointed Time", custom: "Custom",
+    sabbath: t.feasts.typeSabbath, spring: t.feasts.typeSpring, fall: t.feasts.typeFall,
+    other: t.feasts.typeOther, custom: t.feasts.typeCustom,
   };
 
   return (
@@ -136,12 +130,14 @@ function TypeBadge({ type }: { type: Feast["type"] | "custom" }) {
       data-testid={`feast-type-${type}`}
       className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[type] || styles.other)}
     >
-      {labels[type] || "Other"}
+      {labels[type] || t.feasts.other}
     </Badge>
   );
 }
 
 function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: number; calculatedDate?: { date: Date; endDate?: Date } }) {
+  const { language } = useLanguage();
+  const locale = language === "es" ? "es-ES" : "en-US";
   const [expanded, setExpanded] = useState(false);
 
   const typeColors: Record<string, string> = {
@@ -192,8 +188,8 @@ function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: numb
           {calculatedDate && (
             <div className="text-xs font-sans text-primary/80 mt-0.5" data-testid={`feast-gregorian-date-${index}`}>
               {calculatedDate.endDate
-                ? `${calculatedDate.date.toLocaleDateString("en-US", { month: "long", day: "numeric" })} – ${calculatedDate.endDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
-                : calculatedDate.date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+                ? `${calculatedDate.date.toLocaleDateString(locale, { month: "long", day: "numeric" })} – ${calculatedDate.endDate.toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" })}`
+                : calculatedDate.date.toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" })}
             </div>
           )}
         </div>
@@ -268,6 +264,8 @@ function FeastCard({ feast, index, calculatedDate }: { feast: Feast; index: numb
 }
 
 function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { settings: CalendarSettings; customFeasts?: any[]; userId?: string }) {
+  const { t, language } = useLanguage();
+  const locale = language === "es" ? "es-ES" : "en-US";
   const upcoming = useMemo(() => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -304,11 +302,11 @@ function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { setting
         const feastDay = new Date(f.gregorianDate);
         feastDay.setHours(0, 0, 0, 0);
         const diffDays = Math.round((feastDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-        const timeLabel = diffDays === 0 ? "today" : diffDays === 1 ? "tomorrow" : `in ${diffDays} days`;
+        const timeLabel = diffDays === 0 ? t.feasts.todayLower : diffDays === 1 ? t.feasts.tomorrowLower : t.feasts.inDaysLower.replace("{n}", String(diffDays));
         return {
           name: f.name,
           hebrewName: f.hebrewName,
-          date: f.gregorianDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+          date: f.gregorianDate.toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" }),
           description: f.description,
           timeLabel,
         };
@@ -357,7 +355,7 @@ function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { setting
           const feastDay = new Date(feast.gregorianDate);
           feastDay.setHours(0, 0, 0, 0);
           const diffDays = Math.round((feastDay.getTime() - todayDate.getTime()) / (1000 * 60 * 60 * 24));
-          const timeLabel = diffDays === 0 ? "Today" : diffDays === 1 ? "Tomorrow" : `In ${diffDays} days`;
+          const timeLabel = diffDays === 0 ? t.feasts.today : diffDays === 1 ? t.feasts.tomorrow : t.feasts.inDays.replace("{n}", String(diffDays));
 
           return (
             <div key={`${feast.feastId}-${i}`} className="flex items-center justify-between gap-2" data-testid={`upcoming-feast-${i}`}>
@@ -373,7 +371,7 @@ function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { setting
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <span className="font-sans text-xs text-muted-foreground">
-                  {feast.gregorianDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  {feast.gregorianDate.toLocaleDateString(locale, { month: "short", day: "numeric" })}
                 </span>
                 <Badge variant="outline" className={cn(
                   "text-[10px] font-sans",
@@ -467,6 +465,7 @@ function CalendarSettingsPanel({
 }
 
 function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSettings; customFeasts?: any[] }) {
+  const { t } = useLanguage();
   const now = new Date();
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
@@ -553,14 +552,14 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
         </Button>
         <div className="text-center">
           <h3 className="font-serif text-lg font-bold text-foreground" data-testid="text-calendar-month">
-            {MONTH_NAMES[viewMonth]} {viewYear}
+            {t.feasts.months[viewMonth]} {viewYear}
           </h3>
           <button
             onClick={goToToday}
             className="font-sans text-xs text-primary hover:underline"
             data-testid="button-go-today"
           >
-            Today
+            {t.feasts.today}
           </button>
         </div>
         <Button variant="ghost" size="icon" onClick={goToNext} data-testid="button-next-month">
@@ -569,7 +568,7 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
       </div>
 
       <div className="grid grid-cols-7 mb-1">
-        {DAY_NAMES.map(d => (
+        {t.feasts.days.map(d => (
           <div key={d} className="text-center font-sans text-[10px] font-bold uppercase tracking-wider text-muted-foreground py-1">
             {d}
           </div>
@@ -665,7 +664,7 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
           <div className="flex items-center justify-between mb-3">
             <div>
               <h4 className="font-serif text-base font-bold text-foreground">
-                {MONTH_NAMES[viewMonth]} {selectedDay}, {viewYear}
+                {t.feasts.months[viewMonth]} {selectedDay}, {viewYear}
               </h4>
               {selectedHebrew && (
                 <p className="font-sans text-xs text-muted-foreground">
@@ -716,6 +715,7 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
 }
 
 function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?: string; date: string; description?: string }) => void }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [hebrewName, setHebrewName] = useState("");
@@ -757,19 +757,19 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
                 description: feast.description || undefined,
               });
             }
-            toast({ title: `Imported ${data.feasts.length} feast(s) from photo` });
+            toast({ title: t.feasts.importedFeasts.replace("{n}", String(data.feasts.length)) });
           } else {
-            toast({ title: data.error || "No feasts found in image", variant: "destructive" });
+            toast({ title: data.error || t.feasts.noFeastsInImage, variant: "destructive" });
           }
         } catch (err) {
-          toast({ title: "Failed to process image", variant: "destructive" });
+          toast({ title: t.feasts.failedProcessImage, variant: "destructive" });
         }
         setImporting(false);
       };
       reader.readAsDataURL(file);
     } catch {
       setImporting(false);
-      toast({ title: "Failed to read file", variant: "destructive" });
+      toast({ title: t.feasts.failedReadFile, variant: "destructive" });
     }
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -858,7 +858,7 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Brief description of this feast day"
+                placeholder={t.feasts.descriptionPlaceholder}
                 className="font-sans resize-none"
                 rows={2}
                 data-testid="input-feast-description"
@@ -876,6 +876,8 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
 }
 
 function CustomFeastRow({ feast }: { feast: any }) {
+  const { t, language } = useLanguage();
+  const locale = language === "es" ? "es-ES" : "en-US";
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState(feast.name);
@@ -900,10 +902,10 @@ function CustomFeastRow({ feast }: { feast: any }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/custom-feasts"] });
-      toast({ title: "Feast date updated" });
+      toast({ title: t.feasts.feastUpdated });
       setEditing(false);
     },
-    onError: () => toast({ title: "Failed to update", variant: "destructive" }),
+    onError: () => toast({ title: t.feasts.failedUpdate, variant: "destructive" }),
   });
 
   const deleteMutation = useMutation({
@@ -924,7 +926,7 @@ function CustomFeastRow({ feast }: { feast: any }) {
             data-testid={`input-edit-feast-name-${feast.id}`}
             value={editName}
             onChange={(e) => setEditName(e.target.value)}
-            placeholder="Feast name"
+            placeholder={t.feasts.feastNamePlaceholder}
             className="h-8 text-sm"
           />
           <Input
@@ -939,7 +941,7 @@ function CustomFeastRow({ feast }: { feast: any }) {
           data-testid={`input-edit-feast-desc-${feast.id}`}
           value={editDescription}
           onChange={(e) => setEditDescription(e.target.value)}
-          placeholder="Description (optional)"
+          placeholder={t.feasts.descriptionOptional}
           className="h-8 text-sm"
         />
         <div className="flex justify-end gap-1.5">
@@ -983,7 +985,7 @@ function CustomFeastRow({ feast }: { feast: any }) {
           <Badge variant="outline" className="text-[10px] shrink-0">overrides</Badge>
         )}
         <span className="font-sans text-xs text-muted-foreground shrink-0">
-          {new Date(feast.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          {new Date(feast.date + "T00:00:00").toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}
         </span>
       </div>
       <div className="flex items-center gap-0.5 shrink-0">
@@ -1012,12 +1014,13 @@ function CustomFeastRow({ feast }: { feast: any }) {
 }
 
 function CustomFeastsManager({ customFeasts }: { customFeasts: any[] }) {
+  const { t } = useLanguage();
   if (customFeasts.length === 0) return null;
 
   return (
     <div className="mt-4 pt-4 border-t border-border/30" data-testid="custom-feasts-manager">
       <h4 className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-        Your Observed Dates
+        {t.feasts.yourObservedDates}
       </h4>
       <div className="space-y-2">
         {customFeasts.map((feast: any) => {
@@ -1169,7 +1172,7 @@ export default function FeastsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               data-testid="input-feast-search"
-              placeholder="Search feasts..."
+              placeholder={t.feasts.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 font-sans"

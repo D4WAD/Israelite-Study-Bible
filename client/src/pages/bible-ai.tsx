@@ -220,7 +220,7 @@ export default function BibleAIPage() {
     queryClient.setQueryData(
       ["/api/conversations", convId],
       (old: any) => {
-        if (!old) return { id: convId, title: "New Chat", messages: [{ id: Date.now(), conversationId: convId, role: "user", content: text, createdAt: new Date().toISOString() }] };
+        if (!old) return { id: convId, title: t.bibleAI.newChat, messages: [{ id: Date.now(), conversationId: convId, role: "user", content: text, createdAt: new Date().toISOString() }] };
         return { ...old, messages: [...(old.messages || []), { id: Date.now(), conversationId: convId, role: "user", content: text, createdAt: new Date().toISOString() }] };
       }
     );

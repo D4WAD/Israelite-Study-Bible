@@ -154,7 +154,7 @@ export default function CustomizePage() {
                       "font-sans text-sm font-medium truncate",
                       isHidden ? "text-muted-foreground line-through" : "text-foreground"
                     )} data-testid={`text-panel-title-${panel.id}`}>
-                      {panel.title}
+                      {(t.panelTitles as any)[panel.id] || panel.title}
                     </p>
                     {panel.fixed && (
                       <p className="text-[10px] font-sans text-primary/60">{t.customize.alwaysVisible}</p>

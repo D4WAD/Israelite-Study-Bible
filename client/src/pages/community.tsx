@@ -49,11 +49,11 @@ function FlagButton({ targetType, targetId }: { targetType: "post" | "comment"; 
       setDetails("");
     },
     onError: (err: any) => {
-      const msg = err?.message || "Failed to submit report";
+      const msg = err?.message || t.community2.failedReport;
       if (msg.includes("already reported")) {
         toast({ title: t.common.alreadyReported, variant: "destructive" });
       } else {
-        toast({ title: "Error", description: msg, variant: "destructive" });
+        toast({ title: t.community2.error, description: msg, variant: "destructive" });
       }
       setOpen(false);
     },
@@ -243,7 +243,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
           <Input
             data-testid="input-post-chapter"
             type="number"
-            placeholder="Ch."
+            placeholder={t.community2.ch}
             value={chapter}
             onChange={(e) => setChapter(e.target.value)}
             className="w-20 bg-background"
@@ -256,7 +256,7 @@ function NewPostForm({ books }: { books: BookWithChapterCount[] }) {
           <Input
             data-testid="input-post-verse"
             type="number"
-            placeholder="Vs."
+            placeholder={t.community2.vs}
             value={verse}
             onChange={(e) => setVerse(e.target.value)}
             className="w-20 bg-background"
@@ -288,7 +288,7 @@ function CommentSection({ postId }: { postId: number }) {
     queryKey: ["/api/community/posts", postId, "comments"],
     queryFn: async () => {
       const res = await fetch(`/api/community/posts/${postId}/comments`);
-      if (!res.ok) throw new Error("Failed to fetch comments");
+      if (!res.ok) throw new Error(t.community2.failedComments);
       return res.json();
     },
   });
@@ -521,7 +521,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
               className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
               onClick={() => deleteMutation.mutate()}
               disabled={deleteMutation.isPending}
-              title={user?.isAdmin && user?.id !== post.userId ? "Delete (Admin)" : "Delete"}
+              title={user?.isAdmin && user?.id !== post.userId ? t.admin.deleteAdmin : t.admin.delete}
             >
               <Trash2 className="w-4 h-4" />
             </Button>

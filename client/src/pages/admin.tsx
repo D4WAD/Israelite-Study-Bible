@@ -69,7 +69,7 @@ function BarGraph({ items, maxValue }: { items: { label: string; value: number }
 }
 
 function AnalyticsDashboard() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { data, isLoading } = useQuery<AnalyticsData>({
     queryKey: ["/api/admin/analytics"],
   });
@@ -141,7 +141,7 @@ function AnalyticsDashboard() {
           </div>
           <div className="space-y-1.5 max-h-64 overflow-y-auto">
             {data.dailyViews.map((d) => {
-              const dateStr = new Date(d.date).toLocaleDateString("en-US", { month: "short", day: "numeric", weekday: "short" });
+              const dateStr = new Date(d.date).toLocaleDateString(language === "es" ? "es-ES" : "en-US", { month: "short", day: "numeric", weekday: "short" });
               const maxDaily = Math.max(...data.dailyViews.map((x) => x.views), 1);
               return (
                 <div key={d.date} className="flex items-center gap-3">
@@ -227,7 +227,7 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
   const { t } = useLanguage();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const displayName = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || "Unknown User";
+  const displayName = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || t.admin.unknownUser;
   const isCurrentUser = u.id === currentUserId;
 
   const togglePremium = useMutation({
@@ -239,8 +239,8 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
       toast({
         title: u.isPremium
-          ? `${t.admin.removePremium}: ${u.firstName || u.email || "user"}`
-          : `${u.firstName || u.email || "User"} → ${t.admin.premium}`,
+          ? `${t.admin.removePremium}: ${u.firstName || u.email || t.admin.user}`
+          : `${u.firstName || u.email || t.admin.userCapital} → ${t.admin.premium}`,
       });
     },
     onError: () => {
@@ -481,7 +481,7 @@ function FlagsPanel() {
     queryFn: async () => {
       const params = filter === "pending" ? "?status=pending" : "";
       const res = await fetch(`/api/admin/flags${params}`);
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) throw new Error(t.admin.failed);
       return res.json();
     },
   });
@@ -559,7 +559,7 @@ function FlagsPanel() {
                   )}
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-foreground truncate">
-                      {flag.reporterName} {t.admin.reported} <span className="font-semibold">{flag.targetType}</span>
+                      {flag.reporterName} {t.admin.reported} <span className="font-semibold">{flag.targetType === "post" ? t.admin.post : t.admin.comment}</span>
                     </p>
                     <p className="text-[10px] text-muted-foreground">
                       {new Date(flag.createdAt!).toLocaleDateString()} · {flag.reason}
@@ -583,14 +583,14 @@ function FlagsPanel() {
               {flag.targetContent && (
                 <div className="bg-background/80 border border-border/30 rounded-lg p-2 ml-8">
                   <p className="text-[10px] text-muted-foreground mb-0.5">
-                    {flag.targetType === "post" ? "Post" : "Comment"} by {flag.targetUserName || "Unknown"}:
+                    {flag.targetType === "post" ? t.admin.post : t.admin.comment} {t.admin.by} {flag.targetUserName || t.admin.unknown}:
                   </p>
                   <p className="text-xs text-foreground/80 line-clamp-3">{flag.targetContent}</p>
                 </div>
               )}
 
               {!flag.targetContent && flag.status === "pending" && (
-                <p className="text-xs text-muted-foreground/60 italic pl-8">Content has been deleted</p>
+                <p className="text-xs text-muted-foreground/60 italic pl-8">{t.admin.contentDeleted}</p>
               )}
 
               {flag.status === "pending" && (
