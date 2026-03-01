@@ -12,6 +12,85 @@ import {
   type PushSubscription, type InsertPushSubscription,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
+import OpenAI from "openai";
+
+const APOCRYPHA_BOOK_IDS = new Set([67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82]);
+const SPANISH_VERSIONS = new Set(["isb-es", "rv1960", "nvi-es", "lbla"]);
+
+const apocryphaTranslationCache = new Map<string, Verse[]>();
+
+async function translateVersesToSpanish(englishVerses: Verse[], bookId: number, chapter: number): Promise<Verse[]> {
+  const cacheKey = `${bookId}_${chapter}`;
+  const cached = apocryphaTranslationCache.get(cacheKey);
+  if (cached) return cached;
+
+  if (englishVerses.length === 0) return [];
+
+  try {
+    const translateOpenai = new OpenAI({
+      apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+      baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+    });
+
+    const batchSize = 15;
+    const translatedVerses: Verse[] = [];
+
+    for (let i = 0; i < englishVerses.length; i += batchSize) {
+      const batch = englishVerses.slice(i, i + batchSize);
+      const numberedText = batch.map(v => `[${v.verse}] ${v.text.replace(/^#\s*/, "")}`).join("\n");
+
+      const completion = await translateOpenai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a biblical Scripture translator specializing in the Deuterocanonical/Apocrypha books. Translate the following Bible verses from English to Spanish. Maintain the solemn, reverent tone appropriate for Scripture. Keep verse numbers in [brackets] exactly as given. Keep proper nouns (names of people and places) in their standard Spanish biblical forms. Return ONLY the translated verses, one per line, preserving the [number] format.`,
+          },
+          { role: "user", content: numberedText },
+        ],
+        max_tokens: 4000,
+        temperature: 0.3,
+      });
+
+      const translated = completion.choices[0]?.message?.content || "";
+      const lines = translated.split("\n").filter(l => l.trim());
+
+      for (const line of lines) {
+        const match = line.match(/^\[(\d+)\]\s*(.*)/);
+        if (match) {
+          const verseNum = parseInt(match[1]);
+          const original = batch.find(v => v.verse === verseNum);
+          if (original) {
+            translatedVerses.push({
+              ...original,
+              text: match[2].trim(),
+              originalText: original.text,
+            });
+          }
+        }
+      }
+
+      for (const v of batch) {
+        if (!translatedVerses.find(tv => tv.verse === v.verse && tv.bookId === v.bookId)) {
+          translatedVerses.push(v);
+        }
+      }
+    }
+
+    translatedVerses.sort((a, b) => a.verse - b.verse);
+
+    apocryphaTranslationCache.set(cacheKey, translatedVerses);
+    if (apocryphaTranslationCache.size > 2000) {
+      const firstKey = apocryphaTranslationCache.keys().next().value;
+      if (firstKey) apocryphaTranslationCache.delete(firstKey);
+    }
+
+    return translatedVerses;
+  } catch (error) {
+    console.error("Apocrypha translation error:", error);
+    return englishVerses;
+  }
+}
 
 function cleanApiVerseText(text: string): string {
   return text
@@ -190,6 +269,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]> {
+    if (version && SPANISH_VERSIONS.has(version) && APOCRYPHA_BOOK_IDS.has(bookId)) {
+      const englishRows = await db.select().from(verses)
+        .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
+        .orderBy(verses.verse);
+      if (englishRows.length === 0) return [];
+      const translated = await translateVersesToSpanish(englishRows, bookId, chapter);
+      if (version === "isb-es") {
+        return translated.map(r => ({ ...r, text: applySpanishSacredNames(r.text) }));
+      }
+      return translated;
+    }
     if (version === "isb-es") {
       const rows = await this.getApiChapter(bookId, chapter, "RV1960");
       return rows.map(r => ({ ...r, text: applySpanishSacredNames(r.text) }));
