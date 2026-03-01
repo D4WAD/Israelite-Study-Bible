@@ -123,6 +123,10 @@ const es: TranslationKeys = {
     audiobook: "Audiolibro",
     playing: "Reproduciendo",
     paused: "Pausado",
+    tapHebrewAramaic: "Toca cualquier palabra para ver el hebreo o arameo original · Mantén presionado para concordancia completa",
+    tapGreek: "Toca cualquier palabra para ver el griego original · Mantén presionado para concordancia completa",
+    tapVerseNumber: "Toca el número del versículo para resaltar o agregar notas",
+    goodNewsTranslation: "Traducción Buenas Nuevas",
     stopAudio: "Detener audio",
   },
   search: {

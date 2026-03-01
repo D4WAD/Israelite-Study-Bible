@@ -15,6 +15,91 @@ function stripTransliteration(name: string): string {
   return name.replace(/\s*\([^)]+\)\s*$/, "").trim();
 }
 
+const SPANISH_BOOK_NAMES: Record<string, string> = {
+  "Genesis": "Génesis",
+  "Exodus": "Éxodo",
+  "Leviticus": "Levítico",
+  "Numbers": "Números",
+  "Deuteronomy": "Deuteronomio",
+  "Joshua": "Josué",
+  "Judges": "Jueces",
+  "Ruth": "Rut",
+  "1 Samuel": "1 Samuel",
+  "2 Samuel": "2 Samuel",
+  "1 Kings": "1 Reyes",
+  "2 Kings": "2 Reyes",
+  "1 Chronicles": "1 Crónicas",
+  "2 Chronicles": "2 Crónicas",
+  "Ezra": "Esdras",
+  "Nehemiah": "Nehemías",
+  "Esther": "Ester",
+  "Job": "Job",
+  "Psalms": "Salmos",
+  "Proverbs": "Proverbios",
+  "Ecclesiastes": "Eclesiastés",
+  "Solomon's Song": "Cantar de los Cantares",
+  "Isaiah": "Isaías",
+  "Jeremiah": "Jeremías",
+  "Lamentations": "Lamentaciones",
+  "Ezekiel": "Ezequiel",
+  "Daniel": "Daniel",
+  "Hosea": "Oseas",
+  "Joel": "Joel",
+  "Amos": "Amós",
+  "Obadiah": "Abdías",
+  "Jonah": "Jonás",
+  "Micah": "Miqueas",
+  "Nahum": "Nahúm",
+  "Habakkuk": "Habacuc",
+  "Zephaniah": "Sofonías",
+  "Haggai": "Hageo",
+  "Zechariah": "Zacarías",
+  "Malachi": "Malaquías",
+  "Matthew": "Mateo",
+  "Mark": "Marcos",
+  "Luke": "Lucas",
+  "John": "Juan",
+  "Acts": "Hechos",
+  "Romans": "Romanos",
+  "1 Corinthians": "1 Corintios",
+  "2 Corinthians": "2 Corintios",
+  "Galatians": "Gálatas",
+  "Ephesians": "Efesios",
+  "Philippians": "Filipenses",
+  "Colossians": "Colosenses",
+  "1 Thessalonians": "1 Tesalonicenses",
+  "2 Thessalonians": "2 Tesalonicenses",
+  "1 Timothy": "1 Timoteo",
+  "2 Timothy": "2 Timoteo",
+  "Titus": "Tito",
+  "Philemon": "Filemón",
+  "Hebrews": "Hebreos",
+  "James": "Santiago",
+  "1 Peter": "1 Pedro",
+  "2 Peter": "2 Pedro",
+  "1 John": "1 Juan",
+  "2 John": "2 Juan",
+  "3 John": "3 Juan",
+  "Jude": "Judas",
+  "Revelation": "Apocalipsis",
+  "1 Esdras": "1 Esdras",
+  "2 Esdras": "2 Esdras",
+  "Tobit": "Tobías",
+  "Judith": "Judit",
+  "Additions to Esther": "Adiciones a Ester",
+  "Wisdom of Solomon": "Sabiduría de Salomón",
+  "Sirach": "Eclesiástico (Sirácida)",
+  "Baruch": "Baruc",
+  "Prayer of Azariah": "Oración de Azarías",
+  "Susanna": "Susana",
+  "Bel and the Dragon": "Bel y el Dragón",
+  "Prayer of Manasseh": "Oración de Manasés",
+  "1 Maccabees": "1 Macabeos",
+  "2 Maccabees": "2 Macabeos",
+  "3 Maccabees": "3 Macabeos",
+  "4 Maccabees": "4 Macabeos",
+};
+
 const VERSION_LABELS: Record<BibleVersion, string> = {
   isb: "ISB Edition",
   kjv: "KJV with Apocrypha",
@@ -75,9 +160,19 @@ export function VersionProvider({ children }: { children: ReactNode }) {
   const isSpanish = SPANISH_VERSIONS.includes(version);
 
   const displayBookName = useCallback((name: string) => {
-    if (version !== "isb" && version !== "isb-es") return stripTransliteration(name);
+    const baseName = stripTransliteration(name);
+    if (isSpanish) {
+      const spanishName = SPANISH_BOOK_NAMES[baseName];
+      if (!spanishName) return version === "isb-es" ? name : baseName;
+      if (version === "isb-es") {
+        const transliteration = name.match(/\(([^)]+)\)$/);
+        return transliteration ? `${spanishName} (${transliteration[1]})` : spanishName;
+      }
+      return spanishName;
+    }
+    if (version !== "isb") return baseName;
     return name;
-  }, [version]);
+  }, [version, isSpanish]);
 
   return (
     <VersionContext.Provider value={{ version, setVersion, label, displayBookName, isSpanish }}>

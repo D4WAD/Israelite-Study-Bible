@@ -122,6 +122,10 @@ const en = {
     playing: "Playing",
     paused: "Paused",
     stopAudio: "Stop audio",
+    tapHebrewAramaic: "Tap any word to see the original Hebrew or Aramaic · Hold for full concordance",
+    tapGreek: "Tap any word to see the original Greek · Hold for full concordance",
+    tapVerseNumber: "Tap verse number to highlight or add notes",
+    goodNewsTranslation: "Good News Translation",
   },
   search: {
     title: "Search",
