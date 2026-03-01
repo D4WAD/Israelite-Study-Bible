@@ -14,6 +14,9 @@ import {
   type Prophecy,
   type Teaching,
   type Miracle,
+  type LocalizedProphecy,
+  type LocalizedTeaching,
+  type LocalizedMiracle,
 } from "@/lib/yahawashi-data";
 
 type Section = "genealogy" | "prophecies" | "teachings" | "miracles";
@@ -125,7 +128,7 @@ function MiracleCategoryBadge({ category }: { category: Miracle["category"] }) {
   );
 }
 
-function ProphecyCard({ prophecy, index }: { prophecy: Prophecy; index: number }) {
+function ProphecyCard({ prophecy, index }: { prophecy: LocalizedProphecy; index: number }) {
   const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const borderColor: Record<Prophecy["status"], string> = {
@@ -198,7 +201,7 @@ function ProphecyCard({ prophecy, index }: { prophecy: Prophecy; index: number }
   );
 }
 
-function TeachingCard({ teaching, index }: { teaching: Teaching; index: number }) {
+function TeachingCard({ teaching, index }: { teaching: LocalizedTeaching; index: number }) {
   const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const borderColor: Record<Teaching["category"], string> = {
@@ -258,7 +261,7 @@ function TeachingCard({ teaching, index }: { teaching: Teaching; index: number }
   );
 }
 
-function MiracleCard({ miracle, index }: { miracle: Miracle; index: number }) {
+function MiracleCard({ miracle, index }: { miracle: LocalizedMiracle; index: number }) {
   const borderColor: Record<Miracle["category"], string> = {
     "Healing": "border-l-emerald-500",
     "Nature": "border-l-sky-500",

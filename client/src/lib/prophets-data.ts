@@ -375,7 +375,8 @@ const CATEGORY_ES: Record<string, string> = {
 export type LocalizedProphet = {
   name: string;
   yearsActive: string;
-  category: string;
+  category: Prophet["category"];
+  displayCategory: string;
   kings: string[];
   scriptures: string[];
   notes?: string;
@@ -436,6 +437,7 @@ export function getLocalizedProphets(language: string): LocalizedProphet[] {
     name: isEs && p.nameEs ? p.nameEs : p.name,
     yearsActive: p.yearsActive,
     category: p.category,
+    displayCategory: isEs ? (p.categoryEs || CATEGORY_ES[p.category] || p.category) : p.category,
     kings: translateKingNames(p.kings, language),
     scriptures: p.scriptures,
     notes: isEs && p.notesEs ? p.notesEs : p.notes,

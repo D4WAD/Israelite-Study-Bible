@@ -119,7 +119,7 @@ export default function CleanCheckPage() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [toast, t]);
+  }, [toast, t, language]);
 
   const handlePhotoCapture = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

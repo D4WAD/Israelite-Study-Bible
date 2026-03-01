@@ -155,16 +155,35 @@ function applyCustomFeastOverrides(feasts: FeastDate[], customFeasts: any[]): Fe
   }
 
   for (const cf of unmatched) {
-    result.push({
-      feastId: `custom-${cf.id}`,
-      name: cf.name,
-      hebrewName: cf.hebrewName || "",
-      type: "custom" as const,
-      gregorianDate: new Date(cf.date + "T00:00:00"),
-      hebrewMonth: 0,
-      hebrewDay: 0,
-      description: cf.description || "Custom feast",
-    });
+    const startDate = new Date(cf.date + "T00:00:00");
+    if (cf.endDate) {
+      const endDate = new Date(cf.endDate + "T00:00:00");
+      const current = new Date(startDate);
+      while (current <= endDate) {
+        result.push({
+          feastId: `custom-${cf.id}`,
+          name: cf.name,
+          hebrewName: cf.hebrewName || "",
+          type: "custom" as const,
+          gregorianDate: new Date(current),
+          hebrewMonth: 0,
+          hebrewDay: 0,
+          description: cf.description || "",
+        });
+        current.setDate(current.getDate() + 1);
+      }
+    } else {
+      result.push({
+        feastId: `custom-${cf.id}`,
+        name: cf.name,
+        hebrewName: cf.hebrewName || "",
+        type: "custom" as const,
+        gregorianDate: startDate,
+        hebrewMonth: 0,
+        hebrewDay: 0,
+        description: cf.description || "",
+      });
+    }
   }
 
   return result;
@@ -589,6 +608,47 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
     return feasts.filter(f => f.gregorianDate.getDate() === day);
   };
 
+  const feastRanges = useMemo(() => {
+    const ranges = new Map<string, { startDay: number; endDay: number; type: string }>();
+    const multiDayIds = new Set<string>();
+    const feastDays = new Map<string, number[]>();
+    for (const f of feasts) {
+      if (f.isLunarSabbath || f.feastId === "new-moon") continue;
+      const d = f.gregorianDate.getDate();
+      const existing = feastDays.get(f.feastId);
+      if (existing) {
+        existing.push(d);
+        multiDayIds.add(f.feastId);
+      } else {
+        feastDays.set(f.feastId, [d]);
+      }
+    }
+    for (const id of multiDayIds) {
+      const days = feastDays.get(id)!;
+      const feast = feasts.find(f => f.feastId === id);
+      ranges.set(id, {
+        startDay: Math.min(...days),
+        endDay: Math.max(...days),
+        type: feast?.type || "other",
+      });
+    }
+    return ranges;
+  }, [feasts]);
+
+  const getFeastRangeInfo = (day: number) => {
+    for (const [, range] of feastRanges) {
+      if (day >= range.startDay && day <= range.endDay) {
+        return {
+          inRange: true,
+          isFirst: day === range.startDay,
+          isLast: day === range.endDay,
+          type: range.type,
+        };
+      }
+    }
+    return { inRange: false, isFirst: false, isLast: false, type: "" };
+  };
+
   const isSabbath = (day: number) => {
     if (settings.sabbathType === "saturday") {
       return saturdaySabbaths.some(s => s.getDate() === day);
@@ -648,6 +708,7 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
           const today = isToday(day);
           const hebrew = getHebrewInfo(day);
           const selected = selectedDay === day;
+          const rangeInfo = getFeastRangeInfo(day);
 
           return (
             <button
@@ -657,6 +718,18 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
               className={cn(
                 "bg-card min-h-[60px] sm:min-h-[80px] p-1 text-left transition-all relative flex flex-col",
                 sabbath && "bg-violet-500/5",
+                rangeInfo.inRange && rangeInfo.type === "spring" && "bg-emerald-500/8",
+                rangeInfo.inRange && rangeInfo.type === "fall" && "bg-amber-500/8",
+                rangeInfo.inRange && rangeInfo.type === "other" && "bg-sky-500/8",
+                rangeInfo.inRange && rangeInfo.type === "custom" && "bg-pink-500/8",
+                rangeInfo.isFirst && rangeInfo.type === "spring" && "ring-1 ring-inset ring-emerald-500/30",
+                rangeInfo.isFirst && rangeInfo.type === "fall" && "ring-1 ring-inset ring-amber-500/30",
+                rangeInfo.isFirst && rangeInfo.type === "other" && "ring-1 ring-inset ring-sky-500/30",
+                rangeInfo.isFirst && rangeInfo.type === "custom" && "ring-1 ring-inset ring-pink-500/30",
+                rangeInfo.isLast && rangeInfo.type === "spring" && "ring-1 ring-inset ring-emerald-500/30",
+                rangeInfo.isLast && rangeInfo.type === "fall" && "ring-1 ring-inset ring-amber-500/30",
+                rangeInfo.isLast && rangeInfo.type === "other" && "ring-1 ring-inset ring-sky-500/30",
+                rangeInfo.isLast && rangeInfo.type === "custom" && "ring-1 ring-inset ring-pink-500/30",
                 today && "ring-2 ring-primary ring-inset",
                 selected && "bg-accent",
                 "hover:bg-accent/50"
@@ -777,12 +850,13 @@ function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSetti
   );
 }
 
-function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?: string; date: string; description?: string }) => void }) {
-  const { t } = useLanguage();
+function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?: string; date: string; endDate?: string; description?: string }) => void }) {
+  const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [hebrewName, setHebrewName] = useState("");
   const [date, setDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [description, setDescription] = useState("");
   const [importing, setImporting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -790,11 +864,11 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
 
   const handleSubmit = () => {
     if (!name.trim() || !date.trim()) {
-      toast({ title: "Name and date are required", variant: "destructive" });
+      toast({ title: t.feasts.nameAndDateRequired, variant: "destructive" });
       return;
     }
-    onAdd({ name: name.trim(), hebrewName: hebrewName.trim() || undefined, date, description: description.trim() || undefined });
-    setName(""); setHebrewName(""); setDate(""); setDescription("");
+    onAdd({ name: name.trim(), hebrewName: hebrewName.trim() || undefined, date, endDate: endDate.trim() || undefined, description: description.trim() || undefined });
+    setName(""); setHebrewName(""); setDate(""); setEndDate(""); setDescription("");
     setOpen(false);
   };
 
@@ -842,12 +916,12 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="font-sans gap-1.5" data-testid="button-add-feast">
           <Plus className="w-3.5 h-3.5" />
-          Add Feast
+          {t.feasts.addFeast}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-serif">Add Custom Feast</DialogTitle>
+          <DialogTitle className="font-serif">{t.feasts.addCustomFeast}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -865,7 +939,7 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
               ) : (
                 <Camera className="w-3.5 h-3.5" />
               )}
-              {importing ? "Processing..." : "Import from Photo"}
+              {importing ? t.feasts.processing : t.feasts.importFromPhoto}
             </Button>
             <input
               ref={fileInputRef}
@@ -881,23 +955,23 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
               <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground font-sans">Or type manually</span>
+              <span className="bg-background px-2 text-muted-foreground font-sans">{t.feasts.orTypeManually}</span>
             </div>
           </div>
 
           <div className="space-y-3">
             <div>
-              <Label className="font-sans text-xs">Feast Name *</Label>
+              <Label className="font-sans text-xs">{t.feasts.feastName} *</Label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Day of Remembrance"
+                placeholder={t.feasts.feastNameExample}
                 className="font-sans"
                 data-testid="input-feast-name"
               />
             </div>
             <div>
-              <Label className="font-sans text-xs">Hebrew Name</Label>
+              <Label className="font-sans text-xs">{t.feasts.hebrewName}</Label>
               <Input
                 value={hebrewName}
                 onChange={(e) => setHebrewName(e.target.value)}
@@ -907,7 +981,7 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
               />
             </div>
             <div>
-              <Label className="font-sans text-xs">Date *</Label>
+              <Label className="font-sans text-xs">{t.feasts.feastDate} *</Label>
               <Input
                 type="date"
                 value={date}
@@ -917,7 +991,17 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
               />
             </div>
             <div>
-              <Label className="font-sans text-xs">Description</Label>
+              <Label className="font-sans text-xs">{t.feasts.endDateOptional}</Label>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="font-sans"
+                data-testid="input-feast-end-date"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-xs">{t.feasts.description}</Label>
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -930,7 +1014,7 @@ function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?:
           </div>
 
           <Button onClick={handleSubmit} className="w-full font-sans" data-testid="button-submit-feast">
-            Add Feast
+            {t.feasts.addFeast}
           </Button>
         </div>
       </DialogContent>
@@ -945,13 +1029,15 @@ function CustomFeastRow({ feast }: { feast: any }) {
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState(feast.name);
   const [editDate, setEditDate] = useState(feast.date);
+  const [editEndDate, setEditEndDate] = useState(feast.endDate || "");
   const [editDescription, setEditDescription] = useState(feast.description || "");
 
   useEffect(() => {
     setEditName(feast.name);
     setEditDate(feast.date);
+    setEditEndDate(feast.endDate || "");
     setEditDescription(feast.description || "");
-  }, [feast.name, feast.date, feast.description]);
+  }, [feast.name, feast.date, feast.endDate, feast.description]);
 
   const matchedId = matchCustomToLevitical(feast.name);
 
@@ -960,6 +1046,7 @@ function CustomFeastRow({ feast }: { feast: any }) {
       await apiRequest("PATCH", `/api/custom-feasts/${feast.id}`, {
         name: editName,
         date: editDate,
+        endDate: editEndDate || null,
         description: editDescription || null,
       });
     },
@@ -977,7 +1064,7 @@ function CustomFeastRow({ feast }: { feast: any }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/custom-feasts"] });
-      toast({ title: "Custom feast date removed" });
+      toast({ title: t.feasts.customFeastRemoved });
     },
   });
 
@@ -1000,13 +1087,23 @@ function CustomFeastRow({ feast }: { feast: any }) {
             className="h-8 text-sm w-[150px] shrink-0"
           />
         </div>
-        <Input
-          data-testid={`input-edit-feast-desc-${feast.id}`}
-          value={editDescription}
-          onChange={(e) => setEditDescription(e.target.value)}
-          placeholder={t.feasts.descriptionOptional}
-          className="h-8 text-sm"
-        />
+        <div className="flex gap-2">
+          <Input
+            data-testid={`input-edit-feast-end-date-${feast.id}`}
+            type="date"
+            value={editEndDate}
+            onChange={(e) => setEditEndDate(e.target.value)}
+            placeholder={t.feasts.endDateOptional}
+            className="h-8 text-sm w-[150px] shrink-0"
+          />
+          <Input
+            data-testid={`input-edit-feast-desc-${feast.id}`}
+            value={editDescription}
+            onChange={(e) => setEditDescription(e.target.value)}
+            placeholder={t.feasts.descriptionOptional}
+            className="h-8 text-sm"
+          />
+        </div>
         <div className="flex justify-end gap-1.5">
           <Button
             variant="ghost"
@@ -1015,12 +1112,13 @@ function CustomFeastRow({ feast }: { feast: any }) {
             onClick={() => {
               setEditName(feast.name);
               setEditDate(feast.date);
+              setEditEndDate(feast.endDate || "");
               setEditDescription(feast.description || "");
               setEditing(false);
             }}
             data-testid={`button-cancel-edit-${feast.id}`}
           >
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button
             size="sm"
@@ -1030,7 +1128,7 @@ function CustomFeastRow({ feast }: { feast: any }) {
             data-testid={`button-save-feast-${feast.id}`}
           >
             <Check className="w-3 h-3" />
-            {updateMutation.isPending ? "Saving..." : "Save"}
+            {updateMutation.isPending ? t.feasts.saving : t.common.save}
           </Button>
         </div>
       </div>
@@ -1045,10 +1143,11 @@ function CustomFeastRow({ feast }: { feast: any }) {
       <div className="flex items-center gap-2 min-w-0">
         <span className="font-sans text-sm font-medium text-foreground truncate">{feast.name}</span>
         {matchedId && (
-          <Badge variant="outline" className="text-[10px] shrink-0">overrides</Badge>
+          <Badge variant="outline" className="text-[10px] shrink-0">{t.feasts.overrides}</Badge>
         )}
         <span className="font-sans text-xs text-muted-foreground shrink-0">
           {new Date(feast.date + "T00:00:00").toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}
+          {feast.endDate && ` – ${new Date(feast.endDate + "T00:00:00").toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}`}
         </span>
       </div>
       <div className="flex items-center gap-0.5 shrink-0">
@@ -1112,21 +1211,22 @@ export default function FeastsPage() {
   });
 
   const addFeastMutation = useMutation({
-    mutationFn: async (feast: { name: string; hebrewName?: string; date: string; description?: string }) => {
+    mutationFn: async (feast: { name: string; hebrewName?: string; date: string; endDate?: string; description?: string }) => {
       await apiRequest("POST", "/api/custom-feasts", {
         name: feast.name,
         hebrewName: feast.hebrewName || null,
         date: feast.date,
+        endDate: feast.endDate || null,
         description: feast.description || null,
         type: "custom",
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/custom-feasts"] });
-      toast({ title: "Custom feast added" });
+      toast({ title: t.feasts.customFeastAdded });
     },
     onError: () => {
-      toast({ title: "Sign in to save custom feasts", variant: "destructive" });
+      toast({ title: t.feasts.signInToSave, variant: "destructive" });
     },
   });
 

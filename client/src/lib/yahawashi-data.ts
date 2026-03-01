@@ -616,21 +616,25 @@ export type LocalizedProphecy = {
   title: string;
   prophecy: string;
   fulfillment?: string;
-  status: string;
-  category: string;
+  status: Prophecy["status"];
+  displayStatus: string;
+  category: Prophecy["category"];
+  displayCategory: string;
 };
 
 export type LocalizedTeaching = {
   title: string;
   scripture: string;
   summary: string;
-  category: string;
+  category: Teaching["category"];
+  displayCategory: string;
 };
 
 export type LocalizedMiracle = {
   title: string;
   scripture: string;
-  category: string;
+  category: Miracle["category"];
+  displayCategory: string;
 };
 
 export function getLocalizedYahawashi(language: string) {
@@ -646,7 +650,9 @@ export function getLocalizedYahawashi(language: string) {
     prophecy: p.prophecy,
     fulfillment: p.fulfillment,
     status: p.status,
+    displayStatus: isEs ? (p.statusEs ?? p.status) : p.status,
     category: p.category,
+    displayCategory: isEs ? (p.categoryEs ?? p.category) : p.category,
   }));
 
   const teachings: LocalizedTeaching[] = TEACHINGS.map((t) => ({
@@ -654,12 +660,14 @@ export function getLocalizedYahawashi(language: string) {
     scripture: t.scripture,
     summary: isEs ? t.summaryEs : t.summary,
     category: t.category,
+    displayCategory: isEs ? (t.categoryEs ?? t.category) : t.category,
   }));
 
   const miracles: LocalizedMiracle[] = MIRACLES.map((m) => ({
     title: isEs ? m.titleEs : m.title,
     scripture: m.scripture,
     category: m.category,
+    displayCategory: isEs ? (m.categoryEs ?? m.category) : m.category,
   }));
 
   return { genealogy, prophecies, teachings, miracles };

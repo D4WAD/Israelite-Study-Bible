@@ -181,6 +181,7 @@ export const customFeasts = pgTable("custom_feasts", {
   name: text("name").notNull(),
   hebrewName: text("hebrew_name"),
   date: text("date").notNull(),
+  endDate: text("end_date"),
   description: text("description"),
   type: text("type").default("custom").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
