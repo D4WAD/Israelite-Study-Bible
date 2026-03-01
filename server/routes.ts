@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema } from "@shared/schema";
+import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema } from "@shared/schema";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
@@ -616,6 +616,117 @@ Labels: ${p.labels || "None"}`;
       res.json(JSON.parse(val));
     } else {
       res.json(null);
+    }
+  });
+
+  app.get("/api/custom-feasts", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    const feasts = await storage.getCustomFeasts(userId);
+    res.json(feasts);
+  });
+
+  app.post("/api/custom-feasts", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    const parsed = insertCustomFeastSchema.safeParse({ ...req.body, userId });
+    if (!parsed.success) {
+      return res.status(400).json({ message: "Invalid feast data", errors: parsed.error.errors });
+    }
+    const feast = await storage.createCustomFeast(parsed.data);
+    res.json(feast);
+  });
+
+  app.delete("/api/custom-feasts/:id", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    await storage.deleteCustomFeast(Number(req.params.id), userId);
+    res.json({ ok: true });
+  });
+
+  app.post("/api/feast-notifications", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+      const { feasts } = req.body;
+      if (!Array.isArray(feasts) || feasts.length === 0) {
+        return res.json({ created: 0 });
+      }
+
+      let created = 0;
+      for (const feast of feasts.slice(0, 10)) {
+        if (!feast.name || typeof feast.name !== "string" || !feast.date || typeof feast.date !== "string") continue;
+        const safeName = sanitize(feast.name).slice(0, 200);
+        const safeHebrew = feast.hebrewName ? sanitize(String(feast.hebrewName)).slice(0, 200) : "";
+        const safeDate = sanitize(feast.date).slice(0, 100);
+        const safeDesc = feast.description ? sanitize(String(feast.description)).slice(0, 500) : "";
+        const safeTimeLabel = feast.timeLabel ? sanitize(String(feast.timeLabel)).slice(0, 50) : "coming up";
+        await storage.createNotification({
+          userId,
+          type: "feast_reminder",
+          title: `Upcoming: ${safeName}`,
+          message: `${safeName} (${safeHebrew}) is ${safeTimeLabel} — ${safeDate}. ${safeDesc}`.trim(),
+        });
+        created++;
+      }
+
+      res.json({ created });
+    } catch (error: any) {
+      console.error("Feast notification error:", error);
+      res.status(500).json({ message: "Failed to create notifications" });
+    }
+  });
+
+  app.post("/api/feast-photo-import", async (req, res) => {
+    try {
+      const { image } = req.body;
+      if (!image) return res.status(400).json({ message: "No image provided" });
+
+      const feastOpenai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const response = await feastOpenai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a biblical feast day expert. Analyze images that contain feast day information, calendars, or schedules. Extract feast day entries from the image.
+
+Respond with ONLY valid JSON in this format:
+{
+  "feasts": [
+    {
+      "name": "Name of the feast",
+      "hebrewName": "Hebrew name if visible",
+      "date": "Date in YYYY-MM-DD format if possible, or descriptive date like '14th of Abib'",
+      "description": "Brief description of the feast"
+    }
+  ]
+}
+
+If you cannot identify any feast days in the image, return: {"feasts": [], "error": "Could not identify feast days in this image"}`
+          },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: "Extract all feast day information from this image." },
+              { type: "image_url", image_url: { url: image } }
+            ]
+          }
+        ],
+        max_tokens: 1000,
+      });
+
+      const content = response.choices[0]?.message?.content || "{}";
+      const cleaned = content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+      const parsed = JSON.parse(cleaned);
+      res.json(parsed);
+    } catch (error: any) {
+      console.error("Feast photo import error:", error);
+      res.status(500).json({ message: "Failed to process image", error: error.message });
     }
   });
 

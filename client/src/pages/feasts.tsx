@@ -1,27 +1,59 @@
-import { useState } from "react";
-import { ChevronDown, ChevronUp, BookOpen, CalendarDays, Search } from "lucide-react";
+import { useState, useMemo, useCallback, useRef } from "react";
+import {
+  ChevronDown, ChevronUp, ChevronLeft, ChevronRight, BookOpen, CalendarDays,
+  Search, Moon, Settings2, Plus, Trash2, Camera, Upload, Bell, X, List, Calendar
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
 import { cn } from "@/lib/utils";
 import { FEASTS, type Feast } from "@/lib/feasts-data";
 import { ScriptureLink } from "@/components/scripture-link";
+import {
+  type MoonType, type SabbathType, type FeastDate, type CalendarSettings,
+  getAllFeastsForMonth, getUpcomingFeasts, getWeeklySabbaths,
+  getHebrewMonths,
+  loadCalendarSettings, saveCalendarSettings,
+  getMoonTypeLabel, getSabbathTypeLabel,
+} from "@/lib/hebrew-calendar";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
-function TypeBadge({ type }: { type: Feast["type"] }) {
-  const styles = {
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function TypeBadge({ type }: { type: Feast["type"] | "custom" }) {
+  const styles: Record<string, string> = {
     sabbath: "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30",
     spring: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
     fall: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
     other: "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30",
+    custom: "bg-pink-500/15 text-pink-700 dark:text-pink-400 border-pink-500/30",
   };
-  const labels = { sabbath: "Weekly", spring: "Spring Feast", fall: "Fall Feast", other: "Appointed Time" };
+  const labels: Record<string, string> = {
+    sabbath: "Weekly", spring: "Spring Feast", fall: "Fall Feast",
+    other: "Appointed Time", custom: "Custom",
+  };
 
   return (
     <Badge
       variant="outline"
       data-testid={`feast-type-${type}`}
-      className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[type])}
+      className={cn("text-[10px] font-sans font-bold uppercase tracking-wider", styles[type] || styles.other)}
     >
-      {labels[type]}
+      {labels[type] || "Other"}
     </Badge>
   );
 }
@@ -29,14 +61,14 @@ function TypeBadge({ type }: { type: Feast["type"] }) {
 function FeastCard({ feast, index }: { feast: Feast; index: number }) {
   const [expanded, setExpanded] = useState(false);
 
-  const typeColors = {
+  const typeColors: Record<string, string> = {
     sabbath: "border-l-violet-500",
     spring: "border-l-emerald-500",
     fall: "border-l-amber-500",
     other: "border-l-sky-500",
   };
 
-  const iconColors = {
+  const iconColors: Record<string, string> = {
     sabbath: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
     spring: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
     fall: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
@@ -145,8 +177,711 @@ function FeastCard({ feast, index }: { feast: Feast; index: number }) {
   );
 }
 
+function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { settings: CalendarSettings; customFeasts?: any[]; userId?: string }) {
+  const upcoming = useMemo(() => {
+    const base = getUpcomingFeasts(settings, 7);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const endDate = new Date(today);
+    endDate.setDate(endDate.getDate() + 7);
+
+    const customUpcoming: FeastDate[] = customFeasts
+      .filter((cf: any) => {
+        const d = new Date(cf.date + "T00:00:00");
+        return d >= today && d <= endDate;
+      })
+      .map((cf: any) => ({
+        feastId: `custom-${cf.id}`,
+        name: cf.name,
+        hebrewName: cf.hebrewName || "",
+        type: "custom" as const,
+        gregorianDate: new Date(cf.date + "T00:00:00"),
+        hebrewMonth: 0,
+        hebrewDay: 0,
+        description: cf.description || "Custom feast",
+      }));
+
+    return [...base, ...customUpcoming].sort((a, b) => a.gregorianDate.getTime() - b.gregorianDate.getTime());
+  }, [settings, customFeasts]);
+
+  const { toast } = useToast();
+  const notifyMutation = useMutation({
+    mutationFn: async () => {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const feastData = upcoming.slice(0, 10).map(f => {
+        const feastDay = new Date(f.gregorianDate);
+        feastDay.setHours(0, 0, 0, 0);
+        const diffDays = Math.round((feastDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        const timeLabel = diffDays === 0 ? "today" : diffDays === 1 ? "tomorrow" : `in ${diffDays} days`;
+        return {
+          name: f.name,
+          hebrewName: f.hebrewName,
+          date: f.gregorianDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+          description: f.description,
+          timeLabel,
+        };
+      });
+      await apiRequest("POST", "/api/feast-notifications", { feasts: feastData });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+      toast({ title: "Feast reminders sent to your notifications" });
+    },
+    onError: () => {
+      toast({ title: "Sign in to receive notifications", variant: "destructive" });
+    },
+  });
+
+  if (upcoming.length === 0) return null;
+
+  const todayDate = new Date();
+  todayDate.setHours(0, 0, 0, 0);
+
+  return (
+    <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 mb-6" data-testid="upcoming-feasts-banner">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+          <h3 className="font-sans font-bold text-sm text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+            Upcoming Feasts & Sabbaths
+          </h3>
+        </div>
+        {userId && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="font-sans text-xs gap-1 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
+            onClick={() => notifyMutation.mutate()}
+            disabled={notifyMutation.isPending}
+            data-testid="button-send-feast-notifications"
+          >
+            <Bell className="w-3 h-3" />
+            {notifyMutation.isPending ? "Sending..." : "Send Reminders"}
+          </Button>
+        )}
+      </div>
+      <div className="space-y-2">
+        {upcoming.slice(0, 5).map((feast, i) => {
+          const feastDay = new Date(feast.gregorianDate);
+          feastDay.setHours(0, 0, 0, 0);
+          const diffDays = Math.round((feastDay.getTime() - todayDate.getTime()) / (1000 * 60 * 60 * 24));
+          const timeLabel = diffDays === 0 ? "Today" : diffDays === 1 ? "Tomorrow" : `In ${diffDays} days`;
+
+          return (
+            <div key={`${feast.feastId}-${i}`} className="flex items-center justify-between gap-2" data-testid={`upcoming-feast-${i}`}>
+              <div className="flex items-center gap-2 min-w-0">
+                <div className={cn(
+                  "w-2 h-2 rounded-full flex-shrink-0",
+                  feast.type === "spring" ? "bg-emerald-500" :
+                  feast.type === "fall" ? "bg-amber-500" :
+                  feast.type === "sabbath" ? "bg-violet-500" :
+                  feast.type === "custom" ? "bg-pink-500" : "bg-sky-500"
+                )} />
+                <span className="font-sans text-sm text-foreground truncate">{feast.name}</span>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <span className="font-sans text-xs text-muted-foreground">
+                  {feast.gregorianDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                </span>
+                <Badge variant="outline" className={cn(
+                  "text-[10px] font-sans",
+                  diffDays === 0 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" :
+                  diffDays <= 2 ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30" :
+                  "bg-muted text-muted-foreground"
+                )}>
+                  {timeLabel}
+                </Badge>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CalendarSettingsPanel({
+  settings,
+  onSettingsChange
+}: {
+  settings: CalendarSettings;
+  onSettingsChange: (s: CalendarSettings) => void;
+}) {
+  return (
+    <div className="bg-card border border-border/50 rounded-xl p-4 mb-6 space-y-4" data-testid="calendar-settings-panel">
+      <div className="flex items-center gap-2 mb-1">
+        <Settings2 className="w-4 h-4 text-muted-foreground" />
+        <h3 className="font-sans font-bold text-sm uppercase tracking-wider text-muted-foreground">
+          Calendar Settings
+        </h3>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 block">
+            <Moon className="w-3 h-3 inline mr-1" />
+            Moon Reckoning
+          </Label>
+          <Select
+            value={settings.moonType}
+            onValueChange={(v: MoonType) => {
+              const updated = { ...settings, moonType: v };
+              onSettingsChange(updated);
+              saveCalendarSettings(updated);
+            }}
+          >
+            <SelectTrigger className="font-sans text-sm" data-testid="select-moon-type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="dark" data-testid="option-dark-moon">Dark Moon (Astronomical New Moon)</SelectItem>
+              <SelectItem value="waxing_crescent" data-testid="option-waxing-moon">Waxing Crescent (First Visible Sliver)</SelectItem>
+              <SelectItem value="lighted" data-testid="option-lighted-moon">Lighted Moon (Full Moon)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
+          <Label className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 block">
+            Sabbath Reckoning
+          </Label>
+          <Select
+            value={settings.sabbathType}
+            onValueChange={(v: SabbathType) => {
+              const updated = { ...settings, sabbathType: v };
+              onSettingsChange(updated);
+              saveCalendarSettings(updated);
+            }}
+          >
+            <SelectTrigger className="font-sans text-sm" data-testid="select-sabbath-type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="saturday" data-testid="option-saturday-sabbath">Saturday (7th Day)</SelectItem>
+              <SelectItem value="lunar" data-testid="option-lunar-sabbath">Lunar Sabbaths (8th, 15th, 22nd, 29th)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <p className="font-sans text-[11px] text-muted-foreground/60 italic">
+        {settings.moonType === "dark" && "The dark moon (conjunction) marks the start of each Hebrew month."}
+        {settings.moonType === "waxing_crescent" && "The first visible crescent after conjunction marks the start of each Hebrew month."}
+        {settings.moonType === "lighted" && "The full moon marks the start of each Hebrew month."}
+        {settings.sabbathType === "lunar" && " Lunar sabbaths fall on the 8th, 15th, 22nd, and 29th of each Hebrew month."}
+      </p>
+    </div>
+  );
+}
+
+function CalendarView({ settings, customFeasts = [] }: { settings: CalendarSettings; customFeasts?: any[] }) {
+  const now = new Date();
+  const [viewYear, setViewYear] = useState(now.getFullYear());
+  const [viewMonth, setViewMonth] = useState(now.getMonth());
+
+  const goToPrev = () => {
+    if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); }
+    else setViewMonth(viewMonth - 1);
+  };
+  const goToNext = () => {
+    if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); }
+    else setViewMonth(viewMonth + 1);
+  };
+  const goToToday = () => { setViewYear(now.getFullYear()); setViewMonth(now.getMonth()); };
+
+  const feasts = useMemo(() => {
+    const calFeasts = getAllFeastsForMonth(viewYear, viewMonth, settings);
+    const customFeastDates: FeastDate[] = customFeasts
+      .filter((cf: any) => {
+        const d = new Date(cf.date + "T00:00:00");
+        return d.getFullYear() === viewYear && d.getMonth() === viewMonth;
+      })
+      .map((cf: any) => ({
+        feastId: `custom-${cf.id}`,
+        name: cf.name,
+        hebrewName: cf.hebrewName || "",
+        type: "custom" as const,
+        gregorianDate: new Date(cf.date + "T00:00:00"),
+        hebrewMonth: 0,
+        hebrewDay: 0,
+        description: cf.description || "Custom feast",
+      }));
+    return [...calFeasts, ...customFeastDates].sort((a, b) => a.gregorianDate.getTime() - b.gregorianDate.getTime());
+  }, [viewYear, viewMonth, settings, customFeasts]);
+
+  const saturdaySabbaths = useMemo(() => {
+    if (settings.sabbathType === "saturday") {
+      return getWeeklySabbaths(viewYear, viewMonth);
+    }
+    return [];
+  }, [viewYear, viewMonth, settings.sabbathType]);
+
+  const hebrewMonths = useMemo(
+    () => getHebrewMonths(viewYear, settings.moonType),
+    [viewYear, settings.moonType]
+  );
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+  const getHebrewInfo = (day: number) => {
+    const date = new Date(viewYear, viewMonth, day);
+    for (const hm of hebrewMonths) {
+      if (date >= hm.startDate && date <= hm.endDate) {
+        const diff = Math.round((date.getTime() - hm.startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        return { month: hm.name, day: diff };
+      }
+    }
+    return null;
+  };
+
+  const getFeastsForDay = (day: number) => {
+    return feasts.filter(f => f.gregorianDate.getDate() === day);
+  };
+
+  const isSabbath = (day: number) => {
+    if (settings.sabbathType === "saturday") {
+      return saturdaySabbaths.some(s => s.getDate() === day);
+    }
+    return feasts.some(f => f.gregorianDate.getDate() === day && f.isLunarSabbath);
+  };
+
+  const isToday = (day: number) => {
+    return viewYear === now.getFullYear() && viewMonth === now.getMonth() && day === now.getDate();
+  };
+
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const selectedFeasts = selectedDay ? getFeastsForDay(selectedDay) : [];
+  const selectedHebrew = selectedDay ? getHebrewInfo(selectedDay) : null;
+  const selectedIsSabbath = selectedDay ? isSabbath(selectedDay) : false;
+
+  return (
+    <div data-testid="calendar-view">
+      <div className="flex items-center justify-between mb-4">
+        <Button variant="ghost" size="icon" onClick={goToPrev} data-testid="button-prev-month">
+          <ChevronLeft className="w-4 h-4" />
+        </Button>
+        <div className="text-center">
+          <h3 className="font-serif text-lg font-bold text-foreground" data-testid="text-calendar-month">
+            {MONTH_NAMES[viewMonth]} {viewYear}
+          </h3>
+          <button
+            onClick={goToToday}
+            className="font-sans text-xs text-primary hover:underline"
+            data-testid="button-go-today"
+          >
+            Today
+          </button>
+        </div>
+        <Button variant="ghost" size="icon" onClick={goToNext} data-testid="button-next-month">
+          <ChevronRight className="w-4 h-4" />
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-7 mb-1">
+        {DAY_NAMES.map(d => (
+          <div key={d} className="text-center font-sans text-[10px] font-bold uppercase tracking-wider text-muted-foreground py-1">
+            {d}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-px bg-border/30 rounded-lg overflow-hidden border border-border/50">
+        {Array.from({ length: firstDay }).map((_, i) => (
+          <div key={`empty-${i}`} className="bg-card/50 min-h-[60px] sm:min-h-[80px]" />
+        ))}
+
+        {Array.from({ length: daysInMonth }).map((_, i) => {
+          const day = i + 1;
+          const dayFeasts = getFeastsForDay(day);
+          const sabbath = isSabbath(day);
+          const today = isToday(day);
+          const hebrew = getHebrewInfo(day);
+          const selected = selectedDay === day;
+
+          return (
+            <button
+              key={day}
+              onClick={() => setSelectedDay(selected ? null : day)}
+              data-testid={`calendar-day-${day}`}
+              className={cn(
+                "bg-card min-h-[60px] sm:min-h-[80px] p-1 text-left transition-all relative flex flex-col",
+                sabbath && "bg-violet-500/5",
+                today && "ring-2 ring-primary ring-inset",
+                selected && "bg-accent",
+                "hover:bg-accent/50"
+              )}
+            >
+              <div className="flex items-start justify-between">
+                <span className={cn(
+                  "font-sans text-xs sm:text-sm font-medium",
+                  today ? "text-primary font-bold" : "text-foreground"
+                )}>
+                  {day}
+                </span>
+                {hebrew && (
+                  <span className="font-sans text-[8px] sm:text-[9px] text-muted-foreground/50">
+                    {hebrew.day}
+                  </span>
+                )}
+              </div>
+
+              {sabbath && !dayFeasts.some(f => f.isLunarSabbath) && (
+                <div className="mt-auto">
+                  <div className="w-full bg-violet-500/20 rounded-sm px-0.5 py-px">
+                    <span className="font-sans text-[7px] sm:text-[8px] text-violet-700 dark:text-violet-400 font-semibold truncate block">
+                      Sabbath
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-col gap-0.5 mt-auto">
+                {dayFeasts.slice(0, 2).map((f, fi) => (
+                  <div
+                    key={fi}
+                    className={cn(
+                      "w-full rounded-sm px-0.5 py-px",
+                      f.type === "spring" ? "bg-emerald-500/20" :
+                      f.type === "fall" ? "bg-amber-500/20" :
+                      f.type === "sabbath" ? "bg-violet-500/20" :
+                      f.type === "custom" ? "bg-pink-500/20" :
+                      "bg-sky-500/20"
+                    )}
+                  >
+                    <span className={cn(
+                      "font-sans text-[7px] sm:text-[8px] font-semibold truncate block",
+                      f.type === "spring" ? "text-emerald-700 dark:text-emerald-400" :
+                      f.type === "fall" ? "text-amber-700 dark:text-amber-400" :
+                      f.type === "sabbath" ? "text-violet-700 dark:text-violet-400" :
+                      f.type === "custom" ? "text-pink-700 dark:text-pink-400" :
+                      "text-sky-700 dark:text-sky-400"
+                    )}>
+                      {f.name.replace(/\(.*\)/, "").trim()}
+                    </span>
+                  </div>
+                ))}
+                {dayFeasts.length > 2 && (
+                  <span className="font-sans text-[7px] text-muted-foreground">+{dayFeasts.length - 2} more</span>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {selectedDay && (
+        <div className="mt-4 bg-card border border-border/50 rounded-xl p-4 animate-in fade-in slide-in-from-top-2 duration-200" data-testid="selected-day-detail">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h4 className="font-serif text-base font-bold text-foreground">
+                {MONTH_NAMES[viewMonth]} {selectedDay}, {viewYear}
+              </h4>
+              {selectedHebrew && (
+                <p className="font-sans text-xs text-muted-foreground">
+                  {selectedHebrew.month}, Day {selectedHebrew.day}
+                </p>
+              )}
+            </div>
+            <Button variant="ghost" size="icon" onClick={() => setSelectedDay(null)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+
+          {selectedIsSabbath && !selectedFeasts.some(f => f.isLunarSabbath) && (
+            <div className="flex items-center gap-2 mb-3 bg-violet-500/10 rounded-lg p-2">
+              <div className="w-2 h-2 rounded-full bg-violet-500" />
+              <span className="font-sans text-sm text-violet-700 dark:text-violet-400 font-medium">
+                {settings.sabbathType === "lunar" ? "Lunar Sabbath" : "Weekly Sabbath (Shabbat)"}
+              </span>
+            </div>
+          )}
+
+          {selectedFeasts.length > 0 ? (
+            <div className="space-y-2">
+              {selectedFeasts.map((feast, i) => (
+                <div key={i} className={cn(
+                  "p-3 rounded-lg border-l-4",
+                  feast.type === "spring" ? "bg-emerald-500/5 border-l-emerald-500" :
+                  feast.type === "fall" ? "bg-amber-500/5 border-l-amber-500" :
+                  feast.type === "sabbath" ? "bg-violet-500/5 border-l-violet-500" :
+                  feast.type === "custom" ? "bg-pink-500/5 border-l-pink-500" :
+                  "bg-sky-500/5 border-l-sky-500"
+                )}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <h5 className="font-serif font-bold text-sm text-foreground">{feast.name}</h5>
+                    <span className="font-sans text-xs italic text-muted-foreground">{feast.hebrewName}</span>
+                  </div>
+                  <p className="font-sans text-xs text-foreground/70">{feast.description}</p>
+                </div>
+              ))}
+            </div>
+          ) : !selectedIsSabbath ? (
+            <p className="font-sans text-sm text-muted-foreground italic">No feasts on this day</p>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AddFeastDialog({ onAdd }: { onAdd: (feast: { name: string; hebrewName?: string; date: string; description?: string }) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [hebrewName, setHebrewName] = useState("");
+  const [date, setDate] = useState("");
+  const [description, setDescription] = useState("");
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  const handleSubmit = () => {
+    if (!name.trim() || !date.trim()) {
+      toast({ title: "Name and date are required", variant: "destructive" });
+      return;
+    }
+    onAdd({ name: name.trim(), hebrewName: hebrewName.trim() || undefined, date, description: description.trim() || undefined });
+    setName(""); setHebrewName(""); setDate(""); setDescription("");
+    setOpen(false);
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setImporting(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const base64 = reader.result as string;
+          const res = await apiRequest("POST", "/api/feast-photo-import", { image: base64 });
+          const data = await res.json();
+
+          if (data.feasts && data.feasts.length > 0) {
+            for (const feast of data.feasts) {
+              onAdd({
+                name: feast.name,
+                hebrewName: feast.hebrewName || undefined,
+                date: feast.date || new Date().toISOString().split("T")[0],
+                description: feast.description || undefined,
+              });
+            }
+            toast({ title: `Imported ${data.feasts.length} feast(s) from photo` });
+          } else {
+            toast({ title: data.error || "No feasts found in image", variant: "destructive" });
+          }
+        } catch (err) {
+          toast({ title: "Failed to process image", variant: "destructive" });
+        }
+        setImporting(false);
+      };
+      reader.readAsDataURL(file);
+    } catch {
+      setImporting(false);
+      toast({ title: "Failed to read file", variant: "destructive" });
+    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="font-sans gap-1.5" data-testid="button-add-feast">
+          <Plus className="w-3.5 h-3.5" />
+          Add Feast
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-serif">Add Custom Feast</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="font-sans gap-1.5 flex-1"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={importing}
+              data-testid="button-upload-photo"
+            >
+              {importing ? (
+                <span className="animate-spin w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full" />
+              ) : (
+                <Camera className="w-3.5 h-3.5" />
+              )}
+              {importing ? "Processing..." : "Import from Photo"}
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePhotoUpload}
+            />
+          </div>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground font-sans">Or type manually</span>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <Label className="font-sans text-xs">Feast Name *</Label>
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Day of Remembrance"
+                className="font-sans"
+                data-testid="input-feast-name"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-xs">Hebrew Name</Label>
+              <Input
+                value={hebrewName}
+                onChange={(e) => setHebrewName(e.target.value)}
+                placeholder="e.g. Yom HaZikaron"
+                className="font-sans"
+                data-testid="input-feast-hebrew-name"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-xs">Date *</Label>
+              <Input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="font-sans"
+                data-testid="input-feast-date"
+              />
+            </div>
+            <div>
+              <Label className="font-sans text-xs">Description</Label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Brief description of this feast day"
+                className="font-sans resize-none"
+                rows={2}
+                data-testid="input-feast-description"
+              />
+            </div>
+          </div>
+
+          <Button onClick={handleSubmit} className="w-full font-sans" data-testid="button-submit-feast">
+            Add Feast
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CustomFeastsList() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const { data: customFeasts = [], isLoading } = useQuery<any[]>({
+    queryKey: ["/api/custom-feasts"],
+    enabled: !!user,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/custom-feasts/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/custom-feasts"] });
+      toast({ title: "Custom feast removed" });
+    },
+  });
+
+  if (!user) return null;
+  if (isLoading) return <div className="font-sans text-sm text-muted-foreground">Loading custom feasts...</div>;
+  if (customFeasts.length === 0) return null;
+
+  return (
+    <section data-testid="custom-feasts-list">
+      <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+        <div className="w-2 h-2 rounded-full bg-pink-500" />
+        Your Custom Feasts
+      </h2>
+      <div className="space-y-3">
+        {customFeasts.map((feast: any) => (
+          <div
+            key={feast.id}
+            className="bg-card border border-border/50 rounded-xl p-4 border-l-4 border-l-pink-500 flex items-center justify-between"
+            data-testid={`custom-feast-${feast.id}`}
+          >
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="font-serif font-bold text-foreground">{feast.name}</h3>
+                {feast.hebrewName && (
+                  <span className="font-sans text-xs italic text-muted-foreground">{feast.hebrewName}</span>
+                )}
+                <TypeBadge type="custom" />
+              </div>
+              <div className="font-sans text-xs text-muted-foreground">
+                {feast.date}
+                {feast.description && <span className="ml-2">— {feast.description}</span>}
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => deleteMutation.mutate(feast.id)}
+              disabled={deleteMutation.isPending}
+              data-testid={`button-delete-feast-${feast.id}`}
+            >
+              <Trash2 className="w-4 h-4 text-destructive" />
+            </Button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function FeastsPage() {
   const [search, setSearch] = useState("");
+  const [settings, setSettings] = useState<CalendarSettings>(loadCalendarSettings());
+  const [activeTab, setActiveTab] = useState("calendar");
+  const [showSettings, setShowSettings] = useState(false);
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const { data: userCustomFeasts = [] } = useQuery<any[]>({
+    queryKey: ["/api/custom-feasts"],
+    enabled: !!user,
+  });
+
+  const addFeastMutation = useMutation({
+    mutationFn: async (feast: { name: string; hebrewName?: string; date: string; description?: string }) => {
+      await apiRequest("POST", "/api/custom-feasts", {
+        name: feast.name,
+        hebrewName: feast.hebrewName || null,
+        date: feast.date,
+        description: feast.description || null,
+        type: "custom",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/custom-feasts"] });
+      toast({ title: "Custom feast added" });
+    },
+    onError: () => {
+      toast({ title: "Sign in to save custom feasts", variant: "destructive" });
+    },
+  });
 
   const filtered = FEASTS.filter((feast) => {
     if (!search.trim()) return true;
@@ -168,88 +903,142 @@ export default function FeastsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
       <div className="mb-6 sm:mb-8">
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground mb-2" data-testid="text-feasts-title">
-          Feast Days
-        </h1>
-        <p className="font-sans text-sm text-muted-foreground leading-relaxed" data-testid="text-feasts-subtitle">
-          The appointed feasts and holy days of Yahawah — from Leviticus 23 and throughout Scripture
-        </p>
-      </div>
-
-      <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          data-testid="input-feast-search"
-          placeholder="Search feasts..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9 font-sans"
-        />
-      </div>
-
-      <div className="space-y-8">
-        {sabbath.length > 0 && (
-          <section>
-            <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-sabbath">
-              <div className="w-2 h-2 rounded-full bg-violet-500" />
-              The Weekly Sabbath
-            </h2>
-            <div className="space-y-3">
-              {sabbath.map((feast, i) => (
-                <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {springFeasts.length > 0 && (
-          <section>
-            <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-spring">
-              <div className="w-2 h-2 rounded-full bg-emerald-500" />
-              Spring Feasts
-            </h2>
-            <div className="space-y-3">
-              {springFeasts.map((feast) => (
-                <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {fallFeasts.length > 0 && (
-          <section>
-            <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-fall">
-              <div className="w-2 h-2 rounded-full bg-amber-500" />
-              Fall Feasts
-            </h2>
-            <div className="space-y-3">
-              {fallFeasts.map((feast) => (
-                <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {other.length > 0 && (
-          <section>
-            <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-other">
-              <div className="w-2 h-2 rounded-full bg-sky-500" />
-              Other Appointed Times
-            </h2>
-            <div className="space-y-3">
-              {other.map((feast) => (
-                <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {filtered.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground font-sans">
-            No feasts found matching "{search}"
+        <div className="flex items-start justify-between gap-4 mb-2">
+          <div>
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground" data-testid="text-feasts-title">
+              Feast Days
+            </h1>
+            <p className="font-sans text-sm text-muted-foreground leading-relaxed mt-1" data-testid="text-feasts-subtitle">
+              The appointed feasts and holy days of Yahawah — from Leviticus 23 and throughout Scripture
+            </p>
           </div>
-        )}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowSettings(!showSettings)}
+              className={showSettings ? "text-primary" : ""}
+              data-testid="button-toggle-settings"
+            >
+              <Settings2 className="w-5 h-5" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 mt-3">
+          <div className="flex items-center gap-1 text-[10px] font-sans text-muted-foreground/60">
+            <Moon className="w-3 h-3" />
+            <span>{getMoonTypeLabel(settings.moonType)}</span>
+            <span className="mx-1">|</span>
+            <span>{getSabbathTypeLabel(settings.sabbathType)}</span>
+          </div>
+        </div>
       </div>
+
+      {showSettings && (
+        <CalendarSettingsPanel settings={settings} onSettingsChange={setSettings} />
+      )}
+
+      <UpcomingFeastsBanner settings={settings} customFeasts={userCustomFeasts} userId={user?.id} />
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <TabsList className="font-sans">
+            <TabsTrigger value="calendar" className="gap-1.5" data-testid="tab-calendar">
+              <Calendar className="w-3.5 h-3.5" />
+              Calendar
+            </TabsTrigger>
+            <TabsTrigger value="list" className="gap-1.5" data-testid="tab-list">
+              <List className="w-3.5 h-3.5" />
+              Feast List
+            </TabsTrigger>
+          </TabsList>
+          <AddFeastDialog onAdd={(feast) => addFeastMutation.mutate(feast)} />
+        </div>
+
+        <TabsContent value="calendar" className="mt-0">
+          <CalendarView settings={settings} customFeasts={userCustomFeasts} />
+        </TabsContent>
+
+        <TabsContent value="list" className="mt-0">
+          <div className="relative mb-6">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              data-testid="input-feast-search"
+              placeholder="Search feasts..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 font-sans"
+            />
+          </div>
+
+          <div className="space-y-8">
+            <CustomFeastsList />
+
+            {sabbath.length > 0 && (
+              <section>
+                <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-sabbath">
+                  <div className="w-2 h-2 rounded-full bg-violet-500" />
+                  The Weekly Sabbath
+                </h2>
+                <div className="space-y-3">
+                  {sabbath.map((feast, i) => (
+                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {springFeasts.length > 0 && (
+              <section>
+                <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-spring">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                  Spring Feasts
+                </h2>
+                <div className="space-y-3">
+                  {springFeasts.map((feast) => (
+                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {fallFeasts.length > 0 && (
+              <section>
+                <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-fall">
+                  <div className="w-2 h-2 rounded-full bg-amber-500" />
+                  Fall Feasts
+                </h2>
+                <div className="space-y-3">
+                  {fallFeasts.map((feast) => (
+                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {other.length > 0 && (
+              <section>
+                <h2 className="font-serif text-xl font-bold text-foreground mb-4 flex items-center gap-2" data-testid="text-section-other">
+                  <div className="w-2 h-2 rounded-full bg-sky-500" />
+                  Other Appointed Times
+                </h2>
+                <div className="space-y-3">
+                  {other.map((feast) => (
+                    <FeastCard key={feast.id} feast={feast} index={FEASTS.indexOf(feast)} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {filtered.length === 0 && (
+              <div className="text-center py-12 text-muted-foreground font-sans">
+                No feasts found matching "{search}"
+              </div>
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

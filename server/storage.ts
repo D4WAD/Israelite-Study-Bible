@@ -1,6 +1,6 @@
 import { db, pool } from "./db";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -8,6 +8,7 @@ import {
   type Bookmark, type InsertBookmark, type BookmarkWithBook,
   type Notification, type InsertNotification, type NotificationWithUser,
   type Flag, type InsertFlag, type FlagWithDetails,
+  type CustomFeast, type InsertCustomFeast,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 
@@ -108,6 +109,9 @@ export interface IStorage {
   getFlagCount(): Promise<number>;
   hasUserFlagged(reporterId: string, targetType: string, targetId: number): Promise<boolean>;
   notifyAdminsOfBlockedContent(userId: string, contentType: string, blockedText: string): Promise<void>;
+  getCustomFeasts(userId: string): Promise<CustomFeast[]>;
+  createCustomFeast(data: InsertCustomFeast): Promise<CustomFeast>;
+  deleteCustomFeast(id: number, userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -870,6 +874,19 @@ export class DatabaseStorage implements IStorage {
         message: `${userName} attempted to post inappropriate content (${contentType}): "${preview}"`,
       });
     }
+  }
+
+  async getCustomFeasts(userId: string): Promise<CustomFeast[]> {
+    return await db.select().from(customFeasts).where(eq(customFeasts.userId, userId)).orderBy(customFeasts.date);
+  }
+
+  async createCustomFeast(data: InsertCustomFeast): Promise<CustomFeast> {
+    const [feast] = await db.insert(customFeasts).values(data).returning();
+    return feast;
+  }
+
+  async deleteCustomFeast(id: number, userId: string): Promise<void> {
+    await db.delete(customFeasts).where(and(eq(customFeasts.id, id), eq(customFeasts.userId, userId)));
   }
 }
 
