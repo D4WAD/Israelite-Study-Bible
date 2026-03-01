@@ -13,12 +13,19 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
+import { useCallback } from "react";
 
 export function AppSidebar() {
   const [location] = useLocation();
   const { user } = useAuth();
   const { panels } = useLayout();
+  const { setOpenMobile } = useSidebar();
+
+  const handleLinkClick = useCallback(() => {
+    setOpenMobile(false);
+  }, [setOpenMobile]);
 
   return (
     <Sidebar className="border-r border-sidebar-border">
@@ -40,7 +47,7 @@ export function AppSidebar() {
               {panels.map((item) => {
                 const isActive = location === item.url || (item.url !== "/" && location.startsWith(item.url));
                 return (
-                  <SidebarMenuItem key={item.id}>
+                  <SidebarMenuItem key={item.id} onClick={handleLinkClick}>
                     <SidebarMenuButton
                       asChild
                       isActive={isActive}
@@ -57,7 +64,7 @@ export function AppSidebar() {
                   </SidebarMenuItem>
                 );
               })}
-              <SidebarMenuItem>
+              <SidebarMenuItem onClick={handleLinkClick}>
                 <SidebarMenuButton
                   asChild
                   isActive={location === "/customize"}
@@ -73,7 +80,7 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {user?.isAdmin && (
-                <SidebarMenuItem>
+                <SidebarMenuItem onClick={handleLinkClick}>
                   <SidebarMenuButton
                     asChild
                     isActive={location === "/admin"}
