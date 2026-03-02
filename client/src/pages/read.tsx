@@ -315,6 +315,17 @@ function VerseAnnotationMenu({
   };
 
   return (
+    <>
+      {shareImageOpen && (
+        <ShareVerseImage
+          open={shareImageOpen}
+          onOpenChange={setShareImageOpen}
+          verseText={verseText ?? ""}
+          verseRef={`${displayBookName(bookName ?? "")} ${chapter}:${verseNum}`}
+          verseLink={`${window.location.origin}/?book=${bookId}&chapter=${chapter}&verse=${verseNum}`}
+        />
+      )}
+      {!shareImageOpen && (
     <div ref={menuRef} style={menuStyle} className="w-64 rounded-xl border border-border bg-card shadow-xl p-3 space-y-3 animate-in fade-in zoom-in-95 duration-150" data-testid="verse-annotation-menu">
       <div className="flex items-center justify-between">
         <span className="text-xs font-sans font-semibold uppercase tracking-wider text-muted-foreground">Verse {verseNum}</span>
@@ -341,16 +352,6 @@ function VerseAnnotationMenu({
           <ImagePlus className="w-4 h-4" />
         </button>
       </div>
-
-      {shareImageOpen && (
-        <ShareVerseImage
-          open={shareImageOpen}
-          onOpenChange={setShareImageOpen}
-          verseText={verseText ?? ""}
-          verseRef={`${displayBookName(bookName ?? "")} ${chapter}:${verseNum}`}
-          verseLink={`${window.location.origin}/?book=${bookId}&chapter=${chapter}&verse=${verseNum}`}
-        />
-      )}
 
       <div>
         <div className="flex items-center gap-1.5 mb-1.5">
@@ -461,6 +462,8 @@ function VerseAnnotationMenu({
         )}
       </div>
     </div>
+      )}
+    </>
   );
 }
 
