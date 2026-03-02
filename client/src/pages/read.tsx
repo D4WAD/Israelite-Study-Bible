@@ -896,11 +896,11 @@ export default function ReadPage() {
   const searchString = useSearch();
 
   const [selectedBookId, setSelectedBookId] = useState<number | undefined>(() => {
-    const saved = sessionStorage.getItem("lumina_read_book");
+    const saved = localStorage.getItem("isb-read-book");
     return saved ? parseInt(saved, 10) : undefined;
   });
   const [selectedChapter, setSelectedChapter] = useState<number>(() => {
-    const saved = sessionStorage.getItem("lumina_read_chapter");
+    const saved = localStorage.getItem("isb-read-chapter");
     return saved ? parseInt(saved, 10) : 1;
   });
   const [initialNavDone, setInitialNavDone] = useState(false);
@@ -1113,11 +1113,11 @@ export default function ReadPage() {
   }, [books, searchString, initialNavDone]);
 
   useEffect(() => {
-    if (selectedBookId !== undefined) sessionStorage.setItem("lumina_read_book", String(selectedBookId));
+    if (selectedBookId !== undefined) localStorage.setItem("isb-read-book", String(selectedBookId));
   }, [selectedBookId]);
 
   useEffect(() => {
-    sessionStorage.setItem("lumina_read_chapter", String(selectedChapter));
+    localStorage.setItem("isb-read-chapter", String(selectedChapter));
   }, [selectedChapter]);
 
   const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
