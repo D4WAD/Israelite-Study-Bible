@@ -49,6 +49,7 @@ const FEAST_NAME_ES: Record<string, string> = {
   "Purim (Day 2)": "Purim (Día 2)",
   "Day of Simon": "Día de Simón",
   "Sabbath": "Shabat",
+  "Weekly Sabbath": "Shabat Semanal",
 };
 
 const FEAST_DESC_ES: Record<string, string> = {
@@ -66,6 +67,7 @@ const FEAST_DESC_ES: Record<string, string> = {
   "Victory of Judas Maccabeus": "Victoria de Judas Macabeo",
   "Deliverance through Queen Esther": "Liberación a través de la Reina Ester",
   "Cleansing of the citadel": "Limpieza de la ciudadela",
+  "The seventh-day rest — sunset Friday to sunset Saturday": "El descanso del séptimo día — puesta del sol del viernes a puesta del sol del sábado",
 };
 
 function translateFeastName(name: string, language: string): string {
