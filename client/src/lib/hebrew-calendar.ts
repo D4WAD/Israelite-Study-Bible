@@ -471,7 +471,14 @@ export function getWeeklySabbaths(year: number, month: number): Date[] {
   return sabbaths;
 }
 
-export function getMoonTypeLabel(moonType: MoonType): string {
+export function getMoonTypeLabel(moonType: MoonType, language?: string): string {
+  if (language === "es") {
+    switch (moonType) {
+      case "dark": return "Luna Oscura (Luna Nueva Astronómica)";
+      case "waxing_crescent": return "Creciente (Primer Destello Visible)";
+      case "lighted": return "Luna Iluminada (Luna Llena)";
+    }
+  }
   switch (moonType) {
     case "dark": return "Dark Moon (Astronomical New Moon)";
     case "waxing_crescent": return "Waxing Crescent (First Visible Sliver)";
@@ -479,7 +486,13 @@ export function getMoonTypeLabel(moonType: MoonType): string {
   }
 }
 
-export function getSabbathTypeLabel(sabbathType: SabbathType): string {
+export function getSabbathTypeLabel(sabbathType: SabbathType, language?: string): string {
+  if (language === "es") {
+    switch (sabbathType) {
+      case "saturday": return "Sábado (7.o Día)";
+      case "lunar": return "Shabat Lunares (8, 15, 22, 29)";
+    }
+  }
   switch (sabbathType) {
     case "saturday": return "Saturday (7th Day)";
     case "lunar": return "Lunar Sabbaths (8th, 15th, 22nd, 29th)";

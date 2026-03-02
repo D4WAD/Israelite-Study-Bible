@@ -1296,9 +1296,9 @@ export default function FeastsPage() {
         <div className="flex items-center gap-2 mt-3">
           <div className="flex items-center gap-1 text-[10px] font-sans text-muted-foreground/60">
             <Moon className="w-3 h-3" />
-            <span>{getMoonTypeLabel(settings.moonType)}</span>
+            <span>{getMoonTypeLabel(settings.moonType, language)}</span>
             <span className="mx-1">|</span>
-            <span>{getSabbathTypeLabel(settings.sabbathType)}</span>
+            <span>{getSabbathTypeLabel(settings.sabbathType, language)}</span>
           </div>
         </div>
       </div>
