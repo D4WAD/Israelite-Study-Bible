@@ -74,7 +74,7 @@ export const GENEALOGY_MATTHEW: GenealogyPerson[] = [
   { name: "Eleazar (Ahlazar)", nameEs: "Eleazar (Ahlazar)" },
   { name: "Matthan (Mathan)", nameEs: "Matán (Mathan)" },
   { name: "Jacob (Yaiqab)", nameEs: "Jacob (Yaiqab)" },
-  { name: "Joseph (Yawsaph)", nameEs: "José (Yawsaph)", note: "Husband of Mariam", noteEs: "Esposo de Mariam" },
+  { name: "Joseph (Yawasap)", nameEs: "José (Yawasap)", note: "Husband of Mariam", noteEs: "Esposo de Mariam" },
   { name: "Yahawashi HaMashiach", nameEs: "Yahawashi HaMashiach (Jesucristo)", note: "The Anointed One", noteEs: "El Ungido" },
 ];
 
