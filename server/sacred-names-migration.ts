@@ -38,7 +38,7 @@ export async function applySacredNameReplacements() {
     await fixGenesis1Ahlahayam(client);
 
     const check = await client.query(
-      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR (text LIKE '%Israel%' AND text NOT LIKE '%Yasharahla%') OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%') OR (text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%') OR (text LIKE '%David%' AND text NOT LIKE '%Dawad%') OR (text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%') OR (text LIKE '%Moses%' AND text NOT LIKE '%Mashah%') OR (text LIKE '%Abraham%' AND text NOT LIKE '%Abaraham%') OR (text LIKE '%Noah%' AND text NOT LIKE '%Nach)%') OR (text LIKE '%Isaac%' AND text NOT LIKE '%Yatazachaq%')"
+      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR (text LIKE '%Israel%' AND text NOT LIKE '%Yasharahla%') OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%') OR (text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%') OR (text LIKE '%David%' AND text NOT LIKE '%Dawad%') OR (text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%') OR (text LIKE '%Moses%' AND text NOT LIKE '%Mashah%') OR (text LIKE '%Abraham%' AND text NOT LIKE '%Abaraham%') OR (text LIKE '%Noah%' AND text NOT LIKE '%Nach)%') OR (text LIKE '%Isaac%' AND text NOT LIKE '%Yatazachaq%') OR (text ~ '\\mJotham\\M' AND text NOT LIKE '%Yawtham%') OR (text ~ '\\mAbijah\\M' AND text NOT LIKE '%Abayah%') OR (text ~ '\\mShallum\\M' AND text NOT LIKE '%Shalawm%') OR (text ~ '\\mAhaz\\M' AND text NOT LIKE '%Achaz)%') OR (text ~ '\\mZimri\\M' AND text NOT LIKE '%Zamary%') OR (text ~ '\\mHoshea\\M' AND text NOT LIKE '%Hawashi''a%') OR (text ~ '\\mAmon\\M' AND text NOT LIKE '%Amawn%')"
     );
     const remaining = parseInt(check.rows[0].cnt, 10);
     if (remaining === 0) {
@@ -455,6 +455,40 @@ export async function applySacredNameReplacements() {
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Jehoiada', 'Jehoiada (Yahawayada)') WHERE text LIKE '%Jehoiada%' AND text NOT LIKE '%Yahawayada%'"
+    );
+
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mJotham\\M', 'Jotham (Yawtham)', 'g') WHERE text ~ '\\mJotham\\M' AND text NOT LIKE '%Yawtham%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mAhaz\\M', 'Ahaz (Achaz)', 'g') WHERE text ~ '\\mAhaz\\M' AND text NOT LIKE '%Achaz)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mAbijah\\M', 'Abijah (Abayah)', 'g') WHERE text ~ '\\mAbijah\\M' AND text NOT LIKE '%Abayah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mAbijam\\M', 'Abijam (Abayah)', 'g') WHERE text ~ '\\mAbijam\\M' AND text NOT LIKE '%Abayah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mZimri\\M', 'Zimri (Zamary)', 'g') WHERE text ~ '\\mZimri\\M' AND text NOT LIKE '%Zamary%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mShallum\\M', 'Shallum (Shalawm)', 'g') WHERE text ~ '\\mShallum\\M' AND text NOT LIKE '%Shalawm%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mHoshea\\M', 'Hoshea (Hawashi''a)', 'g') WHERE text ~ '\\mHoshea\\M' AND text NOT LIKE '%Hawashi''a%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mElah\\M', 'Elah (Alah)', 'g') WHERE text ~ '\\mElah\\M' AND text NOT LIKE '%Alah)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mAmon\\M', 'Amon (Amawn)', 'g') WHERE text ~ '\\mAmon\\M' AND text NOT LIKE '%Amawn%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mNadab\\M', 'Nadab (Nadab)', 'g') WHERE text ~ '\\mNadab\\M' AND text NOT LIKE '%Nadab (Nadab)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mDan\\M', 'Dan (Dan)', 'g') WHERE text ~ '\\mDan\\M' AND text NOT LIKE '%Dan (Dan)%' AND text NOT LIKE '%Danayahla%'"
     );
 
     await client.query(

@@ -631,13 +631,22 @@ Labels: ${p.labels || "None"}`;
     const { authStorage } = await import("./replit_integrations/auth/storage");
     const currentUser = await authStorage.getUser(userId);
     if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
-    const { title, message } = req.body;
+    const { title, message, audience } = req.body;
     if (!title || !message) return res.status(400).json({ message: "title and message are required" });
     const safeTitle = sanitize(title);
     const safeMessage = sanitize(message);
     const allUsers = await authStorage.getAllUsers();
+    const targetAudience = audience || "all";
+
+    let filteredUsers = allUsers;
+    if (targetAudience === "premium") {
+      filteredUsers = allUsers.filter((u: any) => u.isPremium);
+    } else if (targetAudience === "regular") {
+      filteredUsers = allUsers.filter((u: any) => !u.isPremium);
+    }
+
     let sent = 0;
-    for (const user of allUsers) {
+    for (const user of filteredUsers) {
       await storage.createNotification({
         userId: user.id,
         fromUserId: userId,
@@ -647,7 +656,14 @@ Labels: ${p.labels || "None"}`;
       });
       sent++;
     }
-    sendPushToAll({ title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
+
+    if (targetAudience === "everyone" || targetAudience === "all") {
+      sendPushToAll({ title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
+    } else {
+      for (const user of filteredUsers) {
+        sendPushToUser(user.id, { title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
+      }
+    }
     res.json({ sent });
   });
 

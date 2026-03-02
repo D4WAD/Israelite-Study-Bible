@@ -309,19 +309,29 @@ function BroadcastDialog({
   const { toast } = useToast();
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
+  const [audience, setAudience] = useState<"all" | "premium" | "regular" | "everyone">("all");
 
   const broadcast = useMutation({
     mutationFn: () =>
-      apiRequest("POST", "/api/admin/broadcast", { title, message }),
+      apiRequest("POST", "/api/admin/broadcast", { title, message, audience }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
       toast({ title: t.notifications.broadcastSent });
       setTitle("");
       setMessage("");
+      setAudience("all");
       onOpenChange(false);
     },
     onError: () => toast({ title: t.notifications.failedSendBroadcast, variant: "destructive" }),
   });
+
+  const audienceLabel = audience === "all"
+    ? t.notifications.audienceAll
+    : audience === "premium"
+    ? t.notifications.audiencePremium
+    : audience === "regular"
+    ? t.notifications.audienceRegular
+    : t.notifications.audienceEveryone;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -336,6 +346,23 @@ function BroadcastDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 mt-2">
+          <div>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.audienceLabel}</label>
+            <Select value={audience} onValueChange={(v) => setAudience(v as typeof audience)}>
+              <SelectTrigger data-testid="select-broadcast-audience" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" data-testid="audience-all">{t.notifications.audienceAll}</SelectItem>
+                <SelectItem value="premium" data-testid="audience-premium">{t.notifications.audiencePremium}</SelectItem>
+                <SelectItem value="regular" data-testid="audience-regular">{t.notifications.audienceRegular}</SelectItem>
+                <SelectItem value="everyone" data-testid="audience-everyone">{t.notifications.audienceEveryone}</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground mt-1">
+              {audience === "everyone" ? t.notifications.audienceEveryoneDesc : t.notifications.audienceDesc}
+            </p>
+          </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">{t.notifications.titleLabel}</label>
             <Input
@@ -362,7 +389,9 @@ function BroadcastDialog({
             className="w-full gap-2"
           >
             <Megaphone className="w-4 h-4" />
-            {broadcast.isPending ? t.notifications.broadcastSending : t.notifications.broadcastSend}
+            {broadcast.isPending
+              ? t.notifications.broadcastSending
+              : `${t.notifications.broadcastSend} — ${audienceLabel}`}
           </Button>
         </div>
       </DialogContent>
