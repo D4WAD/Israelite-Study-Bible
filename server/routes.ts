@@ -91,7 +91,7 @@ export async function registerRoutes(
     const version = (req.query.version as string) || "isb";
     const nameStyle = (req.query.nameStyle as string) || "yahawah";
     let chapterVerses = await storage.getChapter(bookId, chapter, version);
-    if ((version === "isb" || version === "isb-es") && nameStyle !== "yahawah") {
+    if ((version === "isb" || version === "isb-es" || version === "lexicon") && nameStyle !== "yahawah") {
       if (nameStyle === "yahuah") {
         chapterVerses = chapterVerses.map(v => ({
           ...v,
@@ -134,6 +134,19 @@ export async function registerRoutes(
   app.get(api.strongs.verses.path, async (req, res) => {
     const results = await storage.getStrongsVerses(req.params.strongsNumber);
     res.json(results);
+  });
+
+  app.post("/api/strongs/batch", async (req, res) => {
+    try {
+      const { words, testament } = req.body;
+      if (!Array.isArray(words) || !testament) {
+        return res.status(400).json({ message: "Missing words array or testament" });
+      }
+      const result = await storage.batchSearchStrongs(words, testament);
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({ message: "Batch lookup failed" });
+    }
   });
 
   const strongsTranslationCache = new Map<string, { definition: string; gloss: string; etymology: string }>();

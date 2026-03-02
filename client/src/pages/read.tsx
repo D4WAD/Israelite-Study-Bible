@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs, useStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
@@ -588,6 +588,85 @@ function WordToken({
   );
 }
 
+function InterlinearWord({
+  word,
+  entry,
+  isRedLetter,
+  onTap,
+  onLongPress,
+}: {
+  word: string;
+  entry?: { strongsNumber: string; originalWord: string; gloss: string };
+  isRedLetter?: boolean;
+  onTap: (w: string, x: number, y: number) => void;
+  onLongPress: (w: string) => void;
+}) {
+  const clean = normaliseWord(word);
+  if (!clean) return <span className="mx-0.5">{word} </span>;
+
+  const idx = word.toLowerCase().indexOf(clean);
+  const before = word.slice(0, idx);
+  const after = word.slice(idx + clean.length);
+  const displayWord = word.slice(idx, idx + clean.length);
+
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const didLongPress = useRef(false);
+  const didScroll = useRef(false);
+  const startPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  const startPress = (x: number, y: number) => {
+    didLongPress.current = false;
+    didScroll.current = false;
+    startPos.current = { x, y };
+    timerRef.current = setTimeout(() => {
+      if (!didScroll.current) { didLongPress.current = true; onLongPress(clean); }
+    }, 450);
+  };
+  const cancelPress = () => { if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; } };
+
+  const isHebrew = entry?.strongsNumber.startsWith("H");
+  const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
+
+  return (
+    <span className="inline-flex flex-col items-center mx-[1px] my-1 group/il">
+      {before && <span className={redClass}>{before}</span>}
+      <button
+        onMouseDown={(e) => startPress(e.clientX, e.clientY)}
+        onMouseUp={(e) => { cancelPress(); if (!didLongPress.current) onTap(clean, e.clientX, e.clientY); }}
+        onMouseLeave={cancelPress}
+        onTouchStart={(e) => { const t = e.touches[0]; startPress(t.clientX, t.clientY); }}
+        onTouchMove={(e) => {
+          const t = e.touches[0];
+          if (Math.abs(t.clientX - startPos.current.x) > 10 || Math.abs(t.clientY - startPos.current.y) > 10) {
+            didScroll.current = true; cancelPress();
+          }
+        }}
+        onTouchEnd={(e) => { cancelPress(); if (!didLongPress.current && !didScroll.current) { const t = e.changedTouches[0]; onTap(clean, t.clientX, t.clientY); e.preventDefault(); } }}
+        onTouchCancel={cancelPress}
+        className={`flex flex-col items-center cursor-pointer transition-colors focus:outline-none hover:bg-primary/10 rounded px-0.5 ${redClass}`}
+      >
+        <span className="font-serif text-base sm:text-lg leading-snug">{displayWord}</span>
+        {entry ? (
+          <>
+            <span
+              className={`text-[10px] sm:text-[11px] leading-none font-serif ${isHebrew ? "text-amber-700 dark:text-amber-400" : "text-blue-700 dark:text-blue-400"}`}
+              dir={isHebrew ? "rtl" : "ltr"}
+            >
+              {entry.originalWord}
+            </span>
+            <span className={`text-[8px] sm:text-[9px] font-mono leading-none ${isHebrew ? "text-amber-600/70 dark:text-amber-500/70" : "text-blue-600/70 dark:text-blue-500/70"}`}>
+              {entry.strongsNumber}
+            </span>
+          </>
+        ) : (
+          <span className="text-[10px] leading-none text-transparent select-none">·</span>
+        )}
+      </button>
+      {after && <span className={redClass}>{after}</span>}
+    </span>
+  );
+}
+
 function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string; onNavigate?: (bookId: number, chapter: number, verse: number) => void }) {
   const [expanded, setExpanded] = useState(false);
   const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
@@ -1093,6 +1172,35 @@ export default function ReadPage() {
   const selectedBook = books?.find((b) => b.id === selectedBookId);
   const chapterCount = selectedBook?.chapterCount ?? 50;
 
+  const isLexicon = version === "lexicon";
+  const lexiconWords = useMemo(() => {
+    if (!isLexicon || !verses) return [];
+    const words = new Set<string>();
+    for (const v of verses) {
+      for (const w of v.text.split(" ")) {
+        const clean = w.replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, "").toLowerCase();
+        if (clean.length > 1) words.add(clean);
+      }
+    }
+    return [...words];
+  }, [isLexicon, verses]);
+
+  const { data: lexiconData } = useTanQuery<Record<string, { strongsNumber: string; originalWord: string; gloss: string }>>({
+    queryKey: ["/api/strongs/batch", selectedBookId, selectedChapter, selectedBook?.testament],
+    queryFn: async () => {
+      if (lexiconWords.length === 0) return {};
+      const res = await fetch("/api/strongs/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ words: lexiconWords, testament: selectedBook?.testament || "OT" }),
+      });
+      if (!res.ok) return {};
+      return res.json();
+    },
+    enabled: isLexicon && lexiconWords.length > 0 && !!selectedBook,
+    staleTime: 1000 * 60 * 10,
+  });
+
   const tts = useTTS(verses, {
     onChapterComplete: () => handleNextChapterRef.current(),
     bookName: selectedBook?.name,
@@ -1556,7 +1664,11 @@ export default function ReadPage() {
                 {selectedBook && (
                   <div className="mb-6 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      {version === "gnt" ? (
+                      {version === "lexicon" ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-purple-500/40 text-purple-700 dark:text-purple-400 bg-purple-50/60 dark:bg-purple-950/20" data-testid="badge-lexicon">
+                          {selectedBook?.testament === "OT" ? "Hebrew Interlinear" : "Greek Interlinear"}
+                        </span>
+                      ) : version === "gnt" ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/20">
                           {t.read.goodNewsTranslation}
                         </span>
@@ -1586,7 +1698,7 @@ export default function ReadPage() {
                       )}
                     </div>
                     <p className="text-xs font-sans text-muted-foreground italic">
-                      {version === "isb" || version === "isb-es" ? (
+                      {version === "isb" || version === "isb-es" || version === "lexicon" ? (
                         <>
                           {selectedBook.testament === "OT" && t.read.tapHebrewAramaic}
                           {selectedBook.testament === "Apocrypha" && t.read.tapGreek}
@@ -1600,56 +1712,111 @@ export default function ReadPage() {
                   </div>
                 )}
 
-                <div
-                  className="font-serif text-lg sm:text-xl leading-relaxed text-foreground text-justify"
-                  style={{ textIndent: "1.5em" }}
-                >
-                  {verses.map((verse, verseIdx) => {
-                    const hl = highlightMap.get(verse.verse);
-                    const nt = noteMap.get(verse.verse);
-                    const hlClass = hl ? getHighlightBg(hl.color) : "";
-                    const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
-                    return (
-                      <span
-                        key={verse.id}
-                        ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
-                        className={`inline group transition-colors duration-300 rounded-sm ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/15" : ""}`}
-                        data-testid={`verse-span-${verse.verse}`}
-                      >
-                        <sup
-                          className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors cursor-pointer hover:scale-110 ${tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPopupWord(null);
-                            setAnnotationMenu(
-                              annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
-                            );
-                          }}
-                          data-testid={`verse-number-${verse.verse}`}
+                {isLexicon ? (
+                  <div className="space-y-4">
+                    {verses.map((verse, verseIdx) => {
+                      const hl = highlightMap.get(verse.verse);
+                      const nt = noteMap.get(verse.verse);
+                      const hlClass = hl ? getHighlightBg(hl.color) : "";
+                      const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
+                      return (
+                        <div
+                          key={verse.id}
+                          ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
+                          className={`flex flex-wrap items-end gap-y-2 gap-x-0 p-2 rounded-lg border border-border/30 transition-colors duration-300 ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/10" : "bg-card/40"}`}
+                          data-testid={`verse-span-${verse.verse}`}
                         >
-                          {verse.verse}
-                          {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
-                        </sup>
-                        {verse.text.split(" ").map((word, wi) => (
-                          <WordToken
-                            key={wi}
-                            word={word}
-                            isRedLetter={redLetter}
-                            onTap={(w, x, y) =>
-                              handleWordTap(w, x, y, {
-                                bookName: displayBookName(selectedBook?.name ?? ""),
-                                chapter: selectedChapter,
-                                verseNum: verse.verse,
-                                text: verse.text,
-                              })
-                            }
-                            onLongPress={handleWordLongPress}
-                          />
-                        ))}
-                      </span>
-                    );
-                  })}
-                </div>
+                          <span
+                            className="font-sans text-sm font-bold text-primary mr-2 self-start mt-0.5 cursor-pointer select-none"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPopupWord(null);
+                              setAnnotationMenu(
+                                annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
+                              );
+                            }}
+                            data-testid={`verse-number-${verse.verse}`}
+                          >
+                            {verse.verse}
+                            {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
+                          </span>
+                          {verse.text.split(" ").map((word, wi) => {
+                            const cleanW = normaliseWord(word);
+                            const entry = cleanW ? lexiconData?.[cleanW] : undefined;
+                            return (
+                              <InterlinearWord
+                                key={wi}
+                                word={word}
+                                entry={entry}
+                                isRedLetter={redLetter}
+                                onTap={(w, x, y) =>
+                                  handleWordTap(w, x, y, {
+                                    bookName: displayBookName(selectedBook?.name ?? ""),
+                                    chapter: selectedChapter,
+                                    verseNum: verse.verse,
+                                    text: verse.text,
+                                  })
+                                }
+                                onLongPress={handleWordLongPress}
+                              />
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div
+                    className="font-serif text-lg sm:text-xl leading-relaxed text-foreground text-justify"
+                    style={{ textIndent: "1.5em" }}
+                  >
+                    {verses.map((verse, verseIdx) => {
+                      const hl = highlightMap.get(verse.verse);
+                      const nt = noteMap.get(verse.verse);
+                      const hlClass = hl ? getHighlightBg(hl.color) : "";
+                      const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
+                      return (
+                        <span
+                          key={verse.id}
+                          ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
+                          className={`inline group transition-colors duration-300 rounded-sm ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/15" : ""}`}
+                          data-testid={`verse-span-${verse.verse}`}
+                        >
+                          <sup
+                            className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors cursor-pointer hover:scale-110 ${tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPopupWord(null);
+                              setAnnotationMenu(
+                                annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
+                              );
+                            }}
+                            data-testid={`verse-number-${verse.verse}`}
+                          >
+                            {verse.verse}
+                            {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
+                          </sup>
+                          {verse.text.split(" ").map((word, wi) => (
+                            <WordToken
+                              key={wi}
+                              word={word}
+                              isRedLetter={redLetter}
+                              onTap={(w, x, y) =>
+                                handleWordTap(w, x, y, {
+                                  bookName: displayBookName(selectedBook?.name ?? ""),
+                                  chapter: selectedChapter,
+                                  verseNum: verse.verse,
+                                  text: verse.text,
+                                })
+                              }
+                              onLongPress={handleWordLongPress}
+                            />
+                          ))}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </article>

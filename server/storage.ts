@@ -196,6 +196,7 @@ export interface IStorage {
   getGntChapter(bookId: number, chapter: number): Promise<Verse[]>;
   getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined>;
   searchStrongs(query: string): Promise<StrongsEntry[]>;
+  batchSearchStrongs(words: string[], testament: string): Promise<Record<string, { strongsNumber: string; originalWord: string; gloss: string }>>;
   getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]>;
   getDictionaryEntry(word: string): Promise<DictionaryEntry | undefined>;
   searchDictionary(query: string): Promise<DictionaryEntry[]>;
@@ -304,6 +305,11 @@ export class DatabaseStorage implements IStorage {
     }
     if (version === "esv") {
       return this.getApiChapter(bookId, chapter, "ESV");
+    }
+    if (version === "lexicon") {
+      return await db.select().from(verses)
+        .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
+        .orderBy(verses.verse);
     }
     if (version === "kjv") {
       const rows = await db.select().from(verses)
@@ -434,6 +440,55 @@ export class DatabaseStorage implements IStorage {
        usageCompoundQ, usageCompoundS]
     );
     return result.rows;
+  }
+
+  private strongsWordCache: { H: Map<string, { strongsNumber: string; originalWord: string; gloss: string }>; G: Map<string, { strongsNumber: string; originalWord: string; gloss: string }> } | null = null;
+
+  private async buildStrongsWordCache() {
+    if (this.strongsWordCache) return this.strongsWordCache;
+    const hMap = new Map<string, { strongsNumber: string; originalWord: string; gloss: string }>();
+    const gMap = new Map<string, { strongsNumber: string; originalWord: string; gloss: string }>();
+
+    const rows = await pool.query<{ strongsNumber: string; originalWord: string; gloss: string; definition: string; partOfSpeech: string | null }>(
+      `SELECT strongs_number AS "strongsNumber", original_word AS "originalWord", COALESCE(gloss,'') AS gloss, definition, part_of_speech AS "partOfSpeech" FROM strongs ORDER BY strongs_number`
+    );
+
+    for (const row of rows.rows) {
+      const map = row.strongsNumber.startsWith("G") ? gMap : hMap;
+      const isPronoun = ['p','dp','np','pronoun'].includes(row.partOfSpeech || '');
+      const usageMatch = row.definition.match(/KJV:\s*([^\n]+)/i);
+      if (!usageMatch) continue;
+      const usageLine = usageMatch[1];
+      const kvjWords = usageLine.split(/[,;]+/).flatMap(part => {
+        const cleaned = part.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim().toLowerCase();
+        return cleaned.split(/\s+/).filter(w => w.length > 1 && !/^\d+$/.test(w) && !/^x\d/.test(w));
+      });
+      const uniqueKjvWords = [...new Set(kvjWords)];
+      for (const word of uniqueKjvWords) {
+        if (!map.has(word) || isPronoun === false) {
+          if (!map.has(word) || !isPronoun) {
+            map.set(word, { strongsNumber: row.strongsNumber, originalWord: row.originalWord, gloss: row.gloss });
+          }
+        }
+      }
+    }
+    this.strongsWordCache = { H: hMap, G: gMap };
+    return this.strongsWordCache;
+  }
+
+  async batchSearchStrongs(words: string[], testament: string): Promise<Record<string, { strongsNumber: string; originalWord: string; gloss: string }>> {
+    if (words.length === 0) return {};
+    const cache = await this.buildStrongsWordCache();
+    const map = (testament === "NT" || testament === "Apocrypha") ? cache.G : cache.H;
+    const result: Record<string, { strongsNumber: string; originalWord: string; gloss: string }> = {};
+    for (const word of words) {
+      const lower = word.toLowerCase();
+      const entry = map.get(lower);
+      if (entry) {
+        result[lower] = entry;
+      }
+    }
+    return result;
   }
 
   async getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]> {

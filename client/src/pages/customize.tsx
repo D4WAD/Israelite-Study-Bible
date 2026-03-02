@@ -63,6 +63,7 @@ const TTS_SPEEDS = [
 const VERSION_LABELS: Record<string, string> = {
   isb: "ISB Edition",
   kjv: "KJV with Apocrypha",
+  lexicon: "Lexicon (Interlinear)",
   nlt: "New Living Translation",
   niv: "New International Version",
   esv: "English Standard Version",

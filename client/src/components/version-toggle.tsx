@@ -14,6 +14,7 @@ interface VersionInfo { id: BibleVersion; name: string; desc: string }
 const EN_VERSIONS: VersionInfo[] = [
   { id: "isb", name: "ISB Edition", desc: "Sacred names (Yahawah, Yahawashi)" },
   { id: "kjv", name: "KJV + Apocrypha", desc: "Clean King James Version" },
+  { id: "lexicon", name: "Lexicon", desc: "Interlinear Hebrew / Greek" },
   { id: "nlt", name: "NLT", desc: "New Living Translation" },
   { id: "niv", name: "NIV", desc: "New International Version" },
   { id: "esv", name: "ESV", desc: "English Standard Version" },
@@ -30,6 +31,7 @@ const ES_VERSIONS: VersionInfo[] = [
 const SHORT_LABELS: Record<BibleVersion, string> = {
   isb: "ISB",
   kjv: "KJV",
+  lexicon: "LEX",
   nlt: "NLT",
   niv: "NIV",
   esv: "ESV",
