@@ -11,6 +11,44 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
+async function getVapidKey(): Promise<string | null> {
+  let vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+  if (!vapidKey) {
+    try {
+      const res = await fetch("/api/push/vapid-key");
+      const data = await res.json();
+      vapidKey = data.publicKey;
+    } catch {
+      return null;
+    }
+  }
+  return vapidKey || null;
+}
+
+async function ensureSubscription(vapidKey: string): Promise<boolean> {
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidKey),
+      });
+    }
+
+    await fetch("/api/push/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subscription: subscription.toJSON() }),
+    });
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 type PushState = "unsupported" | "denied" | "prompt" | "subscribed" | "unsubscribed" | "loading";
 
 export function usePushNotifications() {
@@ -43,11 +81,11 @@ export function usePushNotifications() {
   }, [checkState]);
 
   useEffect(() => {
-    if (state !== "unsubscribed") return;
-    const dismissed = localStorage.getItem("isb-push-opted-out");
-    if (dismissed === "true") return;
-    const autoSubscribed = localStorage.getItem("isb-push-auto-subscribed");
-    if (autoSubscribed === "true") return;
+    if (state !== "unsubscribed" && state !== "subscribed") return;
+    if (state === "unsubscribed") {
+      const optedOut = localStorage.getItem("isb-push-opted-out");
+      if (optedOut === "true") return;
+    }
 
     const timer = setTimeout(async () => {
       try {
@@ -55,44 +93,25 @@ export function usePushNotifications() {
         if (permission === "denied") return;
 
         if (permission === "default") {
+          const alreadyPrompted = localStorage.getItem("isb-push-auto-subscribed");
+          if (alreadyPrompted === "true") return;
           const result = await Notification.requestPermission();
-          if (result !== "granted") return;
+          if (result !== "granted") {
+            localStorage.setItem("isb-push-auto-subscribed", "true");
+            return;
+          }
         }
 
-        let vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-        if (!vapidKey) {
-          try {
-            const res = await fetch("/api/push/vapid-key");
-            const data = await res.json();
-            vapidKey = data.publicKey;
-          } catch { return; }
-        }
+        const vapidKey = await getVapidKey();
         if (!vapidKey) return;
 
-        const registration = await navigator.serviceWorker.ready;
-        const existing = await registration.pushManager.getSubscription();
-        if (existing) {
+        const success = await ensureSubscription(vapidKey);
+        if (success) {
           setState("subscribed");
           localStorage.setItem("isb-push-auto-subscribed", "true");
-          return;
         }
-
-        const subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidKey),
-        });
-
-        await fetch("/api/push/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ subscription: subscription.toJSON() }),
-        });
-
-        setState("subscribed");
-        localStorage.setItem("isb-push-auto-subscribed", "true");
-      } catch {
-      }
-    }, 2000);
+      } catch {}
+    }, state === "subscribed" ? 5000 : 1500);
 
     return () => clearTimeout(timer);
   }, [state]);
@@ -108,35 +127,21 @@ export function usePushNotifications() {
         return;
       }
 
-      let vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-      if (!vapidKey) {
-        try {
-          const res = await fetch("/api/push/vapid-key");
-          const data = await res.json();
-          vapidKey = data.publicKey;
-        } catch {}
-      }
+      const vapidKey = await getVapidKey();
       if (!vapidKey) {
         setError("Push notifications are not configured");
         setState("unsubscribed");
         return;
       }
 
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey),
-      });
-
-      await fetch("/api/push/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscription: subscription.toJSON() }),
-      });
-
-      localStorage.removeItem("isb-push-opted-out");
-      localStorage.setItem("isb-push-auto-subscribed", "true");
-      setState("subscribed");
+      const success = await ensureSubscription(vapidKey);
+      if (success) {
+        localStorage.removeItem("isb-push-opted-out");
+        localStorage.setItem("isb-push-auto-subscribed", "true");
+        setState("subscribed");
+      } else {
+        throw new Error("Failed to subscribe");
+      }
     } catch (err: any) {
       console.error("Push subscribe error:", err);
       setError(err.message || "Failed to enable notifications");
