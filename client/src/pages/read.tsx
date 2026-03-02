@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2 } from "lucide-react";
 import { useTTS } from "@/hooks/use-tts";
 import { useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -238,6 +238,7 @@ function VerseAnnotationMenu({
   position,
   onClose,
   onReadAloud,
+  bookName,
 }: {
   bookId: number;
   chapter: number;
@@ -247,8 +248,11 @@ function VerseAnnotationMenu({
   position: { x: number; y: number };
   onClose: () => void;
   onReadAloud: () => void;
+  bookName?: string;
 }) {
   const { t } = useLanguage();
+  const { displayBookName } = useVersion();
+  const { toast } = useToast();
   const setHighlight = useSetHighlight();
   const removeHighlight = useRemoveHighlight();
   const addNote = useAddNote();
@@ -363,9 +367,32 @@ function VerseAnnotationMenu({
             <p className="text-sm font-serif text-foreground bg-muted/50 rounded-lg px-3 py-2 whitespace-pre-wrap" data-testid="text-note-content">{note.content}</p>
             <div className="flex gap-1">
               <button
+                onClick={async () => {
+                  const ref = `${displayBookName(bookName ?? "")} ${chapter}:${verseNum}`;
+                  const text = `${ref}\n\n${note.content}\n\n— Israelite Study Bible`;
+                  if (navigator.share) {
+                    try {
+                      await navigator.share({ title: ref, text });
+                    } catch (e: any) {
+                      if (e.name !== "AbortError") {
+                        await navigator.clipboard.writeText(text);
+                        toast({ title: t.bookmarks.copiedToClipboard });
+                      }
+                    }
+                  } else {
+                    await navigator.clipboard.writeText(text);
+                    toast({ title: t.bookmarks.copiedToClipboard });
+                  }
+                }}
+                data-testid="button-share-note"
+                className="flex items-center gap-1 text-xs text-primary hover:underline"
+              >
+                <Share2 className="w-3 h-3" /> {t.common.share}
+              </button>
+              <button
                 onClick={() => setNoteMode("edit")}
                 data-testid="button-edit-note"
-                className="flex items-center gap-1 text-xs text-primary hover:underline"
+                className="flex items-center gap-1 text-xs text-primary hover:underline ml-2"
               >
                 <Pencil className="w-3 h-3" /> {t.common.edit}
               </button>
@@ -1613,6 +1640,7 @@ export default function ReadPage() {
           note={noteMap.get(annotationMenu.verse)}
           position={{ x: annotationMenu.x, y: annotationMenu.y }}
           onClose={() => setAnnotationMenu(null)}
+          bookName={selectedBook?.name}
           onReadAloud={() => {
             const idx = verses?.findIndex(v => v.verse === annotationMenu.verse) ?? -1;
             if (idx >= 0) tts.speakSingle(idx);

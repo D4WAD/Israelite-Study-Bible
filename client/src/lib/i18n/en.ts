@@ -382,6 +382,9 @@ const en = {
     noHighlights: "No highlights yet",
     noHighlightsHint: "Tap any verse while reading to highlight it",
     signInPrompt: "Sign in to view your notes and bookmarks.",
+    shareNote: "Share note",
+    shareBookmark: "Share bookmark",
+    copiedToClipboard: "Copied to clipboard",
   },
   community: {
     title: "Community",

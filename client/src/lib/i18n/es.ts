@@ -384,6 +384,9 @@ const es: TranslationKeys = {
     noHighlights: "Aún no hay resaltados",
     noHighlightsHint: "Toca cualquier versículo mientras lees para resaltarlo",
     signInPrompt: "Inicia sesión para ver tus notas y marcadores.",
+    shareNote: "Compartir nota",
+    shareBookmark: "Compartir marcador",
+    copiedToClipboard: "Copiado al portapapeles",
   },
   community: {
     title: "Comunidad",

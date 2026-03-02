@@ -7,7 +7,7 @@ import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
 import { useLocation } from "wouter";
 import type { BookmarkWithBook, Note, Highlight } from "@shared/schema";
-import { Bookmark, Trash2, BookOpen, StickyNote, Highlighter, Globe, Loader2 } from "lucide-react";
+import { Bookmark, Trash2, BookOpen, StickyNote, Highlighter, Globe, Loader2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type NoteWithBook = Note & { bookName: string };
@@ -36,6 +36,23 @@ function timeAgo(date: string | Date | null, labels: { justNow: string; minutesA
 
 type Tab = "notes" | "bookmarks" | "highlights";
 
+async function shareContent(title: string, text: string, toastFn: (opts: any) => void, copiedLabel: string) {
+  const shareData = { title, text };
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+    } catch (e: any) {
+      if (e.name !== "AbortError") {
+        await navigator.clipboard.writeText(text);
+        toastFn({ title: copiedLabel });
+      }
+    }
+  } else {
+    await navigator.clipboard.writeText(text);
+    toastFn({ title: copiedLabel });
+  }
+}
+
 function NoteCard({ note, onDelete, isPending, goToVerse, displayBookName, timeAgoLabels, locale }: {
   note: NoteWithBook;
   onDelete: (id: number) => void;
@@ -46,6 +63,7 @@ function NoteCard({ note, onDelete, isPending, goToVerse, displayBookName, timeA
   locale: string;
 }) {
   const { t, language } = useLanguage();
+  const { toast } = useToast();
   const [translatedContent, setTranslatedContent] = useState<string | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
@@ -109,6 +127,23 @@ function NoteCard({ note, onDelete, isPending, goToVerse, displayBookName, timeA
         </div>
       </button>
       <div className="flex flex-col items-center gap-1 shrink-0">
+        <Button
+          data-testid={`button-share-note-${note.id}`}
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={() => {
+            const ref = `${displayBookName(note.bookName)} ${note.chapter}:${note.verse}`;
+            shareContent(
+              ref,
+              `${ref}\n\n${note.content}\n\n— Israelite Study Bible`,
+              toast,
+              t.bookmarks.copiedToClipboard
+            );
+          }}
+        >
+          <Share2 className="w-3.5 h-3.5" />
+        </Button>
         <Button
           variant="ghost"
           size="icon"
@@ -327,16 +362,36 @@ export default function BookmarksPage() {
                     </p>
                   </div>
                 </button>
-                <Button
-                  data-testid={`button-delete-bookmark-${bm.id}`}
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
-                  onClick={() => deleteBookmark.mutate(bm.id)}
-                  disabled={deleteBookmark.isPending}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                <div className="flex flex-col items-center gap-1 shrink-0">
+                  <Button
+                    data-testid={`button-share-bookmark-${bm.id}`}
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => {
+                      const ref = `${displayBookName(bm.bookName)} ${bm.chapter}${bm.verse ? `:${bm.verse}` : ""}`;
+                      const label = bm.label ? `${bm.label}\n${ref}` : ref;
+                      shareContent(
+                        ref,
+                        `${label}\n\n— Israelite Study Bible`,
+                        toast,
+                        t.bookmarks.copiedToClipboard
+                      );
+                    }}
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    data-testid={`button-delete-bookmark-${bm.id}`}
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => deleteBookmark.mutate(bm.id)}
+                    disabled={deleteBookmark.isPending}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
