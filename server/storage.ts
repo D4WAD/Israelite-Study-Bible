@@ -858,6 +858,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createNotification(data: InsertNotification): Promise<Notification> {
+    const existing = await db.select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.userId, data.userId),
+          eq(notifications.type, data.type),
+          eq(notifications.title, data.title),
+          eq(notifications.message, data.message),
+        )
+      )
+      .limit(1);
+    if (existing.length > 0) {
+      return existing[0];
+    }
     const [row] = await db.insert(notifications).values(data).returning();
     return row;
   }
