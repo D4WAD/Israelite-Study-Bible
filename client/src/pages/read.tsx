@@ -23,7 +23,8 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus } from "lucide-react";
+import ShareVerseImage from "@/components/share-verse-image";
 import { useTTS } from "@/hooks/use-tts";
 import { useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -239,6 +240,7 @@ function VerseAnnotationMenu({
   onClose,
   onReadAloud,
   bookName,
+  verseText,
 }: {
   bookId: number;
   chapter: number;
@@ -249,6 +251,7 @@ function VerseAnnotationMenu({
   onClose: () => void;
   onReadAloud: () => void;
   bookName?: string;
+  verseText?: string;
 }) {
   const { t } = useLanguage();
   const { displayBookName } = useVersion();
@@ -260,6 +263,7 @@ function VerseAnnotationMenu({
   const deleteNote = useDeleteNote();
   const [noteMode, setNoteMode] = useState<"view" | "edit">(note ? "view" : "edit");
   const [noteText, setNoteText] = useState(note?.content ?? "");
+  const [shareImageOpen, setShareImageOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -319,14 +323,34 @@ function VerseAnnotationMenu({
         </button>
       </div>
 
-      <button
-        onClick={() => { onReadAloud(); onClose(); }}
-        data-testid="button-read-verse-aloud"
-        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-sans text-sm font-medium transition-colors"
-      >
-        <Volume2 className="w-4 h-4" />
-        {t.read.readAloud}
-      </button>
+      <div className="flex gap-1.5">
+        <button
+          onClick={() => { onReadAloud(); onClose(); }}
+          data-testid="button-read-verse-aloud"
+          className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-sans text-sm font-medium transition-colors"
+        >
+          <Volume2 className="w-4 h-4" />
+          {t.read.readAloud}
+        </button>
+        <button
+          onClick={() => setShareImageOpen(true)}
+          data-testid="button-share-as-image"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-sans text-sm font-medium transition-colors"
+          title={t.read.shareAsImage}
+        >
+          <ImagePlus className="w-4 h-4" />
+        </button>
+      </div>
+
+      {shareImageOpen && (
+        <ShareVerseImage
+          open={shareImageOpen}
+          onOpenChange={setShareImageOpen}
+          verseText={verseText ?? ""}
+          verseRef={`${displayBookName(bookName ?? "")} ${chapter}:${verseNum}`}
+          verseLink={`${window.location.origin}/?book=${bookId}&chapter=${chapter}&verse=${verseNum}`}
+        />
+      )}
 
       <div>
         <div className="flex items-center gap-1.5 mb-1.5">
@@ -1641,6 +1665,7 @@ export default function ReadPage() {
           position={{ x: annotationMenu.x, y: annotationMenu.y }}
           onClose={() => setAnnotationMenu(null)}
           bookName={selectedBook?.name}
+          verseText={verses?.find(v => v.verse === annotationMenu.verse)?.text}
           onReadAloud={() => {
             const idx = verses?.findIndex(v => v.verse === annotationMenu.verse) ?? -1;
             if (idx >= 0) tts.speakSingle(idx);

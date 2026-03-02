@@ -8,6 +8,7 @@ import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
+import { registerImageRoutes } from "./replit_integrations/image/routes";
 import OpenAI from "openai";
 import xss from "xss";
 import { checkContent } from "./content-filter";
@@ -51,6 +52,7 @@ export async function registerRoutes(
   await setupAuth(app);
   registerAuthRoutes(app);
   registerChatRoutes(app);
+  registerImageRoutes(app);
 
   app.get(api.books.list.path, async (_req, res) => {
     const allBooks = await storage.getBooks();
