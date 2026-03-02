@@ -282,6 +282,106 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
+      "UPDATE verses SET text = replace(text, 'Solomon', 'Solomon (Shalawmawn)') WHERE text LIKE '%Solomon%' AND text NOT LIKE '%Shalawmawn%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mSaul\\M', 'Saul (Sha''awal)', 'g') WHERE text ~ '\\mSaul\\M' AND text NOT LIKE '%Sha''awal%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Samuel', 'Samuel (Shamawala)') WHERE text LIKE '%Samuel%' AND text NOT LIKE '%Shamawala%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Elijah', 'Elijah (Alayah)') WHERE text LIKE '%Elijah%' AND text NOT LIKE '%Alayah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Elisha', 'Elisha (Alayasha)') WHERE text LIKE '%Elisha%' AND text NOT LIKE '%Alayasha%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Isaiah', 'Isaiah (Yashiyah)') WHERE text LIKE '%Isaiah%' AND text NOT LIKE '%Yashiyah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Jeremiah', 'Jeremiah (Yaramayah)') WHERE text LIKE '%Jeremiah%' AND text NOT LIKE '%Yaramayah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Ezekiel', 'Ezekiel (Yachazaqahla)') WHERE text LIKE '%Ezekiel%' AND text NOT LIKE '%Yachazaqahla%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Daniel', 'Daniel (Danayahla)') WHERE text LIKE '%Daniel%' AND text NOT LIKE '%Danayahla%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Hosea', 'Hosea (Hawashi)') WHERE text LIKE '%Hosea%' AND text NOT LIKE '%Hawashi%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mJoel\\M', 'Joel (Yawahla)', 'g') WHERE text ~ '\\mJoel\\M' AND text NOT LIKE '%Yawahla%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mAmos\\M', 'Amos (Imayas)', 'g') WHERE text ~ '\\mAmos\\M' AND text NOT LIKE '%Imayas%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Obadiah', 'Obadiah (Ibadayahaw)') WHERE text LIKE '%Obadiah%' AND text NOT LIKE '%Ibadayahaw%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Jonah', 'Jonah (Yawanah)') WHERE text LIKE '%Jonah%' AND text NOT LIKE '%Yawanah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Micah', 'Micah (Mayakah)') WHERE text LIKE '%Micah%' AND text NOT LIKE '%Mayakah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Nahum', 'Nahum (Nachawam)') WHERE text LIKE '%Nahum%' AND text NOT LIKE '%Nachawam%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Habakkuk', 'Habakkuk (Chabaqawaq)') WHERE text LIKE '%Habakkuk%' AND text NOT LIKE '%Chabaqawaq%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Zephaniah', 'Zephaniah (Tazapanayah)') WHERE text LIKE '%Zephaniah%' AND text NOT LIKE '%Tazapanayah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Haggai', 'Haggai (Chagag)') WHERE text LIKE '%Haggai%' AND text NOT LIKE '%Chagag%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Zechariah', 'Zechariah (Zakarayah)') WHERE text LIKE '%Zechariah%' AND text NOT LIKE '%Zakarayah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Malachi', 'Malachi (Mala''akaya)') WHERE text LIKE '%Malachi%' AND text NOT LIKE '%Mala''akaya%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Aaron', 'Aaron (Aharawan)') WHERE text LIKE '%Aaron%' AND text NOT LIKE '%Aharawan%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Joseph', 'Joseph (Yawsaph)') WHERE text LIKE '%Joseph%' AND text NOT LIKE '%Yawsaph%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Benjamin', 'Benjamin (Banyaman)') WHERE text LIKE '%Benjamin%' AND text NOT LIKE '%Banyaman%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Reuben', 'Reuben (Rawaban)') WHERE text LIKE '%Reuben%' AND text NOT LIKE '%Rawaban%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Simeon', 'Simeon (Shamayawan)') WHERE text LIKE '%Simeon%' AND text NOT LIKE '%Shamayawan%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mLevi\\M', 'Levi (Lawy)', 'g') WHERE text ~ '\\mLevi\\M' AND text NOT LIKE '%Lawy%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Naphtali', 'Naphtali (Naphataly)') WHERE text LIKE '%Naphtali%' AND text NOT LIKE '%Naphataly%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Asher', 'Asher (Ashar)') WHERE text LIKE '%Asher%' AND text NOT LIKE '%Ashar%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Zebulun', 'Zebulun (Zabalawan)') WHERE text LIKE '%Zebulun%' AND text NOT LIKE '%Zabalawan%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Manasseh', 'Manasseh (Manashah)') WHERE text LIKE '%Manasseh%' AND text NOT LIKE '%Manashah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Hezekiah', 'Hezekiah (Chazaqayah)') WHERE text LIKE '%Hezekiah%' AND text NOT LIKE '%Chazaqayah%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Josiah', 'Josiah (Yashayahaw)') WHERE text LIKE '%Josiah%' AND text NOT LIKE '%Yashayahaw%'"
+    );
+
+    await client.query(
       "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%'"
     );
 
