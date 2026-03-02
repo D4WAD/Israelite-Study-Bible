@@ -90,8 +90,23 @@ const TWELVE_TRIBES = [
 ];
 
 const HALF_TRIBES = [
-  { lashawan: "AHPARYAM", ancient: "𐤀𐤐𐤓𐤉𐤌", modern: "אפרים", english: "EPHRAIM", father: "Joseph", fatherEs: "José", meaning: "Doubly fruitful", meaningEs: "Doblemente fructífero" },
-  { lashawan: "MANASHAH", ancient: "𐤌𐤍𐤔𐤄", modern: "מנשה", english: "MANASSEH", father: "Joseph", fatherEs: "José", meaning: "Causing to forget", meaningEs: "Hacer olvidar" },
+  { num: 1, lashawan: "AHPARYAM", ancient: "𐤀𐤐𐤓𐤉𐤌", modern: "אפרים", english: "EPHRAIM", father: "Joseph", fatherEs: "José", meaning: "Doubly fruitful", meaningEs: "Doblemente fructífero",
+    prophecy: "And his father refused, and said, I know it, my son, I know it: he also shall become a people, and he also shall be great: but truly his younger brother shall be greater than he, and his seed shall become a multitude of nations.",
+    prophecyEs: "Mas su padre rehusó, y dijo: Lo sé, hijo mío, lo sé; también él vendrá a ser un pueblo, y también él será grande; pero su hermano menor será más grande que él, y su descendencia será plenitud de naciones.",
+    verses: "Genesis 48:19",
+    prophecy2: "In thee shall Yasharahla bless, saying, Ahlahayam make thee as Ephraim (Ahparyam) and as Manasseh (Manashah): and he set Ephraim (Ahparyam) before Manasseh (Manashah).",
+    prophecy2Es: "En ti bendecirá Yasharahla, diciendo: Ahlahayam te haga como a Efraín (Ahparyam) y como a Manasés (Manashah). Así puso a Efraín (Ahparyam) antes de Manasés (Manashah).",
+    verses2: "Genesis 48:20",
+    prophecy3: "And of Joseph he said, Blessed of Yahawah be his land, for the precious things of heaven, for the dew, and for the deep that coucheth beneath, And for the precious fruits brought forth by the sun, and for the precious things put forth by the moon, And for the chief things of the ancient mountains, and for the precious things of the lasting hills, And for the precious things of the earth and fulness thereof, and for the good will of him that dwelt in the bush: let the blessing come upon the head of Joseph, and upon the top of the head of him that was separated from his brethren. His glory is like the firstling of his bullock, and his horns are like the horns of unicorns: with them he shall push the people together to the ends of the earth: and they are the ten thousands of Ephraim (Ahparyam), and they are the thousands of Manasseh (Manashah).",
+    prophecy3Es: "Y de José dijo: Bendita de Yahawah sea su tierra, con lo mejor de los cielos, con el rocío, y con el abismo que está abajo, con los más escogidos frutos del sol, con el rico producto de la luna, con el fruto más fino de los montes antiguos, con la abundancia de los collados eternos, y con las mejores dádivas de la tierra y su plenitud; y la gracia del que habitó en la zarza venga sobre la cabeza de José, y sobre la frente del que fue satisfecho entre sus hermanos. Como el primogénito de su toro es su gloria, y sus astas como astas de búfalo; con ellas acorneará los pueblos juntos hasta los fines de la tierra; ellos son los diez millares de Efraín (Ahparyam), y ellos son los millares de Manasés (Manashah).",
+    verses3: "Deuteronomy 33:13-17" },
+  { num: 2, lashawan: "MANASHAH", ancient: "𐤌𐤍𐤔𐤄", modern: "מנשה", english: "MANASSEH", father: "Joseph", fatherEs: "José", meaning: "Causing to forget", meaningEs: "Hacer olvidar",
+    prophecy: "And Yasharahla stretched out his right hand, and laid it upon Ephraim's (Ahparyam's) head, who was the younger, and his left hand upon Manasseh's (Manashah's) head, guiding his hands wittingly; for Manasseh (Manashah) was the firstborn. And he blessed Joseph, and said, Ahlahayam, before whom my fathers Abraham (Abaraham) and Isaac (Yashaaq) did walk, the Ahlahayam which fed me all my life long unto this day, The Angel which redeemed me from all evil, bless the lads; and let my name be named on them, and the name of my fathers Abraham (Abaraham) and Isaac (Yashaaq); and let them grow into a multitude in the midst of the earth.",
+    prophecyEs: "Entonces Yasharahla extendió su mano derecha, y la puso sobre la cabeza de Efraín (Ahparyam), que era el menor, y su mano izquierda sobre la cabeza de Manasés (Manashah), colocando así sus manos adrede, aunque Manasés (Manashah) era el primogénito. Y bendijo a José, diciendo: El Ahlahayam en cuya presencia anduvieron mis padres Abraham (Abaraham) e Isaac (Yashaaq), el Ahlahayam que me mantiene desde que yo soy hasta este día, el Ángel que me liberta de todo mal, bendiga a estos jóvenes; y sea perpetuado en ellos mi nombre, y el nombre de mis padres Abraham (Abaraham) e Isaac (Yashaaq); y multiplíquense en gran manera en medio de la tierra.",
+    verses: "Genesis 48:14-16",
+    prophecy2: "And when Joseph saw that his father laid his right hand upon the head of Ephraim (Ahparyam), it displeased him: and he held up his father's hand, to remove it from Ephraim's (Ahparyam's) head unto Manasseh's (Manashah's) head. And Joseph said unto his father, Not so, my father: for this is the firstborn; put thy right hand upon his head. And his father refused, and said, I know it, my son, I know it: he also shall become a people, and he also shall be great: but truly his younger brother shall be greater than he, and his seed shall become a multitude of nations.",
+    prophecy2Es: "Y cuando vio José que su padre ponía la mano derecha sobre la cabeza de Efraín (Ahparyam), le causó disgusto; y asió la mano de su padre, para cambiarla de la cabeza de Efraín (Ahparyam) a la cabeza de Manasés (Manashah). Y dijo José a su padre: No así, padre mío, porque éste es el primogénito; pon tu mano derecha sobre su cabeza. Mas su padre rehusó, y dijo: Lo sé, hijo mío, lo sé; también él vendrá a ser un pueblo, y también él será grande; pero su hermano menor será más grande que él, y su descendencia será plenitud de naciones.",
+    verses2: "Genesis 48:17-19" },
 ];
 
 const TABLE_OF_NATIONS = [
@@ -181,6 +196,7 @@ export default function LashawanQadashPage() {
   const [selectedLetter, setSelectedLetter] = useState<number | null>(null);
   const [expandedNation, setExpandedNation] = useState<number | null>(null);
   const [expandedTribe, setExpandedTribe] = useState<number | null>(null);
+  const [expandedHalfTribe, setExpandedHalfTribe] = useState<number | null>(null);
   const [vocabSearch, setVocabSearch] = useState("");
   const [vocabLetter, setVocabLetter] = useState<string | null>(null);
 
@@ -563,18 +579,69 @@ export default function LashawanQadashPage() {
                   </thead>
                   <tbody>
                     {HALF_TRIBES.map((tribe) => (
-                      <tr
-                        key={tribe.english}
-                        data-testid={`row-halftribe-${tribe.english.toLowerCase()}`}
-                        className="border-b border-border/50 hover:bg-primary/5 transition-colors"
-                      >
-                        <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{tribe.lashawan}</td>
-                        <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.ancient}</td>
-                        <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.modern}</td>
-                        <td className="px-3 py-2.5 text-foreground font-medium">{tribe.english}</td>
-                        <td className="px-3 py-2.5 text-muted-foreground text-xs">{isEs ? tribe.fatherEs : tribe.father}</td>
-                        <td className="px-3 py-2.5 text-muted-foreground text-xs italic">{isEs ? tribe.meaningEs : tribe.meaning}</td>
-                      </tr>
+                      <Fragment key={tribe.english}>
+                        <tr
+                          data-testid={`row-halftribe-${tribe.english.toLowerCase()}`}
+                          className="border-b border-border/50 hover:bg-primary/5 transition-colors cursor-pointer"
+                          onClick={() => setExpandedHalfTribe(expandedHalfTribe === tribe.num ? null : tribe.num)}
+                        >
+                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{tribe.lashawan}</td>
+                          <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.ancient}</td>
+                          <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.modern}</td>
+                          <td className="px-3 py-2.5 text-foreground font-medium">{tribe.english}</td>
+                          <td className="px-3 py-2.5 text-muted-foreground text-xs">{isEs ? tribe.fatherEs : tribe.father}</td>
+                          <td className="px-3 py-2.5 text-muted-foreground text-xs italic">
+                            <div className="flex items-center justify-between gap-2">
+                              <span>{isEs ? tribe.meaningEs : tribe.meaning}</span>
+                              {expandedHalfTribe === tribe.num
+                                ? <ChevronUp className="h-4 w-4 text-primary shrink-0" />
+                                : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                        {expandedHalfTribe === tribe.num && (
+                          <tr className="border-b border-border/50">
+                            <td colSpan={6} className="px-4 py-3 bg-primary/5">
+                              <div className="space-y-4">
+                                <div>
+                                  <div className="flex items-center gap-1.5 mb-2">
+                                    <ScrollText className="h-4 w-4 text-primary" />
+                                    <span className="text-xs font-sans font-semibold text-primary uppercase tracking-wider">{t.lashawan.jacobsBlessing}</span>
+                                    <ScriptureLink reference={tribe.verses} />
+                                  </div>
+                                  <div className="pl-2 border-l-2 border-primary/30">
+                                    <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{isEs ? tribe.prophecyEs : tribe.prophecy}</p>
+                                  </div>
+                                </div>
+                                {tribe.prophecy2 && (
+                                  <div>
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                      <ScrollText className="h-4 w-4 text-amber-500" />
+                                      <ScriptureLink reference={tribe.verses2!} />
+                                    </div>
+                                    <div className="pl-2 border-l-2 border-amber-500/30">
+                                      <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{isEs ? tribe.prophecy2Es : tribe.prophecy2}</p>
+                                    </div>
+                                  </div>
+                                )}
+                                {tribe.prophecy3 && (
+                                  <div>
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                      <ScrollText className="h-4 w-4 text-amber-500" />
+                                      <span className="text-xs font-sans font-semibold text-amber-600 uppercase tracking-wider">{isEs ? "Bendición de Moisés" : "Moses' Blessing"}</span>
+                                      <ScriptureLink reference={tribe.verses3!} />
+                                    </div>
+                                    <div className="pl-2 border-l-2 border-amber-500/30">
+                                      <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{isEs ? tribe.prophecy3Es : tribe.prophecy3}</p>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
