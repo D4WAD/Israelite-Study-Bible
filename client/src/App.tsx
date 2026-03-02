@@ -22,6 +22,8 @@ import { useLanguage } from "@/lib/i18n";
 import { WelcomeDialog } from "@/components/welcome-dialog";
 import { VerseOfTheDay } from "@/components/verse-of-the-day";
 import { AnnouncementBanner } from "@/components/announcement-banner";
+import { NowPlayingBar } from "@/components/now-playing-bar";
+import { AudioPlayerProvider } from "@/lib/audio-player-context";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -120,6 +122,7 @@ function App() {
       <LayoutProvider>
       <VersionProvider>
       <TooltipProvider>
+      <AudioPlayerProvider>
         <SidebarProvider style={style as React.CSSProperties}>
           <div className="flex h-screen w-full bg-background overflow-hidden selection:bg-primary/20 selection:text-primary">
             <AppSidebar />
@@ -131,12 +134,14 @@ function App() {
               </main>
             </div>
           </div>
+          <NowPlayingBar />
           <BottomNav />
         </SidebarProvider>
         <WelcomeDialog />
         <VerseOfTheDay />
         <PushNotificationManager />
         <Toaster />
+      </AudioPlayerProvider>
       </TooltipProvider>
       </VersionProvider>
       </LayoutProvider>

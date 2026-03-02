@@ -646,6 +646,10 @@ const es: TranslationKeys = {
     comingUp: "Próximamente",
     visitTruthMuzic: "Visita TruthMuzic.com",
   },
+  audioPlayer: {
+    nowPlaying: "Reproduciendo",
+    chapter: "Capítulo",
+  },
   lashawan: {
     title: "Lashawan Qadash (Lengua Sagrada)",
     subtitle: "La Lengua Sagrada — el idioma original de las escrituras. Estudia las formas de las letras en Hebreo Antiguo, Paleo Hebreo y Hebreo Moderno, sus sonidos, significados pictográficos y valores numéricos.",

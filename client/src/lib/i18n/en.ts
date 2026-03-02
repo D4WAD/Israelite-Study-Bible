@@ -644,6 +644,10 @@ const en = {
     comingUp: "Coming Up",
     visitTruthMuzic: "Visit TruthMuzic.com",
   },
+  audioPlayer: {
+    nowPlaying: "Now Playing",
+    chapter: "Chapter",
+  },
   lashawan: {
     title: "Learn Lashawan Qadash",
     subtitle: "The Holy Tongue — the original language of the scriptures. Study the Ancient Hebrew, Paleo Hebrew, and Modern Hebrew letter forms, their sounds, pictographic meanings, and numerical values.",
