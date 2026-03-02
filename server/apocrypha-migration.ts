@@ -32,6 +32,7 @@ const BOOK_RENAMES: Record<string, string> = {
   "Psalms": "Psalms (Zamayar)",
   "Proverbs": "Proverbs (Mashayawa)",
   "Ecclesiastes": "Ecclesiastes (Qahalatha)",
+  "Lamentations": "Lamentations (Ayakah)",
   "Isaiah": "Isaiah (Yashiyah)",
   "Jeremiah": "Jeremiah (Yaramayah)",
   "Ezekiel": "Ezekiel (Yachazaqahla)",
