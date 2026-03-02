@@ -13,6 +13,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { usePageTracking } from "@/hooks/use-page-tracking";
+import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { VersionProvider } from "@/lib/version-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LayoutProvider } from "@/lib/layout-context";
@@ -97,6 +98,11 @@ function AppHeader({ setMainRef }: { setMainRef: (el: HTMLElement | null) => voi
   );
 }
 
+function PushNotificationManager() {
+  usePushNotifications();
+  return null;
+}
+
 function App() {
   const style = {
     "--sidebar-width": "16rem",
@@ -127,6 +133,7 @@ function App() {
         </SidebarProvider>
         <WelcomeDialog />
         <VerseOfTheDay />
+        <PushNotificationManager />
         <Toaster />
       </TooltipProvider>
       </VersionProvider>

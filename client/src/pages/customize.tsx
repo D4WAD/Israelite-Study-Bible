@@ -571,7 +571,7 @@ export default function CustomizePage() {
                 data-testid="button-toggle-push"
                 variant={push.state === "subscribed" ? "default" : "outline"}
                 size="sm"
-                disabled={push.state === "loading" || push.state === "unsupported" || push.state === "denied" || !user}
+                disabled={push.state === "loading" || push.state === "unsupported" || push.state === "denied"}
                 onClick={() => {
                   if (push.state === "subscribed") push.unsubscribe();
                   else push.subscribe();

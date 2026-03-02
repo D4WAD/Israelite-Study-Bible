@@ -3,7 +3,7 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema } from "@shared/schema";
-import { sendPushToUser } from "./push";
+import { sendPushToUser, sendPushToAll } from "./push";
 import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
@@ -645,9 +645,9 @@ Labels: ${p.labels || "None"}`;
         title: safeTitle,
         message: safeMessage,
       });
-      sendPushToUser(user.id, { title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
       sent++;
     }
+    sendPushToAll({ title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
     res.json({ sent });
   });
 
@@ -655,9 +655,8 @@ Labels: ${p.labels || "None"}`;
     res.json({ publicKey: process.env.VAPID_PUBLIC_KEY || "" });
   });
 
-  app.post("/api/push/subscribe", isAuthenticated, async (req, res) => {
-    const userId = getUserId(req);
-    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  app.post("/api/push/subscribe", async (req, res) => {
+    const userId = getUserId(req) || "__anonymous__";
     const { subscription } = req.body;
     if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
       return res.status(400).json({ message: "Invalid push subscription" });
@@ -673,12 +672,10 @@ Labels: ${p.labels || "None"}`;
     res.json({ ok: true });
   });
 
-  app.post("/api/push/unsubscribe", isAuthenticated, async (req, res) => {
-    const userId = getUserId(req);
-    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  app.post("/api/push/unsubscribe", async (req, res) => {
     const { endpoint } = req.body;
     if (!endpoint) return res.status(400).json({ message: "Endpoint required" });
-    await storage.deletePushSubscription(userId, endpoint);
+    await storage.deletePushSubscriptionByEndpoint(endpoint);
     res.json({ ok: true });
   });
 
