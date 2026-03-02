@@ -657,13 +657,7 @@ Labels: ${p.labels || "None"}`;
       sent++;
     }
 
-    if (targetAudience === "everyone" || targetAudience === "all") {
-      sendPushToAll({ title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
-    } else {
-      for (const user of filteredUsers) {
-        sendPushToUser(user.id, { title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
-      }
-    }
+    sendPushToAll({ title: safeTitle, body: safeMessage.slice(0, 200) }).catch(() => {});
     res.json({ sent });
   });
 

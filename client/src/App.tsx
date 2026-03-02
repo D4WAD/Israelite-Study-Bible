@@ -21,6 +21,7 @@ import { LanguageProvider } from "@/lib/language-context";
 import { useLanguage } from "@/lib/i18n";
 import { WelcomeDialog } from "@/components/welcome-dialog";
 import { VerseOfTheDay } from "@/components/verse-of-the-day";
+import { AnnouncementBanner } from "@/components/announcement-banner";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -124,6 +125,7 @@ function App() {
             <AppSidebar />
             <div className="flex flex-col flex-1 min-w-0">
               <AppHeader setMainRef={setMainRef} />
+              <AnnouncementBanner />
               <main ref={setMainRef} className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background pb-5 md:pb-0">
                 <Router />
               </main>
