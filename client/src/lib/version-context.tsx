@@ -2,7 +2,14 @@ import { createContext, useContext, useState, useCallback, useEffect, type React
 import { useLanguage } from "@/lib/i18n";
 
 export type BibleVersion = "isb" | "kjv" | "nlt" | "niv" | "esv" | "gnt" | "isb-es" | "rv1960" | "nvi-es" | "lbla";
-export type SacredNameStyle = "yahawah" | "yahuah";
+export type SacredNameStyle = "yahawah" | "yahuah" | "custom";
+
+export interface CustomSacredNames {
+  god: string;
+  messiah: string;
+  elohim: string;
+  israel: string;
+}
 
 interface VersionContextType {
   version: BibleVersion;
@@ -12,6 +19,8 @@ interface VersionContextType {
   isSpanish: boolean;
   sacredNameStyle: SacredNameStyle;
   setSacredNameStyle: (s: SacredNameStyle) => void;
+  customSacredNames: CustomSacredNames;
+  setCustomSacredNames: (names: CustomSacredNames) => void;
 }
 
 function stripTransliteration(name: string): string {
@@ -129,6 +138,8 @@ const VersionContext = createContext<VersionContextType>({
   isSpanish: false,
   sacredNameStyle: "yahawah",
   setSacredNameStyle: () => {},
+  customSacredNames: { god: "", messiah: "", elohim: "", israel: "" },
+  setCustomSacredNames: () => {},
 });
 
 export function VersionProvider({ children }: { children: ReactNode }) {
@@ -142,13 +153,26 @@ export function VersionProvider({ children }: { children: ReactNode }) {
 
   const [sacredNameStyle, setSacredNameStyleState] = useState<SacredNameStyle>(() => {
     const saved = localStorage.getItem("isb-sacred-name-style");
-    if (saved === "yahuah") return "yahuah";
+    if (saved === "yahuah" || saved === "custom") return saved;
     return "yahawah";
+  });
+
+  const [customSacredNames, setCustomSacredNamesState] = useState<CustomSacredNames>(() => {
+    try {
+      const saved = localStorage.getItem("isb-custom-sacred-names");
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return { god: "", messiah: "", elohim: "", israel: "" };
   });
 
   const setSacredNameStyle = useCallback((s: SacredNameStyle) => {
     setSacredNameStyleState(s);
     localStorage.setItem("isb-sacred-name-style", s);
+  }, []);
+
+  const setCustomSacredNames = useCallback((names: CustomSacredNames) => {
+    setCustomSacredNamesState(names);
+    localStorage.setItem("isb-custom-sacred-names", JSON.stringify(names));
   }, []);
 
   useEffect(() => {
@@ -191,7 +215,7 @@ export function VersionProvider({ children }: { children: ReactNode }) {
   }, [version, isSpanish]);
 
   return (
-    <VersionContext.Provider value={{ version, setVersion, label, displayBookName, isSpanish, sacredNameStyle, setSacredNameStyle }}>
+    <VersionContext.Provider value={{ version, setVersion, label, displayBookName, isSpanish, sacredNameStyle, setSacredNameStyle, customSacredNames, setCustomSacredNames }}>
       {children}
     </VersionContext.Provider>
   );

@@ -3,7 +3,7 @@ import { useLayout, ALL_PANELS, type PanelDef } from "@/lib/layout-context";
 import {
   ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2,
   Lock, HelpCircle, Save, Globe, BookOpen, Sun, Moon, Palette, Minus,
-  Plus, Type, Bell, BellOff, Volume2, ImagePlus, Sparkles
+  Plus, Type, Bell, BellOff, Volume2, ImagePlus, Sparkles, Pencil
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -96,7 +96,7 @@ export default function CustomizePage() {
   const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const { t, language, setLanguage } = useLanguage();
-  const { version, setVersion, sacredNameStyle, setSacredNameStyle, isSpanish } = useVersion();
+  const { version, setVersion, sacredNameStyle, setSacredNameStyle, isSpanish, customSacredNames, setCustomSacredNames } = useVersion();
   const { mode, accentColor, setMode, setAccentColor, resetTheme } = useTheme();
   const push = usePushNotifications();
   const colorInputRef = useRef<HTMLInputElement>(null);
@@ -273,7 +273,7 @@ export default function CustomizePage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t.customize.sacredNames}</p>
               </div>
               <p className="text-xs text-muted-foreground">{t.customize.sacredNamesDesc}</p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   data-testid="button-name-yahawah"
                   onClick={() => setSacredNameStyle("yahawah")}
@@ -300,7 +300,74 @@ export default function CustomizePage() {
                   <div className="font-serif text-sm font-bold text-foreground">Yahuah</div>
                   <div className="font-serif text-xs text-muted-foreground mt-0.5">& Yahusha</div>
                 </button>
+                <button
+                  data-testid="button-name-custom"
+                  onClick={() => setSacredNameStyle("custom")}
+                  className={cn(
+                    "py-3 px-3 rounded-lg border text-center transition-all",
+                    sacredNameStyle === "custom"
+                      ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                      : "border-border hover:border-primary/40"
+                  )}
+                >
+                  <div className="flex items-center justify-center gap-1">
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span className="font-serif text-sm font-bold text-foreground">{t.customize.sacredNamesCustom}</span>
+                  </div>
+                  <div className="font-serif text-xs text-muted-foreground mt-0.5">{t.customize.sacredNamesCustomDesc}</div>
+                </button>
               </div>
+              {sacredNameStyle === "custom" && (
+                <div className="space-y-3 pt-2 border-t border-border/50">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-muted-foreground">{t.customize.customGod}</label>
+                      <input
+                        data-testid="input-custom-god"
+                        type="text"
+                        value={customSacredNames.god}
+                        onChange={(e) => setCustomSacredNames({ ...customSacredNames, god: e.target.value })}
+                        placeholder={t.customize.customGodPlaceholder}
+                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm font-serif placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-muted-foreground">{t.customize.customMessiah}</label>
+                      <input
+                        data-testid="input-custom-messiah"
+                        type="text"
+                        value={customSacredNames.messiah}
+                        onChange={(e) => setCustomSacredNames({ ...customSacredNames, messiah: e.target.value })}
+                        placeholder={t.customize.customMessiahPlaceholder}
+                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm font-serif placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-muted-foreground">{t.customize.customElohim}</label>
+                      <input
+                        data-testid="input-custom-elohim"
+                        type="text"
+                        value={customSacredNames.elohim}
+                        onChange={(e) => setCustomSacredNames({ ...customSacredNames, elohim: e.target.value })}
+                        placeholder={t.customize.customElohimPlaceholder}
+                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm font-serif placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium text-muted-foreground">{t.customize.customIsrael}</label>
+                      <input
+                        data-testid="input-custom-israel"
+                        type="text"
+                        value={customSacredNames.israel}
+                        onChange={(e) => setCustomSacredNames({ ...customSacredNames, israel: e.target.value })}
+                        placeholder={t.customize.customIsraelPlaceholder}
+                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm font-serif placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground italic">{t.customize.customApplied}</p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -359,25 +426,20 @@ export default function CustomizePage() {
                 ))}
               </div>
               <div className="flex items-center gap-2 pt-1">
-                <button
+                <label
                   data-testid="button-settings-custom-color"
-                  onClick={() => colorInputRef.current?.click()}
-                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:border-primary/40 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:border-primary/40 transition-colors cursor-pointer"
                 >
-                  <div
-                    className="w-4 h-4 rounded-full border border-border"
-                    style={{ backgroundColor: accentColor || "#9B6B52" }}
+                  <input
+                    ref={colorInputRef}
+                    type="color"
+                    value={accentColor || "#9B6B52"}
+                    onChange={(e) => setAccentColor(e.target.value)}
+                    className="w-5 h-5 rounded-full border-0 p-0 cursor-pointer appearance-none bg-transparent [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border [&::-webkit-color-swatch]:border-border [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border [&::-moz-color-swatch]:border-border"
+                    data-testid="input-settings-custom-color"
                   />
                   {t.theme.customColor}
-                </button>
-                <input
-                  ref={colorInputRef}
-                  type="color"
-                  value={accentColor || "#9B6B52"}
-                  onChange={(e) => setAccentColor(e.target.value)}
-                  className="sr-only"
-                  data-testid="input-settings-custom-color"
-                />
+                </label>
                 {!isDefaultColor && (
                   <button
                     data-testid="button-settings-reset-theme"

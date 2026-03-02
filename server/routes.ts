@@ -44,6 +44,32 @@ function convertToYahuahStyle(text: string): string {
   return t;
 }
 
+function convertToCustomStyle(text: string, god: string, messiah: string, elohim: string, israel: string): string {
+  let t = text;
+  if (messiah) {
+    t = t.replace(/YAHAWASHI/g, messiah.toUpperCase());
+    t = t.replace(/Yahawashi/g, messiah);
+    t = t.replace(/yahawashi/g, messiah.toLowerCase());
+  }
+  if (god) {
+    t = t.replace(/Yahawah/g, god);
+    t = t.replace(/YAHAWAH/g, god.toUpperCase());
+    t = t.replace(/yahawah/g, god.toLowerCase());
+  }
+  if (elohim) {
+    t = t.replace(/Ahlahayam/g, elohim);
+    t = t.replace(/ahlahayam/g, elohim.toLowerCase());
+    t = t.replace(/AHLAHAYAM/g, elohim.toUpperCase());
+  }
+  if (israel) {
+    t = t.replace(/Yasharahla/g, israel);
+    t = t.replace(/YASHARAHLA/g, israel.toUpperCase());
+    t = t.replace(/Yasharahlites/g, israel + (israel.endsWith("l") ? "ites" : "s"));
+    t = t.replace(/Yasharahlite/g, israel + (israel.endsWith("l") ? "ite" : ""));
+  }
+  return t;
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -65,11 +91,22 @@ export async function registerRoutes(
     const version = (req.query.version as string) || "isb";
     const nameStyle = (req.query.nameStyle as string) || "yahawah";
     let chapterVerses = await storage.getChapter(bookId, chapter, version);
-    if (nameStyle === "yahuah" && (version === "isb" || version === "isb-es")) {
-      chapterVerses = chapterVerses.map(v => ({
-        ...v,
-        text: convertToYahuahStyle(v.text),
-      }));
+    if ((version === "isb" || version === "isb-es") && nameStyle !== "yahawah") {
+      if (nameStyle === "yahuah") {
+        chapterVerses = chapterVerses.map(v => ({
+          ...v,
+          text: convertToYahuahStyle(v.text),
+        }));
+      } else if (nameStyle === "custom") {
+        const cGod = (req.query.cGod as string) || "";
+        const cMessiah = (req.query.cMessiah as string) || "";
+        const cElohim = (req.query.cElohim as string) || "";
+        const cIsrael = (req.query.cIsrael as string) || "";
+        chapterVerses = chapterVerses.map(v => ({
+          ...v,
+          text: convertToCustomStyle(v.text, cGod, cMessiah, cElohim, cIsrael),
+        }));
+      }
     }
     res.json(chapterVerses);
   });
