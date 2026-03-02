@@ -561,19 +561,72 @@ export default function NotificationsPage() {
     );
   }
 
+  const { data: broadcasts = [], isLoading: broadcastsLoading } = useQuery<NotificationWithUser[]>({
+    queryKey: ["/api/notifications/broadcasts"],
+    enabled: !user,
+  });
+
   if (!user) {
     return (
-      <div className="max-w-2xl mx-auto p-4 text-center py-20">
-        <Bell className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
-        <h1 className="font-serif text-2xl font-bold text-foreground mb-2" data-testid="text-sign-in-required">
-          Sign In Required
-        </h1>
-        <p className="font-sans text-muted-foreground mb-4">
-          Sign in to view your notifications and messages.
-        </p>
-        <Button asChild data-testid="button-sign-in">
-          <a href="/api/login">Sign In</a>
-        </Button>
+      <div className="max-w-2xl mx-auto p-4 space-y-5">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Megaphone className="w-5 h-5 text-primary" />
+            <h1 className="font-serif text-xl font-bold text-foreground" data-testid="text-announcements-title">
+              {t.notifications.announcements || "Announcements"}
+            </h1>
+          </div>
+          <p className="text-sm text-muted-foreground font-sans">
+            {t.notifications.announcementsDesc || "Latest updates from the ISB team"}
+          </p>
+        </div>
+
+        {broadcastsLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
+          </div>
+        ) : broadcasts.length === 0 ? (
+          <div className="text-center py-12">
+            <Bell className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
+            <p className="text-muted-foreground font-sans">{t.notifications.noAnnouncements || "No announcements yet"}</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {broadcasts.map((b) => (
+              <div
+                key={b.id}
+                data-testid={`card-broadcast-${b.id}`}
+                className="p-4 rounded-lg border border-primary/20 bg-primary/5"
+              >
+                <div className="flex items-start gap-3">
+                  <Star className="w-4 h-4 text-amber-500 fill-amber-500 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs font-medium text-foreground">
+                        {b.fromUserName || t.notifications.system}
+                      </span>
+                      <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                      <span className="text-xs text-muted-foreground ml-auto">
+                        {timeAgo(b.createdAt, t.notifications)}
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-foreground mb-0.5">{b.title}</p>
+                    <p className="text-sm text-muted-foreground">{b.message}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="text-center pt-4 border-t border-border/50">
+          <p className="font-sans text-sm text-muted-foreground mb-3">
+            {t.notifications.signInForMore || "Sign in to receive personal notifications and messages"}
+          </p>
+          <Button asChild data-testid="button-sign-in">
+            <a href="/api/login">{t.notifications.signIn || "Sign In"}</a>
+          </Button>
+        </div>
       </div>
     );
   }

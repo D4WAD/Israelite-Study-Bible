@@ -528,6 +528,11 @@ Labels: ${p.labels || "None"}`;
     res.json({ bookmarked: exists });
   });
 
+  app.get("/api/notifications/broadcasts", async (_req, res) => {
+    const broadcasts = await storage.getRecentBroadcasts();
+    res.json(broadcasts);
+  });
+
   app.get("/api/notifications", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
     const notifs = await storage.getNotifications(userId);

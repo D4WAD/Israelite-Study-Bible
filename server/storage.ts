@@ -862,6 +862,20 @@ export class DatabaseStorage implements IStorage {
     return row;
   }
 
+  async getRecentBroadcasts(): Promise<Notification[]> {
+    const rows = await db.select()
+      .from(notifications)
+      .where(eq(notifications.type, "admin_message"))
+      .orderBy(desc(notifications.createdAt))
+      .limit(20);
+    const seen = new Map<string, Notification>();
+    for (const row of rows) {
+      const key = `${row.title}|${row.message}`;
+      if (!seen.has(key)) seen.set(key, row);
+    }
+    return Array.from(seen.values());
+  }
+
   async markNotificationRead(id: number, userId: string): Promise<void> {
     await db.update(notifications)
       .set({ read: true })
