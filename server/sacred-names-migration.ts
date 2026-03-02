@@ -221,10 +221,13 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Sarah', 'Sarah (Sharah)') WHERE text LIKE '%Sarah%' AND text NOT LIKE '%Sharah%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Isaac', 'Isaac (Yatazachaq)') WHERE text LIKE '%Isaac%' AND text NOT LIKE '%Yatazachaq%'"
+      "UPDATE verses SET text = replace(text, 'Issachar', 'Issachar (Yashashakar)') WHERE text LIKE '%Issachar%' AND text NOT LIKE '%Yashashakar%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Issac', 'Issac (Yatazachaq)') WHERE text LIKE '%Issac%' AND text NOT LIKE '%Yatazachaq%'"
+      "UPDATE verses SET text = regexp_replace(text, '\\mIsaac\\M', 'Isaac (Yatazachaq)', 'g') WHERE text ~ '\\mIsaac\\M' AND text NOT LIKE '%Yatazachaq%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mIssac\\M', 'Issac (Yatazachaq)', 'g') WHERE text ~ '\\mIssac\\M' AND text NOT LIKE '%Yatazachaq%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Jared', 'Jared (Yarad)') WHERE text LIKE '%Jared%' AND text NOT LIKE '%Yarad%'"
@@ -379,9 +382,6 @@ export async function applySacredNameReplacements() {
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Josiah', 'Josiah (Yashayahaw)') WHERE text LIKE '%Josiah%' AND text NOT LIKE '%Yashayahaw%'"
-    );
-    await client.query(
-      "UPDATE verses SET text = replace(text, 'Issachar', 'Issachar (Yashashakar)') WHERE text LIKE '%Issachar%' AND text NOT LIKE '%Yashashakar%'"
     );
 
     await client.query(
