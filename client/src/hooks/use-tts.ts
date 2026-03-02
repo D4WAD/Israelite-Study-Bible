@@ -133,9 +133,42 @@ function cleanSpanishVerseText(text: string): string {
 
 interface UseTTSOptions {
   onChapterComplete?: () => void;
+  onNextTrack?: () => void;
+  onPrevTrack?: () => void;
   bookName?: string;
   chapter?: number;
   isSpanish?: boolean;
+}
+
+function createSilentWavBlob(durationSecs = 2): Blob {
+  const sampleRate = 22050;
+  const numSamples = sampleRate * durationSecs;
+  const dataSize = numSamples * 2;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+  const w = (o: number, s: string) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  w(8, "WAVE");
+  w(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  w(36, "data");
+  view.setUint32(40, dataSize, true);
+  return new Blob([buffer], { type: "audio/wav" });
+}
+
+let _silentBlobUrl: string | null = null;
+function getSilentAudioUrl(): string {
+  if (!_silentBlobUrl) {
+    _silentBlobUrl = URL.createObjectURL(createSilentWavBlob(2));
+  }
+  return _silentBlobUrl;
 }
 
 function cleanBookNameForTTS(name: string): string {
@@ -188,11 +221,15 @@ export function useTTS(
   const listenersRef = useRef<{ ended?: () => void; timeupdate?: () => void; error?: () => void }>({});
   const prefetchedRef = useRef<{ index: number; url: string } | null>(null);
   const onChapterCompleteRef = useRef(options?.onChapterComplete);
+  const onNextTrackRef = useRef(options?.onNextTrack);
+  const onPrevTrackRef = useRef(options?.onPrevTrack);
   const waitingForNextChapterRef = useRef(false);
   const waitingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bookNameRef = useRef(options?.bookName ?? "");
   const chapterRef = useRef(options?.chapter ?? 1);
   const lastAnnouncedKeyRef = useRef<string>("");
+  const silentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const silentIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const voiceRef = useRef<TTSVoice>(voice);
   const isSpanishRef = useRef(options?.isSpanish ?? false);
@@ -202,6 +239,8 @@ export function useTTS(
   voiceRef.current = voice;
   isSpanishRef.current = options?.isSpanish ?? false;
   onChapterCompleteRef.current = options?.onChapterComplete;
+  onNextTrackRef.current = options?.onNextTrack;
+  onPrevTrackRef.current = options?.onPrevTrack;
   bookNameRef.current = options?.bookName ?? "";
   chapterRef.current = options?.chapter ?? 1;
 
@@ -226,6 +265,34 @@ export function useTTS(
     if (prefetchedRef.current) {
       URL.revokeObjectURL(prefetchedRef.current.url);
       prefetchedRef.current = null;
+    }
+  }, []);
+
+  const startSilentKeepalive = useCallback(() => {
+    if (silentAudioRef.current) return;
+    try {
+      const silent = new Audio(getSilentAudioUrl());
+      silent.loop = true;
+      silent.volume = 0.01;
+      silentAudioRef.current = silent;
+      silent.play().catch(() => {});
+      silentIntervalRef.current = setInterval(() => {
+        if (silentAudioRef.current && silentAudioRef.current.paused) {
+          silentAudioRef.current.play().catch(() => {});
+        }
+      }, 5000);
+    } catch {}
+  }, []);
+
+  const stopSilentKeepalive = useCallback(() => {
+    if (silentIntervalRef.current) {
+      clearInterval(silentIntervalRef.current);
+      silentIntervalRef.current = null;
+    }
+    if (silentAudioRef.current) {
+      silentAudioRef.current.pause();
+      silentAudioRef.current.removeAttribute("src");
+      silentAudioRef.current = null;
     }
   }, []);
 
@@ -261,10 +328,11 @@ export function useTTS(
       }
       cleanupBlobUrl();
       cleanupPrefetch();
+      stopSilentKeepalive();
       abortRef.current?.abort();
       if (waitingTimeoutRef.current) clearTimeout(waitingTimeoutRef.current);
     };
-  }, [cleanupBlobUrl, cleanupPrefetch]);
+  }, [cleanupBlobUrl, cleanupPrefetch, stopSilentKeepalive]);
 
   useEffect(() => {
     if (prevVersesIdRef.current && prevVersesIdRef.current !== versesId) {
@@ -275,6 +343,7 @@ export function useTTS(
             clearTimeout(waitingTimeoutRef.current);
             waitingTimeoutRef.current = null;
           }
+          stopSilentKeepalive();
           cleanupPrefetch();
           currentIndexRef.current = 0;
           setCurrentVerseIndex(0);
@@ -303,6 +372,7 @@ export function useTTS(
   const stopPlayback = useCallback(() => {
     abortRef.current?.abort();
     cleanupPrefetch();
+    stopSilentKeepalive();
     waitingForNextChapterRef.current = false;
     if (waitingTimeoutRef.current) {
       clearTimeout(waitingTimeoutRef.current);
@@ -319,7 +389,7 @@ export function useTTS(
     isPlayingRef.current = false;
     currentIndexRef.current = -1;
     lastAnnouncedKeyRef.current = "";
-  }, [cleanupBlobUrl, cleanupPrefetch]);
+  }, [cleanupBlobUrl, cleanupPrefetch, stopSilentKeepalive]);
 
   const playVerseAudio = useCallback((url: string, index: number) => {
     cleanupBlobUrl();
@@ -438,13 +508,14 @@ export function useTTS(
       if (isPlayingRef.current && onChapterCompleteRef.current) {
         cleanupPrefetch();
         waitingForNextChapterRef.current = true;
+        startSilentKeepalive();
         if (waitingTimeoutRef.current) clearTimeout(waitingTimeoutRef.current);
         waitingTimeoutRef.current = setTimeout(() => {
           if (waitingForNextChapterRef.current) {
             waitingForNextChapterRef.current = false;
             stopPlayback();
           }
-        }, 15000);
+        }, 60000);
         onChapterCompleteRef.current();
       } else {
         stopPlayback();
@@ -528,11 +599,19 @@ export function useTTS(
         navigator.mediaSession.setActionHandler("stop", () => {
           stopPlayback();
         });
+        navigator.mediaSession.setActionHandler("nexttrack", () => {
+          if (onNextTrackRef.current) onNextTrackRef.current();
+        });
+        navigator.mediaSession.setActionHandler("previoustrack", () => {
+          if (onPrevTrackRef.current) onPrevTrackRef.current();
+        });
       } else {
         navigator.mediaSession.playbackState = "none";
         navigator.mediaSession.setActionHandler("pause", null);
         navigator.mediaSession.setActionHandler("play", null);
         navigator.mediaSession.setActionHandler("stop", null);
+        navigator.mediaSession.setActionHandler("nexttrack", null);
+        navigator.mediaSession.setActionHandler("previoustrack", null);
       }
     }
   }, [isPlaying, isPaused, stopPlayback]);

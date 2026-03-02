@@ -1168,6 +1168,7 @@ export default function ReadPage() {
   chapterNotes?.forEach(n => noteMap.set(n.verse, n));
 
   const handleNextChapterRef = useRef<() => void>(() => {});
+  const handlePrevChapterRef = useRef<() => void>(() => {});
 
   const selectedBook = books?.find((b) => b.id === selectedBookId);
   const chapterCount = selectedBook?.chapterCount ?? 50;
@@ -1203,6 +1204,8 @@ export default function ReadPage() {
 
   const tts = useTTS(verses, {
     onChapterComplete: () => handleNextChapterRef.current(),
+    onNextTrack: () => handleNextChapterRef.current(),
+    onPrevTrack: () => handlePrevChapterRef.current(),
     bookName: selectedBook?.name,
     chapter: selectedChapter,
     isSpanish,
@@ -1282,7 +1285,7 @@ export default function ReadPage() {
 
   handleNextChapterRef.current = handleNextChapter;
 
-  const handlePrevChapter = () => {
+  const handlePrevChapter = useCallback(() => {
     if (selectedChapter > 1) {
       setSelectedChapter((prev) => prev - 1);
     } else {
@@ -1293,7 +1296,9 @@ export default function ReadPage() {
         setSelectedChapter(prevBook.chapterCount);
       }
     }
-  };
+  }, [selectedChapter, books, selectedBookId]);
+
+  handlePrevChapterRef.current = handlePrevChapter;
 
   const [swipeDirection, setSwipeDirection] = useState<"left" | "right" | null>(null);
 

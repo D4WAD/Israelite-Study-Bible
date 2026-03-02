@@ -227,6 +227,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const lastAnnouncedKeyRef = useRef("");
   const speakVerseRef = useRef<(index: number, skipAnnounce?: boolean) => void>(() => {});
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+  const silentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const silentIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   rateRef.current = state.rate;
   voiceRef.current = state.voice;
