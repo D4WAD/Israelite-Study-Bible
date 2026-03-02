@@ -72,7 +72,7 @@ const TWELVE_TRIBES = [
     prophecyEs: "El pan de Aser será substancioso, y él dará deleites al rey.",
     verses: "Genesis 49:20" },
   { num: 9, lashawan: "YASHASHAKAR", ancient: "𐤉𐤔𐤔𐤊𐤓", modern: "יששכר", english: "ISSACHAR", mother: "Leah", motherEs: "Lea", meaning: "Reward, Wages", meaningEs: "Recompensa, Salario",
-    prophecy: "Issachar is a strong ass couching down between two burdens: And he saw that rest was good, and the land that it was pleasant; and bowed his shoulder to bear, and became a servant unto tribute.",
+    prophecy: "Issachar (Yashashakar) is a strong ass couching down between two burdens: And he saw that rest was good, and the land that it was pleasant; and bowed his shoulder to bear, and became a servant unto tribute.",
     prophecyEs: "Isacar, asno fuerte que se recuesta entre los apriscos; y vio que el descanso era bueno, y que la tierra era deleitosa; y bajó su hombro para llevar, y sirvió en tributo.",
     verses: "Genesis 49:14-15" },
   { num: 10, lashawan: "ZABAWALAN", ancient: "𐤆𐤁𐤅𐤋𐤍", modern: "זבולן", english: "ZEBULUN", mother: "Leah", motherEs: "Lea", meaning: "Dwelling, Honor", meaningEs: "Morada, Honor",
