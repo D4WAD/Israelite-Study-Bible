@@ -32,6 +32,22 @@ const BOOK_RENAMES: Record<string, string> = {
   "Psalms": "Psalms (Zamayar)",
   "Proverbs": "Proverbs (Mashayawa)",
   "Ecclesiastes": "Ecclesiastes (Qahalatha)",
+  "Isaiah": "Isaiah (Yashiyah)",
+  "Jeremiah": "Jeremiah (Yaramayah)",
+  "Ezekiel": "Ezekiel (Yachazaqahla)",
+  "Daniel": "Daniel (Danayahla)",
+  "Hosea": "Hosea (Hawashi)",
+  "Joel": "Joel (Yawahla)",
+  "Amos": "Amos (Imayas)",
+  "Obadiah": "Obadiah (Ibadayahaw)",
+  "Jonah": "Jonah (Yawanah)",
+  "Micah": "Micah (Mayakah)",
+  "Nahum": "Nahum (Nachawam)",
+  "Habakkuk": "Habakkuk (Chabaqawaq)",
+  "Zephaniah": "Zephaniah (Tazapanayah)",
+  "Haggai": "Haggai (Chagag)",
+  "Zechariah": "Zechariah (Zakarayah)",
+  "Malachi": "Malachi (Mala'akaya)",
 };
 
 export async function fixApocryphaTestament() {
