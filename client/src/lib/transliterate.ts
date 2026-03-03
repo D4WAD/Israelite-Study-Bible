@@ -305,6 +305,7 @@ export function transliterateHebrew(word: string): string {
 // ── OVERRIDES ─────────────────────────────────────────────────────────────────
 const TRANSLITERATION_OVERRIDES: Record<string, string> = {
   H430: "ahlahayam",
+  H433: "ahlawah",
   H3068: "Yahawah",
   H3069: "Yahawah",
   H3091: "Yahawashi",
@@ -313,6 +314,7 @@ const TRANSLITERATION_OVERRIDES: Record<string, string> = {
 
 export const PRONUNCIATION_GUIDES: Record<string, string> = {
   H430: "ah-lah-hay-am",
+  H433: "ah-law-ah",
   H3068: "Yah-How-ah",
   H3069: "Yah-How-ah",
   H3091: "Yah-How-ah-shy",
@@ -322,6 +324,7 @@ export const PRONUNCIATION_GUIDES: Record<string, string> = {
 export const SACRED_NAME_TO_STRONGS: Record<string, string[]> = {
   yahawah: ["H3068", "H3069"],
   ahlahayam: ["H430"],
+  ahlawah: ["H433"],
   yahawashi: ["H3091", "G2424"],
   hamashiach: ["G5547"],
 };
