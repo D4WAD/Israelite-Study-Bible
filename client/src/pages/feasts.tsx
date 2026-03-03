@@ -219,10 +219,20 @@ function TypeBadge({ type }: { type: Feast["type"] | "custom" }) {
   );
 }
 
-function FeastCard({ feast, index, calculatedDate }: { feast: LocalizedFeast; index: number; calculatedDate?: { date: Date; endDate?: Date } }) {
+function FeastCard({ feast, index, calculatedDate, userLocation }: { feast: LocalizedFeast; index: number; calculatedDate?: { date: Date; endDate?: Date }; userLocation?: { lat: number; lng: number } | null }) {
   const { t, language } = useLanguage();
   const locale = language === "es" ? "es-ES" : "en-US";
   const [expanded, setExpanded] = useState(false);
+
+  const sundownTimes = useMemo(() => {
+    if (!userLocation || !calculatedDate) return null;
+    const eveDate = new Date(calculatedDate.date);
+    eveDate.setDate(eveDate.getDate() - 1);
+    const begins = getSunsetTime(userLocation.lat, userLocation.lng, eveDate);
+    const endDay = calculatedDate.endDate || calculatedDate.date;
+    const ends = getSunsetTime(userLocation.lat, userLocation.lng, endDay);
+    return { begins, ends };
+  }, [userLocation, calculatedDate]);
 
   const typeColors: Record<string, string> = {
     sabbath: "border-l-violet-500",
@@ -274,6 +284,22 @@ function FeastCard({ feast, index, calculatedDate }: { feast: LocalizedFeast; in
               {calculatedDate.endDate
                 ? `${calculatedDate.date.toLocaleDateString(locale, { month: "long", day: "numeric" })} – ${calculatedDate.endDate.toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" })}`
                 : calculatedDate.date.toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" })}
+            </div>
+          )}
+          {sundownTimes && (sundownTimes.begins || sundownTimes.ends) && (
+            <div className="flex items-center gap-1.5 mt-1 flex-wrap" data-testid={`feast-sundown-${index}`}>
+              <Sunset className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+              <span className="text-xs font-sans text-amber-600 dark:text-amber-400">
+                {sundownTimes.begins && (
+                  <>{t.feasts.feastBeginsAtSundown} {formatSunsetTime(sundownTimes.begins, locale)}</>
+                )}
+                {sundownTimes.begins && sundownTimes.ends && (
+                  <span className="mx-1.5 text-amber-500/50">|</span>
+                )}
+                {sundownTimes.ends && (
+                  <>{t.feasts.feastEndsAtSundown} {formatSunsetTime(sundownTimes.ends, locale)}</>
+                )}
+              </span>
             </div>
           )}
         </div>
@@ -1347,6 +1373,7 @@ export default function FeastsPage() {
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const { toast } = useToast();
+  const locationHook = useLocation();
   const localized = useMemo(() => getLocalizedFeasts(language), [language]);
 
   const { data: userCustomFeasts = [] } = useQuery<any[]>({
@@ -1497,7 +1524,7 @@ export default function FeastsPage() {
                 </h2>
                 <div className="space-y-3">
                   {sabbath.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} />
+                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} userLocation={locationHook.location} />
                   ))}
                 </div>
               </section>
@@ -1511,7 +1538,7 @@ export default function FeastsPage() {
                 </h2>
                 <div className="space-y-3">
                   {springFeasts.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} />
+                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} userLocation={locationHook.location} />
                   ))}
                 </div>
               </section>
@@ -1525,7 +1552,7 @@ export default function FeastsPage() {
                 </h2>
                 <div className="space-y-3">
                   {fallFeasts.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} />
+                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} userLocation={locationHook.location} />
                   ))}
                 </div>
               </section>
@@ -1539,7 +1566,7 @@ export default function FeastsPage() {
                 </h2>
                 <div className="space-y-3">
                   {other.map((feast) => (
-                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} />
+                    <FeastCard key={feast.id} feast={feast} index={localized.findIndex(f => f.id === feast.id)} calculatedDate={feastDateMap.get(feast.id)} userLocation={locationHook.location} />
                   ))}
                 </div>
               </section>
