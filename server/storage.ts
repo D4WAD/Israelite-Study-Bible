@@ -145,15 +145,15 @@ function applySpanishSacredNames(text: string, bookId?: number, chapter?: number
   t = t.replace(/\bJesús\b/g, "Yahawashi (Jesús)");
   t = t.replace(/\bJESÚS\b/g, "YAHAWASHI (JESÚS)");
   t = t.replace(/\bCristo\b/g, "HaMashiach (Cristo)");
-  t = t.replace(/\bel SEÑOR Dios\b/g, `Yahawah ${godName} (Dios)`);
-  t = t.replace(/\bel SEÑOR tu Dios\b/g, `Yahawah tu ${godName} (Dios)`);
-  t = t.replace(/\bel SEÑOR su Dios\b/g, `Yahawah su ${godName} (Dios)`);
-  t = t.replace(/\bel SEÑOR nuestro Dios\b/g, `Yahawah nuestro ${godName} (Dios)`);
-  t = t.replace(/\bel SEÑOR mi Dios\b/g, `Yahawah mi ${godName} (Dios)`);
-  t = t.replace(/\bel SEÑOR vuestro Dios\b/g, `Yahawah vuestro ${godName} (Dios)`);
+  t = t.replace(/\bel SEÑOR Dios\b/g, `Yahawah Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR tu Dios\b/g, `Yahawah tu Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR su Dios\b/g, `Yahawah su Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR nuestro Dios\b/g, `Yahawah nuestro Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR mi Dios\b/g, `Yahawah mi Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR vuestro Dios\b/g, `Yahawah vuestro Dios (${godName})`);
   t = t.replace(/\bSEÑOR\b/g, "Yahawah");
   t = t.replace(/\bJehová\b/g, "Yahawah");
-  t = t.replace(/\bDios\b/g, `${godName} (Dios)`);
+  t = t.replace(/\bDios\b(?! \(Ahlahayam\)| \(Ahlawah\))/g, `Dios (${godName})`);
   t = t.replace(/\bIsrael\b/g, "Yasharahla (Israel)");
   t = t.replace(/\bisraelitas\b/g, "Yasharahlitas (israelitas)");
   t = t.replace(/\bisraelita\b/g, "Yasharahlita (israelita)");
@@ -180,8 +180,8 @@ function applySpanishSacredNames(text: string, bookId?: number, chapter?: number
   t = t.replace(/\bSem\b/g, "Sham (Sem)");
   t = t.replace(/\bCam\b/g, "Chaim (Cam)");
   t = t.replace(/\bEdom\b/g, "Ahdawam (Edom)");
-  t = t.replace(/Ahlahayam \(Dios\) Ahlahayam \(Dios\)/g, "Ahlahayam (Dios)");
-  t = t.replace(/Ahlawah \(Dios\) Ahlawah \(Dios\)/g, "Ahlawah (Dios)");
+  t = t.replace(/Dios \(Ahlahayam\) Dios \(Ahlahayam\)/g, "Dios (Ahlahayam)");
+  t = t.replace(/Dios \(Ahlawah\) Dios \(Ahlawah\)/g, "Dios (Ahlawah)");
   return t;
 }
 
