@@ -7,12 +7,12 @@ async function fixGenesis1Ahlahayam(client: any) {
   const count = parseInt(needsFix.rows[0].cnt, 10);
   if (count === 0) {
     const godFix = await client.query(
-      "SELECT COUNT(*) as cnt FROM verses WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%'"
+      "SELECT COUNT(*) as cnt FROM verses WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%' AND text NOT LIKE '%Ahlawah (God)%'"
     );
     const godCount = parseInt(godFix.rows[0].cnt, 10);
     if (godCount > 0) {
       await client.query(
-        "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%'"
+        "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%' AND text NOT LIKE '%Ahlawah (God)%'"
       );
       console.log(`[sacred-names] Fixed ${godCount} Genesis 1 verses: God → Ahlahayam (God)`);
     }
@@ -23,12 +23,115 @@ async function fixGenesis1Ahlahayam(client: any) {
     "UPDATE verses SET text = replace(text, 'Yahawah', 'Ahlahayam (God)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%Yahawah%'"
   );
   const remainingGod = await client.query(
-    "SELECT COUNT(*) as cnt FROM verses WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%'"
+    "SELECT COUNT(*) as cnt FROM verses WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%' AND text NOT LIKE '%Ahlawah (God)%'"
   );
   if (parseInt(remainingGod.rows[0].cnt, 10) > 0) {
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%'"
+      "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%' AND text NOT LIKE '%Ahlawah (God)%'"
     );
+  }
+}
+
+const H433_ELOAH_VERSES: Array<{ bookId: number; chapter: number; verse: number }> = [
+  { bookId: 5, chapter: 32, verse: 15 },
+  { bookId: 5, chapter: 32, verse: 17 },
+  { bookId: 14, chapter: 32, verse: 15 },
+  { bookId: 16, chapter: 9, verse: 17 },
+  { bookId: 18, chapter: 3, verse: 4 },
+  { bookId: 18, chapter: 3, verse: 23 },
+  { bookId: 18, chapter: 4, verse: 9 },
+  { bookId: 18, chapter: 4, verse: 17 },
+  { bookId: 18, chapter: 5, verse: 17 },
+  { bookId: 18, chapter: 6, verse: 4 },
+  { bookId: 18, chapter: 6, verse: 8 },
+  { bookId: 18, chapter: 6, verse: 9 },
+  { bookId: 18, chapter: 9, verse: 13 },
+  { bookId: 18, chapter: 10, verse: 2 },
+  { bookId: 18, chapter: 11, verse: 5 },
+  { bookId: 18, chapter: 11, verse: 6 },
+  { bookId: 18, chapter: 11, verse: 7 },
+  { bookId: 18, chapter: 12, verse: 4 },
+  { bookId: 18, chapter: 12, verse: 6 },
+  { bookId: 18, chapter: 15, verse: 8 },
+  { bookId: 18, chapter: 16, verse: 20 },
+  { bookId: 18, chapter: 16, verse: 21 },
+  { bookId: 18, chapter: 19, verse: 6 },
+  { bookId: 18, chapter: 19, verse: 21 },
+  { bookId: 18, chapter: 19, verse: 22 },
+  { bookId: 18, chapter: 19, verse: 26 },
+  { bookId: 18, chapter: 21, verse: 9 },
+  { bookId: 18, chapter: 21, verse: 19 },
+  { bookId: 18, chapter: 22, verse: 12 },
+  { bookId: 18, chapter: 22, verse: 26 },
+  { bookId: 18, chapter: 24, verse: 12 },
+  { bookId: 18, chapter: 27, verse: 3 },
+  { bookId: 18, chapter: 27, verse: 8 },
+  { bookId: 18, chapter: 27, verse: 10 },
+  { bookId: 18, chapter: 29, verse: 2 },
+  { bookId: 18, chapter: 29, verse: 4 },
+  { bookId: 18, chapter: 31, verse: 2 },
+  { bookId: 18, chapter: 31, verse: 6 },
+  { bookId: 18, chapter: 33, verse: 12 },
+  { bookId: 18, chapter: 33, verse: 26 },
+  { bookId: 18, chapter: 35, verse: 10 },
+  { bookId: 18, chapter: 36, verse: 2 },
+  { bookId: 18, chapter: 37, verse: 15 },
+  { bookId: 18, chapter: 37, verse: 22 },
+  { bookId: 18, chapter: 39, verse: 17 },
+  { bookId: 18, chapter: 40, verse: 2 },
+  { bookId: 19, chapter: 18, verse: 31 },
+  { bookId: 19, chapter: 50, verse: 22 },
+  { bookId: 19, chapter: 114, verse: 7 },
+  { bookId: 19, chapter: 139, verse: 19 },
+  { bookId: 20, chapter: 30, verse: 5 },
+  { bookId: 22, chapter: 44, verse: 8 },
+  { bookId: 26, chapter: 11, verse: 37 },
+  { bookId: 26, chapter: 11, verse: 38 },
+  { bookId: 26, chapter: 11, verse: 39 },
+  { bookId: 34, chapter: 1, verse: 11 },
+  { bookId: 34, chapter: 3, verse: 3 },
+];
+
+export { H433_ELOAH_VERSES };
+
+async function fixH433Eloah(client: any) {
+  const verseCondition = H433_ELOAH_VERSES.map((v, i) => `(book_id = $${i*3+1} AND chapter = $${i*3+2} AND verse = $${i*3+3})`).join(" OR ");
+  const params = H433_ELOAH_VERSES.flatMap(v => [v.bookId, v.chapter, v.verse]);
+
+  const check = await client.query(
+    `SELECT COUNT(*) as cnt FROM verses WHERE text NOT LIKE '%Ahlawah (God)%' AND (${verseCondition})`,
+    params
+  );
+  const count = parseInt(check.rows[0].cnt, 10);
+  if (count === 0) return;
+
+  console.log(`[sacred-names] Fixing ${count} verses for H433 Eloah → Ahlawah (God)`);
+  for (const v of H433_ELOAH_VERSES) {
+    const row = await client.query(
+      "SELECT id, text, original_text FROM verses WHERE book_id = $1 AND chapter = $2 AND verse = $3",
+      [v.bookId, v.chapter, v.verse]
+    );
+    if (row.rows.length === 0) continue;
+    const verse = row.rows[0];
+    if (verse.text.includes('Ahlawah (God)')) continue;
+
+    const original = verse.original_text || '';
+    let newText = verse.text;
+
+    if (newText.includes('Ahlahayam (God)')) {
+      newText = newText.replace(/Ahlahayam \(God\)/g, 'Ahlawah (God)');
+    } else if (v.bookId === 19 && v.chapter === 18 && v.verse === 31) {
+      newText = original
+        .replace(/\bGod\b/g, 'Ahlawah (God)')
+        .replace(/\bthe LORD\b/g, 'Yahawah')
+        .replace(/\bLORD\b/g, 'Yahawah');
+    } else if (original.includes('God')) {
+      newText = newText.replace(/\bYahawah\b/g, 'Ahlawah (God)');
+    }
+
+    if (newText !== verse.text) {
+      await client.query("UPDATE verses SET text = $1 WHERE id = $2", [newText, verse.id]);
+    }
   }
 }
 
@@ -38,10 +141,12 @@ export async function applySacredNameReplacements() {
     await fixGenesis1Ahlahayam(client);
 
     const check = await client.query(
-      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR (text LIKE '%Israel%' AND text NOT LIKE '%Yasharahla%') OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%') OR (text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%') OR (text LIKE '%David%' AND text NOT LIKE '%Dawad%') OR (text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%') OR (text LIKE '%Moses%' AND text NOT LIKE '%Mashah%') OR (text LIKE '%Abraham%' AND text NOT LIKE '%Abaraham%') OR (text LIKE '%Noah%' AND text NOT LIKE '%Nach)%') OR (text LIKE '%Isaac%' AND text NOT LIKE '%Yatazachaq%') OR (text ~ '\\mJotham\\M' AND text NOT LIKE '%Yawtham%') OR (text ~ '\\mAbijah\\M' AND text NOT LIKE '%Abayah%') OR (text ~ '\\mShallum\\M' AND text NOT LIKE '%Shalawm%') OR (text ~ '\\mAhaz\\M' AND text NOT LIKE '%Achaz)%') OR (text ~ '\\mZimri\\M' AND text NOT LIKE '%Zamary%') OR (text ~ '\\mHoshea\\M' AND text NOT LIKE '%Hawashi''a%') OR (text ~ '\\mAmon\\M' AND text NOT LIKE '%Amawn%')"
+      "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR (text LIKE '%Israel%' AND text NOT LIKE '%Yasharahla%') OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%') OR (text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%' AND text NOT LIKE '%Ahlawah (God)%') OR (text LIKE '%David%' AND text NOT LIKE '%Dawad%') OR (text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%') OR (text LIKE '%Moses%' AND text NOT LIKE '%Mashah%') OR (text LIKE '%Abraham%' AND text NOT LIKE '%Abaraham%') OR (text LIKE '%Noah%' AND text NOT LIKE '%Nach)%') OR (text LIKE '%Isaac%' AND text NOT LIKE '%Yatazachaq%') OR (text ~ '\\mJotham\\M' AND text NOT LIKE '%Yawtham%') OR (text ~ '\\mAbijah\\M' AND text NOT LIKE '%Abayah%') OR (text ~ '\\mShallum\\M' AND text NOT LIKE '%Shalawm%') OR (text ~ '\\mAhaz\\M' AND text NOT LIKE '%Achaz)%') OR (text ~ '\\mZimri\\M' AND text NOT LIKE '%Zamary%') OR (text ~ '\\mHoshea\\M' AND text NOT LIKE '%Hawashi''a%') OR (text ~ '\\mAmon\\M' AND text NOT LIKE '%Amawn%')"
     );
     const remaining = parseInt(check.rows[0].cnt, 10);
     if (remaining === 0) {
+      try { await fixH433Eloah(client); } catch (e) { console.error("[sacred-names] Error fixing H433 Eloah:", e); }
+      client.release();
       return;
     }
 
@@ -86,7 +191,7 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%'",
+      "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%' AND text NOT LIKE '%Ahlawah (God)%'",
       [otBookIds]
     );
 
@@ -120,7 +225,7 @@ export async function applySacredNameReplacements() {
 
     const ntApoIds = [...ntBookIds, ...apoBookIds];
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%'",
+      "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%' AND text NOT LIKE '%Ahlawah (God)%'",
       [ntApoIds]
     );
 
@@ -498,7 +603,7 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%'"
+      "UPDATE verses SET text = replace(text, 'God', 'Ahlahayam (God)') WHERE text LIKE '%God%' AND text NOT LIKE '%Ahlahayam (God)%' AND text NOT LIKE '%Ahlawah (God)%'"
     );
 
     await client.query("COMMIT");
@@ -506,6 +611,12 @@ export async function applySacredNameReplacements() {
   } catch (err) {
     await client.query("ROLLBACK");
     console.error("[sacred-names] Error applying replacements:", err);
+  }
+
+  try {
+    await fixH433Eloah(client);
+  } catch (err) {
+    console.error("[sacred-names] Error fixing H433 Eloah:", err);
   } finally {
     client.release();
   }

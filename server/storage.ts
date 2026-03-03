@@ -1,4 +1,5 @@
 import { db, pool } from "./db";
+import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
   books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
@@ -132,21 +133,27 @@ function reverseSacredNames(text: string): string {
   return t;
 }
 
-function applySpanishSacredNames(text: string): string {
+function isH433Verse(bookId: number, chapter: number, verse: number): boolean {
+  return H433_ELOAH_VERSES.some(v => v.bookId === bookId && v.chapter === chapter && v.verse === verse);
+}
+
+function applySpanishSacredNames(text: string, bookId?: number, chapter?: number, verse?: number): string {
   let t = text;
+  const useEloah = bookId !== undefined && chapter !== undefined && verse !== undefined && isH433Verse(bookId, chapter, verse);
+  const godName = useEloah ? "Ahlawah" : "Ahlahayam";
   t = t.replace(/\bJesucristo\b/g, "Yahawashi HaMashiach (Jesucristo)");
   t = t.replace(/\bJesús\b/g, "Yahawashi (Jesús)");
   t = t.replace(/\bJESÚS\b/g, "YAHAWASHI (JESÚS)");
   t = t.replace(/\bCristo\b/g, "HaMashiach (Cristo)");
-  t = t.replace(/\bel SEÑOR Dios\b/g, "Yahawah Ahlahayam (Dios)");
-  t = t.replace(/\bel SEÑOR tu Dios\b/g, "Yahawah tu Ahlahayam (Dios)");
-  t = t.replace(/\bel SEÑOR su Dios\b/g, "Yahawah su Ahlahayam (Dios)");
-  t = t.replace(/\bel SEÑOR nuestro Dios\b/g, "Yahawah nuestro Ahlahayam (Dios)");
-  t = t.replace(/\bel SEÑOR mi Dios\b/g, "Yahawah mi Ahlahayam (Dios)");
-  t = t.replace(/\bel SEÑOR vuestro Dios\b/g, "Yahawah vuestro Ahlahayam (Dios)");
+  t = t.replace(/\bel SEÑOR Dios\b/g, `Yahawah ${godName} (Dios)`);
+  t = t.replace(/\bel SEÑOR tu Dios\b/g, `Yahawah tu ${godName} (Dios)`);
+  t = t.replace(/\bel SEÑOR su Dios\b/g, `Yahawah su ${godName} (Dios)`);
+  t = t.replace(/\bel SEÑOR nuestro Dios\b/g, `Yahawah nuestro ${godName} (Dios)`);
+  t = t.replace(/\bel SEÑOR mi Dios\b/g, `Yahawah mi ${godName} (Dios)`);
+  t = t.replace(/\bel SEÑOR vuestro Dios\b/g, `Yahawah vuestro ${godName} (Dios)`);
   t = t.replace(/\bSEÑOR\b/g, "Yahawah");
   t = t.replace(/\bJehová\b/g, "Yahawah");
-  t = t.replace(/\bDios\b/g, "Ahlahayam (Dios)");
+  t = t.replace(/\bDios\b/g, `${godName} (Dios)`);
   t = t.replace(/\bIsrael\b/g, "Yasharahla (Israel)");
   t = t.replace(/\bisraelitas\b/g, "Yasharahlitas (israelitas)");
   t = t.replace(/\bisraelita\b/g, "Yasharahlita (israelita)");
@@ -174,6 +181,7 @@ function applySpanishSacredNames(text: string): string {
   t = t.replace(/\bCam\b/g, "Chaim (Cam)");
   t = t.replace(/\bEdom\b/g, "Ahdawam (Edom)");
   t = t.replace(/Ahlahayam \(Dios\) Ahlahayam \(Dios\)/g, "Ahlahayam (Dios)");
+  t = t.replace(/Ahlawah \(Dios\) Ahlawah \(Dios\)/g, "Ahlawah (Dios)");
   return t;
 }
 
@@ -277,13 +285,13 @@ export class DatabaseStorage implements IStorage {
       if (englishRows.length === 0) return [];
       const translated = await translateVersesToSpanish(englishRows, bookId, chapter);
       if (version === "isb-es") {
-        return translated.map(r => ({ ...r, text: applySpanishSacredNames(r.text) }));
+        return translated.map(r => ({ ...r, text: applySpanishSacredNames(r.text, bookId, chapter, r.verse) }));
       }
       return translated;
     }
     if (version === "isb-es") {
       const rows = await this.getApiChapter(bookId, chapter, "RV1960");
-      return rows.map(r => ({ ...r, text: applySpanishSacredNames(r.text) }));
+      return rows.map(r => ({ ...r, text: applySpanishSacredNames(r.text, bookId, chapter, r.verse) }));
     }
     if (version === "rv1960") {
       return this.getApiChapter(bookId, chapter, "RV1960");
