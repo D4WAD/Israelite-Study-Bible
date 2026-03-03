@@ -2,14 +2,14 @@ import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import {
   ChevronDown, ChevronUp, ChevronLeft, ChevronRight, BookOpen, CalendarDays,
   Search, Moon, Settings2, Plus, Trash2, Camera, Upload, Bell, X, List, Calendar, Pencil, Check,
-  MapPin, Sunset, Loader2
+  MapPin, Sunset, Loader2, ShieldCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -496,11 +496,17 @@ function CalendarSettingsPanel({
   const { t, language } = useLanguage();
   const locationHook = useLocation();
   const locale = language === "es" ? "es-ES" : "en-US";
+  const [showSecurityDialog, setShowSecurityDialog] = useState(false);
 
   const todaySunset = useMemo(() => {
     if (!locationHook.location) return null;
     return getSunsetTime(locationHook.location.lat, locationHook.location.lng, new Date());
   }, [locationHook.location]);
+
+  const handleEnableLocation = useCallback(() => {
+    setShowSecurityDialog(false);
+    locationHook.enable();
+  }, [locationHook]);
 
   return (
     <div className="space-y-4" data-testid="calendar-settings-panel">
@@ -620,7 +626,7 @@ function CalendarSettingsPanel({
               variant="outline"
               size="sm"
               className="font-sans text-sm gap-2"
-              onClick={locationHook.enable}
+              onClick={() => setShowSecurityDialog(true)}
               data-testid="button-enable-location"
             >
               <MapPin className="w-3.5 h-3.5" />
@@ -629,6 +635,55 @@ function CalendarSettingsPanel({
           </div>
         )}
       </div>
+
+      <Dialog open={showSecurityDialog} onOpenChange={setShowSecurityDialog}>
+        <DialogContent className="sm:max-w-md" data-testid="dialog-location-security">
+          <DialogHeader>
+            <div className="flex items-center gap-3 mb-1">
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-emerald-500/15">
+                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <DialogTitle className="font-sans text-lg">
+                {t.feasts.locationSecureTitle}
+              </DialogTitle>
+            </div>
+            <DialogDescription className="font-sans text-sm text-muted-foreground pt-2">
+              {t.feasts.locationSecureBody}
+            </DialogDescription>
+          </DialogHeader>
+          <ul className="space-y-2.5 py-3">
+            {[
+              t.feasts.locationSecureBullet1,
+              t.feasts.locationSecureBullet2,
+              t.feasts.locationSecureBullet3,
+              t.feasts.locationSecureBullet4,
+            ].map((item, i) => (
+              <li key={i} className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                <span className="font-sans text-sm text-foreground">{item}</span>
+              </li>
+            ))}
+          </ul>
+          <DialogFooter className="flex gap-2 sm:gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setShowSecurityDialog(false)}
+              className="font-sans"
+              data-testid="button-location-cancel"
+            >
+              {t.feasts.locationSecureCancel}
+            </Button>
+            <Button
+              onClick={handleEnableLocation}
+              className="font-sans bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+              data-testid="button-location-continue"
+            >
+              <MapPin className="w-4 h-4" />
+              {t.feasts.locationSecureContinue}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
