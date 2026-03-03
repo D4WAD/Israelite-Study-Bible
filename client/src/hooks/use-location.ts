@@ -35,7 +35,8 @@ export function useLocation() {
 
   const saveToServer = useCallback(async (lat: number, lng: number) => {
     try {
-      await apiRequest("POST", "/api/user-location", { lat, lng });
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      await apiRequest("POST", "/api/user-location", { lat, lng, timezone });
     } catch {}
   }, []);
 

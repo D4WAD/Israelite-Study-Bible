@@ -38,7 +38,7 @@ Key architectural decisions include:
 - **Community Post Translation**: Posts can be translated between English and Spanish via `POST /api/community/translate` (OpenAI gpt-4o-mini), with client-side caching.
 - **Strong's Definition Translation**: Strong's definitions are auto-translated to Spanish via `POST /api/strongs/translate` (OpenAI gpt-4o-mini) when Spanish is selected, with server-side caching.
 - **Spanish Apocrypha Translation**: For Spanish versions requesting Apocrypha, English text is fetched, translated to Spanish via OpenAI gpt-4o-mini in batches, and cached. Sacred name replacements are applied for `isb-es`.
-- **Sundown / Location Services**: Opt-in geolocation for sunset time calculations (NOAA solar position algorithm) to send push notifications for feast beginnings and Sabbath times.
+- **Sundown / Location Services**: Opt-in geolocation with IANA timezone storage for sunset time calculations (NOAA solar position algorithm). Push notifications for feast beginnings and weekly Sabbath begin/end include the actual local sunset time. The upcoming feasts banner shows Friday and Saturday sundown times for weekly sabbaths, and sundown times for all upcoming feasts.
 - **AI Audiobook Integration**: OpenAI TTS for continuous audio playback of Bible text.
 - **Dietary Law Checker**: AI-powered tool for identifying clean/unclean foods using various input methods.
 - **Share Verse as Image**: Users can share verses on customizable background images (pre-generated, AI-generated, or user-uploaded) using the Canvas API, with download and Web Share API support.

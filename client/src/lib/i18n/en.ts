@@ -336,6 +336,10 @@ const en = {
     feastSundown: "Sundown",
     feastBeginsAtSundown: "Begins at sundown",
     feastEndsAtSundown: "Ends at sundown",
+    sabbathBeginsAtSundown: "Sabbath begins",
+    sabbathEndsAtSundown: "Sabbath ends",
+    sundownFri: "Fri sundown",
+    sundownSat: "Sat sundown",
   },
   notifications: {
     title: "Notifications",

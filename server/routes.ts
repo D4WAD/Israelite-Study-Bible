@@ -1055,7 +1055,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
       const userId = getUserId(req);
       if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
-      const { lat, lng } = req.body;
+      const { lat, lng, timezone } = req.body;
       if (lat === null || lng === null) {
         await storage.setAppSetting(`user_location_${userId}`, "");
         return res.json({ ok: true });
@@ -1065,7 +1065,8 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
         return res.status(400).json({ message: "Invalid coordinates" });
       }
 
-      await storage.setAppSetting(`user_location_${userId}`, JSON.stringify({ lat, lng }));
+      const tz = typeof timezone === "string" ? timezone : undefined;
+      await storage.setAppSetting(`user_location_${userId}`, JSON.stringify({ lat, lng, timezone: tz }));
       res.json({ ok: true });
     } catch (error: any) {
       console.error("User location error:", error);

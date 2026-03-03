@@ -338,6 +338,10 @@ const es: TranslationKeys = {
     feastSundown: "Puesta del sol",
     feastBeginsAtSundown: "Comienza a la puesta del sol",
     feastEndsAtSundown: "Termina a la puesta del sol",
+    sabbathBeginsAtSundown: "Shabat comienza",
+    sabbathEndsAtSundown: "Shabat termina",
+    sundownFri: "Viernes puesta",
+    sundownSat: "Sábado puesta",
   },
   notifications: {
     title: "Notificaciones",

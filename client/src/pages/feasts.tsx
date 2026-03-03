@@ -481,10 +481,25 @@ function UpcomingFeastsBanner({ settings, customFeasts = [], userId }: { setting
                 <span className="font-sans text-sm text-foreground truncate">{translateFeastName(feast.name, language)}</span>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                {locationHook.location && diffDays <= 1 && (() => {
+                {locationHook.location && (() => {
+                  const isSabbath = feast.feastId === "weekly-sabbath";
+                  if (isSabbath) {
+                    const friDate = new Date(feast.gregorianDate);
+                    friDate.setDate(friDate.getDate() - 1);
+                    const friSunset = getSunsetTime(locationHook.location!.lat, locationHook.location!.lng, friDate);
+                    const satSunset = getSunsetTime(locationHook.location!.lat, locationHook.location!.lng, feast.gregorianDate);
+                    return (friSunset || satSunset) ? (
+                      <span className="font-sans text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                        <Sunset className="w-3 h-3" />
+                        {friSunset && <>{t.feasts.sundownFri} {formatSunsetTime(friSunset, locale)}</>}
+                        {friSunset && satSunset && <span className="mx-0.5 text-amber-500/50">–</span>}
+                        {satSunset && <>{t.feasts.sundownSat} {formatSunsetTime(satSunset, locale)}</>}
+                      </span>
+                    ) : null;
+                  }
                   const eveDate = new Date(feast.gregorianDate);
                   eveDate.setDate(eveDate.getDate() - 1);
-                  const sunsetEve = getSunsetTime(locationHook.location!.lat, locationHook.location!.lng, diffDays === 0 ? new Date() : eveDate);
+                  const sunsetEve = getSunsetTime(locationHook.location!.lat, locationHook.location!.lng, eveDate);
                   return sunsetEve ? (
                     <span className="font-sans text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
                       <Sunset className="w-3 h-3" />

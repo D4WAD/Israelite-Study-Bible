@@ -194,6 +194,24 @@ function getFeastOnNextDay(date: Date, year: number): FeastInfo | null {
   return getFeastOnDate(nextDay, year);
 }
 
+function formatSunsetLocal(sunset: Date, timezone?: string): string {
+  try {
+    if (timezone) {
+      return sunset.toLocaleTimeString("en-US", {
+        timeZone: timezone,
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      });
+    }
+  } catch {}
+  const h = sunset.getUTCHours();
+  const m = sunset.getUTCMinutes();
+  const ampm = h >= 12 ? "PM" : "AM";
+  const hour12 = h % 12 || 12;
+  return `${hour12}:${String(m).padStart(2, "0")} ${ampm} UTC`;
+}
+
 export async function checkAndSendSundownNotifications() {
   const allSubs = await storage.getAllPushSubscriptions();
   if (allSubs.length === 0) return;
@@ -208,7 +226,8 @@ export async function checkAndSendSundownNotifications() {
       const locationStr = await storage.getAppSetting(`user_location_${userId}`);
       if (!locationStr) continue;
 
-      const { lat, lng } = JSON.parse(locationStr);
+      const locData = JSON.parse(locationStr);
+      const { lat, lng } = locData;
       if (typeof lat !== "number" || typeof lng !== "number") continue;
 
       const sunset = getSunsetTimeUTC(lat, lng, now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -217,22 +236,24 @@ export async function checkAndSendSundownNotifications() {
       const diffMinutes = (sunset.getTime() - now.getTime()) / (1000 * 60);
       if (diffMinutes < -5 || diffMinutes > 20) continue;
 
+      const sunsetTimeStr = formatSunsetLocal(sunset, locData.timezone);
+
       const feastTomorrow = getFeastOnNextDay(now, year);
       if (feastTomorrow) {
         const notifKey = `sundown_feast_${userId}_${todayKey}_${feastTomorrow.id}`;
         const alreadySent = await storage.getAppSetting(notifKey);
         if (!alreadySent) {
           await sendPushToUser(userId, {
-            title: `${feastTomorrow.name} Begins at Sundown`,
-            body: `${feastTomorrow.name} begins tonight at sundown. Prepare your hearts for this appointed time of Yahawah.`,
+            title: `${feastTomorrow.name} Begins at Sundown (${sunsetTimeStr})`,
+            body: `${feastTomorrow.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yahawah.`,
             url: "/feasts",
             icon: "/icon-192.png",
           });
           await storage.createNotification({
             userId,
             type: "feast_reminder",
-            title: `${feastTomorrow.name} Begins at Sundown`,
-            message: `${feastTomorrow.name} begins tonight at sundown. Prepare your hearts for this appointed time of Yahawah.`,
+            title: `${feastTomorrow.name} Begins at Sundown (${sunsetTimeStr})`,
+            message: `${feastTomorrow.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yahawah.`,
           });
           await storage.setAppSetting(notifKey, "true");
         }
@@ -243,16 +264,16 @@ export async function checkAndSendSundownNotifications() {
         const alreadySent = await storage.getAppSetting(notifKey);
         if (!alreadySent) {
           await sendPushToUser(userId, {
-            title: "Sabbath Begins at Sundown",
-            body: "The weekly Sabbath begins tonight at sundown. Rest in Yahawah.",
+            title: `Sabbath Begins at Sundown (${sunsetTimeStr})`,
+            body: `The weekly Sabbath begins tonight at sundown (${sunsetTimeStr}). Rest in Yahawah.`,
             url: "/feasts",
             icon: "/icon-192.png",
           });
           await storage.createNotification({
             userId,
             type: "feast_reminder",
-            title: "Sabbath Begins at Sundown",
-            message: "The weekly Sabbath begins tonight at sundown. Rest in Yahawah.",
+            title: `Sabbath Begins at Sundown (${sunsetTimeStr})`,
+            message: `The weekly Sabbath begins tonight at sundown (${sunsetTimeStr}). Rest in Yahawah.`,
           });
           await storage.setAppSetting(notifKey, "true");
         }
@@ -263,16 +284,16 @@ export async function checkAndSendSundownNotifications() {
         const alreadySent = await storage.getAppSetting(notifKey);
         if (!alreadySent) {
           await sendPushToUser(userId, {
-            title: "Sabbath Ends at Sundown",
-            body: "The weekly Sabbath ends tonight at sundown. Shalom.",
+            title: `Sabbath Ends at Sundown (${sunsetTimeStr})`,
+            body: `The weekly Sabbath ends tonight at sundown (${sunsetTimeStr}). Shalom.`,
             url: "/feasts",
             icon: "/icon-192.png",
           });
           await storage.createNotification({
             userId,
             type: "feast_reminder",
-            title: "Sabbath Ends at Sundown",
-            message: "The weekly Sabbath ends tonight at sundown. Shalom.",
+            title: `Sabbath Ends at Sundown (${sunsetTimeStr})`,
+            message: `The weekly Sabbath ends tonight at sundown (${sunsetTimeStr}). Shalom.`,
           });
           await storage.setAppSetting(notifKey, "true");
         }
