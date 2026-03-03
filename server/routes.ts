@@ -5,6 +5,7 @@ import { api } from "@shared/routes";
 import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema } from "@shared/schema";
 import { sendPushToUser, sendPushToAll } from "./push";
 import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
+import { startSundownNotificationScheduler } from "./sunset";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
@@ -1047,6 +1048,50 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
   });
 
   startDailyVotdPush();
+  startSundownNotificationScheduler();
+
+  app.post("/api/user-location", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+      const { lat, lng } = req.body;
+      if (lat === null || lng === null) {
+        await storage.setAppSetting(`user_location_${userId}`, "");
+        return res.json({ ok: true });
+      }
+
+      if (typeof lat !== "number" || typeof lng !== "number" || isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        return res.status(400).json({ message: "Invalid coordinates" });
+      }
+
+      await storage.setAppSetting(`user_location_${userId}`, JSON.stringify({ lat, lng }));
+      res.json({ ok: true });
+    } catch (error: any) {
+      console.error("User location error:", error);
+      res.status(500).json({ message: "Failed to save location" });
+    }
+  });
+
+  app.get("/api/user-location", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+      const locationStr = await storage.getAppSetting(`user_location_${userId}`);
+      if (!locationStr) return res.json({ lat: null, lng: null });
+
+      try {
+        const { lat, lng } = JSON.parse(locationStr);
+        res.json({ lat, lng });
+      } catch {
+        res.json({ lat: null, lng: null });
+      }
+    } catch (error: any) {
+      console.error("Get user location error:", error);
+      res.status(500).json({ message: "Failed to get location" });
+    }
+  });
 
   return httpServer;
 }
