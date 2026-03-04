@@ -374,6 +374,8 @@ type TranslateDirection = "english" | "hebrew";
 interface TranslateResult {
   translation: string;
   transliteration?: string;
+  lashawanTranslation?: string;
+  lashawanTransliteration?: string;
   meaning?: string;
 }
 
@@ -710,37 +712,67 @@ function TranslatePanel() {
       )}
 
       {result && (
-        <div data-testid="translate-result" className="bg-card rounded-xl border border-border p-6 shadow-md space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="text-center">
-            <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">
-              {t.keyboard.hebrewTranslation}
-            </span>
-            <p
-              data-testid="text-translation"
-              className={`text-2xl font-serif font-bold text-foreground ${isHebrewResult ? "direction-rtl" : ""}`}
-              dir={isHebrewResult ? "rtl" : "ltr"}
-            >
-              {result.translation}
-            </p>
+        <div data-testid="translate-result" className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="bg-card rounded-xl border border-border p-6 shadow-md space-y-4">
+            <div className="text-center">
+              <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">
+                {isHebrewResult ? t.keyboard.hebrewTranslation : t.keyboard.englishTranslation}
+              </span>
+              <p
+                data-testid="text-translation"
+                className={`text-2xl font-serif font-bold text-foreground`}
+                dir={isHebrewResult ? "rtl" : "ltr"}
+              >
+                {result.translation}
+              </p>
+            </div>
+
+            {result.transliteration && (
+              <>
+                <div className="border-t border-border" />
+                <div className="text-center">
+                  <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                    {t.keyboard.transliteration}
+                  </span>
+                  <p data-testid="text-transliteration" className="text-lg font-sans text-foreground italic">
+                    {result.transliteration}
+                  </p>
+                </div>
+              </>
+            )}
           </div>
 
-          {result.transliteration && (
-            <>
-              <div className="border-t border-border" />
+          {(result.lashawanTranslation || result.lashawanTransliteration) && (
+            <div className="bg-primary/5 rounded-xl border border-primary/20 p-6 shadow-md space-y-4">
               <div className="text-center">
-                <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                  {t.keyboard.transliteration}
+                <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">
+                  {t.keyboard.lashawanQadash}
                 </span>
-                <p data-testid="text-transliteration" className="text-lg font-sans text-foreground italic">
-                  {result.transliteration}
-                </p>
+                {result.lashawanTranslation && (
+                  <p data-testid="text-lashawan-translation" className="text-2xl font-serif font-bold text-primary">
+                    {result.lashawanTranslation}
+                  </p>
+                )}
               </div>
-            </>
+
+              {result.lashawanTransliteration && (
+                <>
+                  <div className="border-t border-primary/20" />
+                  <div className="text-center">
+                    <span className="block text-xs font-sans font-semibold text-primary/70 uppercase tracking-wider mb-1">
+                      {t.keyboard.lashawanPronunciation}
+                    </span>
+                    <p data-testid="text-lashawan-transliteration" className="text-lg font-sans text-foreground italic">
+                      {result.lashawanTransliteration}
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
           )}
 
           {result.meaning && (
-            <>
-              <div className="border-t border-border" />
+            <div className="bg-card rounded-xl border border-border p-6 shadow-md">
               <div className="text-center">
                 <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                   {t.keyboard.nameMeaning}
@@ -749,7 +781,7 @@ function TranslatePanel() {
                   {result.meaning}
                 </p>
               </div>
-            </>
+            </div>
           )}
         </div>
       )}

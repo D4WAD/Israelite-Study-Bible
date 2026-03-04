@@ -747,15 +747,25 @@ Labels: ${p.labels || "None"}`;
       const scriptLabel = script === "paleo" ? "Paleo Hebrew" : script === "lashawan_modern" ? "Lashawan Qadash (Modern Hebrew)" : script === "lashawan_paleo" ? "Lashawan Qadash (Paleo Hebrew)" : "Modern Hebrew";
       const isToHebrew = direction === "english";
 
+      const lashawanGuide = `Lashawan Qadash is the ancient Hebrew language pronunciation system. The letter names and sounds are: AL (Ah), Bat (Ba), Gam (Ga), Dal (Da), Hay (Ha), Waw (Wa), Zan (Za), Chat (Cha), Tat (Ta), Yad (Ya), Kap (Ka), Lam (La), Mam (Ma), Nan (Na), Sam (Sa), Ayin (I), Pay (Pa), Taz (Taza), Qwah (Qa), Rash (Ra), Shan (Sha), Taw (Tha). To transliterate to Lashawan Qadash, spell out each Hebrew letter's sound value in sequence. For example: שָׁלוֹם = Sha-La-Wa-Ma = "SheLaWaMa", יִשְׂרָאֵל = Ya-Sha-Ra-Ah-La = "YaShaRahAhLa", אַבְרָהָם = Ah-Ba-Ra-Ha-Ma = "AhBaRahHahMa".`;
+
       const systemPrompt = isToHebrew
-        ? `You are a Hebrew language expert and translator. Translate the given English text to ${scriptLabel}. Respond with a JSON object containing:
-- "translation": the Hebrew translation
-- "transliteration": a phonetic transliteration of the Hebrew (romanized pronunciation)
+        ? `You are a Hebrew language expert and Lashawan Qadash scholar. Translate the given English text to ${scriptLabel}. ${lashawanGuide}
+
+Respond with a JSON object containing:
+- "translation": the Hebrew translation in ${scriptLabel} script
+- "transliteration": a standard phonetic transliteration (romanized pronunciation)
+- "lashawanTranslation": the Lashawan Qadash spelling of the Hebrew translation (using the ancient letter sound values spelled out, e.g. "SheLaWaMa" for שלום)
+- "lashawanTransliteration": pronunciation guide for the Lashawan Qadash reading (e.g. "She-La-Wa-Ma")
 - "meaning": if the text is a name or single word, provide its meaning and etymology; otherwise omit this field
 Respond ONLY with valid JSON.`
-        : `You are a Hebrew language expert and translator. Translate the given Hebrew text to English. Respond with a JSON object containing:
+        : `You are a Hebrew language expert and Lashawan Qadash scholar. Translate the given Hebrew text to English. ${lashawanGuide}
+
+Respond with a JSON object containing:
 - "translation": the English translation
-- "transliteration": a phonetic transliteration of the original Hebrew (romanized pronunciation)
+- "transliteration": a standard phonetic transliteration of the original Hebrew (romanized pronunciation)
+- "lashawanTranslation": the Lashawan Qadash spelling of the original Hebrew (using the ancient letter sound values spelled out)
+- "lashawanTransliteration": pronunciation guide for the Lashawan Qadash reading
 - "meaning": if the text is a name or single word, provide its meaning and etymology; otherwise omit this field
 Respond ONLY with valid JSON.`;
 
@@ -775,6 +785,8 @@ Respond ONLY with valid JSON.`;
       res.json({
         translation: parsed.translation || text,
         transliteration: parsed.transliteration || undefined,
+        lashawanTranslation: parsed.lashawanTranslation || undefined,
+        lashawanTransliteration: parsed.lashawanTransliteration || undefined,
         meaning: parsed.meaning || undefined,
       });
     } catch (error: any) {
