@@ -1356,8 +1356,8 @@ export default function ReadPage() {
     <>
       <div className="flex flex-col h-full bg-background relative">
         {/* Top Navigation Bar */}
-        <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 py-3 px-4 sm:px-8 flex items-center justify-between shadow-sm">
-          <div className="flex items-center gap-2 sm:gap-4 flex-1">
+        <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-md border-b border-border/50 py-3 px-4 sm:px-8 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div className="flex items-center gap-2 sm:gap-4 flex-1 min-w-0 flex-wrap">
             {booksLoading ? (
               <Skeleton className="h-10 w-[180px] rounded-md" />
             ) : (
@@ -1368,7 +1368,7 @@ export default function ReadPage() {
                   setSelectedChapter(1);
                 }}
               >
-                <SelectTrigger data-testid="select-book" className="w-[180px] sm:w-[220px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
+                <SelectTrigger data-testid="select-book" className="min-w-[120px] max-w-[220px] flex-1 font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
                   <SelectValue placeholder="Select Book" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[400px]">
@@ -1416,7 +1416,7 @@ export default function ReadPage() {
               value={selectedChapter.toString()}
               onValueChange={(v) => setSelectedChapter(Number(v))}
             >
-              <SelectTrigger data-testid="select-chapter" className="w-[80px] sm:w-[110px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
+              <SelectTrigger data-testid="select-chapter" className="min-w-[70px] w-auto font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
                 <SelectValue placeholder={t.read.chapter} />
               </SelectTrigger>
               <SelectContent className="max-h-[300px]">
@@ -1435,7 +1435,7 @@ export default function ReadPage() {
                 if (vNum > 0) setScrollToVerse(vNum);
               }}
             >
-              <SelectTrigger data-testid="select-verse" className="w-[70px] sm:w-[100px] font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
+              <SelectTrigger data-testid="select-verse" className="min-w-[60px] w-auto font-sans font-medium bg-card border-border hover:border-primary/50 transition-colors">
                 <SelectValue placeholder={t.read.verse} />
               </SelectTrigger>
               <SelectContent className="max-h-[300px]">
@@ -1454,7 +1454,7 @@ export default function ReadPage() {
             </Select>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
             {user && (
               <Button
                 data-testid="button-bookmark-chapter"
@@ -1585,7 +1585,7 @@ export default function ReadPage() {
 
         {/* Audio Controls Bar */}
         {showTTSControls && (
-          <div className="bg-card/90 backdrop-blur-sm border-b border-border/50 px-4 sm:px-8 py-2.5 flex items-center gap-3 animate-in slide-in-from-top-2 duration-200">
+          <div className="bg-card/90 backdrop-blur-sm border-b border-border/50 px-4 sm:px-8 py-2.5 flex flex-wrap items-center gap-3 animate-in slide-in-from-top-2 duration-200">
             <div className="flex items-center gap-1.5">
               <Button
                 data-testid="button-play-pause"
