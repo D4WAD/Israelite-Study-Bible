@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { applySacredNameReplacements } from "./sacred-names-migration";
+import { applyDiscipleNameReplacements } from "./disciples-names-migration";
 import { fixApocryphaTestament } from "./apocrypha-migration";
 import { populateOriginalText } from "./populate-original-text";
 import helmet from "helmet";
@@ -113,6 +114,7 @@ app.use((req, res, next) => {
 
 (async () => {
   await applySacredNameReplacements();
+  await applyDiscipleNameReplacements();
   await fixApocryphaTestament();
   await registerRoutes(httpServer, app);
 

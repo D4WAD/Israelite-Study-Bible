@@ -27,7 +27,8 @@ Key architectural decisions include:
 - **Verse of the Day**: Daily verse popup and push notification, including feast-specific verses.
 - **Custom Feast Date Overrides**: Users can override calculated Levitical feast dates on the calendar, with fuzzy name matching and multi-day range support.
 - **Multi-Day Feast Range Highlighting**: Calendar view highlights multi-day feast ranges with color-coded backgrounds.
-- **Sacred Name Transliterations (Lashawan Qadash)**: All Hebrew person names across the app use "EnglishName (SacredName)" format, implemented via a migration script with PostgreSQL word-boundary regex for accuracy.
+- **Sacred Name Transliterations (Lashawan Qadash)**: All Hebrew person names across the app use "EnglishName (SacredName)" format, implemented via migration scripts with PostgreSQL word-boundary regex for accuracy. Disciple names are handled by a separate `server/disciples-names-migration.ts` (Peter→Pawatar, James→Yaiqab, John→Yawachanan, Simon→Shamaiwan, Andrew→Anadara'ahwas, Thomas→Tha'ahwam, Philip→Payalayap, Matthew→Mathathayahan, Bartholomew/Nathanael→Nathana'ahla, Thaddaeus/Judas→Yahawadah, compound "Simon Peter"→Shamaiwan Pawatar, "Judas Iscariot"→Yahawadah Ahyasha-Qarawatha).
+- **12 Disciples Page**: Dedicated page (`/disciples`) with all 12 apostles, sacred Hebrew names, categories (Inner Circle/The Twelve/Replaced), key teachings, scripture references, bilingual data, search and category filtering.
 - **Static Data i18n**: All study tool data files (`yahawashi-data.ts`, `prophets-data.ts`, `kings-data.ts`, `laws-data.ts`, `maps-data.ts`, `feasts-data.ts`) include Spanish translations with `*Es` fields and localization helpers.
 - **Translate Buttons**: Globe icon translate buttons for notification cards and bookmark notes using `POST /api/community/translate`.
 - **App Guide i18n**: The in-app guide (`app-guide.tsx`) has complete Spanish translations.
