@@ -315,7 +315,11 @@ export class DatabaseStorage implements IStorage {
       return this.getApiChapter(bookId, chapter, "ESV");
     }
     if (version === "ts2009") {
-      return this.getApiChapter(bookId, chapter, "TS2009");
+      const rows = await this.getApiChapter(bookId, chapter, "TS2009");
+      return rows.map(r => ({
+        ...r,
+        text: r.text.replace(/יהושע/g, "Yahusha").replace(/יהוה/g, "Yahuah"),
+      }));
     }
     if (version === "lexicon") {
       return await db.select().from(verses)
