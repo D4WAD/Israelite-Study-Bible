@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
-import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, PenLine, Users, Bell, Bookmark, Sparkles, Bot, ScanLine, Radio, UsersRound, Feather } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, Keyboard, Users, Bell, Bookmark, Sparkles, Bot, ScanLine, Radio, UsersRound, Feather } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface PanelDef {
@@ -27,7 +27,7 @@ export const ALL_PANELS: PanelDef[] = [
   { id: "disciples", title: "12 Disciples", shortTitle: "Disciples", url: "/disciples", icon: UsersRound },
   { id: "paul", title: "Saul/Paul (Sha'ahwala/Inayawa)", shortTitle: "Saul/Paul", url: "/paul", icon: Feather },
   { id: "lashawan", title: "Learn Lashawan Qadash", shortTitle: "Lashawan", url: "/lashawan-qadash", icon: Languages },
-  { id: "translator", title: "Name Translator", shortTitle: "Translator", url: "/name-translator", icon: PenLine },
+  { id: "translator", title: "Study Keyboard", shortTitle: "Keyboard", url: "/name-translator", icon: Keyboard },
   { id: "bookmarks", title: "Notes & Bookmarks", shortTitle: "Notes", url: "/bookmarks", icon: Bookmark },
   { id: "clean-check", title: "Clean or Unclean?", shortTitle: "Clean?", url: "/clean-check", icon: ScanLine },
   { id: "music", title: "Truth Muzic Radio", shortTitle: "Music", url: "/music", icon: Radio },

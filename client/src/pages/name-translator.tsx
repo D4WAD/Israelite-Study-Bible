@@ -1,6 +1,93 @@
-import { useState, useMemo } from "react";
-import { Languages, ArrowRight, Sparkles, Copy, Check, BookOpen } from "lucide-react";
+import { useState, useMemo, useCallback, useRef } from "react";
+import { Keyboard, Copy, Check, Clipboard, Share2, Trash2, BookOpen, ArrowRight, Sparkles, ArrowLeftRight, Languages, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { apiRequest } from "@/lib/queryClient";
+
+type KeyboardMode = "english" | "modern" | "paleo" | "lashawan_modern" | "lashawan_paleo";
+
+interface CharEntry {
+  char: string;
+  name: string;
+}
+
+const MODERN_HEBREW: CharEntry[] = [
+  { char: "\u05D0", name: "Aleph" }, { char: "\u05D1", name: "Bet" }, { char: "\u05D2", name: "Gimel" },
+  { char: "\u05D3", name: "Dalet" }, { char: "\u05D4", name: "He" }, { char: "\u05D5", name: "Vav" },
+  { char: "\u05D6", name: "Zayin" }, { char: "\u05D7", name: "Chet" }, { char: "\u05D8", name: "Tet" },
+  { char: "\u05D9", name: "Yod" }, { char: "\u05DB", name: "Kaf" }, { char: "\u05DC", name: "Lamed" },
+  { char: "\u05DE", name: "Mem" }, { char: "\u05E0", name: "Nun" }, { char: "\u05E1", name: "Samekh" },
+  { char: "\u05E2", name: "Ayin" }, { char: "\u05E4", name: "Pe" }, { char: "\u05E6", name: "Tsadi" },
+  { char: "\u05E7", name: "Qof" }, { char: "\u05E8", name: "Resh" }, { char: "\u05E9", name: "Shin" },
+  { char: "\u05EA", name: "Tav" },
+  { char: "\u05DA", name: "Kaf (final)" }, { char: "\u05DD", name: "Mem (final)" },
+  { char: "\u05DF", name: "Nun (final)" }, { char: "\u05E3", name: "Pe (final)" },
+  { char: "\u05E5", name: "Tsadi (final)" },
+];
+
+const PALEO_HEBREW: CharEntry[] = [
+  { char: "\uD802\uDD00", name: "Aleph" }, { char: "\uD802\uDD01", name: "Beth" },
+  { char: "\uD802\uDD02", name: "Gimel" }, { char: "\uD802\uDD03", name: "Daleth" },
+  { char: "\uD802\uDD04", name: "He" }, { char: "\uD802\uDD05", name: "Waw" },
+  { char: "\uD802\uDD06", name: "Zayin" }, { char: "\uD802\uDD07", name: "Heth" },
+  { char: "\uD802\uDD08", name: "Teth" }, { char: "\uD802\uDD09", name: "Yodh" },
+  { char: "\uD802\uDD0A", name: "Kaph" }, { char: "\uD802\uDD0B", name: "Lamedh" },
+  { char: "\uD802\uDD0C", name: "Mem" }, { char: "\uD802\uDD0D", name: "Nun" },
+  { char: "\uD802\uDD0E", name: "Samekh" }, { char: "\uD802\uDD0F", name: "Ayin" },
+  { char: "\uD802\uDD10", name: "Pe" }, { char: "\uD802\uDD11", name: "Tsadi" },
+  { char: "\uD802\uDD12", name: "Qoph" }, { char: "\uD802\uDD13", name: "Resh" },
+  { char: "\uD802\uDD14", name: "Shin" }, { char: "\uD802\uDD15", name: "Taw" },
+];
+
+const LQ_MODERN: CharEntry[] = [
+  { char: "\u05D0", name: "Ah" }, { char: "\u05D1", name: "Ba" }, { char: "\u05D2", name: "Ga" },
+  { char: "\u05D3", name: "Da" }, { char: "\u05D4", name: "Ha" }, { char: "\u05D5", name: "Wa" },
+  { char: "\u05D6", name: "Za" }, { char: "\u05D7", name: "Cha" }, { char: "\u05D8", name: "Ta" },
+  { char: "\u05D9", name: "Ya" }, { char: "\u05DB", name: "Ka" }, { char: "\u05DC", name: "La" },
+  { char: "\u05DE", name: "Ma" }, { char: "\u05E0", name: "Na" }, { char: "\u05E1", name: "Sa" },
+  { char: "\u05E2", name: "I" }, { char: "\u05E4", name: "Pa" }, { char: "\u05E6", name: "Taza" },
+  { char: "\u05E7", name: "Qa" }, { char: "\u05E8", name: "Ra" }, { char: "\u05E9", name: "Sha" },
+  { char: "\u05EA", name: "Tha" },
+  { char: "\u05DA", name: "Ka (final)" }, { char: "\u05DD", name: "Ma (final)" },
+  { char: "\u05DF", name: "Na (final)" }, { char: "\u05E3", name: "Pa (final)" },
+  { char: "\u05E5", name: "Taza (final)" },
+];
+
+const LQ_PALEO: CharEntry[] = [
+  { char: "\uD802\uDD00", name: "Ah" }, { char: "\uD802\uDD01", name: "Ba" },
+  { char: "\uD802\uDD02", name: "Ga" }, { char: "\uD802\uDD03", name: "Da" },
+  { char: "\uD802\uDD04", name: "Ha" }, { char: "\uD802\uDD05", name: "Wa" },
+  { char: "\uD802\uDD06", name: "Za" }, { char: "\uD802\uDD07", name: "Cha" },
+  { char: "\uD802\uDD08", name: "Ta" }, { char: "\uD802\uDD09", name: "Ya" },
+  { char: "\uD802\uDD0A", name: "Ka" }, { char: "\uD802\uDD0B", name: "La" },
+  { char: "\uD802\uDD0C", name: "Ma" }, { char: "\uD802\uDD0D", name: "Na" },
+  { char: "\uD802\uDD0E", name: "Sa" }, { char: "\uD802\uDD0F", name: "I" },
+  { char: "\uD802\uDD10", name: "Pa" }, { char: "\uD802\uDD11", name: "Taza" },
+  { char: "\uD802\uDD12", name: "Qa" }, { char: "\uD802\uDD13", name: "Ra" },
+  { char: "\uD802\uDD14", name: "Sha" }, { char: "\uD802\uDD15", name: "Tha" },
+];
+
+const MODE_INFO: Record<KeyboardMode, { label: string; short: string; desc: string; badge?: string }> = {
+  english: { label: "English", short: "English", desc: "Standard English keyboard" },
+  modern: { label: "Modern Hebrew", short: "Modern", desc: "Square Hebrew script used in the Bible and modern Israel" },
+  paleo: { label: "Paleo Hebrew", short: "Paleo", desc: "Ancient Phoenician script, the original Hebrew letters (c. 1000 BCE)" },
+  lashawan_modern: { label: "Lashawan Qadash (Modern)", short: "LQ Modern", desc: "Ancient Hebrew sounds with Modern Hebrew letters", badge: "Ancient sounds · Modern letters" },
+  lashawan_paleo: { label: "Lashawan Qadash (Paleo)", short: "LQ Paleo", desc: "Ancient Hebrew sounds with Paleo Hebrew letters", badge: "Ancient sounds · Paleo letters" },
+};
+
+const CHAR_SETS: Record<Exclude<KeyboardMode, "english">, CharEntry[]> = {
+  modern: MODERN_HEBREW,
+  paleo: PALEO_HEBREW,
+  lashawan_modern: LQ_MODERN,
+  lashawan_paleo: LQ_PALEO,
+};
+
+const ENGLISH_KEYS = [
+  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+  ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+  ["Z", "X", "C", "V", "B", "N", "M"],
+];
 
 interface LetterEntry {
   lashawan: string;
@@ -248,50 +335,28 @@ function transliterateName(name: string): LetterBreakdown[] {
   const result: LetterBreakdown[] = [];
   const lower = name.toLowerCase();
   let i = 0;
-
   while (i < lower.length) {
     if (lower[i] === " ") {
       result.push({ original: " ", lashawan: " ", ancient: " ", modern: " ", name: "", sound: "", pictograph: "", isSpace: true });
       i++;
       continue;
     }
-
     if (i + 1 < lower.length) {
       const digraph = lower.slice(i, i + 2);
       if (DIGRAPH_MAP[digraph]) {
         const entry = DIGRAPH_MAP[digraph];
-        result.push({
-          original: name.slice(i, i + 2),
-          lashawan: entry.lashawan,
-          ancient: entry.ancient,
-          modern: entry.modern,
-          name: entry.name,
-          sound: entry.sound,
-          pictograph: entry.pictograph,
-          isSpace: false,
-        });
+        result.push({ original: name.slice(i, i + 2), lashawan: entry.lashawan, ancient: entry.ancient, modern: entry.modern, name: entry.name, sound: entry.sound, pictograph: entry.pictograph, isSpace: false });
         i += 2;
         continue;
       }
     }
-
     const ch = lower[i];
     const entry = LETTER_MAP[ch];
     if (entry) {
-      result.push({
-        original: name[i],
-        lashawan: entry.lashawan,
-        ancient: entry.ancient,
-        modern: entry.modern,
-        name: entry.name,
-        sound: entry.sound,
-        pictograph: entry.pictograph,
-        isSpace: false,
-      });
+      result.push({ original: name[i], lashawan: entry.lashawan, ancient: entry.ancient, modern: entry.modern, name: entry.name, sound: entry.sound, pictograph: entry.pictograph, isSpace: false });
     }
     i++;
   }
-
   return result;
 }
 
@@ -302,7 +367,397 @@ const EXAMPLE_NAMES = [
   "Ruth", "Esther", "Ezra", "Nehemiah", "Sarah", "Joseph", "Job",
 ];
 
-export default function NameTranslatorPage() {
+const TRANSLATE_EXAMPLES = ["Peace", "In the beginning", "Love", "Jerusalem"];
+
+type TranslateDirection = "english" | "hebrew";
+
+interface TranslateResult {
+  translation: string;
+  transliteration?: string;
+  meaning?: string;
+}
+
+function KeyboardPanel({ spelling, setSpelling }: { spelling: string; setSpelling: (s: string) => void }) {
+  const { t } = useLanguage();
+  const [mode, setMode] = useState<KeyboardMode>("lashawan_modern");
+  const [copied, setCopied] = useState(false);
+  const [hoveredChar, setHoveredChar] = useState<CharEntry | null>(null);
+  const spellingRef = useRef<HTMLTextAreaElement>(null);
+
+  const isHebrew = mode === "paleo" || mode === "lashawan_paleo" || mode === "modern" || mode === "lashawan_modern";
+
+  const handleCharPress = useCallback((char: string) => {
+    setSpelling(prev => prev + char);
+  }, [setSpelling]);
+
+  const handleKeyPress = useCallback((key: string) => {
+    setSpelling(prev => prev + key);
+  }, [setSpelling]);
+
+  const handleBackspace = useCallback(() => {
+    setSpelling(prev => {
+      if (!prev) return prev;
+      const arr = [...prev];
+      arr.pop();
+      return arr.join("");
+    });
+  }, [setSpelling]);
+
+  const handleCopy = useCallback(async () => {
+    if (!spelling) return;
+    await navigator.clipboard.writeText(spelling);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, [spelling]);
+
+  const handlePaste = useCallback(async () => {
+    const text = await navigator.clipboard.readText();
+    setSpelling(prev => prev + text);
+  }, [setSpelling]);
+
+  const handleShare = useCallback(async () => {
+    if (!spelling || !navigator.share) return;
+    try {
+      await navigator.share({ text: spelling });
+    } catch {}
+  }, [spelling]);
+
+  const handleClear = useCallback(() => {
+    setSpelling("");
+  }, [setSpelling]);
+
+  const modes: KeyboardMode[] = ["english", "modern", "paleo", "lashawan_modern", "lashawan_paleo"];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-1.5" data-testid="keyboard-mode-selector">
+        {modes.map((m) => (
+          <button
+            key={m}
+            data-testid={`button-mode-${m}`}
+            onClick={() => setMode(m)}
+            className={`px-3 py-1.5 text-xs font-sans rounded-full border transition-all ${
+              mode === m
+                ? "border-primary bg-primary text-primary-foreground font-semibold shadow-sm"
+                : "border-border bg-card hover:bg-primary/10 hover:border-primary/40 text-foreground"
+            }`}
+          >
+            {MODE_INFO[m].short}
+          </button>
+        ))}
+      </div>
+
+      {MODE_INFO[mode].badge && (
+        <div className="text-xs font-sans text-primary/80 bg-primary/5 border border-primary/20 rounded-md px-3 py-1.5 inline-block">
+          {MODE_INFO[mode].badge}
+        </div>
+      )}
+
+      <p className="text-xs font-sans text-muted-foreground">{MODE_INFO[mode].desc}</p>
+
+      <div className="bg-card rounded-xl border border-border p-4 shadow-md">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="flex gap-1">
+            <Button data-testid="button-copy-spelling" variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={handleCopy} disabled={!spelling}>
+              {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+              {copied ? t.keyboard.copied : t.keyboard.copy}
+            </Button>
+            <Button data-testid="button-paste-spelling" variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={handlePaste}>
+              <Clipboard className="h-3 w-3" />
+              {t.keyboard.paste}
+            </Button>
+            {typeof navigator !== "undefined" && navigator.share && (
+              <Button data-testid="button-share-spelling" variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={handleShare} disabled={!spelling}>
+                <Share2 className="h-3 w-3" />
+                {t.keyboard.share}
+              </Button>
+            )}
+            <Button data-testid="button-clear-spelling" variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={handleClear} disabled={!spelling}>
+              <Trash2 className="h-3 w-3" />
+              {t.keyboard.clear}
+            </Button>
+          </div>
+        </div>
+
+        <textarea
+          ref={spellingRef}
+          data-testid="textarea-spelling"
+          value={spelling}
+          onChange={(e) => setSpelling(e.target.value)}
+          dir={isHebrew ? "rtl" : "ltr"}
+          placeholder={t.keyboard.spellingPlaceholder}
+          className={`w-full min-h-[80px] p-3 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors resize-none font-serif ${
+            isHebrew ? "text-right text-2xl leading-relaxed" : "text-left text-lg"
+          }`}
+        />
+
+        {hoveredChar && (
+          <div className="mt-2 px-3 py-1.5 bg-primary/5 border border-primary/20 rounded-md text-sm font-sans text-foreground flex items-center gap-3">
+            <span className="text-2xl">{hoveredChar.char}</span>
+            <span className="text-primary font-medium">{hoveredChar.name}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="bg-card rounded-xl border border-border p-4 shadow-md">
+        {mode === "english" ? (
+          <div className="space-y-1.5">
+            {ENGLISH_KEYS.map((row, ri) => (
+              <div key={ri} className="flex justify-center gap-1">
+                {ri === 2 && (
+                  <button
+                    data-testid="button-backspace"
+                    onClick={handleBackspace}
+                    className="px-3 py-2.5 text-xs font-sans rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border transition-colors"
+                  >
+                    ⌫
+                  </button>
+                )}
+                {row.map((key) => (
+                  <button
+                    key={key}
+                    data-testid={`button-key-${key.toLowerCase()}`}
+                    onClick={() => handleKeyPress(key)}
+                    className="w-8 sm:w-9 h-10 text-sm font-sans font-medium rounded-lg bg-background hover:bg-primary/10 text-foreground border border-border shadow-sm transition-colors active:bg-primary/20"
+                  >
+                    {key}
+                  </button>
+                ))}
+              </div>
+            ))}
+            <div className="flex justify-center gap-1">
+              <button
+                data-testid="button-key-space"
+                onClick={() => handleKeyPress(" ")}
+                className="flex-1 max-w-[200px] h-10 text-xs font-sans rounded-lg bg-background hover:bg-primary/10 text-muted-foreground border border-border shadow-sm transition-colors"
+              >
+                {t.keyboard.space}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-11 gap-1.5">
+            {CHAR_SETS[mode].map((entry, idx) => (
+              <button
+                key={idx}
+                data-testid={`button-char-${entry.name.toLowerCase().replace(/[() ]/g, "-")}`}
+                onClick={() => handleCharPress(entry.char)}
+                onMouseEnter={() => setHoveredChar(entry)}
+                onMouseLeave={() => setHoveredChar(null)}
+                className="flex flex-col items-center justify-center p-2 rounded-lg bg-background hover:bg-primary/10 border border-border shadow-sm transition-colors active:bg-primary/20 min-h-[60px]"
+              >
+                <span className={`${mode === "paleo" || mode === "lashawan_paleo" ? "text-xl" : "text-2xl"} leading-none`}>
+                  {entry.char}
+                </span>
+                <span className="text-[9px] font-sans text-muted-foreground mt-1 leading-tight text-center truncate w-full">
+                  {entry.name}
+                </span>
+              </button>
+            ))}
+            <button
+              data-testid="button-char-space"
+              onClick={() => handleCharPress(" ")}
+              className="flex flex-col items-center justify-center p-2 rounded-lg bg-muted hover:bg-muted/80 border border-border shadow-sm transition-colors min-h-[60px]"
+            >
+              <span className="text-xs font-sans text-muted-foreground">{t.keyboard.space}</span>
+            </button>
+            <button
+              data-testid="button-char-backspace"
+              onClick={handleBackspace}
+              className="flex flex-col items-center justify-center p-2 rounded-lg bg-muted hover:bg-muted/80 border border-border shadow-sm transition-colors min-h-[60px]"
+            >
+              <span className="text-lg">⌫</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TranslatePanel() {
+  const { t } = useLanguage();
+  const [input, setInput] = useState("");
+  const [direction, setDirection] = useState<TranslateDirection>("english");
+  const [script, setScript] = useState<Exclude<KeyboardMode, "english">>("modern");
+  const [result, setResult] = useState<TranslateResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const isHebrewResult = direction === "english";
+
+  const handleTranslate = useCallback(async () => {
+    if (!input.trim()) return;
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    try {
+      const res = await apiRequest("POST", "/api/keyboard-translate", {
+        text: input.trim(),
+        direction,
+        script,
+      });
+      const data = await res.json();
+      setResult(data);
+    } catch {
+      setError(t.keyboard.translateError);
+    } finally {
+      setLoading(false);
+    }
+  }, [input, direction, script, t]);
+
+  const scripts: { key: Exclude<KeyboardMode, "english">; label: string }[] = [
+    { key: "modern", label: t.keyboard.modernHebrew },
+    { key: "paleo", label: t.keyboard.paleoHebrew },
+    { key: "lashawan_modern", label: "LQ Modern" },
+    { key: "lashawan_paleo", label: "LQ Paleo" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <button
+          data-testid="button-swap-direction"
+          onClick={() => {
+            setDirection(d => d === "english" ? "hebrew" : "english");
+            setResult(null);
+          }}
+          className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-card hover:bg-primary/5 transition-colors"
+        >
+          <span className="text-sm font-sans font-medium text-foreground">
+            {direction === "english" ? t.keyboard.englishToHebrew : t.keyboard.hebrewToEnglish}
+          </span>
+          <ArrowLeftRight className="h-4 w-4 text-primary" />
+        </button>
+      </div>
+
+      {direction === "english" && (
+        <div className="flex flex-wrap gap-1.5">
+          {scripts.map((s) => (
+            <button
+              key={s.key}
+              data-testid={`button-script-${s.key}`}
+              onClick={() => { setScript(s.key); setResult(null); }}
+              className={`px-3 py-1.5 text-xs font-sans rounded-full border transition-all ${
+                script === s.key
+                  ? "border-primary bg-primary text-primary-foreground font-semibold"
+                  : "border-border bg-card hover:bg-primary/10 hover:border-primary/40 text-foreground"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="bg-card rounded-xl border border-border p-4 shadow-md">
+        <textarea
+          data-testid="textarea-translate-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          dir={direction === "hebrew" ? "rtl" : "ltr"}
+          placeholder={direction === "english" ? t.keyboard.typeEnglish : t.keyboard.typeHebrew}
+          className={`w-full min-h-[100px] p-3 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors resize-none font-serif ${
+            direction === "hebrew" ? "text-right text-xl" : "text-left text-lg"
+          }`}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              handleTranslate();
+            }
+          }}
+        />
+
+        <div className="flex flex-wrap gap-2 mt-3">
+          <span className="text-xs font-sans text-muted-foreground self-center">{t.keyboard.tryExamples}</span>
+          {TRANSLATE_EXAMPLES.map((ex) => (
+            <button
+              key={ex}
+              data-testid={`button-example-${ex.toLowerCase().replace(/\s+/g, "-")}`}
+              onClick={() => setInput(ex)}
+              className={`px-2.5 py-1 text-xs font-sans rounded-full border transition-colors ${
+                input === ex
+                  ? "border-primary bg-primary/10 text-primary font-medium"
+                  : "border-border bg-background hover:bg-primary/10 hover:border-primary/40 text-foreground"
+              }`}
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
+
+        <Button
+          data-testid="button-translate"
+          onClick={handleTranslate}
+          disabled={!input.trim() || loading}
+          className="mt-4 w-full"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              {t.keyboard.translating}
+            </>
+          ) : (
+            t.keyboard.translate
+          )}
+        </Button>
+      </div>
+
+      {error && (
+        <div data-testid="text-translate-error" className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm font-sans">
+          {error}
+        </div>
+      )}
+
+      {result && (
+        <div data-testid="translate-result" className="bg-card rounded-xl border border-border p-6 shadow-md space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="text-center">
+            <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">
+              {t.keyboard.hebrewTranslation}
+            </span>
+            <p
+              data-testid="text-translation"
+              className={`text-2xl font-serif font-bold text-foreground ${isHebrewResult ? "direction-rtl" : ""}`}
+              dir={isHebrewResult ? "rtl" : "ltr"}
+            >
+              {result.translation}
+            </p>
+          </div>
+
+          {result.transliteration && (
+            <>
+              <div className="border-t border-border" />
+              <div className="text-center">
+                <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                  {t.keyboard.transliteration}
+                </span>
+                <p data-testid="text-transliteration" className="text-lg font-sans text-foreground italic">
+                  {result.transliteration}
+                </p>
+              </div>
+            </>
+          )}
+
+          {result.meaning && (
+            <>
+              <div className="border-t border-border" />
+              <div className="text-center">
+                <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                  {t.keyboard.nameMeaning}
+                </span>
+                <p data-testid="text-meaning" className="text-base font-sans text-muted-foreground">
+                  {result.meaning}
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NameStudyPanel() {
   const { t } = useLanguage();
   const [inputName, setInputName] = useState("");
   const [copied, setCopied] = useState(false);
@@ -315,14 +770,8 @@ export default function NameTranslatorPage() {
   const breakdown = useMemo(() => {
     if (strongsMatch) {
       return strongsMatch.letterBreakdown.map((b) => ({
-        original: b.letter,
-        lashawan: b.name,
-        ancient: b.ancient,
-        modern: b.modern,
-        name: b.name,
-        sound: b.sound,
-        pictograph: b.pictograph,
-        isSpace: false,
+        original: b.letter, lashawan: b.name, ancient: b.ancient, modern: b.modern,
+        name: b.name, sound: b.sound, pictograph: b.pictograph, isSpace: false,
       }));
     }
     return inputName.trim() ? transliterateName(inputName.trim()) : [];
@@ -333,169 +782,199 @@ export default function NameTranslatorPage() {
     return breakdown.map((b) => (b.isSpace ? " " : b.sound)).join("");
   }, [breakdown, strongsMatch]);
 
-  const ancientName = useMemo(() => {
-    return breakdown.map((b) => (b.isSpace ? " " : b.ancient)).join("");
-  }, [breakdown]);
-
-  const modernName = useMemo(() => {
-    return breakdown.map((b) => (b.isSpace ? " " : b.modern)).join("");
-  }, [breakdown]);
+  const ancientName = useMemo(() => breakdown.map((b) => (b.isSpace ? " " : b.ancient)).join(""), [breakdown]);
+  const modernName = useMemo(() => breakdown.map((b) => (b.isSpace ? " " : b.modern)).join(""), [breakdown]);
 
   const handleCopy = () => {
-    const text = `${inputName} → ${lashawanName} | ${t.translator.ancient}: ${ancientName} | ${t.translator.modern}: ${modernName}`;
+    const text = `${inputName} → ${lashawanName} | ${t.keyboard.ancientHebrew}: ${ancientName} | ${t.keyboard.modernHebrew}: ${modernName}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
+    <div className="space-y-6">
+      <section className="bg-card rounded-xl border border-border p-6 shadow-md">
+        <label htmlFor="name-input" className="block text-sm font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+          {t.keyboard.enterName}
+        </label>
+        <input
+          id="name-input"
+          data-testid="input-name"
+          type="text"
+          value={inputName}
+          onChange={(e) => setInputName(e.target.value)}
+          placeholder={t.keyboard.namePlaceholder}
+          className="w-full px-4 py-3 text-lg font-serif rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors"
+        />
+        <div className="flex flex-wrap gap-2 mt-4">
+          <span className="text-xs font-sans text-muted-foreground mr-1 self-center">{t.keyboard.tryNames}</span>
+          {EXAMPLE_NAMES.map((name) => (
+            <button
+              key={name}
+              data-testid={`button-example-${name.toLowerCase().replace(/[() ]/g, "-")}`}
+              onClick={() => setInputName(name)}
+              className={`px-2.5 py-1 text-xs font-sans rounded-full border transition-colors ${
+                inputName.toLowerCase() === name.toLowerCase()
+                  ? "border-primary bg-primary/10 text-primary font-medium"
+                  : "border-border bg-background hover:bg-primary/10 hover:border-primary/40 text-foreground"
+              }`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {breakdown.length > 0 && (
+        <>
+          {strongsMatch && (
+            <div data-testid="badge-strongs" className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 border border-primary/20">
+              <BookOpen className="h-4 w-4 text-primary" />
+              <span className="text-sm font-sans">
+                <span className="font-semibold text-primary">Strong's {strongsMatch.strongs}</span>
+                <span className="text-muted-foreground"> — </span>
+                <span className="text-foreground font-medium">{strongsMatch.hebrew}</span>
+                <span className="text-muted-foreground"> — </span>
+                <span className="text-muted-foreground italic">"{strongsMatch.meaning}"</span>
+              </span>
+            </div>
+          )}
+
+          <section className="bg-card rounded-xl border border-border p-6 shadow-md">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-primary" />
+                <h2 className="font-serif text-xl font-bold text-foreground">{t.keyboard.translationResult}</h2>
+              </div>
+              <button
+                data-testid="button-copy-result"
+                onClick={handleCopy}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans rounded-lg border border-border hover:bg-primary/10 hover:border-primary/40 text-muted-foreground transition-colors"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? t.keyboard.copied : t.keyboard.copy}
+              </button>
+            </div>
+
+            {strongsMatch && (
+              <div data-testid="text-name-meaning" className="mb-6 p-4 rounded-lg bg-primary/5 border border-primary/20 text-center">
+                <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-1">{t.keyboard.meaningOf} {inputName}</span>
+                <span className="text-xl font-serif font-bold text-foreground italic">"{strongsMatch.meaning}"</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+              <div className="p-4 rounded-lg bg-background border border-border">
+                <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.keyboard.english}</span>
+                <span data-testid="text-english-name" className="text-2xl font-serif font-bold text-foreground">{inputName}</span>
+              </div>
+              <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 relative">
+                <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">{t.keyboard.lashawanQadash}</span>
+                <span data-testid="text-lashawan-name" className="text-2xl font-serif font-bold text-primary">{lashawanName}</span>
+              </div>
+              <div className="p-4 rounded-lg bg-background border border-border relative">
+                <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.keyboard.ancientHebrew}</span>
+                <span data-testid="text-ancient-name" className="text-3xl font-bold text-foreground" dir="rtl">{ancientName}</span>
+              </div>
+              <div className="p-4 rounded-lg bg-background border border-border relative">
+                <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.keyboard.modernHebrew}</span>
+                <span data-testid="text-modern-name" className="text-3xl font-bold text-foreground" dir="rtl">{modernName}</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-card rounded-xl border border-border p-6 shadow-md">
+            <h2 className="font-serif text-xl font-bold text-foreground mb-1">{t.keyboard.letterBreakdown}</h2>
+            {strongsMatch && (
+              <p className="text-xs text-muted-foreground font-sans mb-4">{t.keyboard.strongsBased.replace("{number}", strongsMatch.strongs)}</p>
+            )}
+            {!strongsMatch && (
+              <p className="text-xs text-muted-foreground font-sans mb-4">{t.keyboard.generalTranslit}</p>
+            )}
+            <div className="overflow-x-auto">
+              <table data-testid="table-breakdown" className="w-full text-sm font-sans">
+                <thead>
+                  <tr className="bg-primary/10 border-b border-border">
+                    <th className="px-3 py-3 text-left font-semibold text-primary">{strongsMatch ? t.keyboard.hebrew : t.keyboard.english}</th>
+                    <th className="px-3 py-3 text-left font-semibold text-primary">{t.keyboard.letterName}</th>
+                    <th className="px-3 py-3 text-left font-semibold text-primary">{t.keyboard.sound}</th>
+                    <th className="px-3 py-3 text-left font-semibold text-primary">{t.keyboard.pictograph}</th>
+                    <th className="px-3 py-3 text-center font-semibold text-primary">{t.keyboard.ancient}</th>
+                    <th className="px-3 py-3 text-center font-semibold text-primary">{t.keyboard.modern}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {breakdown.filter((b) => !b.isSpace).map((b, idx) => (
+                    <tr key={idx} className="border-b border-border/50 hover:bg-primary/5 transition-colors">
+                      <td className="px-3 py-2.5 text-foreground font-bold text-lg">{b.original}</td>
+                      <td className="px-3 py-2.5 text-primary font-medium">{b.name}</td>
+                      <td className="px-3 py-2.5 text-foreground">{b.sound}</td>
+                      <td className="px-3 py-2.5 text-muted-foreground text-xs">{b.pictograph}</td>
+                      <td className="px-3 py-2.5 text-center text-3xl">{b.ancient}</td>
+                      <td className="px-3 py-2.5 text-center text-2xl">{b.modern}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function NameTranslatorPage() {
+  const { t } = useLanguage();
+  const [spelling, setSpelling] = useState("");
+
+  return (
     <div className="min-h-screen bg-background">
       <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 mb-4">
-            <Languages className="h-8 w-8 text-primary" />
+            <Keyboard className="h-8 w-8 text-primary" />
             <h1 data-testid="text-page-title" className="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight">
-              {t.translator.title}
+              {t.keyboard.title}
             </h1>
           </div>
           <p className="text-muted-foreground font-sans max-w-2xl mx-auto">
-            {t.translator.subtitle}
+            {t.keyboard.subtitle}
           </p>
         </div>
 
-        <div className="space-y-8">
-          <section className="bg-card rounded-xl border border-border p-6 shadow-md">
-            <label htmlFor="name-input" className="block text-sm font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              {t.translator.enterName}
-            </label>
-            <input
-              id="name-input"
-              data-testid="input-name"
-              type="text"
-              value={inputName}
-              onChange={(e) => setInputName(e.target.value)}
-              placeholder={t.translator.placeholder}
-              className="w-full px-4 py-3 text-lg font-serif rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors"
-            />
+        <Tabs defaultValue="keyboard" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3 max-w-md mx-auto">
+            <TabsTrigger data-testid="tab-keyboard" value="keyboard" className="text-xs sm:text-sm">
+              <Keyboard className="h-4 w-4 mr-1.5" />
+              {t.keyboard.keyboardTab}
+            </TabsTrigger>
+            <TabsTrigger data-testid="tab-translate" value="translate" className="text-xs sm:text-sm">
+              <Languages className="h-4 w-4 mr-1.5" />
+              {t.keyboard.translateTab}
+            </TabsTrigger>
+            <TabsTrigger data-testid="tab-name-study" value="names" className="text-xs sm:text-sm">
+              <BookOpen className="h-4 w-4 mr-1.5" />
+              {t.keyboard.nameStudyTab}
+            </TabsTrigger>
+          </TabsList>
 
-            <div className="flex flex-wrap gap-2 mt-4">
-              <span className="text-xs font-sans text-muted-foreground mr-1 self-center">{t.translator.try}</span>
-              {EXAMPLE_NAMES.map((name) => (
-                <button
-                  key={name}
-                  data-testid={`button-example-${name.toLowerCase()}`}
-                  onClick={() => setInputName(name)}
-                  className={`px-2.5 py-1 text-xs font-sans rounded-full border transition-colors ${
-                    inputName.toLowerCase() === name.toLowerCase()
-                      ? "border-primary bg-primary/10 text-primary font-medium"
-                      : "border-border bg-background hover:bg-primary/10 hover:border-primary/40 text-foreground"
-                  }`}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          </section>
+          <TabsContent value="keyboard">
+            <KeyboardPanel spelling={spelling} setSpelling={setSpelling} />
+          </TabsContent>
 
-          {breakdown.length > 0 && (
-            <>
-              {strongsMatch && (
-                <div data-testid="badge-strongs" className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 border border-primary/20">
-                  <BookOpen className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-sans">
-                    <span className="font-semibold text-primary">Strong's {strongsMatch.strongs}</span>
-                    <span className="text-muted-foreground"> — </span>
-                    <span className="text-foreground font-medium">{strongsMatch.hebrew}</span>
-                    <span className="text-muted-foreground"> — </span>
-                    <span className="text-muted-foreground italic">"{strongsMatch.meaning}"</span>
-                  </span>
-                </div>
-              )}
+          <TabsContent value="translate">
+            <TranslatePanel />
+          </TabsContent>
 
-              <section className="bg-card rounded-xl border border-border p-6 shadow-md">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-primary" />
-                    <h2 className="font-serif text-xl font-bold text-foreground">{t.translator.translationResult}</h2>
-                  </div>
-                  <button
-                    data-testid="button-copy"
-                    onClick={handleCopy}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans rounded-lg border border-border hover:bg-primary/10 hover:border-primary/40 text-muted-foreground transition-colors"
-                  >
-                    {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copied ? t.translator.copied : t.translator.copy}
-                  </button>
-                </div>
-
-                {strongsMatch && (
-                  <div data-testid="text-name-meaning" className="mb-6 p-4 rounded-lg bg-primary/5 border border-primary/20 text-center">
-                    <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-1">{t.translator.meaningOf} {inputName}</span>
-                    <span className="text-xl font-serif font-bold text-foreground italic">"{strongsMatch.meaning}"</span>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
-                  <div className="p-4 rounded-lg bg-background border border-border">
-                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.translator.english}</span>
-                    <span data-testid="text-english-name" className="text-2xl font-serif font-bold text-foreground">{inputName}</span>
-                  </div>
-                  <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 relative">
-                    <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                    <span className="block text-xs font-sans font-semibold text-primary uppercase tracking-wider mb-2">{t.translator.lashawanQadash}</span>
-                    <span data-testid="text-lashawan-name" className="text-2xl font-serif font-bold text-primary">{lashawanName}</span>
-                  </div>
-                  <div className="p-4 rounded-lg bg-background border border-border relative">
-                    <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.translator.ancientHebrew}</span>
-                    <span data-testid="text-ancient-name" className="text-3xl font-bold text-foreground" dir="rtl">{ancientName}</span>
-                  </div>
-                  <div className="p-4 rounded-lg bg-background border border-border relative">
-                    <ArrowRight className="hidden lg:block absolute -left-6 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                    <span className="block text-xs font-sans font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t.translator.modernHebrew}</span>
-                    <span data-testid="text-modern-name" className="text-3xl font-bold text-foreground" dir="rtl">{modernName}</span>
-                  </div>
-                </div>
-              </section>
-
-              <section className="bg-card rounded-xl border border-border p-6 shadow-md">
-                <h2 className="font-serif text-xl font-bold text-foreground mb-1">{t.translator.letterBreakdown}</h2>
-                {strongsMatch && (
-                  <p className="text-xs text-muted-foreground font-sans mb-4">{t.translator.strongsBased.replace("{number}", strongsMatch.strongs)}</p>
-                )}
-                {!strongsMatch && (
-                  <p className="text-xs text-muted-foreground font-sans mb-4">{t.translator.generalTranslit}</p>
-                )}
-                <div className="overflow-x-auto">
-                  <table data-testid="table-breakdown" className="w-full text-sm font-sans">
-                    <thead>
-                      <tr className="bg-primary/10 border-b border-border">
-                        <th className="px-3 py-3 text-left font-semibold text-primary">{strongsMatch ? t.translator.hebrew : t.translator.english}</th>
-                        <th className="px-3 py-3 text-left font-semibold text-primary">{t.translator.letterName}</th>
-                        <th className="px-3 py-3 text-left font-semibold text-primary">{t.translator.sound}</th>
-                        <th className="px-3 py-3 text-left font-semibold text-primary">{t.translator.pictograph}</th>
-                        <th className="px-3 py-3 text-center font-semibold text-primary">{t.translator.ancient}</th>
-                        <th className="px-3 py-3 text-center font-semibold text-primary">{t.translator.modern}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {breakdown.filter((b) => !b.isSpace).map((b, idx) => (
-                        <tr key={idx} className="border-b border-border/50 hover:bg-primary/5 transition-colors">
-                          <td className="px-3 py-2.5 text-foreground font-bold text-lg">{b.original}</td>
-                          <td className="px-3 py-2.5 text-primary font-medium">{b.name}</td>
-                          <td className="px-3 py-2.5 text-foreground">{b.sound}</td>
-                          <td className="px-3 py-2.5 text-muted-foreground text-xs">{b.pictograph}</td>
-                          <td className="px-3 py-2.5 text-center text-3xl">{b.ancient}</td>
-                          <td className="px-3 py-2.5 text-center text-2xl">{b.modern}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            </>
-          )}
-        </div>
+          <TabsContent value="names">
+            <NameStudyPanel />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

@@ -732,6 +732,57 @@ Labels: ${p.labels || "None"}`;
     }
   });
 
+  app.post("/api/keyboard-translate", async (req, res) => {
+    try {
+      const { text, direction, script } = req.body;
+      if (!text) {
+        return res.status(400).json({ message: "Missing text" });
+      }
+
+      const translateOpenai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const scriptLabel = script === "paleo" ? "Paleo Hebrew" : script === "lashawan_modern" ? "Lashawan Qadash (Modern Hebrew)" : script === "lashawan_paleo" ? "Lashawan Qadash (Paleo Hebrew)" : "Modern Hebrew";
+      const isToHebrew = direction === "english";
+
+      const systemPrompt = isToHebrew
+        ? `You are a Hebrew language expert and translator. Translate the given English text to ${scriptLabel}. Respond with a JSON object containing:
+- "translation": the Hebrew translation
+- "transliteration": a phonetic transliteration of the Hebrew (romanized pronunciation)
+- "meaning": if the text is a name or single word, provide its meaning and etymology; otherwise omit this field
+Respond ONLY with valid JSON.`
+        : `You are a Hebrew language expert and translator. Translate the given Hebrew text to English. Respond with a JSON object containing:
+- "translation": the English translation
+- "transliteration": a phonetic transliteration of the original Hebrew (romanized pronunciation)
+- "meaning": if the text is a name or single word, provide its meaning and etymology; otherwise omit this field
+Respond ONLY with valid JSON.`;
+
+      const completion = await translateOpenai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: text },
+        ],
+        max_tokens: 1000,
+        temperature: 0.3,
+      });
+
+      const raw = completion.choices[0]?.message?.content || "{}";
+      const cleaned = raw.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+      const parsed = JSON.parse(cleaned);
+      res.json({
+        translation: parsed.translation || text,
+        transliteration: parsed.transliteration || undefined,
+        meaning: parsed.meaning || undefined,
+      });
+    } catch (error: any) {
+      console.error("Keyboard translate error:", error);
+      res.status(500).json({ message: "Translation failed" });
+    }
+  });
+
   app.post("/api/flags", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
     const body = { ...req.body, reporterId: userId };
