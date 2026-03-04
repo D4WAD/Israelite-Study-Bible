@@ -23,7 +23,8 @@ import {
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal } from "lucide-react";
+import { useDraggable } from "@/hooks/use-draggable";
 import ShareVerseImage from "@/components/share-verse-image";
 import { useTTS } from "@/hooks/use-tts";
 import { useSearch } from "wouter";
@@ -102,13 +103,15 @@ function WordPopup({
       });
   const popupRef = useRef<HTMLDivElement>(null);
 
-  // Adjust position so popup stays in viewport
   const POPUP_W = 290;
   const POPUP_H = 230;
-  const left = Math.max(8, Math.min(position.x - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
-  const top = position.y > window.innerHeight / 2
+  const baseLeft = Math.max(8, Math.min(position.x - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
+  const baseTop = position.y > window.innerHeight / 2
     ? Math.max(8, position.y - POPUP_H - 16)
     : position.y + 24;
+  const { offset: dragOffset, dragHandleProps: wordDragProps } = useDraggable({ x: baseLeft, y: baseTop });
+  const left = baseLeft + dragOffset.x;
+  const top = baseTop + dragOffset.y;
 
   // Close on outside click
   useEffect(() => {
@@ -143,6 +146,13 @@ function WordPopup({
       style={{ position: "fixed", left, top, width: POPUP_W, zIndex: 9999 }}
       className="bg-card border border-border shadow-2xl rounded-2xl p-3 animate-in fade-in zoom-in-95 duration-150"
     >
+      <div
+        {...wordDragProps}
+        data-testid="word-popup-drag-handle"
+        className="flex items-center justify-center -mt-1 mb-1 py-0.5 cursor-grab active:cursor-grabbing rounded-t-2xl"
+      >
+        <GripHorizontal className="w-4 h-4 text-muted-foreground/40" />
+      </div>
       {isLoading ? (
         <div className="space-y-2 py-1">
           <Skeleton className="h-7 w-28" />
@@ -266,6 +276,10 @@ function VerseAnnotationMenu({
   const [shareImageOpen, setShareImageOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  const baseMenuLeft = Math.min(position.x, window.innerWidth - 280);
+  const baseMenuTop = Math.min(position.y + 10, window.innerHeight - 300);
+  const { offset: menuDragOffset, dragHandleProps: menuDragProps } = useDraggable({ x: baseMenuLeft, y: baseMenuTop });
+
   useEffect(() => {
     setNoteText(note?.content ?? "");
     setNoteMode(note ? "view" : "edit");
@@ -283,8 +297,8 @@ function VerseAnnotationMenu({
 
   const menuStyle: React.CSSProperties = {
     position: "fixed",
-    left: Math.min(position.x, window.innerWidth - 280),
-    top: Math.min(position.y + 10, window.innerHeight - 300),
+    left: baseMenuLeft + menuDragOffset.x,
+    top: baseMenuTop + menuDragOffset.y,
     zIndex: 100,
   };
 
@@ -327,6 +341,13 @@ function VerseAnnotationMenu({
       )}
       {!shareImageOpen && (
     <div ref={menuRef} style={menuStyle} className="w-64 rounded-xl border border-border bg-card shadow-xl p-3 space-y-3 animate-in fade-in zoom-in-95 duration-150" data-testid="verse-annotation-menu">
+      <div
+        {...menuDragProps}
+        data-testid="verse-menu-drag-handle"
+        className="flex items-center justify-center -mt-1 mb-1 py-0.5 cursor-grab active:cursor-grabbing"
+      >
+        <GripHorizontal className="w-4 h-4 text-muted-foreground/40" />
+      </div>
       <div className="flex items-center justify-between">
         <span className="text-xs font-sans font-semibold uppercase tracking-wider text-muted-foreground">Verse {verseNum}</span>
         <button onClick={onClose} className="text-muted-foreground hover:text-foreground" data-testid="button-close-annotation">
