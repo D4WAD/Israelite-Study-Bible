@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
 import { useLanguage } from "@/lib/i18n";
 
-export type BibleVersion = "isb" | "kjv" | "lexicon" | "nlt" | "niv" | "esv" | "gnt" | "isb-es" | "rv1960" | "nvi-es" | "lbla";
+export type BibleVersion = "isb" | "kjv" | "lexicon" | "nlt" | "niv" | "esv" | "gnt" | "ts2009" | "isb-es" | "rv1960" | "nvi-es" | "lbla";
 export type SacredNameStyle = "yahawah" | "yahuah" | "custom";
 
 export interface CustomSacredNames {
@@ -120,13 +120,14 @@ const VERSION_LABELS: Record<BibleVersion, string> = {
   niv: "New International Version",
   esv: "English Standard Version",
   gnt: "Good News Translation",
+  ts2009: "The Scriptures 2009",
   "isb-es": "ISB Edición Española",
   rv1960: "Reina-Valera 1960",
   "nvi-es": "Nueva Versión Internacional",
   lbla: "La Biblia de las Américas",
 };
 
-const ENGLISH_VERSIONS: BibleVersion[] = ["isb", "kjv", "lexicon", "nlt", "niv", "esv", "gnt"];
+const ENGLISH_VERSIONS: BibleVersion[] = ["isb", "kjv", "lexicon", "nlt", "niv", "esv", "gnt", "ts2009"];
 const SPANISH_VERSIONS: BibleVersion[] = ["isb-es", "rv1960", "nvi-es", "lbla"];
 
 const ALL_VALID_VERSIONS = new Set<string>([...ENGLISH_VERSIONS, ...SPANISH_VERSIONS]);
@@ -180,7 +181,7 @@ export function VersionProvider({ children }: { children: ReactNode }) {
     const isCurrentSpanish = SPANISH_VERSIONS.includes(version);
     const isCurrentEnglish = ENGLISH_VERSIONS.includes(version);
     if (language === "es" && isCurrentEnglish) {
-      const mapped: Record<string, BibleVersion> = { isb: "isb-es", kjv: "rv1960", lexicon: "isb-es", nlt: "rv1960", niv: "nvi-es", esv: "lbla", gnt: "rv1960" };
+      const mapped: Record<string, BibleVersion> = { isb: "isb-es", kjv: "rv1960", lexicon: "isb-es", nlt: "rv1960", niv: "nvi-es", esv: "lbla", gnt: "rv1960", ts2009: "rv1960" };
       const newVersion = mapped[version] || "isb-es";
       setVersionState(newVersion);
       localStorage.setItem("isb-bible-version", newVersion);

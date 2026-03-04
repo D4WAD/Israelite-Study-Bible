@@ -314,6 +314,9 @@ export class DatabaseStorage implements IStorage {
     if (version === "esv") {
       return this.getApiChapter(bookId, chapter, "ESV");
     }
+    if (version === "ts2009") {
+      return this.getApiChapter(bookId, chapter, "TS2009");
+    }
     if (version === "lexicon") {
       return await db.select().from(verses)
         .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))

@@ -19,6 +19,7 @@ const EN_VERSIONS: VersionInfo[] = [
   { id: "niv", name: "NIV", desc: "New International Version" },
   { id: "esv", name: "ESV", desc: "English Standard Version" },
   { id: "gnt", name: "Good News", desc: "Good News Translation" },
+  { id: "ts2009", name: "TS2009", desc: "The Scriptures 2009 (Sacred Names)" },
 ];
 
 const ES_VERSIONS: VersionInfo[] = [
@@ -36,6 +37,7 @@ const SHORT_LABELS: Record<BibleVersion, string> = {
   niv: "NIV",
   esv: "ESV",
   gnt: "GNT",
+  ts2009: "TS09",
   "isb-es": "ISB",
   rv1960: "RV60",
   "nvi-es": "NVI",

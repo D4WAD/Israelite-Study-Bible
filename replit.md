@@ -18,7 +18,7 @@ The application is a PWA built with React, TypeScript, Vite, Wouter, and TanStac
 Key architectural decisions include:
 - **Expanded Canon Support**: Integration of 82 books, including 16 Septuagint/Deuterocanonical books, with robust navigation and search.
 - **Interactive Study Tools**: On-demand Strong's concordance lookup, integrated dictionaries, and an AI-powered Bible study assistant (OpenAI GPT-4o) with multi-turn conversation.
-- **Multi-version Bible Support**: Seven integrated Bible versions, including the ISB Edition (sacred names) and a Lexicon (Interlinear) version.
+- **Multi-version Bible Support**: Eight integrated Bible versions, including the ISB Edition (sacred names), a Lexicon (Interlinear) version, and The Scriptures 2009 (sacred names, Hebrew-roots).
 - **User Authentication & Authorization**: Replit Auth for secure sign-in, supporting user-scoped features and an admin system for management and moderation.
 - **Content Moderation**: Server-side content filtering for user-generated content, with admin notifications and flagging.
 - **Admin Broadcast Notifications**: System for administrators to send notifications to all users.
@@ -46,7 +46,7 @@ Key architectural decisions include:
 - **Share Verse as Image**: Users can share verses on customizable background images (pre-generated, AI-generated, or user-uploaded) using the Canvas API, with download and Web Share API support.
 
 ## External Dependencies
-- **bolls.life API**: For NLT, NIV, ESV Bible versions, and GNTD API.
+- **bolls.life API**: For NLT, NIV, ESV, TS2009 (The Scriptures 2009) Bible versions, and GNTD API.
 - **OpenAI API**: For AI Audiobook (TTS "onyx" voice) and Bible AI (GPT-4o vision).
 - **Replit Auth**: For user authentication.
 - **ipapi.co**: For IP geolocation.
