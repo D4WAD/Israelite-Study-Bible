@@ -227,19 +227,19 @@ export default function DisciplesPage() {
             >
               {t.disciples.all}
             </button>
-            {localizedCategories.map((cat) => (
+            {filterCategories.map((cat) => (
               <button
-                key={cat}
-                data-testid={`button-filter-${cat.toLowerCase().replace(/\s+/g, "-")}`}
-                onClick={() => setFilter(cat)}
+                key={cat.key}
+                data-testid={`button-filter-${cat.key.toLowerCase().replace(/\s+/g, "-")}`}
+                onClick={() => setFilter(cat.key)}
                 className={cn(
                   "px-3 py-1.5 rounded-full text-xs font-sans font-semibold transition-colors",
-                  filter === cat
+                  filter === cat.key
                     ? "bg-foreground text-background"
                     : "bg-muted text-muted-foreground hover:bg-muted/80"
                 )}
               >
-                {cat}
+                {cat.label}
               </button>
             ))}
           </div>
