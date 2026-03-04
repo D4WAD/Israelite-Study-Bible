@@ -10,9 +10,18 @@ export function serveStatic(app: Express) {
     );
   }
 
+  app.get("/.well-known/apple-app-site-association", (_req, res) => {
+    const filePath = path.resolve(distPath, ".well-known", "apple-app-site-association");
+    if (fs.existsSync(filePath)) {
+      res.setHeader("Content-Type", "application/json");
+      res.sendFile(filePath);
+    } else {
+      res.status(404).end();
+    }
+  });
+
   app.use(express.static(distPath));
 
-  // fall through to index.html if the file doesn't exist
   app.use("/{*path}", (_req, res) => {
     res.sendFile(path.resolve(distPath, "index.html"));
   });
