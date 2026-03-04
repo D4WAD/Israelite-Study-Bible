@@ -33,6 +33,7 @@ const PANEL_TITLE_KEYS: Record<string, string> = {
   yahawashi: "yahawashi",
   lashawan: "lashawan",
   disciples: "disciples",
+  paul: "paul",
   translator: "translator",
   bookmarks: "bookmarks",
   "clean-check": "cleanCheck",
