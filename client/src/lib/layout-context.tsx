@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
-import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, PenLine, Users, Bell, Bookmark, Sparkles, Bot, ScanLine, Radio } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, PenLine, Users, Bell, Bookmark, Sparkles, Bot, ScanLine, Radio, UsersRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface PanelDef {
@@ -24,6 +24,7 @@ export const ALL_PANELS: PanelDef[] = [
   { id: "feasts", title: "Feast Days", shortTitle: "Feasts", url: "/feasts", icon: CalendarDays },
   { id: "laws", title: "Laws of Moses", shortTitle: "Laws", url: "/laws", icon: Scale },
   { id: "yahawashi", title: "Yahawashi", shortTitle: "Yahawashi", url: "/yahawashi", icon: Sparkles },
+  { id: "disciples", title: "12 Disciples", shortTitle: "Disciples", url: "/disciples", icon: UsersRound },
   { id: "lashawan", title: "Learn Lashawan Qadash", shortTitle: "Lashawan", url: "/lashawan-qadash", icon: Languages },
   { id: "translator", title: "Name Translator", shortTitle: "Translator", url: "/name-translator", icon: PenLine },
   { id: "bookmarks", title: "Notes & Bookmarks", shortTitle: "Notes", url: "/bookmarks", icon: Bookmark },
