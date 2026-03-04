@@ -53,9 +53,9 @@ export type PaulBio = {
 };
 
 export const PAUL_BIO: PaulBio = {
-  name: "Paul (Sha'awal)",
-  nameEs: "Pablo (Sha'awal)",
-  sacredName: "Sha'awal",
+  name: "Saul/Paul (Sha'ahwala/Inayawa)",
+  nameEs: "Saulo/Pablo (Sha'ahwala/Inayawa)",
+  sacredName: "Sha'ahwala/Inayawa",
   formerName: "Saul of Tarsus",
   tribe: "Tribe of Benjamin (Banyaman)",
   tribeEs: "Tribu de Benjamín (Banyaman)",
