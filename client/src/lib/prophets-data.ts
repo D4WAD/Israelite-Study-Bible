@@ -17,10 +17,10 @@ export const PROPHETS: Prophet[] = [
     yearsActive: "c. 1070–1010 BC",
     category: "Non-Writing",
     categoryEs: "No escritor",
-    kings: ["Saul (Sha'awal)", "David (Dawad) (anointed)"],
+    kings: ["Saul (Sha'ahwala)", "David (Dawad) (anointed)"],
     scriptures: ["1 Samuel 1–28", "1 Chronicles 9:22; 11:3; 26:28; 29:29"],
-    notes: "Last judge and first major prophet; anointed both Saul (Sha'awal) and David (Dawad) as king",
-    notesEs: "Último juez y primer profeta mayor; ungió tanto a Saúl (Sha'awal) como a David (Dawad) como rey",
+    notes: "Last judge and first major prophet; anointed both Saul (Sha'ahwala) and David (Dawad) as king",
+    notesEs: "Último juez y primer profeta mayor; ungió tanto a Saúl (Sha'ahwala) como a David (Dawad) como rey",
   },
   {
     name: "Nathan (Nathan)",
@@ -383,7 +383,7 @@ export type LocalizedProphet = {
 };
 
 const KING_NAME_ES: Record<string, string> = {
-  "Saul (Sha'awal)": "Saúl (Sha'awal)",
+  "Saul (Sha'ahwala)": "Saúl (Sha'ahwala)",
   "David (Dawad)": "David (Dawad)",
   "David (Dawad) (anointed)": "David (Dawad) (ungido)",
   "Solomon (Shalawmawn)": "Salomón (Shalawmawn)",

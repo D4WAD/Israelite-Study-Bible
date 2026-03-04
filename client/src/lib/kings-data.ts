@@ -15,8 +15,8 @@ export type King = {
 
 export const UNITED_KINGDOM: King[] = [
   {
-    name: "Saul (Sha'awal)",
-    nameEs: "Saúl (Sha'awal)",
+    name: "Saul (Sha'ahwala)",
+    nameEs: "Saúl (Sha'ahwala)",
     kingdom: "United",
     reignYears: "c. 1050–1010 BC",
     reignLength: "40 years",
