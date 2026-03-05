@@ -12,7 +12,7 @@ async function fixGenesis1Ahlahayam(client: any) {
     const godCount = parseInt(godFix.rows[0].cnt, 10);
     if (godCount > 0) {
       await client.query(
-        "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%'"
+        "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
       );
       console.log(`[sacred-names] Fixed ${godCount} Genesis 1 verses: God → God (Ahlahayam)`);
     }
@@ -27,7 +27,7 @@ async function fixGenesis1Ahlahayam(client: any) {
   );
   if (parseInt(remainingGod.rows[0].cnt, 10) > 0) {
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%'"
+      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
     );
   }
 }
@@ -191,7 +191,7 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%'",
+      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'",
       [otBookIds]
     );
 
@@ -225,7 +225,7 @@ export async function applySacredNameReplacements() {
 
     const ntApoIds = [...ntBookIds, ...apoBookIds];
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%'",
+      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'",
       [ntApoIds]
     );
 
@@ -603,7 +603,11 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%'"
+      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
+    );
+
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'God (Ahla (Ahlahayam))', 'God (Ahla)') WHERE text LIKE '%God (Ahla (Ahlahayam))%'"
     );
 
     await client.query("COMMIT");
