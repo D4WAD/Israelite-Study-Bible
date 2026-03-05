@@ -250,7 +250,13 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'David', 'David(Dawad)') WHERE text LIKE '%David%' AND text NOT LIKE '%David(Dawad)%'"
+      "UPDATE verses SET text = replace(text, 'David(Dawad) (Dawad)', 'David (Dawad)') WHERE text LIKE '%David(Dawad) (Dawad)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'David(Dawad)', 'David (Dawad)') WHERE text LIKE '%David(Dawad)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'David', 'David (Dawad)') WHERE text LIKE '%David%' AND text NOT LIKE '%David (Dawad)%'"
     );
 
     await client.query(
