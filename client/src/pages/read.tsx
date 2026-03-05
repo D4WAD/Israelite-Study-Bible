@@ -489,9 +489,9 @@ function VerseAnnotationMenu({
 }
 
 const PRONUNCIATIONS: Record<string, string> = {
-  "Yahawashi": "Ya-ha-wa-shy",
-  "YAHAWASHI": "YA-HA-WA-SHY",
-  "Yahawah": "Ya-ha-wa",
+  "Yahawashi": "Yaha-wa-shy",
+  "YAHAWASHI": "YAHA-WA-SHY",
+  "Yahawah": "Yaha-wa",
   "HaMashiach": "Ha-Ma-shy-ach",
 };
 
