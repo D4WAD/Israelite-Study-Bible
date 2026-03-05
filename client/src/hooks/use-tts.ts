@@ -1,19 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-export type TTSVoice = "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer";
-
 async function fetchTTSWithRetry(
   text: string,
   signal: AbortSignal,
-  voice: TTSVoice = "onyx",
+  speed: number = 1,
   retries = 2,
-  lang: string = "en"
 ): Promise<Blob> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     const response = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice, lang }),
+      body: JSON.stringify({ text, speed }),
       signal,
     });
     if (response.ok) {
@@ -357,15 +354,6 @@ export function useTTS(
     } catch {}
     return 1;
   });
-  const [voice, setVoice] = useState<TTSVoice>(() => {
-    try {
-      const saved = localStorage.getItem("isb_tts_voice");
-      if (saved && ["alloy", "echo", "fable", "onyx", "nova", "shimmer"].includes(saved)) {
-        return saved as TTSVoice;
-      }
-    } catch {}
-    return "onyx";
-  });
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const versesRef = useRef(verses);
   const currentIndexRef = useRef(-1);
@@ -390,12 +378,10 @@ export function useTTS(
   const silentAudioRef = useRef<HTMLAudioElement | null>(null);
   const silentIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const voiceRef = useRef<TTSVoice>(voice);
   const isSpanishRef = useRef(options?.isSpanish ?? false);
 
   versesRef.current = verses;
   rateRef.current = rate;
-  voiceRef.current = voice;
   isSpanishRef.current = options?.isSpanish ?? false;
   onChapterCompleteRef.current = options?.onChapterComplete;
   onNextTrackRef.current = options?.onNextTrack;
@@ -466,8 +452,7 @@ export function useTTS(
     prefetchAbortRef.current = controller;
 
     const cleanText = isSpanishRef.current ? cleanSpanishVerseText(v[nextIndex].text) : cleanVerseText(v[nextIndex].text);
-    const lang = isSpanishRef.current ? "es" : "en";
-    fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current, 2, lang)
+    fetchTTSWithRetry(cleanText, controller.signal, rateRef.current, 2)
       .then((blob) => {
         if (controller.signal.aborted) return;
         if (prefetchedRef.current) {
@@ -524,9 +509,6 @@ export function useTTS(
     try { localStorage.setItem("isb_tts_rate", String(rate)); } catch {}
   }, [rate]);
 
-  useEffect(() => {
-    try { localStorage.setItem("isb_tts_voice", voice); } catch {}
-  }, [voice]);
 
   const stopPlayback = useCallback(() => {
     abortRef.current?.abort();
@@ -622,8 +604,7 @@ export function useTTS(
     try {
       const controller = new AbortController();
       abortRef.current = controller;
-      const announceLang = isSpanishRef.current ? "es" : "en";
-      const blob = await fetchTTSWithRetry(text, controller.signal, voiceRef.current, 2, announceLang);
+      const blob = await fetchTTSWithRetry(text, controller.signal, rateRef.current, 2);
       if (!isPlayingRef.current) return;
       const url = URL.createObjectURL(blob);
       return new Promise<void>((resolve) => {
@@ -703,13 +684,12 @@ export function useTTS(
     }
 
     const cleanText = isSpanishRef.current ? cleanSpanishVerseText(v[index].text) : cleanVerseText(v[index].text);
-    const verseLang = isSpanishRef.current ? "es" : "en";
 
     try {
       const controller = new AbortController();
       abortRef.current = controller;
 
-      const blob = await fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current, 2, verseLang);
+      const blob = await fetchTTSWithRetry(cleanText, controller.signal, rateRef.current, 2);
       const url = URL.createObjectURL(blob);
 
       if (!isPlayingRef.current) {
@@ -855,8 +835,6 @@ export function useTTS(
     currentVerseIndex,
     rate,
     setRate,
-    voice,
-    setVoice,
     play,
     pause,
     resume,

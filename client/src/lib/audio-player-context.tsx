@@ -1,6 +1,4 @@
 import { createContext, useContext, useState, useCallback, useRef, useEffect } from "react";
-import type { TTSVoice } from "@/hooks/use-tts";
-
 type AudioPlayerState = {
   isPlaying: boolean;
   isPaused: boolean;
@@ -9,7 +7,6 @@ type AudioPlayerState = {
   chapter: number;
   verses: { id: number; verse: number; text: string }[] | null;
   rate: number;
-  voice: TTSVoice;
   isSpanish: boolean;
 };
 
@@ -29,7 +26,6 @@ type AudioPlayerContextType = {
   togglePlayPause: () => void;
   speakSingle: (index: number) => void;
   setRate: (rate: number) => void;
-  setVoice: (voice: TTSVoice) => void;
   setOnChapterComplete: (fn: (() => void) | undefined) => void;
   updateVerses: (verses: { id: number; verse: number; text: string }[], bookName: string, chapter: number) => void;
 };
@@ -317,15 +313,14 @@ function cleanBookNameForTTS(name: string): string {
 async function fetchTTSWithRetry(
   text: string,
   signal: AbortSignal,
-  voice: TTSVoice = "onyx",
+  speed: number = 1,
   retries = 2,
-  lang: string = "en"
 ): Promise<Blob> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     const response = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice, lang }),
+      body: JSON.stringify({ text, speed }),
       signal,
     });
     if (response.ok) {
@@ -355,13 +350,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       } catch {}
       return 1;
     })(),
-    voice: (() => {
-      try {
-        const saved = localStorage.getItem("isb_tts_voice");
-        if (saved && ["alloy", "echo", "fable", "onyx", "nova", "shimmer"].includes(saved)) return saved as TTSVoice;
-      } catch {}
-      return "onyx" as TTSVoice;
-    })(),
     isSpanish: false,
   });
 
@@ -370,7 +358,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const currentIndexRef = useRef(-1);
   const isPlayingRef = useRef(false);
   const rateRef = useRef(state.rate);
-  const voiceRef = useRef<TTSVoice>(state.voice);
   const isSpanishRef = useRef(state.isSpanish);
   const abortRef = useRef<AbortController | null>(null);
   const prefetchAbortRef = useRef<AbortController | null>(null);
@@ -390,7 +377,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const silentIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   rateRef.current = state.rate;
-  voiceRef.current = state.voice;
   isSpanishRef.current = state.isSpanish;
 
   const getOrCreateAudio = useCallback(() => {
@@ -426,8 +412,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     prefetchAbortRef.current = controller;
 
     const cleanText = isSpanishRef.current ? cleanSpanishVerseText(v[nextIndex].text) : cleanVerseText(v[nextIndex].text);
-    const lang = isSpanishRef.current ? "es" : "en";
-    fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current, 2, lang)
+    fetchTTSWithRetry(cleanText, controller.signal, rateRef.current, 2)
       .then((blob) => {
         if (controller.signal.aborted) return;
         if (prefetchedRef.current) URL.revokeObjectURL(prefetchedRef.current.url);
@@ -517,8 +502,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     try {
       const controller = new AbortController();
       abortRef.current = controller;
-      const lang = isSpanishRef.current ? "es" : "en";
-      const blob = await fetchTTSWithRetry(text, controller.signal, voiceRef.current, 2, lang);
+      const blob = await fetchTTSWithRetry(text, controller.signal, rateRef.current, 2);
       if (!isPlayingRef.current) return;
       const url = URL.createObjectURL(blob);
       return new Promise<void>((resolve) => {
@@ -594,12 +578,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
 
     const cleanText = isSpanishRef.current ? cleanSpanishVerseText(v[index].text) : cleanVerseText(v[index].text);
-    const verseLang = isSpanishRef.current ? "es" : "en";
 
     try {
       const controller = new AbortController();
       abortRef.current = controller;
-      const blob = await fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current, 2, verseLang);
+      const blob = await fetchTTSWithRetry(cleanText, controller.signal, rateRef.current, 2);
       const url = URL.createObjectURL(blob);
       if (!isPlayingRef.current) { URL.revokeObjectURL(url); return; }
       playVerseAudio(url, index);
@@ -671,10 +654,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (audioRef.current) audioRef.current.playbackRate = state.rate;
     try { localStorage.setItem("isb_tts_rate", String(state.rate)); } catch {}
   }, [state.rate]);
-
-  useEffect(() => {
-    try { localStorage.setItem("isb_tts_voice", state.voice); } catch {}
-  }, [state.voice]);
 
   const startPlayback = useCallback((params: {
     verses: { id: number; verse: number; text: string }[];
@@ -755,10 +734,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     setState(s => ({ ...s, rate }));
   }, []);
 
-  const setVoice = useCallback((voice: TTSVoice) => {
-    setState(s => ({ ...s, voice }));
-  }, []);
-
   const setOnChapterComplete = useCallback((fn: (() => void) | undefined) => {
     onChapterCompleteRef.current = fn;
   }, []);
@@ -792,7 +767,6 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       togglePlayPause,
       speakSingle,
       setRate,
-      setVoice,
       setOnChapterComplete,
       updateVerses,
     }}>
