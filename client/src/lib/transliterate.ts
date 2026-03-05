@@ -325,6 +325,7 @@ export const SACRED_NAME_TO_STRONGS: Record<string, string[]> = {
   yahawah: ["H3068", "H3069"],
   ahlahayam: ["H430"],
   ahlawah: ["H433"],
+  ahla: ["H410"],
   yahawashi: ["H3091", "G2424"],
   hamashiach: ["G5547"],
 };
