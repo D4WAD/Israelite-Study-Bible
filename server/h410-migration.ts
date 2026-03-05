@@ -1,7 +1,7 @@
 import { pool } from "./db";
 import { storage } from "./storage";
 
-const MIGRATION_KEY = "h410_el_migration_done_v5";
+const MIGRATION_KEY = "h410_el_migration_done_v6";
 
 async function updateVerseText(bookId: number, chapter: number, verse: number, oldPattern: string, newPattern: string): Promise<boolean> {
   const result = await pool.query(
@@ -83,6 +83,7 @@ export async function runH410Migration() {
     { bookId: 22, chapter: 10, verse: 21, old: "the mighty God (Ahlahayam)", new: "the mighty God (Ahla)" },
     { bookId: 25, chapter: 10, verse: 5, old: "the Almighty God (Ahlahayam)", new: "the Almighty God (Ahla)" },
     { bookId: 31, chapter: 4, verse: 2, old: "a gracious God (Ahlahayam)", new: "a gracious God (Ahla)" },
+    { bookId: 1, chapter: 17, verse: 8, old: "I will be their Yahawah", new: "I will be their God (Ahlahayam)" },
   ];
 
   for (const fix of fixes) {
