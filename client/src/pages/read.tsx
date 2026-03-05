@@ -1724,7 +1724,7 @@ export default function ReadPage() {
                       )}
                     </div>
                     <p className="text-xs font-sans text-muted-foreground italic">
-                      {version === "isb" || version === "isb-es" || version === "lexicon" ? (
+                      {version === "isb" || version === "isb-es" || version === "lexicon" || version === "ts2009" ? (
                         <>
                           {selectedBook.testament === "OT" && t.read.tapHebrewAramaic}
                           {selectedBook.testament === "Apocrypha" && t.read.tapGreek}
