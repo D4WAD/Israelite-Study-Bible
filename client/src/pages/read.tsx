@@ -609,18 +609,22 @@ function WordToken({
   );
 }
 
+type LexiconDisplayMode = "english" | "hebrew" | "greek";
+
 function InterlinearWord({
   word,
   entry,
   isRedLetter,
   onTap,
   onLongPress,
+  displayMode,
 }: {
   word: string;
   entry?: { strongsNumber: string; originalWord: string; gloss: string };
   isRedLetter?: boolean;
   onTap: (w: string, x: number, y: number) => void;
   onLongPress: (w: string) => void;
+  displayMode?: LexiconDisplayMode;
 }) {
   const clean = normaliseWord(word);
   if (!clean) return <span className="mx-0.5">{word} </span>;
@@ -648,6 +652,13 @@ function InterlinearWord({
   const isHebrew = entry?.strongsNumber.startsWith("H");
   const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
 
+  const showOriginalPrimary = displayMode === "hebrew" || displayMode === "greek";
+  const primaryText = showOriginalPrimary && entry ? entry.originalWord : displayWord;
+  const primaryDir = showOriginalPrimary && entry && isHebrew ? "rtl" : "ltr";
+  const primarySize = showOriginalPrimary ? "text-lg sm:text-xl" : "text-base sm:text-lg";
+  const secondaryText = showOriginalPrimary ? displayWord : entry?.originalWord;
+  const secondaryDir = showOriginalPrimary ? "ltr" : (isHebrew ? "rtl" : "ltr");
+
   return (
     <span className="inline-flex flex-col items-center mx-[1px] my-1 group/il">
       {before && <span className={redClass}>{before}</span>}
@@ -666,21 +677,23 @@ function InterlinearWord({
         onTouchCancel={cancelPress}
         className={`flex flex-col items-center cursor-pointer transition-colors focus:outline-none hover:bg-primary/10 rounded px-0.5 ${redClass}`}
       >
-        <span className="font-serif text-base sm:text-lg leading-snug">{displayWord}</span>
+        <span className={`font-serif ${primarySize} leading-snug ${showOriginalPrimary && entry ? (isHebrew ? "text-amber-700 dark:text-amber-400" : "text-blue-700 dark:text-blue-400") : ""}`} dir={primaryDir}>
+          {primaryText}
+        </span>
         {entry ? (
           <>
             <span
-              className={`text-[10px] sm:text-[11px] leading-none font-serif ${isHebrew ? "text-amber-700 dark:text-amber-400" : "text-blue-700 dark:text-blue-400"}`}
-              dir={isHebrew ? "rtl" : "ltr"}
+              className={`text-[10px] sm:text-[11px] leading-none font-serif ${showOriginalPrimary ? "" : (isHebrew ? "text-amber-700 dark:text-amber-400" : "text-blue-700 dark:text-blue-400")}`}
+              dir={secondaryDir}
             >
-              {entry.originalWord}
+              {secondaryText}
             </span>
             <span className={`text-[8px] sm:text-[9px] font-mono leading-none ${isHebrew ? "text-amber-600/70 dark:text-amber-500/70" : "text-blue-600/70 dark:text-blue-500/70"}`}>
               {entry.strongsNumber}
             </span>
           </>
         ) : (
-          <span className="text-[10px] leading-none text-transparent select-none">·</span>
+          showOriginalPrimary ? null : <span className="text-[10px] leading-none text-transparent select-none">·</span>
         )}
       </button>
       {after && <span className={redClass}>{after}</span>}
@@ -1195,6 +1208,7 @@ export default function ReadPage() {
   const chapterCount = selectedBook?.chapterCount ?? 50;
 
   const isLexicon = version === "lexicon";
+  const [lexiconDisplayMode, setLexiconDisplayMode] = useState<LexiconDisplayMode>("english");
   const lexiconWords = useMemo(() => {
     if (!isLexicon || !verses) return [];
     const words = new Set<string>();
@@ -1740,6 +1754,28 @@ export default function ReadPage() {
 
                 {isLexicon ? (
                   <div className="space-y-4">
+                    <div className="flex items-center justify-center gap-1 p-1 rounded-lg bg-card border border-border/50" data-testid="lexicon-language-toggle">
+                      {(
+                        [
+                          { mode: "english" as LexiconDisplayMode, label: t.read.lexiconEnglish },
+                          { mode: "hebrew" as LexiconDisplayMode, label: t.read.lexiconHebrew },
+                          { mode: "greek" as LexiconDisplayMode, label: t.read.lexiconGreek },
+                        ] as const
+                      ).map((item) => (
+                        <button
+                          key={item.mode}
+                          data-testid={`button-lexicon-${item.mode}`}
+                          onClick={() => setLexiconDisplayMode(item.mode)}
+                          className={`px-3 py-1.5 text-xs font-sans rounded-md transition-all ${
+                            lexiconDisplayMode === item.mode
+                              ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                              : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
                     {verses.map((verse, verseIdx) => {
                       const hl = highlightMap.get(verse.verse);
                       const nt = noteMap.get(verse.verse);
@@ -1775,6 +1811,7 @@ export default function ReadPage() {
                                 word={word}
                                 entry={entry}
                                 isRedLetter={redLetter}
+                                displayMode={lexiconDisplayMode}
                                 onTap={(w, x, y) =>
                                   handleWordTap(w, x, y, {
                                     bookName: displayBookName(selectedBook?.name ?? ""),
