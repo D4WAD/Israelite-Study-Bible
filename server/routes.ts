@@ -6,6 +6,7 @@ import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insert
 import { sendPushToUser, sendPushToAll } from "./push";
 import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { startSundownNotificationScheduler } from "./sunset";
+import { runH410Migration } from "./h410-migration";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
@@ -1112,6 +1113,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
 
   startDailyVotdPush();
   startSundownNotificationScheduler();
+  runH410Migration().catch(err => console.error("[h410] Migration error:", err));
 
   app.post("/api/user-location", isAuthenticated, async (req, res) => {
     try {
