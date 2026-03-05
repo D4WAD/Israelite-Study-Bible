@@ -610,6 +610,16 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'God (Ahla (Ahlahayam))', 'God (Ahla)') WHERE text LIKE '%God (Ahla (Ahlahayam))%'"
     );
 
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Ahlahayam (God (Ahlahayam))', 'God (Ahlahayam)') WHERE text LIKE '%Ahlahayam (God (Ahlahayam))%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Ahlawah (God (Ahlawah))', 'God (Ahlawah)') WHERE text LIKE '%Ahlawah (God (Ahlawah))%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'God (Ahlahayam) (Ahlahayam)', 'God (Ahlahayam)') WHERE text LIKE '%God (Ahlahayam) (Ahlahayam)%'"
+    );
+
     await client.query("COMMIT");
     console.log("[sacred-names] Replacements applied successfully.");
   } catch (err) {

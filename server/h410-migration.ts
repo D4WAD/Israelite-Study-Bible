@@ -1,7 +1,7 @@
 import { pool } from "./db";
 import { storage } from "./storage";
 
-const MIGRATION_KEY = "h410_el_migration_done_v2";
+const MIGRATION_KEY = "h410_el_migration_done_v5";
 
 async function updateVerseText(bookId: number, chapter: number, verse: number, oldPattern: string, newPattern: string): Promise<boolean> {
   const result = await pool.query(
@@ -22,7 +22,12 @@ export async function runH410Migration() {
   const done = await storage.getAppSetting(MIGRATION_KEY);
   if (done) return;
 
-  console.log("[h410] Starting H410 El → God (Ahla) migration...");
+  console.log("[h410] Starting H410 El → God (Ahla) migration v5...");
+
+  await pool.query(
+    "UPDATE verses SET text = replace(text, 'Ahla (God)', 'God (Ahla)') WHERE text LIKE '%Ahla (God)%'"
+  );
+
   let count = 0;
 
   const fixes: Array<{ bookId: number; chapter: number; verse: number; old: string; new: string }> = [
@@ -97,5 +102,5 @@ export async function runH410Migration() {
   );
 
   await storage.setAppSetting(MIGRATION_KEY, "true");
-  console.log(`[h410] Migration complete. Updated ${count} verses.`);
+  console.log(`[h410] Migration v5 complete. Updated ${count} verses.`);
 }
