@@ -7,7 +7,7 @@ import { sendPushToUser, sendPushToAll } from "./push";
 import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { startSundownNotificationScheduler } from "./sunset";
 import { runH410Migration } from "./h410-migration";
-import { fishAudioTTS } from "./fish-audio";
+import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import { registerImageRoutes } from "./replit_integrations/image/routes";
@@ -1074,16 +1074,18 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
 
   app.post("/api/tts", async (req, res) => {
     try {
-      const { text, speed } = req.body;
+      const { text, voice, lang } = req.body;
       if (!text || typeof text !== "string") {
         return res.status(400).json({ error: "Text is required" });
       }
-      const ttsSpeed = typeof speed === "number" && speed >= 0.5 && speed <= 2.0 ? speed : 1.0;
+      const validVoices = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"] as const;
+      const selectedVoice = validVoices.includes(voice) ? voice : "onyx";
+      const ttsText = lang === "es" ? `[Speak the following text in Spanish] ${text}` : text;
 
       let lastError: any;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          const audioBuffer = await fishAudioTTS(text, ttsSpeed);
+          const audioBuffer = await textToSpeech(ttsText, selectedVoice, "mp3");
           res.setHeader("Content-Type", "audio/mpeg");
           res.setHeader("Content-Length", audioBuffer.length.toString());
           return res.send(audioBuffer);
