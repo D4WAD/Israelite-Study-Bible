@@ -264,6 +264,16 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mlords\\M', 'lords (Ahdan)', 'g') WHERE text ~ '\\mlords\\M' AND text NOT LIKE '%lords (Ahdan)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mLord\\M', 'Lord (Ahdawan)', 'g') WHERE text ~ '\\mLord\\M' AND text NOT LIKE '%Lord (Ahdawan)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '\\mlord\\M', 'lord (Ahdan)', 'g') WHERE text ~ '\\mlord\\M' AND text NOT LIKE '%lord (Ahdan)%' AND text NOT LIKE '%Lord (Ahdawan)%'"
+    );
+
+    await client.query(
       "UPDATE verses SET text = replace(text, 'Israelites', 'Yasharahlites') WHERE text LIKE '%Israelites%'"
     );
     await client.query(
