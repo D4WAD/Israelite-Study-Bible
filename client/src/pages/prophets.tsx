@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { PROPHETS, getLocalizedProphets, type Prophet, type LocalizedProphet } from "@/lib/prophets-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { EditModeToggle } from "@/components/edit-mode-toggle";
+import { EditableText } from "@/components/editable-text";
 
 function CategoryBadge({ category, t }: { category: string; t: ReturnType<typeof useLanguage>["t"] }) {
   const styles: Record<string, string> = {
@@ -71,12 +73,12 @@ function ProphetCard({ prophet, index, t }: { prophet: LocalizedProphet; index: 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h3 className="font-serif text-lg font-bold text-foreground leading-tight">
-              {prophet.name}
+              <EditableText pageId="prophets" sectionId={`prophet-${index}-name`} defaultValue={prophet.name} />
             </h3>
             <CategoryBadge category={prophet.category} t={t} />
           </div>
           <div className="flex items-center gap-3 text-xs font-sans text-muted-foreground flex-wrap">
-            <span>{prophet.yearsActive}</span>
+            <EditableText pageId="prophets" sectionId={`prophet-${index}-years`} defaultValue={prophet.yearsActive} />
           </div>
         </div>
 
@@ -89,7 +91,7 @@ function ProphetCard({ prophet, index, t }: { prophet: LocalizedProphet; index: 
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
           {prophet.notes && (
             <p className="font-sans text-sm text-foreground/80 italic border-l-2 border-primary/30 pl-3">
-              {prophet.notes}
+              <EditableText pageId="prophets" sectionId={`prophet-${index}-notes`} defaultValue={prophet.notes} multiline />
             </p>
           )}
 
@@ -215,6 +217,7 @@ export default function ProphetsPage() {
             </div>
           )}
         </div>
+        <EditModeToggle />
       </div>
     </div>
   );

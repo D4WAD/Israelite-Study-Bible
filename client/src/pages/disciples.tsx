@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { DISCIPLES, getLocalizedDisciples, type LocalizedDisciple } from "@/lib/disciples-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { EditModeToggle } from "@/components/edit-mode-toggle";
+import { EditableText } from "@/components/editable-text";
 
 function CategoryBadge({ category, t }: { category: string; t: ReturnType<typeof useLanguage>["t"] }) {
   const styles: Record<string, string> = {
@@ -67,12 +69,12 @@ function DiscipleCard({ disciple, index, t }: { disciple: LocalizedDisciple; ind
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h3 className="font-serif text-lg font-bold text-foreground leading-tight">
-              {disciple.name}
+              <EditableText pageId="disciples" sectionId={`disciple-${index}-name`} defaultValue={disciple.name} />
             </h3>
             <CategoryBadge category={disciple.category} t={t} />
           </div>
           <div className="flex items-center gap-3 text-xs font-sans text-muted-foreground flex-wrap">
-            <span className="italic">{disciple.sacredName}</span>
+            <span className="italic"><EditableText pageId="disciples" sectionId={`disciple-${index}-sacred`} defaultValue={disciple.sacredName} /></span>
             {disciple.alsoKnown && (
               <>
                 <span className="text-border">|</span>
@@ -83,7 +85,7 @@ function DiscipleCard({ disciple, index, t }: { disciple: LocalizedDisciple; ind
           <div className="flex items-center gap-3 text-xs font-sans text-muted-foreground mt-0.5 flex-wrap">
             <span className="flex items-center gap-1">
               <Briefcase className="w-3 h-3" />
-              {disciple.occupation}
+              <EditableText pageId="disciples" sectionId={`disciple-${index}-occupation`} defaultValue={disciple.occupation} />
             </span>
           </div>
         </div>
@@ -96,7 +98,7 @@ function DiscipleCard({ disciple, index, t }: { disciple: LocalizedDisciple; ind
       {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
           <p className="font-sans text-sm text-foreground/80 leading-relaxed">
-            {disciple.notes}
+            <EditableText pageId="disciples" sectionId={`disciple-${index}-notes`} defaultValue={disciple.notes} multiline />
           </p>
 
           <div className="flex items-center gap-2 text-xs font-sans text-muted-foreground">
@@ -107,7 +109,7 @@ function DiscipleCard({ disciple, index, t }: { disciple: LocalizedDisciple; ind
           {disciple.martyrdom && (
             <div className="flex items-center gap-2 text-xs font-sans text-muted-foreground">
               <Skull className="w-3.5 h-3.5" />
-              <span><strong>{t.disciples.martyrdom}</strong> {disciple.martyrdom}</span>
+              <span><strong>{t.disciples.martyrdom}</strong> <EditableText pageId="disciples" sectionId={`disciple-${index}-martyrdom`} defaultValue={disciple.martyrdom} /></span>
             </div>
           )}
 
@@ -257,6 +259,7 @@ export default function DisciplesPage() {
             ))
           )}
         </div>
+        <EditModeToggle />
       </div>
     </div>
   );

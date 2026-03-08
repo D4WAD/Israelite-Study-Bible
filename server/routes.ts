@@ -940,6 +940,59 @@ Respond ONLY with valid JSON.`;
     }
   });
 
+  app.get("/api/page-content/:pageId", async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      const content = await storage.getPageContent(req.params.pageId, userId);
+      res.json(content);
+    } catch (err) {
+      console.error("[page-content] Error loading:", err);
+      res.status(500).json({ message: "Failed to load page content" });
+    }
+  });
+
+  app.put("/api/page-content/:pageId/:sectionId", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req)!;
+      const { authStorage } = await import("./replit_integrations/auth/storage");
+      const currentUser = await authStorage.getUser(userId);
+      if (!currentUser?.isAdmin && !currentUser?.isPremium) {
+        return res.status(403).json({ message: "Admin or Premium required" });
+      }
+      const { content } = req.body;
+      if (typeof content !== "string" || content.length === 0 || content.length > 50000) {
+        return res.status(400).json({ message: "content must be a non-empty string (max 50000 chars)" });
+      }
+      const sanitized = content.replace(/<[^>]*>/g, "").trim();
+      if (!sanitized) {
+        return res.status(400).json({ message: "content must not be empty after sanitization" });
+      }
+      const saveUserId = currentUser.isAdmin ? null : userId;
+      await storage.setPageContent(req.params.pageId, req.params.sectionId, sanitized, saveUserId);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("[page-content] Error saving:", err);
+      res.status(500).json({ message: "Failed to save page content" });
+    }
+  });
+
+  app.delete("/api/page-content/:pageId/:sectionId", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req)!;
+      const { authStorage } = await import("./replit_integrations/auth/storage");
+      const currentUser = await authStorage.getUser(userId);
+      if (!currentUser?.isAdmin && !currentUser?.isPremium) {
+        return res.status(403).json({ message: "Admin or Premium required" });
+      }
+      const deleteUserId = currentUser.isAdmin ? null : userId;
+      await storage.deletePageContent(req.params.pageId, req.params.sectionId, deleteUserId);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("[page-content] Error deleting:", err);
+      res.status(500).json({ message: "Failed to delete page content" });
+    }
+  });
+
   app.get("/api/custom-feasts", isAuthenticated, async (req, res) => {
     const userId = getUserId(req);
     if (!userId) return res.status(401).json({ message: "Unauthorized" });

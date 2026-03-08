@@ -972,6 +972,18 @@ const en = {
     error: "Error",
     failedComments: "Failed to fetch comments",
   },
+  cms: {
+    editMode: "Edit Mode",
+    editModeAdmin: "Admin editing (default for all)",
+    editModePremium: "Premium editing (personal)",
+    saveChanges: "Save Changes",
+    cancelEdit: "Cancel",
+    resetToDefault: "Reset to Default",
+    editingField: "Click to edit",
+    contentSaved: "Content saved",
+    contentReset: "Reset to default",
+    error: "Failed to save",
+  },
   panelTitles: {
     read: "Read Bible",
     "bible-ai": "Bible AI",

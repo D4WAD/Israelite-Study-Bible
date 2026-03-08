@@ -24,6 +24,7 @@ import { VerseOfTheDay } from "@/components/verse-of-the-day";
 import { AnnouncementBanner } from "@/components/announcement-banner";
 import { NowPlayingBar } from "@/components/now-playing-bar";
 import { AudioPlayerProvider } from "@/lib/audio-player-context";
+import { EditModeContext, useEditModeState } from "@/hooks/use-page-content";
 import NotFound from "@/pages/not-found";
 
 // Pages
@@ -110,6 +111,11 @@ function PushNotificationManager() {
   return null;
 }
 
+function EditModeProvider({ children }: { children: React.ReactNode }) {
+  const state = useEditModeState();
+  return <EditModeContext.Provider value={state}>{children}</EditModeContext.Provider>;
+}
+
 function App() {
   const style = {
     "--sidebar-width": "16rem",
@@ -127,6 +133,7 @@ function App() {
       <VersionProvider>
       <TooltipProvider>
       <AudioPlayerProvider>
+      <EditModeProvider>
         <SidebarProvider style={style as React.CSSProperties}>
           <div className="flex h-screen w-full bg-background overflow-hidden selection:bg-primary/20 selection:text-primary">
             <AppSidebar />
@@ -145,7 +152,9 @@ function App() {
         <VerseOfTheDay />
         <PushNotificationManager />
         <Toaster />
+      </EditModeProvider>
       </AudioPlayerProvider>
+
       </TooltipProvider>
       </VersionProvider>
       </LayoutProvider>

@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
+import { EditModeToggle } from "@/components/edit-mode-toggle";
+import { EditableText } from "@/components/editable-text";
 
 type Verdict = "clean" | "unclean" | "uncertain";
 
@@ -411,6 +413,7 @@ export default function CleanCheckPage() {
           {t.cleanCheck.checkAnother}
         </Button>
       )}
+      <EditModeToggle />
     </div>
   );
 }

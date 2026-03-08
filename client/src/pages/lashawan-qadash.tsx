@@ -5,6 +5,8 @@ import { ScriptureLink } from "@/components/scripture-link";
 import { HEBREW_VOCABULARY } from "@/lib/hebrew-vocab-data";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n";
+import { EditModeToggle } from "@/components/edit-mode-toggle";
+import { EditableText } from "@/components/editable-text";
 import ancientHebrewImg from "@assets/image_1772038823962.jpeg";
 import paleoHebrewImg from "@assets/image_1772038855398.jpeg";
 import modernHebrewImg from "@assets/image_1772038873149.jpeg";
@@ -190,6 +192,8 @@ const TABLE_OF_NATIONS = [
   ]},
 ];
 
+const PAGE_ID = "lashawan-qadash";
+
 export default function LashawanQadashPage() {
   const { t, language } = useLanguage();
   const isEs = language === "es";
@@ -221,6 +225,7 @@ export default function LashawanQadashPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <EditModeToggle />
       <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 mb-4">
@@ -361,9 +366,15 @@ export default function LashawanQadashPage() {
                     <span className="text-xs font-sans font-bold text-muted-foreground">{letter.num}.</span>
                     <span className="text-xs font-mono text-muted-foreground/70">{letter.value}</span>
                   </div>
-                  <div className="font-serif text-xl font-bold text-foreground">{letter.name}</div>
-                  <div className="text-sm font-sans text-primary font-medium">{letter.sound}</div>
-                  <div className="text-xs font-sans text-muted-foreground mt-1">{isEs ? letter.imageEs : letter.image}</div>
+                  <div className="font-serif text-xl font-bold text-foreground">
+                    <EditableText pageId={PAGE_ID} sectionId={`alphabet-${letter.num}-name`} defaultValue={letter.name} />
+                  </div>
+                  <div className="text-sm font-sans text-primary font-medium">
+                    <EditableText pageId={PAGE_ID} sectionId={`alphabet-${letter.num}-sound`} defaultValue={letter.sound} />
+                  </div>
+                  <div className="text-xs font-sans text-muted-foreground mt-1">
+                    <EditableText pageId={PAGE_ID} sectionId={`alphabet-${letter.num}-image`} defaultValue={isEs ? letter.imageEs : letter.image} />
+                  </div>
                 </button>
               ))}
             </div>
@@ -375,14 +386,18 @@ export default function LashawanQadashPage() {
                   return (
                     <div className="space-y-3">
                       <div className="flex items-baseline gap-3">
-                        <h3 className="font-serif text-2xl font-bold text-primary">{letter.name}</h3>
-                        <span className="text-lg font-sans text-foreground">({letter.sound})</span>
+                        <h3 className="font-serif text-2xl font-bold text-primary">
+                          <EditableText pageId={PAGE_ID} sectionId={`alphabet-${letter.num}-name`} defaultValue={letter.name} />
+                        </h3>
+                        <span className="text-lg font-sans text-foreground">(<EditableText pageId={PAGE_ID} sectionId={`alphabet-${letter.num}-sound`} defaultValue={letter.sound} />)</span>
                         <span className="ml-auto text-sm font-mono text-muted-foreground">{t.lashawan.value}: {letter.value}</span>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-sans">
                         <div>
                           <span className="font-semibold text-muted-foreground uppercase tracking-wider text-xs">{t.lashawan.pictograph}</span>
-                          <p className="text-foreground mt-1">{isEs ? letter.imageEs : letter.image}</p>
+                          <p className="text-foreground mt-1">
+                            <EditableText pageId={PAGE_ID} sectionId={`alphabet-${letter.num}-image`} defaultValue={isEs ? letter.imageEs : letter.image} />
+                          </p>
                         </div>
                         <div>
                           <span className="font-semibold text-muted-foreground uppercase tracking-wider text-xs">{t.lashawan.strongs}</span>
@@ -391,7 +406,9 @@ export default function LashawanQadashPage() {
                       </div>
                       <div>
                         <span className="font-semibold text-muted-foreground uppercase tracking-wider text-xs font-sans">{t.lashawan.meanings}</span>
-                        <p className="text-foreground mt-1 font-sans leading-relaxed">{isEs ? letter.meaningsEs : letter.meanings}</p>
+                        <p className="text-foreground mt-1 font-sans leading-relaxed">
+                          <EditableText pageId={PAGE_ID} sectionId={`alphabet-${letter.num}-meanings`} defaultValue={isEs ? letter.meaningsEs : letter.meanings} />
+                        </p>
                       </div>
                     </div>
                   );
@@ -524,14 +541,20 @@ export default function LashawanQadashPage() {
                           className="border-b border-border/50 hover:bg-primary/5 transition-colors cursor-pointer"
                         >
                           <td className="px-3 py-2.5 text-muted-foreground font-medium">{tribe.num}</td>
-                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{tribe.lashawan}</td>
+                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">
+                            <EditableText pageId={PAGE_ID} sectionId={`tribe-${tribe.num}-lashawan`} defaultValue={tribe.lashawan} />
+                          </td>
                           <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.ancient}</td>
                           <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.modern}</td>
-                          <td className="px-3 py-2.5 text-foreground font-medium">{tribe.english}</td>
-                          <td className="px-3 py-2.5 text-muted-foreground text-xs">{isEs ? tribe.motherEs : tribe.mother}</td>
+                          <td className="px-3 py-2.5 text-foreground font-medium">
+                            <EditableText pageId={PAGE_ID} sectionId={`tribe-${tribe.num}-english`} defaultValue={tribe.english} />
+                          </td>
+                          <td className="px-3 py-2.5 text-muted-foreground text-xs">
+                            <EditableText pageId={PAGE_ID} sectionId={`tribe-${tribe.num}-mother`} defaultValue={isEs ? tribe.motherEs : tribe.mother} />
+                          </td>
                           <td className="px-3 py-2.5 text-muted-foreground text-xs italic">
                             <div className="flex items-center justify-between gap-2">
-                              <span>{isEs ? tribe.meaningEs : tribe.meaning}</span>
+                              <EditableText pageId={PAGE_ID} sectionId={`tribe-${tribe.num}-meaning`} defaultValue={isEs ? tribe.meaningEs : tribe.meaning} />
                               {expandedTribe === tribe.num
                                 ? <ChevronUp className="h-4 w-4 text-primary shrink-0" />
                                 : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -548,7 +571,9 @@ export default function LashawanQadashPage() {
                                 <ScriptureLink reference={tribe.verses} />
                               </div>
                               <div className="pl-2 border-l-2 border-primary/30">
-                                <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{isEs ? tribe.prophecyEs : tribe.prophecy}</p>
+                                <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">
+                                  <EditableText pageId={PAGE_ID} sectionId={`tribe-${tribe.num}-prophecy`} defaultValue={isEs ? tribe.prophecyEs : tribe.prophecy} multiline />
+                                </p>
                               </div>
                             </td>
                           </tr>
@@ -585,14 +610,20 @@ export default function LashawanQadashPage() {
                           className="border-b border-border/50 hover:bg-primary/5 transition-colors cursor-pointer"
                           onClick={() => setExpandedHalfTribe(expandedHalfTribe === tribe.num ? null : tribe.num)}
                         >
-                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{tribe.lashawan}</td>
+                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">
+                            <EditableText pageId={PAGE_ID} sectionId={`halftribe-${tribe.num}-lashawan`} defaultValue={tribe.lashawan} />
+                          </td>
                           <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.ancient}</td>
                           <td className="px-3 py-2.5 text-center text-lg" dir="rtl">{tribe.modern}</td>
-                          <td className="px-3 py-2.5 text-foreground font-medium">{tribe.english}</td>
-                          <td className="px-3 py-2.5 text-muted-foreground text-xs">{isEs ? tribe.fatherEs : tribe.father}</td>
+                          <td className="px-3 py-2.5 text-foreground font-medium">
+                            <EditableText pageId={PAGE_ID} sectionId={`halftribe-${tribe.num}-english`} defaultValue={tribe.english} />
+                          </td>
+                          <td className="px-3 py-2.5 text-muted-foreground text-xs">
+                            <EditableText pageId={PAGE_ID} sectionId={`halftribe-${tribe.num}-father`} defaultValue={isEs ? tribe.fatherEs : tribe.father} />
+                          </td>
                           <td className="px-3 py-2.5 text-muted-foreground text-xs italic">
                             <div className="flex items-center justify-between gap-2">
-                              <span>{isEs ? tribe.meaningEs : tribe.meaning}</span>
+                              <EditableText pageId={PAGE_ID} sectionId={`halftribe-${tribe.num}-meaning`} defaultValue={isEs ? tribe.meaningEs : tribe.meaning} />
                               {expandedHalfTribe === tribe.num
                                 ? <ChevronUp className="h-4 w-4 text-primary shrink-0" />
                                 : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -611,7 +642,9 @@ export default function LashawanQadashPage() {
                                     <ScriptureLink reference={tribe.verses} />
                                   </div>
                                   <div className="pl-2 border-l-2 border-primary/30">
-                                    <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{isEs ? tribe.prophecyEs : tribe.prophecy}</p>
+                                    <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">
+                                      <EditableText pageId={PAGE_ID} sectionId={`halftribe-${tribe.num}-prophecy`} defaultValue={isEs ? tribe.prophecyEs : tribe.prophecy} multiline />
+                                    </p>
                                   </div>
                                 </div>
                                 {tribe.prophecy2 && (
@@ -621,7 +654,9 @@ export default function LashawanQadashPage() {
                                       <ScriptureLink reference={tribe.verses2!} />
                                     </div>
                                     <div className="pl-2 border-l-2 border-amber-500/30">
-                                      <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{isEs ? tribe.prophecy2Es : tribe.prophecy2}</p>
+                                      <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">
+                                        <EditableText pageId={PAGE_ID} sectionId={`halftribe-${tribe.num}-prophecy2`} defaultValue={isEs ? tribe.prophecy2Es : tribe.prophecy2} multiline />
+                                      </p>
                                     </div>
                                   </div>
                                 )}
@@ -633,7 +668,9 @@ export default function LashawanQadashPage() {
                                       <ScriptureLink reference={tribe.verses3!} />
                                     </div>
                                     <div className="pl-2 border-l-2 border-amber-500/30">
-                                      <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">{isEs ? tribe.prophecy3Es : tribe.prophecy3}</p>
+                                      <p className="text-sm font-serif text-foreground/90 italic leading-relaxed">
+                                        <EditableText pageId={PAGE_ID} sectionId={`halftribe-${tribe.num}-prophecy3`} defaultValue={isEs ? tribe.prophecy3Es : tribe.prophecy3} multiline />
+                                      </p>
                                     </div>
                                   </div>
                                 )}
@@ -678,12 +715,18 @@ export default function LashawanQadashPage() {
                           className="border-b border-border/50 hover:bg-primary/5 transition-colors cursor-pointer"
                         >
                           <td className="px-3 py-2.5 text-muted-foreground font-medium">{nation.num}</td>
-                          <td className="px-3 py-2.5 text-foreground font-medium">{isEs ? nation.modernEs : nation.modern}</td>
-                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">{nation.lashawan}</td>
-                          <td className="px-3 py-2.5 text-foreground">{isEs ? nation.biblicalEs : nation.biblical}</td>
+                          <td className="px-3 py-2.5 text-foreground font-medium">
+                            <EditableText pageId={PAGE_ID} sectionId={`nation-${nation.num}-modern`} defaultValue={isEs ? nation.modernEs : nation.modern} />
+                          </td>
+                          <td className="px-3 py-2.5 text-primary font-bold tracking-wide">
+                            <EditableText pageId={PAGE_ID} sectionId={`nation-${nation.num}-lashawan`} defaultValue={nation.lashawan} />
+                          </td>
+                          <td className="px-3 py-2.5 text-foreground">
+                            <EditableText pageId={PAGE_ID} sectionId={`nation-${nation.num}-biblical`} defaultValue={isEs ? nation.biblicalEs : nation.biblical} />
+                          </td>
                           <td className="px-3 py-2.5 text-muted-foreground text-xs italic">
                             <div className="flex items-center justify-between gap-2">
-                              <span>{isEs ? (nation.noteEs || "") : (nation.note || "")}</span>
+                              <EditableText pageId={PAGE_ID} sectionId={`nation-${nation.num}-notes`} defaultValue={isEs ? (nation.noteEs || "") : (nation.note || "")} />
                               {expandedNation === nation.num
                                 ? <ChevronUp className="h-4 w-4 text-primary shrink-0" />
                                 : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -699,10 +742,12 @@ export default function LashawanQadashPage() {
                                 <span className="text-xs font-sans font-semibold text-primary uppercase tracking-wider">{t.lashawan.prophecies}</span>
                               </div>
                               <div className="space-y-2">
-                                {nation.prophecies.map((p) => (
+                                {nation.prophecies.map((p, pi) => (
                                   <div key={p.ref} className="pl-2 border-l-2 border-primary/30">
                                     <ScriptureLink reference={p.ref} />
-                                    <p className="text-sm font-serif text-foreground/90 italic leading-relaxed mt-1">{isEs ? p.textEs : p.text}</p>
+                                    <p className="text-sm font-serif text-foreground/90 italic leading-relaxed mt-1">
+                                      <EditableText pageId={PAGE_ID} sectionId={`nation-${nation.num}-prophecy-${pi}`} defaultValue={isEs ? p.textEs : p.text} multiline />
+                                    </p>
                                   </div>
                                 ))}
                               </div>

@@ -13,6 +13,8 @@ import {
 } from "@/lib/kings-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { EditModeToggle } from "@/components/edit-mode-toggle";
+import { EditableText } from "@/components/editable-text";
 
 function CharacterBadge({ character }: { character: King["character"] }) {
   const { t } = useLanguage();
@@ -70,14 +72,14 @@ function KingCard({ king, index }: { king: LocalizedKing; index: number }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h3 className="font-serif text-lg font-bold text-foreground leading-tight">
-              {king.displayName}
+              <EditableText pageId="kings" sectionId={`king-${index}-name`} defaultValue={king.displayName} />
             </h3>
             <CharacterBadge character={king.character} />
           </div>
           <div className="flex items-center gap-3 text-xs font-sans text-muted-foreground flex-wrap">
-            <span>{king.reignYears}</span>
+            <EditableText pageId="kings" sectionId={`king-${index}-reign`} defaultValue={king.reignYears} />
             <span className="text-border">|</span>
-            <span>{king.displayReignLength}</span>
+            <EditableText pageId="kings" sectionId={`king-${index}-length`} defaultValue={king.displayReignLength} />
           </div>
         </div>
 
@@ -90,7 +92,7 @@ function KingCard({ king, index }: { king: LocalizedKing; index: number }) {
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
           {king.displayNotes && (
             <p className="font-sans text-sm text-foreground/80 italic border-l-2 border-primary/30 pl-3">
-              {king.displayNotes}
+              <EditableText pageId="kings" sectionId={`king-${index}-notes`} defaultValue={king.displayNotes} multiline />
             </p>
           )}
 
@@ -278,6 +280,7 @@ export default function KingsPage() {
       )}
 
       <div className="h-16" />
+      <EditModeToggle />
     </div>
   );
 }

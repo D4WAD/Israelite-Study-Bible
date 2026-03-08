@@ -160,6 +160,17 @@ export const appSettings = pgTable("app_settings", {
   value: text("value").notNull(),
 });
 
+export const pageContent = pgTable("page_content", {
+  id: serial("id").primaryKey(),
+  pageId: text("page_id").notNull(),
+  sectionId: text("section_id").notNull(),
+  content: text("content").notNull(),
+  userId: varchar("user_id"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPageContentSchema = createInsertSchema(pageContent).omit({ id: true, updatedAt: true });
+
 export const flags = pgTable("flags", {
   id: serial("id").primaryKey(),
   reporterId: varchar("reporter_id").notNull(),
@@ -262,6 +273,9 @@ export type InsertCustomFeast = z.infer<typeof insertCustomFeastSchema>;
 
 export type PushSubscription = typeof pushSubscriptions.$inferSelect;
 export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema>;
+
+export type PageContent = typeof pageContent.$inferSelect;
+export type InsertPageContent = z.infer<typeof insertPageContentSchema>;
 
 export type VerseWithBook = {
   verse: Verse;

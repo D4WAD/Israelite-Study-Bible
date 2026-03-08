@@ -44,6 +44,7 @@ Key architectural decisions include:
 - **AI Audiobook Integration**: OpenAI TTS for continuous audio playback of Bible text.
 - **Dietary Law Checker**: AI-powered tool for identifying clean/unclean foods using various input methods.
 - **Share Verse as Image**: Users can share verses on customizable background images (pre-generated, AI-generated, or user-uploaded) using the Canvas API, with download and Web Share API support.
+- **CMS (Content Management System)**: Admin and premium users can edit text content on any page in-place. Admin edits become the default for all users; premium user edits are personal overrides. Built with `page_content` table (pageId, sectionId, content, userId), REST API (`/api/page-content`), `EditableText` component with inline editing, and `EditModeToggle` floating button. Integrated into: lashawan-qadash, feasts, kings, prophets, disciples, paul, yahawashi, laws, clean-check pages. i18n keys in `cms` namespace.
 
 ## External Dependencies
 - **bolls.life API**: For NLT, NIV, ESV, TS2009 (The Scriptures 2009) Bible versions, and GNTD API.

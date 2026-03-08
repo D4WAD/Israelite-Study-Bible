@@ -16,6 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 import { FEASTS, getLocalizedFeasts, type Feast, type LocalizedFeast } from "@/lib/feasts-data";
+import { EditModeToggle } from "@/components/edit-mode-toggle";
+import { EditableText } from "@/components/editable-text";
 import { ScriptureLink } from "@/components/scripture-link";
 import {
   type MoonType, type SabbathType, type FeastDate, type CalendarSettings,
@@ -270,7 +272,7 @@ function FeastCard({ feast, index, calculatedDate, userLocation }: { feast: Loca
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h3 className="font-serif text-lg font-bold text-foreground leading-tight">
-              {feast.name}
+              <EditableText pageId="feasts" sectionId={`feast-${index}-name`} defaultValue={feast.name} />
             </h3>
             <TypeBadge type={feast.type} />
           </div>
@@ -312,7 +314,7 @@ function FeastCard({ feast, index, calculatedDate, userLocation }: { feast: Loca
       {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
           <p className="font-sans text-sm text-foreground/80 leading-relaxed">
-            {feast.description}
+            <EditableText pageId="feasts" sectionId={`feast-${index}-description`} defaultValue={feast.description} multiline />
           </p>
 
           <div className="flex items-center gap-2 text-xs font-sans text-muted-foreground">
@@ -343,7 +345,7 @@ function FeastCard({ feast, index, calculatedDate, userLocation }: { feast: Loca
                 </span>
               </div>
               <p className="font-sans text-sm text-foreground/70 italic border-l-2 border-primary/30 pl-3">
-                {feast.prophetic}
+                <EditableText pageId="feasts" sectionId={`feast-${index}-prophetic`} defaultValue={feast.prophetic} multiline />
               </p>
             </div>
           )}
@@ -1595,6 +1597,7 @@ export default function FeastsPage() {
           </div>
         </TabsContent>
       </Tabs>
+      <EditModeToggle />
     </div>
   );
 }

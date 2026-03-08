@@ -1,7 +1,7 @@
 import { db, pool } from "./db";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -252,6 +252,9 @@ export interface IStorage {
   getPushSubscriptions(userId: string): Promise<PushSubscription[]>;
   getAllPushSubscriptions(): Promise<PushSubscription[]>;
   deletePushSubscriptionByEndpoint(endpoint: string): Promise<void>;
+  getPageContent(pageId: string, userId?: string): Promise<Record<string, string>>;
+  setPageContent(pageId: string, sectionId: string, content: string, userId?: string | null): Promise<void>;
+  deletePageContent(pageId: string, sectionId: string, userId?: string | null): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1177,6 +1180,42 @@ export class DatabaseStorage implements IStorage {
 
   async deletePushSubscriptionByEndpoint(endpoint: string): Promise<void> {
     await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint));
+  }
+
+  async getPageContent(pageId: string, userId?: string): Promise<Record<string, string>> {
+    const adminRows = await db.select().from(pageContent)
+      .where(and(eq(pageContent.pageId, pageId), isNull(pageContent.userId)));
+    const result: Record<string, string> = {};
+    for (const row of adminRows) {
+      result[row.sectionId] = row.content;
+    }
+    if (userId) {
+      const userRows = await db.select().from(pageContent)
+        .where(and(eq(pageContent.pageId, pageId), eq(pageContent.userId, userId)));
+      for (const row of userRows) {
+        result[row.sectionId] = row.content;
+      }
+    }
+    return result;
+  }
+
+  async setPageContent(pageId: string, sectionId: string, content: string, userId?: string | null): Promise<void> {
+    const conditions = userId
+      ? and(eq(pageContent.pageId, pageId), eq(pageContent.sectionId, sectionId), eq(pageContent.userId, userId))
+      : and(eq(pageContent.pageId, pageId), eq(pageContent.sectionId, sectionId), isNull(pageContent.userId));
+    const existing = await db.select().from(pageContent).where(conditions);
+    if (existing.length > 0) {
+      await db.update(pageContent).set({ content, updatedAt: new Date() }).where(conditions);
+    } else {
+      await db.insert(pageContent).values({ pageId, sectionId, content, userId: userId || null });
+    }
+  }
+
+  async deletePageContent(pageId: string, sectionId: string, userId?: string | null): Promise<void> {
+    const conditions = userId
+      ? and(eq(pageContent.pageId, pageId), eq(pageContent.sectionId, sectionId), eq(pageContent.userId, userId))
+      : and(eq(pageContent.pageId, pageId), eq(pageContent.sectionId, sectionId), isNull(pageContent.userId));
+    await db.delete(pageContent).where(conditions);
   }
 }
 

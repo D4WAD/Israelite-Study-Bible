@@ -974,6 +974,18 @@ const es: TranslationKeys = {
     error: "Error",
     failedComments: "Error al obtener comentarios",
   },
+  cms: {
+    editMode: "Modo Edición",
+    editModeAdmin: "Edición admin (predeterminado para todos)",
+    editModePremium: "Edición premium (personal)",
+    saveChanges: "Guardar Cambios",
+    cancelEdit: "Cancelar",
+    resetToDefault: "Restablecer",
+    editingField: "Clic para editar",
+    contentSaved: "Contenido guardado",
+    contentReset: "Restablecido al predeterminado",
+    error: "Error al guardar",
+  },
   panelTitles: {
     read: "Leer Biblia",
     "bible-ai": "Biblia IA",

@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { LAWS, getLocalizedLaws, type Law, type LawCategory, type LocalizedLaw } from "@/lib/laws-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { EditModeToggle } from "@/components/edit-mode-toggle";
+import { EditableText } from "@/components/editable-text";
 
 const CATEGORY_CLASSES: Record<LawCategory, string> = {
   moral: "bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30",
@@ -60,7 +62,7 @@ function LawCard({ law, isExpanded, onToggle, t }: { law: LocalizedLaw; isExpand
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className={cn("font-serif text-base font-semibold", isExpanded ? "text-primary" : "text-foreground")}>
-              {law.title}
+              <EditableText pageId="laws" sectionId={`law-${law.id}-title`} defaultValue={law.title} />
             </h3>
             <CategoryBadge category={law.category} t={t} />
           </div>
@@ -75,7 +77,7 @@ function LawCard({ law, isExpanded, onToggle, t }: { law: LocalizedLaw; isExpand
       {isExpanded && (
         <div className="px-4 pb-4 space-y-3 border-t border-border/30 pt-3 ml-7">
           <p className="font-serif text-sm text-foreground/85 leading-relaxed italic">
-            {law.summary}
+            <EditableText pageId="laws" sectionId={`law-${law.id}-summary`} defaultValue={law.summary} multiline />
           </p>
 
           <div>
@@ -203,6 +205,7 @@ export default function LawsPage() {
       </div>
 
       <div className="h-8" />
+      <EditModeToggle />
     </div>
   );
 }

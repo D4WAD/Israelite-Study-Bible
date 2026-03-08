@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { EditModeToggle } from "@/components/edit-mode-toggle";
+import { EditableText } from "@/components/editable-text";
 import {
   getLocalizedBio,
   getLocalizedMisinterpretations,
@@ -69,7 +71,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-serif text-base sm:text-lg font-bold text-foreground leading-tight">
-              {item.title}
+              <EditableText pageId="paul" sectionId={`misinterpretation-${index}-title`} defaultValue={item.title} />
             </h3>
             {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-1" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />}
           </div>
@@ -89,7 +91,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
                   {t.paul.commonMisinterpretation}
                 </h4>
               </div>
-              <p className="font-sans text-sm text-muted-foreground leading-relaxed">{item.misinterpretation}</p>
+              <p className="font-sans text-sm text-muted-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${index}-misinterpretation`} defaultValue={item.misinterpretation} multiline /></p>
             </div>
 
             <div className="rounded-lg bg-emerald-500/5 border border-emerald-500/15 p-4">
@@ -99,7 +101,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
                   {t.paul.whatPaulActuallyMeant}
                 </h4>
               </div>
-              <p className="font-sans text-sm text-foreground leading-relaxed">{item.actualMeaning}</p>
+              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${index}-actual`} defaultValue={item.actualMeaning} multiline /></p>
               <div className="mt-3">
                 <p className="font-sans text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">{t.paul.paulScriptures}</p>
                 <ScriptureList refs={item.paulScriptures} />
@@ -113,7 +115,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
                   {t.paul.yahawashiSaidTheSame}
                 </h4>
               </div>
-              <p className="font-sans text-sm text-foreground leading-relaxed">{item.yahawashiAlignment}</p>
+              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${index}-yahawashi`} defaultValue={item.yahawashiAlignment} multiline /></p>
               <div className="mt-3">
                 <ScriptureList refs={item.yahawashiScriptures} />
               </div>
@@ -126,7 +128,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
                   {t.paul.torahConfirms}
                 </h4>
               </div>
-              <p className="font-sans text-sm text-foreground leading-relaxed">{item.torahAlignment}</p>
+              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${index}-torah`} defaultValue={item.torahAlignment} multiline /></p>
               <div className="mt-3">
                 <ScriptureList refs={item.torahScriptures} />
               </div>
@@ -157,7 +159,7 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-serif text-base sm:text-lg font-bold text-foreground leading-tight">
-              {item.title}
+              <EditableText pageId="paul" sectionId={`teaching-${index}-title`} defaultValue={item.title} />
             </h3>
             {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-1" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />}
           </div>
@@ -173,7 +175,7 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
       {expanded && (
         <div className="px-4 sm:px-5 pb-5 space-y-4 border-t border-border/50">
           <div className="pt-4">
-            <p className="font-sans text-sm text-foreground leading-relaxed">{item.summary}</p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${index}-summary`} defaultValue={item.summary} multiline /></p>
             <div className="mt-3">
               <p className="font-sans text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">{t.paul.paulScriptures}</p>
               <ScriptureList refs={item.scriptures} />
@@ -187,7 +189,7 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
                 {t.paul.yahawashiTaughtTheSame}
               </h4>
             </div>
-            <p className="font-sans text-sm text-foreground leading-relaxed">{item.yahawashiParallel}</p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${index}-yahawashi`} defaultValue={item.yahawashiParallel} multiline /></p>
             <div className="mt-3">
               <ScriptureList refs={item.yahawashiScriptures} />
             </div>
@@ -200,7 +202,7 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
                 {t.paul.torahFoundation}
               </h4>
             </div>
-            <p className="font-sans text-sm text-foreground leading-relaxed">{item.torahParallel}</p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${index}-torah`} defaultValue={item.torahParallel} multiline /></p>
             <div className="mt-3">
               <ScriptureList refs={item.torahScriptures} />
             </div>
@@ -223,14 +225,14 @@ function BioSection({ t, language }: { t: any; language: string }) {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="font-serif text-xl sm:text-2xl font-bold text-foreground" data-testid="text-paul-name">{bio.name}</h2>
-            <p className="font-sans text-xs text-muted-foreground mt-0.5">{bio.tribe} &middot; {bio.occupation}</p>
+            <p className="font-sans text-xs text-muted-foreground mt-0.5"><EditableText pageId="paul" sectionId="bio-tribe" defaultValue={bio.tribe} /> &middot; <EditableText pageId="paul" sectionId="bio-occupation" defaultValue={bio.occupation} /></p>
           </div>
         </div>
 
         <div className="mt-5 space-y-4">
           <div>
             <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">{t.paul.conversion}</h3>
-            <p className="font-sans text-sm text-foreground leading-relaxed">{bio.conversion}</p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId="bio-conversion" defaultValue={bio.conversion} multiline /></p>
             <div className="mt-2">
               <ScriptureLink reference={bio.conversionScripture} className="text-xs" />
             </div>
@@ -238,7 +240,7 @@ function BioSection({ t, language }: { t: any; language: string }) {
 
           <div>
             <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">{t.paul.mission}</h3>
-            <p className="font-sans text-sm text-foreground leading-relaxed">{bio.mission}</p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId="bio-mission" defaultValue={bio.mission} multiline /></p>
           </div>
 
           <div>
@@ -252,7 +254,7 @@ function BioSection({ t, language }: { t: any; language: string }) {
 
           <div>
             <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">{t.paul.martyrdom}</h3>
-            <p className="font-sans text-sm text-foreground leading-relaxed">{bio.martyrdom}</p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId="bio-martyrdom" defaultValue={bio.martyrdom} multiline /></p>
           </div>
         </div>
       </div>
@@ -446,6 +448,7 @@ export default function PaulPage() {
             </div>
           </>
         )}
+        <EditModeToggle />
       </div>
     </div>
   );
