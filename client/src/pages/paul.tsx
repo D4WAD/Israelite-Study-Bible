@@ -53,6 +53,7 @@ function CategoryBadge({ category }: { category: string }) {
 }
 
 function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpretation; index: number; t: any }) {
+  const sid = item.slug;
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -71,7 +72,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-serif text-base sm:text-lg font-bold text-foreground leading-tight">
-              <EditableText pageId="paul" sectionId={`misinterpretation-${index}-title`} defaultValue={item.title} />
+              <EditableText pageId="paul" sectionId={`misinterpretation-${sid}-title`} defaultValue={item.title} />
             </h3>
             {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-1" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />}
           </div>
@@ -91,7 +92,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
                   {t.paul.commonMisinterpretation}
                 </h4>
               </div>
-              <p className="font-sans text-sm text-muted-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${index}-misinterpretation`} defaultValue={item.misinterpretation} multiline /></p>
+              <p className="font-sans text-sm text-muted-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${sid}-misinterpretation`} defaultValue={item.misinterpretation} multiline /></p>
             </div>
 
             <div className="rounded-lg bg-emerald-500/5 border border-emerald-500/15 p-4">
@@ -101,7 +102,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
                   {t.paul.whatPaulActuallyMeant}
                 </h4>
               </div>
-              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${index}-actual`} defaultValue={item.actualMeaning} multiline /></p>
+              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${sid}-actual`} defaultValue={item.actualMeaning} multiline /></p>
               <div className="mt-3">
                 <p className="font-sans text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">{t.paul.paulScriptures}</p>
                 <ScriptureList refs={item.paulScriptures} />
@@ -115,7 +116,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
                   {t.paul.yahawashiSaidTheSame}
                 </h4>
               </div>
-              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${index}-yahawashi`} defaultValue={item.yahawashiAlignment} multiline /></p>
+              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${sid}-yahawashi`} defaultValue={item.yahawashiAlignment} multiline /></p>
               <div className="mt-3">
                 <ScriptureList refs={item.yahawashiScriptures} />
               </div>
@@ -128,7 +129,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
                   {t.paul.torahConfirms}
                 </h4>
               </div>
-              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${index}-torah`} defaultValue={item.torahAlignment} multiline /></p>
+              <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`misinterpretation-${sid}-torah`} defaultValue={item.torahAlignment} multiline /></p>
               <div className="mt-3">
                 <ScriptureList refs={item.torahScriptures} />
               </div>
@@ -142,6 +143,7 @@ function MisinterpretationCard({ item, index, t }: { item: LocalizedMisinterpret
 
 function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: number; t: any }) {
   const [expanded, setExpanded] = useState(false);
+  const sid = item.slug;
 
   return (
     <div
@@ -159,7 +161,7 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-serif text-base sm:text-lg font-bold text-foreground leading-tight">
-              <EditableText pageId="paul" sectionId={`teaching-${index}-title`} defaultValue={item.title} />
+              <EditableText pageId="paul" sectionId={`teaching-${sid}-title`} defaultValue={item.title} />
             </h3>
             {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-1" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />}
           </div>
@@ -175,7 +177,7 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
       {expanded && (
         <div className="px-4 sm:px-5 pb-5 space-y-4 border-t border-border/50">
           <div className="pt-4">
-            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${index}-summary`} defaultValue={item.summary} multiline /></p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${sid}-summary`} defaultValue={item.summary} multiline /></p>
             <div className="mt-3">
               <p className="font-sans text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">{t.paul.paulScriptures}</p>
               <ScriptureList refs={item.scriptures} />
@@ -189,7 +191,7 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
                 {t.paul.yahawashiTaughtTheSame}
               </h4>
             </div>
-            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${index}-yahawashi`} defaultValue={item.yahawashiParallel} multiline /></p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${sid}-yahawashi`} defaultValue={item.yahawashiParallel} multiline /></p>
             <div className="mt-3">
               <ScriptureList refs={item.yahawashiScriptures} />
             </div>
@@ -202,7 +204,7 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
                 {t.paul.torahFoundation}
               </h4>
             </div>
-            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${index}-torah`} defaultValue={item.torahParallel} multiline /></p>
+            <p className="font-sans text-sm text-foreground leading-relaxed"><EditableText pageId="paul" sectionId={`teaching-${sid}-torah`} defaultValue={item.torahParallel} multiline /></p>
             <div className="mt-3">
               <ScriptureList refs={item.torahScriptures} />
             </div>

@@ -293,6 +293,7 @@ export const PAUL_TEACHINGS: PaulTeaching[] = [
 ];
 
 export type LocalizedMisinterpretation = {
+  slug: string;
   title: string;
   misinterpretation: string;
   actualMeaning: string;
@@ -305,6 +306,7 @@ export type LocalizedMisinterpretation = {
 };
 
 export type LocalizedTeaching = {
+  slug: string;
   title: string;
   summary: string;
   scriptures: string[];
@@ -317,6 +319,7 @@ export type LocalizedTeaching = {
 
 export function getLocalizedMisinterpretations(language: string): LocalizedMisinterpretation[] {
   return MISINTERPRETATIONS.map(m => ({
+    slug: m.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     title: language === "es" ? m.titleEs : m.title,
     misinterpretation: language === "es" ? m.misinterpretationEs : m.misinterpretation,
     actualMeaning: language === "es" ? m.actualMeaningEs : m.actualMeaning,
@@ -331,6 +334,7 @@ export function getLocalizedMisinterpretations(language: string): LocalizedMisin
 
 export function getLocalizedTeachings(language: string): LocalizedTeaching[] {
   return PAUL_TEACHINGS.map(t => ({
+    slug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     title: language === "es" ? t.titleEs : t.title,
     summary: language === "es" ? t.summaryEs : t.summary,
     scriptures: t.scriptures,

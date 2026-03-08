@@ -33,6 +33,7 @@ function CategoryBadge({ category, t }: { category: string; t: ReturnType<typeof
 
 function ProphetCard({ prophet, index, t }: { prophet: LocalizedProphet; index: number; t: ReturnType<typeof useLanguage>["t"] }) {
   const [expanded, setExpanded] = useState(false);
+  const sid = prophet.slug;
 
   const categoryColors: Record<string, string> = {
     "Major": "border-l-indigo-500",
@@ -73,12 +74,12 @@ function ProphetCard({ prophet, index, t }: { prophet: LocalizedProphet; index: 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h3 className="font-serif text-lg font-bold text-foreground leading-tight">
-              <EditableText pageId="prophets" sectionId={`prophet-${index}-name`} defaultValue={prophet.name} />
+              <EditableText pageId="prophets" sectionId={`prophet-${sid}-name`} defaultValue={prophet.name} />
             </h3>
             <CategoryBadge category={prophet.category} t={t} />
           </div>
           <div className="flex items-center gap-3 text-xs font-sans text-muted-foreground flex-wrap">
-            <EditableText pageId="prophets" sectionId={`prophet-${index}-years`} defaultValue={prophet.yearsActive} />
+            <EditableText pageId="prophets" sectionId={`prophet-${sid}-years`} defaultValue={prophet.yearsActive} />
           </div>
         </div>
 
@@ -91,7 +92,7 @@ function ProphetCard({ prophet, index, t }: { prophet: LocalizedProphet; index: 
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
           {prophet.notes && (
             <p className="font-sans text-sm text-foreground/80 italic border-l-2 border-primary/30 pl-3">
-              <EditableText pageId="prophets" sectionId={`prophet-${index}-notes`} defaultValue={prophet.notes} multiline />
+              <EditableText pageId="prophets" sectionId={`prophet-${sid}-notes`} defaultValue={prophet.notes} multiline />
             </p>
           )}
 

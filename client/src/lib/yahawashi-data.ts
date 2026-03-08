@@ -613,6 +613,7 @@ export type LocalizedGenealogyPerson = {
 };
 
 export type LocalizedProphecy = {
+  slug: string;
   title: string;
   prophecy: string;
   fulfillment?: string;
@@ -623,6 +624,7 @@ export type LocalizedProphecy = {
 };
 
 export type LocalizedTeaching = {
+  slug: string;
   title: string;
   scripture: string;
   summary: string;
@@ -631,6 +633,7 @@ export type LocalizedTeaching = {
 };
 
 export type LocalizedMiracle = {
+  slug: string;
   title: string;
   scripture: string;
   category: Miracle["category"];
@@ -646,6 +649,7 @@ export function getLocalizedYahawashi(language: string) {
   }));
 
   const prophecies: LocalizedProphecy[] = PROPHECIES.map((p) => ({
+    slug: p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     title: isEs ? p.titleEs : p.title,
     prophecy: p.prophecy,
     fulfillment: p.fulfillment,
@@ -656,6 +660,7 @@ export function getLocalizedYahawashi(language: string) {
   }));
 
   const teachings: LocalizedTeaching[] = TEACHINGS.map((t) => ({
+    slug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     title: isEs ? t.titleEs : t.title,
     scripture: t.scripture,
     summary: isEs ? t.summaryEs : t.summary,
@@ -664,6 +669,7 @@ export function getLocalizedYahawashi(language: string) {
   }));
 
   const miracles: LocalizedMiracle[] = MIRACLES.map((m) => ({
+    slug: m.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     title: isEs ? m.titleEs : m.title,
     scripture: m.scripture,
     category: m.category,

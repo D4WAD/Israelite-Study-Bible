@@ -19,6 +19,7 @@ export type Disciple = {
 };
 
 export type LocalizedDisciple = {
+  slug: string;
   name: string;
   sacredName: string;
   category: string;
@@ -394,6 +395,7 @@ export const DISCIPLES: Disciple[] = [
 
 export function getLocalizedDisciples(language: string): LocalizedDisciple[] {
   return DISCIPLES.map(d => ({
+    slug: d.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     name: language === "es" && d.nameEs ? d.nameEs : d.name,
     sacredName: d.sacredName,
     category: language === "es" && d.categoryEs ? d.categoryEs : d.category,

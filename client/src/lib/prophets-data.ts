@@ -373,6 +373,7 @@ const CATEGORY_ES: Record<string, string> = {
 };
 
 export type LocalizedProphet = {
+  slug: string;
   name: string;
   yearsActive: string;
   category: Prophet["category"];
@@ -434,6 +435,7 @@ function translateKingNames(names: string[], language: string): string[] {
 export function getLocalizedProphets(language: string): LocalizedProphet[] {
   const isEs = language === "es";
   return PROPHETS.map((p) => ({
+    slug: p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     name: isEs && p.nameEs ? p.nameEs : p.name,
     yearsActive: p.yearsActive,
     category: p.category,

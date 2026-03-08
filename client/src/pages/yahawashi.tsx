@@ -162,7 +162,7 @@ function ProphecyCard({ prophecy, index }: { prophecy: LocalizedProphecy; index:
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <h3 className="font-serif text-base font-bold text-foreground leading-tight"><EditableText pageId="yahawashi" sectionId={`prophecy-${index}-title`} defaultValue={prophecy.title} /></h3>
+            <h3 className="font-serif text-base font-bold text-foreground leading-tight"><EditableText pageId="yahawashi" sectionId={`prophecy-${prophecy.slug}-title`} defaultValue={prophecy.title} /></h3>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <ProphecyStatusBadge status={prophecy.status} />
@@ -241,7 +241,7 @@ function TeachingCard({ teaching, index }: { teaching: LocalizedTeaching; index:
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <h3 className="font-serif text-base font-bold text-foreground leading-tight"><EditableText pageId="yahawashi" sectionId={`teaching-${index}-title`} defaultValue={teaching.title} /></h3>
+            <h3 className="font-serif text-base font-bold text-foreground leading-tight"><EditableText pageId="yahawashi" sectionId={`teaching-${teaching.slug}-title`} defaultValue={teaching.title} /></h3>
             <TeachingCategoryBadge category={teaching.category} />
           </div>
         </div>
@@ -252,7 +252,7 @@ function TeachingCard({ teaching, index }: { teaching: LocalizedTeaching; index:
       {expanded && (
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="border-t border-border/30 pt-3" />
-          <p className="text-sm font-sans text-foreground/80 leading-relaxed"><EditableText pageId="yahawashi" sectionId={`teaching-${index}-summary`} defaultValue={teaching.summary} multiline /></p>
+          <p className="text-sm font-sans text-foreground/80 leading-relaxed"><EditableText pageId="yahawashi" sectionId={`teaching-${teaching.slug}-summary`} defaultValue={teaching.summary} multiline /></p>
           <div>
             <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">{t.yahawashi.scripture}</p>
             <ScriptureLink reference={teaching.scripture} />
@@ -293,7 +293,7 @@ function MiracleCard({ miracle, index }: { miracle: LocalizedMiracle; index: num
         </div>
       </div>
       <div className="flex-1 min-w-0">
-        <h3 className="font-serif text-sm font-bold text-foreground leading-tight mb-1"><EditableText pageId="yahawashi" sectionId={`miracle-${index}-title`} defaultValue={miracle.title} /></h3>
+        <h3 className="font-serif text-sm font-bold text-foreground leading-tight mb-1"><EditableText pageId="yahawashi" sectionId={`miracle-${miracle.slug}-title`} defaultValue={miracle.title} /></h3>
         <div className="flex items-center gap-2 flex-wrap">
           <MiracleCategoryBadge category={miracle.category} />
           <ScriptureLink reference={miracle.scripture} />

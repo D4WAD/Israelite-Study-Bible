@@ -628,6 +628,7 @@ function translateNames(names: string[], language: string): string[] {
 }
 
 export type LocalizedKing = Omit<King, "nameEs" | "notesEs" | "reignLengthEs"> & {
+  slug: string;
   displayName: string;
   displayNotes?: string;
   displayReignLength: string;
@@ -637,6 +638,7 @@ function localizeKing(king: King, language: string): LocalizedKing {
   const { nameEs, notesEs, reignLengthEs, ...rest } = king;
   return {
     ...rest,
+    slug: king.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
     prophets: translateNames(king.prophets, language),
     priests: translateNames(king.priests, language),
     displayName: language === "es" && nameEs ? nameEs : king.name,

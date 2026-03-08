@@ -32,9 +32,10 @@ function CharacterBadge({ character }: { character: King["character"] }) {
   );
 }
 
-function KingCard({ king, index }: { king: LocalizedKing; index: number }) {
+function KingCard({ king }: { king: LocalizedKing }) {
   const [expanded, setExpanded] = useState(false);
   const { t } = useLanguage();
+  const slug = king.slug;
 
   const kingdomColors = {
     United: "border-l-amber-500",
@@ -44,14 +45,14 @@ function KingCard({ king, index }: { king: LocalizedKing; index: number }) {
 
   return (
     <div
-      data-testid={`king-card-${index}`}
+      data-testid={`king-card-${slug}`}
       className={cn(
         "bg-card border border-border/50 rounded-xl overflow-hidden border-l-4 transition-all hover:shadow-md",
         kingdomColors[king.kingdom]
       )}
     >
       <button
-        data-testid={`king-toggle-${index}`}
+        data-testid={`king-toggle-${slug}`}
         onClick={() => setExpanded(!expanded)}
         className="w-full text-left p-4 sm:p-5 flex items-start gap-3 sm:gap-4"
       >
@@ -72,14 +73,14 @@ function KingCard({ king, index }: { king: LocalizedKing; index: number }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <h3 className="font-serif text-lg font-bold text-foreground leading-tight">
-              <EditableText pageId="kings" sectionId={`king-${index}-name`} defaultValue={king.displayName} />
+              <EditableText pageId="kings" sectionId={`king-${slug}-name`} defaultValue={king.displayName} />
             </h3>
             <CharacterBadge character={king.character} />
           </div>
           <div className="flex items-center gap-3 text-xs font-sans text-muted-foreground flex-wrap">
-            <EditableText pageId="kings" sectionId={`king-${index}-reign`} defaultValue={king.reignYears} />
+            <EditableText pageId="kings" sectionId={`king-${slug}-reign`} defaultValue={king.reignYears} />
             <span className="text-border">|</span>
-            <EditableText pageId="kings" sectionId={`king-${index}-length`} defaultValue={king.displayReignLength} />
+            <EditableText pageId="kings" sectionId={`king-${slug}-length`} defaultValue={king.displayReignLength} />
           </div>
         </div>
 
@@ -92,7 +93,7 @@ function KingCard({ king, index }: { king: LocalizedKing; index: number }) {
         <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
           {king.displayNotes && (
             <p className="font-sans text-sm text-foreground/80 italic border-l-2 border-primary/30 pl-3">
-              <EditableText pageId="kings" sectionId={`king-${index}-notes`} defaultValue={king.displayNotes} multiline />
+              <EditableText pageId="kings" sectionId={`king-${slug}-notes`} defaultValue={king.displayNotes} multiline />
             </p>
           )}
 
@@ -183,8 +184,8 @@ function KingdomSection({
         {subtitle}
       </p>
       <div className="space-y-3">
-        {kings.map((king, i) => (
-          <KingCard key={king.name} king={king} index={i} />
+        {kings.map((king) => (
+          <KingCard key={king.name} king={king} />
         ))}
       </div>
     </section>
