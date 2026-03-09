@@ -256,6 +256,7 @@ export interface IStorage {
   setPageContent(pageId: string, sectionId: string, content: string, userId?: string | null): Promise<void>;
   deletePageContent(pageId: string, sectionId: string, userId?: string | null): Promise<void>;
   updateVerseText(verseId: number, text: string): Promise<Verse | undefined>;
+  replaceAllInVerses(find: string, replace: string): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1222,6 +1223,16 @@ export class DatabaseStorage implements IStorage {
   async updateVerseText(verseId: number, text: string): Promise<Verse | undefined> {
     const [updated] = await db.update(verses).set({ text }).where(eq(verses.id, verseId)).returning();
     return updated;
+  }
+
+  async replaceAllInVerses(find: string, replace: string): Promise<number> {
+    const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = `(^|[\\s"""'''(\\[])${escaped}($|[\\s"""'''()\\].,;:!?])`;
+    const replacement = `\\1${replace}\\2`;
+    const result = await db.execute(
+      sql`UPDATE verses SET text = regexp_replace(text, ${pattern}, ${replacement}, 'g') WHERE text ~ ${pattern}`
+    );
+    return Number(result.rowCount ?? 0);
   }
 }
 

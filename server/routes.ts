@@ -128,6 +128,18 @@ export async function registerRoutes(
     res.json(updated);
   });
 
+  app.post("/api/admin/replace-all-verses", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const { find, replace } = req.body;
+    if (typeof find !== "string" || !find.trim()) return res.status(400).json({ message: "find is required" });
+    if (typeof replace !== "string") return res.status(400).json({ message: "replace is required" });
+    const count = await storage.replaceAllInVerses(find.trim(), replace.trim());
+    res.json({ count, find: find.trim(), replace: replace.trim() });
+  });
+
   app.get(api.verses.search.path, async (req, res) => {
     const query = (req.query.query as string) || "";
     if (!query.trim()) return res.json([]);

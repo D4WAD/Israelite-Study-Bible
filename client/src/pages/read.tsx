@@ -52,13 +52,14 @@ function VerseEditor({
   isSaving,
 }: {
   verse: { id: number; verse: number; text: string };
-  onSave: (id: number, text: string) => void;
+  onSave: (id: number, text: string, originalText: string) => void;
   onCancel: () => void;
   isSaving: boolean;
 }) {
   const [text, setText] = useState(verse.text);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const submittedRef = useRef(false);
+  const originalText = useRef(verse.text);
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -70,9 +71,9 @@ function VerseEditor({
 
   const doSave = () => {
     if (submittedRef.current) return;
-    if (text.trim() && text.trim() !== verse.text.trim()) {
+    if (text.trim() && text.trim() !== originalText.current.trim()) {
       submittedRef.current = true;
-      onSave(verse.id, text);
+      onSave(verse.id, text, originalText.current);
     } else {
       onCancel();
     }
@@ -1236,15 +1237,57 @@ export default function ReadPage() {
   const lastTapRef = useRef<{ verseId: number; time: number } | null>(null);
   const DOUBLE_TAP_DELAY = 400;
 
+  const detectWordReplacements = useCallback((oldText: string, newText: string): { find: string; replace: string }[] => {
+    const oldWords = oldText.split(/\s+/);
+    const newWords = newText.split(/\s+/);
+    if (oldWords.length !== newWords.length) return [];
+    const replacements: Map<string, string> = new Map();
+    for (let i = 0; i < oldWords.length; i++) {
+      if (oldWords[i] !== newWords[i]) {
+        const ow = oldWords[i].replace(/^[^a-zA-Z'(]+|[^a-zA-Z')]+$/g, "");
+        const nw = newWords[i].replace(/^[^a-zA-Z'(]+|[^a-zA-Z')]+$/g, "");
+        if (ow.length > 1 && nw.length > 1) {
+          replacements.set(ow, nw);
+        }
+      }
+    }
+    return Array.from(replacements.entries()).map(([find, replace]) => ({ find, replace }));
+  }, []);
+
+  const applyGlobalReplacements = useCallback(async (replacements: { find: string; replace: string }[]) => {
+    let totalCount = 0;
+    let failures = 0;
+    for (const r of replacements) {
+      try {
+        const res = await apiRequest("POST", "/api/admin/replace-all-verses", r);
+        const data = await res.json();
+        totalCount += data.count;
+      } catch {
+        failures++;
+      }
+    }
+    if (totalCount > 0) {
+      queryClient.invalidateQueries({ queryKey: ['chapter'] });
+      toast({ title: `Applied change to ${totalCount} more verse${totalCount === 1 ? "" : "s"} globally` });
+    }
+    if (failures > 0) {
+      toast({ title: `${failures} replacement${failures === 1 ? "" : "s"} failed to apply globally`, variant: "destructive" });
+    }
+  }, [toast]);
+
   const verseEditMutation = useMutation({
-    mutationFn: async ({ id, text }: { id: number; text: string }) => {
+    mutationFn: async ({ id, text, originalText }: { id: number; text: string; originalText: string }) => {
       const res = await apiRequest("PUT", `/api/verses/${id}`, { text });
-      return res.json();
+      return { result: await res.json(), originalText };
     },
-    onSuccess: () => {
+    onSuccess: ({ originalText }, { text }) => {
       queryClient.invalidateQueries({ queryKey: ['chapter', selectedBookId, selectedChapter] });
       setEditingVerseId(null);
       toast({ title: "Verse updated" });
+      const replacements = detectWordReplacements(originalText, text);
+      if (replacements.length > 0) {
+        applyGlobalReplacements(replacements);
+      }
     },
     onError: (err: any) => {
       toast({ title: err.message || "Failed to update verse", variant: "destructive" });
@@ -1948,7 +1991,7 @@ export default function ReadPage() {
                           <VerseEditor
                             key={verse.id}
                             verse={verse}
-                            onSave={(id, text) => verseEditMutation.mutate({ id, text })}
+                            onSave={(id, text, originalText) => verseEditMutation.mutate({ id, text, originalText })}
                             onCancel={() => setEditingVerseId(null)}
                             isSaving={verseEditMutation.isPending}
                           />
