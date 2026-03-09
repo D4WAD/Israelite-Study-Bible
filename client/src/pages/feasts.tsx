@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { FEASTS, getLocalizedFeasts, type Feast, type LocalizedFeast } from "@/lib/feasts-data";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
@@ -1391,7 +1392,8 @@ export default function FeastsPage() {
   const { t, language } = useLanguage();
   const { toast } = useToast();
   const locationHook = useLocation();
-  const localized = useMemo(() => getLocalizedFeasts(language), [language]);
+  const { transformData } = useSacredNames();
+  const localized = useMemo(() => transformData(getLocalizedFeasts(language)), [language, transformData]);
 
   const { data: userCustomFeasts = [] } = useQuery<any[]>({
     queryKey: ["/api/custom-feasts"],

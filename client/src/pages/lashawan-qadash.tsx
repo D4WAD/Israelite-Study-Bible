@@ -5,6 +5,7 @@ import { ScriptureLink } from "@/components/scripture-link";
 import { HEBREW_VOCABULARY } from "@/lib/hebrew-vocab-data";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
 import ancientHebrewImg from "@assets/image_1772038823962.jpeg";
@@ -196,6 +197,7 @@ const PAGE_ID = "lashawan-qadash";
 
 export default function LashawanQadashPage() {
   const { t, language } = useLanguage();
+  const { transformData } = useSacredNames();
   const isEs = language === "es";
   const [selectedLetter, setSelectedLetter] = useState<number | null>(null);
   const [expandedNation, setExpandedNation] = useState<number | null>(null);
@@ -204,8 +206,15 @@ export default function LashawanQadashPage() {
   const [vocabSearch, setVocabSearch] = useState("");
   const [vocabLetter, setVocabLetter] = useState<string | null>(null);
 
+  const tribes = useMemo(() => transformData(TWELVE_TRIBES), [transformData]);
+  const halfTribes = useMemo(() => transformData(HALF_TRIBES), [transformData]);
+  const nations = useMemo(() => transformData(TABLE_OF_NATIONS), [transformData]);
+  const alphabet = useMemo(() => transformData(ALPHABET), [transformData]);
+
+  const vocab = useMemo(() => transformData(HEBREW_VOCABULARY), [transformData]);
+
   const filteredVocab = useMemo(() => {
-    let list = HEBREW_VOCABULARY;
+    let list = vocab;
     if (vocabLetter) {
       list = list.filter((w) => w.english[0].toUpperCase() === vocabLetter);
     }
@@ -216,12 +225,12 @@ export default function LashawanQadashPage() {
       );
     }
     return list;
-  }, [vocabSearch, vocabLetter]);
+  }, [vocab, vocabSearch, vocabLetter]);
 
   const vocabLetters = useMemo(() => {
-    const letters = new Set(HEBREW_VOCABULARY.map((w) => w.english[0].toUpperCase()));
+    const letters = new Set(vocab.map((w: any) => w.english[0].toUpperCase()));
     return Array.from(letters).sort();
-  }, []);
+  }, [vocab]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -349,7 +358,7 @@ export default function LashawanQadashPage() {
           <section>
             <h2 className="font-serif text-2xl font-bold text-foreground mb-6">{t.lashawan.interactiveRef}</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {ALPHABET.map((letter) => (
+              {alphabet.map((letter) => (
                 <button
                   key={letter.num}
                   data-testid={`button-letter-${letter.num}`}
@@ -382,7 +391,7 @@ export default function LashawanQadashPage() {
             {selectedLetter && (
               <div data-testid="panel-letter-detail" className="mt-6 p-6 rounded-xl border border-primary/30 bg-card shadow-lg">
                 {(() => {
-                  const letter = ALPHABET.find((l) => l.num === selectedLetter)!;
+                  const letter = alphabet.find((l) => l.num === selectedLetter)!;
                   return (
                     <div className="space-y-3">
                       <div className="flex items-baseline gap-3">
@@ -533,7 +542,7 @@ export default function LashawanQadashPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {TWELVE_TRIBES.map((tribe) => (
+                    {tribes.map((tribe) => (
                       <Fragment key={tribe.num}>
                         <tr
                           data-testid={`row-tribe-${tribe.num}`}
@@ -603,7 +612,7 @@ export default function LashawanQadashPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {HALF_TRIBES.map((tribe) => (
+                    {halfTribes.map((tribe) => (
                       <Fragment key={tribe.english}>
                         <tr
                           data-testid={`row-halftribe-${tribe.english.toLowerCase()}`}
@@ -707,7 +716,7 @@ export default function LashawanQadashPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {TABLE_OF_NATIONS.map((nation) => (
+                    {nations.map((nation) => (
                       <Fragment key={nation.num}>
                         <tr
                           data-testid={`row-nation-${nation.num}`}

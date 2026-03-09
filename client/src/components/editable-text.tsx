@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useEditMode, usePageContent } from "@/hooks/use-page-content";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { Check, X, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -26,8 +27,10 @@ export function EditableText({
   const { getContent, saveContent, resetContent, canEdit, overrides } = usePageContent(pageId);
   const { t } = useLanguage();
   const { toast } = useToast();
+  const { sn } = useSacredNames();
 
   const currentValue = getContent(sectionId, defaultValue);
+  const displayValue = sn(currentValue);
   const hasOverride = sectionId in overrides;
 
   const [editing, setEditing] = useState(false);
@@ -43,7 +46,7 @@ export function EditableText({
   }, [editMode]);
 
   if (!editMode || !canEdit) {
-    return <Tag className={className} data-testid={`text-${sectionId}`}>{currentValue}</Tag>;
+    return <Tag className={className} data-testid={`text-${sectionId}`}>{displayValue}</Tag>;
   }
 
   if (editing) {
@@ -130,7 +133,7 @@ export function EditableText({
       data-testid={`text-${sectionId}`}
       title={(t as any).cms?.editingField || "Click to edit"}
     >
-      {currentValue}
+      {displayValue}
     </Tag>
   );
 }

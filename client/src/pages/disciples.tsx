@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { DISCIPLES, getLocalizedDisciples, type LocalizedDisciple } from "@/lib/disciples-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
 
@@ -153,7 +154,8 @@ export default function DisciplesPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<string>("all");
 
-  const localized = useMemo(() => getLocalizedDisciples(language), [language]);
+  const { transformData } = useSacredNames();
+  const localized = useMemo(() => transformData(getLocalizedDisciples(language)), [language, transformData]);
 
   const CATEGORY_MAP: { key: string; en: string; es: string }[] = [
     { key: "Inner Circle", en: "Inner Circle", es: "Círculo Interno" },

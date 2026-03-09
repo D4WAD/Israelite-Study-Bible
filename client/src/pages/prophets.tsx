@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { PROPHETS, getLocalizedProphets, type Prophet, type LocalizedProphet } from "@/lib/prophets-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
 
@@ -142,7 +143,8 @@ export default function ProphetsPage() {
   const [filter, setFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
-  const localized = useMemo(() => getLocalizedProphets(language), [language]);
+  const { transformData } = useSacredNames();
+  const localized = useMemo(() => transformData(getLocalizedProphets(language)), [language, transformData]);
 
   const categories = ["all", "Major", "Minor", "Non-Writing"] as const;
 

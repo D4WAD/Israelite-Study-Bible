@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
 import {
@@ -315,7 +316,8 @@ export default function YahawashiPage() {
   const [teachingFilter, setTeachingFilter] = useState<string>("All");
   const [miracleFilter, setMiracleFilter] = useState<string>("All");
 
-  const localized = useMemo(() => getLocalizedYahawashi(language), [language]);
+  const { transformData } = useSacredNames();
+  const localized = useMemo(() => transformData(getLocalizedYahawashi(language)), [language, transformData]);
 
   const sectionLabels: Record<Section, string> = {
     genealogy: t.yahawashi.genealogy,

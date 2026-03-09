@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
 
@@ -21,6 +22,7 @@ interface AnalysisResult {
 
 function VerdictDisplay({ result }: { result: AnalysisResult }) {
   const { t } = useLanguage();
+  const { sn } = useSacredNames();
   const verdictConfig = {
     clean: { icon: CheckCircle2, color: "text-green-600 dark:text-green-400", bg: "bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800", label: t.cleanCheck.clean },
     unclean: { icon: XCircle, color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800", label: t.cleanCheck.unclean },
@@ -37,20 +39,20 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
           <Icon className={cn("h-8 w-8", config.color)} />
           <div>
             <p className={cn("font-serif text-xl font-bold", config.color)} data-testid="text-verdict">{config.label}</p>
-            <p className="text-sm font-medium text-foreground" data-testid="text-item-name">{result.item}</p>
+            <p className="text-sm font-medium text-foreground" data-testid="text-item-name">{sn(result.item)}</p>
           </div>
         </div>
       </div>
 
       <div className="bg-card border border-border/50 rounded-xl p-4 space-y-3">
-        <p className="text-sm text-foreground/80 leading-relaxed" data-testid="text-explanation">{result.explanation}</p>
+        <p className="text-sm text-foreground/80 leading-relaxed" data-testid="text-explanation">{sn(result.explanation)}</p>
 
         {result.ingredients && result.ingredients.length > 0 && (
           <div>
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{t.cleanCheck.keyIngredients}</p>
             <div className="flex flex-wrap gap-1.5">
               {result.ingredients.map((ing, i) => (
-                <span key={i} className="text-xs bg-muted/50 rounded-full px-2.5 py-1 text-foreground/70">{ing}</span>
+                <span key={i} className="text-xs bg-muted/50 rounded-full px-2.5 py-1 text-foreground/70">{sn(ing)}</span>
               ))}
             </div>
           </div>
@@ -63,7 +65,7 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
               {result.warnings.map((w, i) => (
                 <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
                   <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0 mt-0.5" />
-                  {w}
+                  {sn(w)}
                 </li>
               ))}
             </ul>

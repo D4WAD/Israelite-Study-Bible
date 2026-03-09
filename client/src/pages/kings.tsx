@@ -13,6 +13,7 @@ import {
 } from "@/lib/kings-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
 
@@ -37,10 +38,10 @@ function KingCard({ king }: { king: LocalizedKing }) {
   const { t } = useLanguage();
   const slug = king.slug;
 
-  const kingdomColors = {
-    United: "border-l-amber-500",
-    "Judah (Yahawadah)": "border-l-blue-500",
-    "Yasharahla/Ephraim (Ahparyam)": "border-l-emerald-500",
+  const getKingdomColor = (kingdom: string) => {
+    if (kingdom === "United") return "border-l-amber-500";
+    if (kingdom.includes("Judah") || kingdom.includes("Yahawadah")) return "border-l-blue-500";
+    return "border-l-emerald-500";
   };
 
   return (
@@ -48,7 +49,7 @@ function KingCard({ king }: { king: LocalizedKing }) {
       data-testid={`king-card-${slug}`}
       className={cn(
         "bg-card border border-border/50 rounded-xl overflow-hidden border-l-4 transition-all hover:shadow-md",
-        kingdomColors[king.kingdom]
+        getKingdomColor(king.kingdom)
       )}
     >
       <button
@@ -196,7 +197,8 @@ export default function KingsPage() {
   const { t, language } = useLanguage();
   const [activeSection, setActiveSection] = useState<"all" | "united" | "judah" | "israel">("all");
 
-  const localized = useMemo(() => getLocalizedKings(language), [language]);
+  const { transformData } = useSacredNames();
+  const localized = useMemo(() => transformData(getLocalizedKings(language)), [language, transformData]);
   const allKings = [...localized.united, ...localized.judah, ...localized.israel];
   const totalKings = allKings.length;
   const goodKings = allKings.filter(k => k.character === "good").length;

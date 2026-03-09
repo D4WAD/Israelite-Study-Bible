@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
 import {
@@ -216,7 +217,8 @@ function TeachingCard({ item, index, t }: { item: LocalizedTeaching; index: numb
 }
 
 function BioSection({ t, language }: { t: any; language: string }) {
-  const bio = useMemo(() => getLocalizedBio(language), [language]);
+  const { transformData } = useSacredNames();
+  const bio = useMemo(() => transformData(getLocalizedBio(language)), [language, transformData]);
 
   return (
     <div className="space-y-4">
@@ -285,8 +287,9 @@ export default function PaulPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
 
-  const misinterpretations = useMemo(() => getLocalizedMisinterpretations(language), [language]);
-  const teachings = useMemo(() => getLocalizedTeachings(language), [language]);
+  const { transformData } = useSacredNames();
+  const misinterpretations = useMemo(() => transformData(getLocalizedMisinterpretations(language)), [language, transformData]);
+  const teachings = useMemo(() => transformData(getLocalizedTeachings(language)), [language, transformData]);
 
   const SECTIONS: { id: Section; label: string; icon: typeof User }[] = [
     { id: "bio", label: t.paul.biography, icon: User },

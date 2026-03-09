@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { LAWS, getLocalizedLaws, type Law, type LawCategory, type LocalizedLaw } from "@/lib/laws-data";
 import { ScriptureLink } from "@/components/scripture-link";
 import { useLanguage } from "@/lib/i18n";
+import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
 
@@ -107,7 +108,8 @@ export default function LawsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<LawCategory | "all">("all");
 
-  const localized = useMemo(() => getLocalizedLaws(language), [language]);
+  const { transformData } = useSacredNames();
+  const localized = useMemo(() => transformData(getLocalizedLaws(language)), [language, transformData]);
 
   const filtered = localized.filter((law) => {
     const matchesCategory = selectedCategory === "all" || law.category === selectedCategory;
