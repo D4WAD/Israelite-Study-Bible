@@ -1227,7 +1227,10 @@ export class DatabaseStorage implements IStorage {
 
   async replaceAllInVerses(find: string, replace: string): Promise<number> {
     const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = `(^|[\\s"""'''(\\[])${escaped}($|[\\s"""'''()\\].,;:!?])`;
+    const hasParens = find.includes('(') || find.includes(')');
+    const before = hasParens ? '(^|[\\s])' : '(^|[\\s"""\'\'\'(\\[])';
+    const after = hasParens ? '($|[\\s.,;:!?])' : '($|[\\s"""\'\'\'()\\].,;:!?])';
+    const pattern = `${before}${escaped}${after}`;
     const replacement = `\\1${replace}\\2`;
     const result = await db.execute(
       sql`UPDATE verses SET text = regexp_replace(text, ${pattern}, ${replacement}, 'g') WHERE text ~ ${pattern}`
