@@ -1238,17 +1238,18 @@ export default function ReadPage() {
   const DOUBLE_TAP_DELAY = 400;
 
   const detectWordReplacements = useCallback((oldText: string, newText: string): { find: string; replace: string }[] => {
-    const namePattern = /\b[\w']+\s+\([\w']+\)/g;
-    const oldNames: { start: number; end: number; text: string }[] = [];
-    const newNames: { start: number; end: number; text: string }[] = [];
-    let m;
-    while ((m = namePattern.exec(oldText)) !== null) {
-      oldNames.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
-    }
-    namePattern.lastIndex = 0;
-    while ((m = namePattern.exec(newText)) !== null) {
-      newNames.push({ start: m.index, end: m.index + m[0].length, text: m[0] });
-    }
+    const namePattern = /[\w''-]+\s*\([\w''-]+\)/g;
+    const extractNames = (text: string) => {
+      const names: { text: string; index: number }[] = [];
+      let m;
+      const p = new RegExp(namePattern.source, 'g');
+      while ((m = p.exec(text)) !== null) {
+        names.push({ text: m[0], index: m.index });
+      }
+      return names;
+    };
+    const oldNames = extractNames(oldText);
+    const newNames = extractNames(newText);
     const replacements: Map<string, string> = new Map();
     if (oldNames.length === newNames.length) {
       for (let i = 0; i < oldNames.length; i++) {
@@ -1257,15 +1258,19 @@ export default function ReadPage() {
         }
       }
     }
+    const coveredRanges = oldNames.map(n => [n.index, n.index + n.text.length] as [number, number]);
+    const isInCoveredRange = (pos: number) => coveredRanges.some(([s, e]) => pos >= s && pos < e);
     const oldWords = oldText.split(/\s+/);
     const newWords = newText.split(/\s+/);
     if (oldWords.length === newWords.length) {
+      let pos = 0;
       for (let i = 0; i < oldWords.length; i++) {
-        if (oldWords[i] !== newWords[i]) {
+        const wordPos = oldText.indexOf(oldWords[i], pos);
+        pos = wordPos + oldWords[i].length;
+        if (oldWords[i] !== newWords[i] && !isInCoveredRange(wordPos)) {
           const ow = oldWords[i].replace(/^[^a-zA-Z'(]+|[^a-zA-Z')]+$/g, "");
           const nw = newWords[i].replace(/^[^a-zA-Z'(]+|[^a-zA-Z')]+$/g, "");
-          const alreadyCovered = Array.from(replacements.keys()).some(k => k.includes(ow));
-          if (ow.length > 1 && nw.length > 1 && !alreadyCovered) {
+          if (ow.length > 1 && nw.length > 1) {
             replacements.set(ow, nw);
           }
         }

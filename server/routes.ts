@@ -136,7 +136,9 @@ export async function registerRoutes(
     const { find, replace } = req.body;
     if (typeof find !== "string" || !find.trim()) return res.status(400).json({ message: "find is required" });
     if (typeof replace !== "string") return res.status(400).json({ message: "replace is required" });
+    console.log(`[replace-all] "${find.trim()}" → "${replace.trim()}"`);
     const count = await storage.replaceAllInVerses(find.trim(), replace.trim());
+    console.log(`[replace-all] Updated ${count} verses`);
     res.json({ count, find: find.trim(), replace: replace.trim() });
   });
 
