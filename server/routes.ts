@@ -113,6 +113,21 @@ export async function registerRoutes(
     res.json(chapterVerses);
   });
 
+  app.put("/api/verses/:id", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const verseId = Number(req.params.id);
+    const { text } = req.body;
+    if (typeof text !== "string") return res.status(400).json({ message: "text is required" });
+    const trimmed = text.trim();
+    if (!trimmed) return res.status(400).json({ message: "text cannot be empty" });
+    const updated = await storage.updateVerseText(verseId, trimmed);
+    if (!updated) return res.status(404).json({ message: "Verse not found" });
+    res.json(updated);
+  });
+
   app.get(api.verses.search.path, async (req, res) => {
     const query = (req.query.query as string) || "";
     if (!query.trim()) return res.json([]);

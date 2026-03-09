@@ -45,6 +45,76 @@ function normaliseWord(raw: string) {
 
 type VerseRef = { bookName: string; chapter: number; verseNum: number; text: string };
 
+function VerseEditor({
+  verse,
+  onSave,
+  onCancel,
+  isSaving,
+}: {
+  verse: { id: number; verse: number; text: string };
+  onSave: (id: number, text: string) => void;
+  onCancel: () => void;
+  isSaving: boolean;
+}) {
+  const [text, setText] = useState(verse.text);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const submittedRef = useRef(false);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = textareaRef.current.scrollHeight + "px";
+    }
+  }, []);
+
+  const doSave = () => {
+    if (submittedRef.current) return;
+    if (text.trim() && text.trim() !== verse.text.trim()) {
+      submittedRef.current = true;
+      onSave(verse.id, text);
+    } else {
+      onCancel();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      doSave();
+    }
+    if (e.key === "Escape") {
+      onCancel();
+    }
+  };
+
+  return (
+    <span className="inline-block w-full my-1" data-testid={`verse-editor-${verse.verse}`}>
+      <sup className="ml-1 mr-1 text-xs sm:text-sm font-sans font-medium text-primary">{verse.verse}</sup>
+      <span className="inline-flex flex-col w-full gap-1">
+        <textarea
+          ref={textareaRef}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            e.target.style.height = "auto";
+            e.target.style.height = e.target.scrollHeight + "px";
+          }}
+          onKeyDown={handleKeyDown}
+          onBlur={doSave}
+          disabled={isSaving}
+          className="w-full bg-primary/5 border border-primary/30 rounded-lg px-3 py-2 font-serif text-lg sm:text-xl leading-relaxed text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+          data-testid={`verse-editor-textarea-${verse.verse}`}
+        />
+        <span className="flex items-center gap-2 text-xs text-muted-foreground font-sans">
+          <span>Enter to save · Esc to cancel</span>
+          {isSaving && <span className="text-primary">Saving...</span>}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 // Highlight a single word within verse text
 function VerseContext({ text, highlight }: { text: string; highlight: string }) {
   const clean = text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1");
@@ -1162,6 +1232,40 @@ export default function ReadPage() {
   const { user } = useAuth();
   const { toast } = useToast();
 
+  const [editingVerseId, setEditingVerseId] = useState<number | null>(null);
+  const lastTapRef = useRef<{ verseId: number; time: number } | null>(null);
+  const DOUBLE_TAP_DELAY = 400;
+
+  const verseEditMutation = useMutation({
+    mutationFn: async ({ id, text }: { id: number; text: string }) => {
+      const res = await apiRequest("PUT", `/api/verses/${id}`, { text });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['chapter', selectedBookId, selectedChapter] });
+      setEditingVerseId(null);
+      toast({ title: "Verse updated" });
+    },
+    onError: (err: any) => {
+      toast({ title: err.message || "Failed to update verse", variant: "destructive" });
+    },
+  });
+
+  const handleVerseDoubleTap = useCallback((verseId: number): boolean => {
+    if (!user?.isAdmin) return false;
+    const now = Date.now();
+    if (lastTapRef.current && lastTapRef.current.verseId === verseId && now - lastTapRef.current.time < DOUBLE_TAP_DELAY) {
+      setEditingVerseId(verseId);
+      setPopupWord(null);
+      setAnnotationMenu(null);
+      lastTapRef.current = null;
+      return true;
+    } else {
+      lastTapRef.current = { verseId, time: now };
+      return false;
+    }
+  }, [user?.isAdmin]);
+
   const { data: bookmarkCheck } = useTanQuery<{ bookmarked: boolean }>({
     queryKey: ["/api/bookmarks/check", selectedBookId, selectedChapter],
     queryFn: async () => {
@@ -1838,6 +1942,19 @@ export default function ReadPage() {
                       const nt = noteMap.get(verse.verse);
                       const hlClass = hl ? getHighlightBg(hl.color) : "";
                       const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
+
+                      if (editingVerseId === verse.id) {
+                        return (
+                          <VerseEditor
+                            key={verse.id}
+                            verse={verse}
+                            onSave={(id, text) => verseEditMutation.mutate({ id, text })}
+                            onCancel={() => setEditingVerseId(null)}
+                            isSaving={verseEditMutation.isPending}
+                          />
+                        );
+                      }
+
                       return (
                         <span
                           key={verse.id}
@@ -1854,6 +1971,14 @@ export default function ReadPage() {
                                 annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
                               );
                             }}
+                            onDoubleClick={(e) => {
+                              e.stopPropagation();
+                              if (user?.isAdmin) {
+                                setEditingVerseId(verse.id);
+                                setPopupWord(null);
+                                setAnnotationMenu(null);
+                              }
+                            }}
                             data-testid={`verse-number-${verse.verse}`}
                           >
                             {verse.verse}
@@ -1864,14 +1989,17 @@ export default function ReadPage() {
                               key={wi}
                               word={word}
                               isRedLetter={redLetter}
-                              onTap={(w, x, y) =>
-                                handleWordTap(w, x, y, {
-                                  bookName: displayBookName(selectedBook?.name ?? ""),
-                                  chapter: selectedChapter,
-                                  verseNum: verse.verse,
-                                  text: verse.text,
-                                })
-                              }
+                              onTap={(w, x, y) => {
+                                const wasDoubleTap = handleVerseDoubleTap(verse.id);
+                                if (!wasDoubleTap) {
+                                  handleWordTap(w, x, y, {
+                                    bookName: displayBookName(selectedBook?.name ?? ""),
+                                    chapter: selectedChapter,
+                                    verseNum: verse.verse,
+                                    text: verse.text,
+                                  });
+                                }
+                              }}
                               onLongPress={handleWordLongPress}
                             />
                           ))}

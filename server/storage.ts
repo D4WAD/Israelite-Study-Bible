@@ -255,6 +255,7 @@ export interface IStorage {
   getPageContent(pageId: string, userId?: string): Promise<Record<string, string>>;
   setPageContent(pageId: string, sectionId: string, content: string, userId?: string | null): Promise<void>;
   deletePageContent(pageId: string, sectionId: string, userId?: string | null): Promise<void>;
+  updateVerseText(verseId: number, text: string): Promise<Verse | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1216,6 +1217,11 @@ export class DatabaseStorage implements IStorage {
       ? and(eq(pageContent.pageId, pageId), eq(pageContent.sectionId, sectionId), eq(pageContent.userId, userId))
       : and(eq(pageContent.pageId, pageId), eq(pageContent.sectionId, sectionId), isNull(pageContent.userId));
     await db.delete(pageContent).where(conditions);
+  }
+
+  async updateVerseText(verseId: number, text: string): Promise<Verse | undefined> {
+    const [updated] = await db.update(verses).set({ text }).where(eq(verses.id, verseId)).returning();
+    return updated;
   }
 }
 
