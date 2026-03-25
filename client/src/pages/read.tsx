@@ -37,6 +37,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useQuery as useTanQuery, useMutation } from "@tanstack/react-query";
 import { useSwipe } from "@/hooks/use-swipe";
 import { isRedLetterVerse } from "@/lib/red-letter-verses";
+import { getHeadingForVerse } from "@/lib/section-headings";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -1953,9 +1954,18 @@ export default function ReadPage() {
                       const nt = noteMap.get(verse.verse);
                       const hlClass = hl ? getHighlightBg(hl.color) : "";
                       const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
+                      const sectionHeading = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
                       return (
+                        <React.Fragment key={verse.id}>
+                        {sectionHeading && (
+                          <h3
+                            className="font-sans text-base sm:text-lg font-bold text-primary/90 mt-4 mb-1 border-b border-primary/20 pb-1"
+                            data-testid={`section-heading-${verse.verse}`}
+                          >
+                            {sectionHeading}
+                          </h3>
+                        )}
                         <div
-                          key={verse.id}
                           ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
                           className={`flex flex-wrap items-end gap-y-2 gap-x-0 p-2 rounded-lg border border-border/30 transition-colors duration-300 ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/10" : "bg-card/40"}`}
                           data-testid={`verse-span-${verse.verse}`}
@@ -1997,6 +2007,7 @@ export default function ReadPage() {
                             );
                           })}
                         </div>
+                        </React.Fragment>
                       );
                     })}
                   </div>
@@ -2010,6 +2021,7 @@ export default function ReadPage() {
                       const nt = noteMap.get(verse.verse);
                       const hlClass = hl ? getHighlightBg(hl.color) : "";
                       const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
+                      const sectionHeading = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
 
                       if (editingVerseId === verse.id) {
                         return (
@@ -2024,54 +2036,65 @@ export default function ReadPage() {
                       }
 
                       return (
-                        <span
-                          key={verse.id}
-                          ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
-                          className={`inline group transition-colors duration-300 rounded-sm ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/15" : ""}`}
-                          data-testid={`verse-span-${verse.verse}`}
-                        >
-                          <sup
-                            className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors cursor-pointer hover:scale-110 ${tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setPopupWord(null);
-                              setAnnotationMenu(
-                                annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
-                              );
-                            }}
-                            onDoubleClick={(e) => {
-                              e.stopPropagation();
-                              if (user?.isAdmin) {
-                                setEditingVerseId(verse.id);
-                                setPopupWord(null);
-                                setAnnotationMenu(null);
-                              }
-                            }}
-                            data-testid={`verse-number-${verse.verse}`}
+                        <React.Fragment key={verse.id}>
+                          {sectionHeading && (
+                            <span className="block w-full" style={{ textIndent: 0 }}>
+                              <h3
+                                className="font-sans text-base sm:text-lg font-bold text-primary/90 mt-5 mb-2 border-b border-primary/20 pb-1"
+                                data-testid={`section-heading-${verse.verse}`}
+                              >
+                                {sectionHeading}
+                              </h3>
+                            </span>
+                          )}
+                          <span
+                            ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
+                            className={`inline group transition-colors duration-300 rounded-sm ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/15" : ""}`}
+                            data-testid={`verse-span-${verse.verse}`}
                           >
-                            {verse.verse}
-                            {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
-                          </sup>
-                          {verse.text.split(" ").map((word, wi) => (
-                            <WordToken
-                              key={wi}
-                              word={word}
-                              isRedLetter={redLetter}
-                              onTap={(w, x, y) => {
-                                const wasDoubleTap = handleVerseDoubleTap(verse.id);
-                                if (!wasDoubleTap) {
-                                  handleWordTap(w, x, y, {
-                                    bookName: displayBookName(selectedBook?.name ?? ""),
-                                    chapter: selectedChapter,
-                                    verseNum: verse.verse,
-                                    text: verse.text,
-                                  });
+                            <sup
+                              className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors cursor-pointer hover:scale-110 ${tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setPopupWord(null);
+                                setAnnotationMenu(
+                                  annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
+                                );
+                              }}
+                              onDoubleClick={(e) => {
+                                e.stopPropagation();
+                                if (user?.isAdmin) {
+                                  setEditingVerseId(verse.id);
+                                  setPopupWord(null);
+                                  setAnnotationMenu(null);
                                 }
                               }}
-                              onLongPress={handleWordLongPress}
-                            />
-                          ))}
-                        </span>
+                              data-testid={`verse-number-${verse.verse}`}
+                            >
+                              {verse.verse}
+                              {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
+                            </sup>
+                            {verse.text.split(" ").map((word, wi) => (
+                              <WordToken
+                                key={wi}
+                                word={word}
+                                isRedLetter={redLetter}
+                                onTap={(w, x, y) => {
+                                  const wasDoubleTap = handleVerseDoubleTap(verse.id);
+                                  if (!wasDoubleTap) {
+                                    handleWordTap(w, x, y, {
+                                      bookName: displayBookName(selectedBook?.name ?? ""),
+                                      chapter: selectedChapter,
+                                      verseNum: verse.verse,
+                                      text: verse.text,
+                                    });
+                                  }
+                                }}
+                                onLongPress={handleWordLongPress}
+                              />
+                            ))}
+                          </span>
+                        </React.Fragment>
                       );
                     })}
                   </div>
