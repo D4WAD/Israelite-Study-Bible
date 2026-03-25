@@ -135,10 +135,68 @@ async function fixH433Eloah(client: any) {
   }
 }
 
+async function cleanupCorruptedNames(client: any) {
+  const cleanups: [string, string][] = [
+    ['Job(Ayawab) (Ayawab) (Ayawab) (Ayawab) (Ayawab)', 'Job (Ayawab)'],
+    ['Job(Ayawab) (Ayawab) (Ayawab) (Ayawab)', 'Job (Ayawab)'],
+    ['Job(Ayawab) (Ayawab) (Ayawab)', 'Job (Ayawab)'],
+    ['Job(Ayawab) (Ayawab)', 'Job (Ayawab)'],
+    ['Job(Ayawab)', 'Job (Ayawab)'],
+    ['Job (Ayawab) (Ayawab) (Ayawab) (Ayawab) (Ayawab)', 'Job (Ayawab)'],
+    ['Job (Ayawab) (Ayawab) (Ayawab) (Ayawab)', 'Job (Ayawab)'],
+    ['Job (Ayawab) (Ayawab) (Ayawab)', 'Job (Ayawab)'],
+    ['Job (Ayawab) (Ayawab)', 'Job (Ayawab)'],
+    ['God (Ahlahayam) (Ahlahayam)', 'God (Ahlahayam)'],
+    ['God (Ahla (Ahlahayam))', 'God (Ahla)'],
+    ['Ahlahayam (God (Ahlahayam))', 'God (Ahlahayam)'],
+    ['Ahlawah (God (Ahlawah))', 'God (Ahlawah)'],
+  ];
+  const compoundFixes: [RegExp, string, string][] = [
+    [/Shem \(Sham\)[a-zA-Z]/, "Shem \\(Sham\\)([a-zA-Z])", "Shem\\1"],
+    [/Canaan \(Kanain\)[a-zA-Z]/, "Canaan \\(Kanain\\)([a-zA-Z])", "Canaan\\1"],
+    [/Reuben \(Rawaban\)[a-zA-Z]/, "Reuben \\(Rawaban\\)([a-zA-Z])", "Reuben\\1"],
+    [/Kush \(Kawash\)[a-zA-Z]/, "Kush \\(Kawash\\)([a-zA-Z])", "Kush\\1"],
+    [/Edom \(Ahdawam\)[a-zA-Z]/, "Edom \\(Ahdawam\\)([a-zA-Z])", "Edom\\1"],
+    [/Elam \(Iyalam\)[a-zA-Z]/, "Elam \\(Iyalam\\)([a-zA-Z])", "Elam\\1"],
+    [/Elisha \(Alayasha\)[a-zA-Z]/, "Elisha \\(Alayasha\\)([a-zA-Z])", "Elisha\\1"],
+    [/Aaron \(Aharawan\)[a-zA-Z]/, "Aaron \\(Aharawan\\)([a-zA-Z])", "Aaron\\1"],
+    [/Joseph \(Yawasap\)[a-zA-Z]/, "Joseph \\(Yawasap\\)([a-zA-Z])", "Joseph\\1"],
+    [/Simeon \(Shamayawan\)[a-zA-Z]/, "Simeon \\(Shamayawan\\)([a-zA-Z])", "Simeon\\1"],
+    [/Asher \(Ashar\)[a-zA-Z]/, "Asher \\(Ashar\\)([a-zA-Z])", "Asher\\1"],
+    [/Zebulun \(Zabalawan\)[a-zA-Z]/, "Zebulun \\(Zabalawan\\)([a-zA-Z])", "Zebulun\\1"],
+    [/Cain \(Qayan\)[a-zA-Z]/, "Cain \\(Qayan\\)([a-zA-Z])", "Cain\\1"],
+    [/Abel \(Habal\)[a-zA-Z]/, "Abel \\(Habal\\)([a-zA-Z])", "Abel\\1"],
+    [/Seth \(Shath\)[a-zA-Z]/, "Seth \\(Shath\\)([a-zA-Z])", "Seth\\1"],
+    [/Lud \(Lawad\)[a-zA-Z]/, "Lud \\(Lawad\\)([a-zA-Z])", "Lud\\1"],
+    [/Eber \(Ibar\)[a-zA-Z]/, "Eber \\(Ibar\\)([a-zA-Z])", "Eber\\1"],
+    [/Enos \(Anawasha\)[a-zA-Z]/, "Enos \\(Anawasha\\)([a-zA-Z])", "Enos\\1"],
+    [/Ahab \(Achab\)[a-zA-Z]/, "Ahab \\(Achab\\)([a-zA-Z])", "Ahab\\1"],
+  ];
+
+  let totalFixed = 0;
+  for (const [bad, good] of cleanups) {
+    const r = await client.query(
+      "UPDATE verses SET text = replace(text, $1, $2) WHERE text LIKE '%' || $1 || '%'",
+      [bad, good]
+    );
+    if (r.rowCount > 0) totalFixed += r.rowCount;
+  }
+  for (const [_, pattern, replacement] of compoundFixes) {
+    const r = await client.query(
+      `UPDATE verses SET text = regexp_replace(text, '${pattern}', '${replacement}', 'g') WHERE text ~ '${pattern}'`
+    );
+    if (r.rowCount > 0) totalFixed += r.rowCount;
+  }
+  if (totalFixed > 0) {
+    console.log(`[sacred-names] Cleaned up ${totalFixed} previously corrupted verses`);
+  }
+}
+
 export async function applySacredNameReplacements() {
   const client = await pool.connect();
   try {
     await fixGenesis1Ahlahayam(client);
+    await cleanupCorruptedNames(client);
 
     const check = await client.query(
       "SELECT COUNT(*) as cnt FROM verses WHERE text LIKE '%the LORD%' OR (text LIKE '%Jesus%' AND book_id IN (SELECT id FROM books WHERE testament IN ('NT','Apocrypha'))) OR (text LIKE '%Israel%' AND text NOT LIKE '%Yasharahla%') OR (text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Judea%' AND text NOT LIKE '%Yahawadah%') OR (text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%') OR (text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%') OR (text LIKE '%David%' AND text NOT LIKE '%Dawad%') OR (text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%') OR (text LIKE '%Moses%' AND text NOT LIKE '%Mashah%') OR (text LIKE '%Abraham%' AND text NOT LIKE '%Abaraham%') OR (text LIKE '%Noah%' AND text NOT LIKE '%Nach)%') OR (text LIKE '%Isaac%' AND text NOT LIKE '%Yatazachaq%') OR (text ~ '\\mJotham\\M' AND text NOT LIKE '%Yawtham%') OR (text ~ '\\mAbijah\\M' AND text NOT LIKE '%Abayah%') OR (text ~ '\\mShallum\\M' AND text NOT LIKE '%Shalawm%') OR (text ~ '\\mAhaz\\M' AND text NOT LIKE '%Achaz)%') OR (text ~ '\\mZimri\\M' AND text NOT LIKE '%Zamary%') OR (text ~ '\\mHoshea\\M' AND text NOT LIKE '%Hawashi''a%') OR (text ~ '\\mAmon\\M' AND text NOT LIKE '%Amawn%')"
