@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs, useStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
@@ -1956,7 +1956,7 @@ export default function ReadPage() {
                       const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
                       const sectionHeading = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
                       return (
-                        <React.Fragment key={verse.id}>
+                        <Fragment key={verse.id}>
                         {sectionHeading && (
                           <h3
                             className="font-sans text-base sm:text-lg font-bold text-primary/90 mt-4 mb-1 border-b border-primary/20 pb-1"
@@ -2007,7 +2007,7 @@ export default function ReadPage() {
                             );
                           })}
                         </div>
-                        </React.Fragment>
+                        </Fragment>
                       );
                     })}
                   </div>
@@ -2036,7 +2036,7 @@ export default function ReadPage() {
                       }
 
                       return (
-                        <React.Fragment key={verse.id}>
+                        <Fragment key={verse.id}>
                           {sectionHeading && (
                             <span className="block w-full" style={{ textIndent: 0 }}>
                               <h3
@@ -2094,7 +2094,7 @@ export default function ReadPage() {
                               />
                             ))}
                           </span>
-                        </React.Fragment>
+                        </Fragment>
                       );
                     })}
                   </div>
