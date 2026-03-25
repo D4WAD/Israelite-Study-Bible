@@ -577,20 +577,16 @@ const DEFAULT_PRONUNCIATIONS: Record<string, string> = {
   "HaMashiach": "Ha-Ma-shy-ach",
 };
 
-const TRIPLE_TAP_DELAY = 500;
-
 function WordToken({
   word,
   onTap,
   onLongPress,
-  onTripleTap,
   isRedLetter,
   pronunciations,
 }: {
   word: string;
-  onTap: (w: string, x: number, y: number) => void;
+  onTap: (clean: string, displayWord: string, x: number, y: number) => void;
   onLongPress: (w: string) => void;
-  onTripleTap?: (displayWord: string) => void;
   isRedLetter?: boolean;
   pronunciations?: Record<string, string>;
 }) {
@@ -606,7 +602,6 @@ function WordToken({
   const didLongPress = useRef(false);
   const didScroll = useRef(false);
   const startPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const tapHistory = useRef<number[]>([]);
   const SCROLL_THRESHOLD = 10;
 
   const startPress = (x: number, y: number) => {
@@ -635,18 +630,7 @@ function WordToken({
   const handleTapEnd = (clientX: number, clientY: number) => {
     cancelPress();
     if (didLongPress.current) return;
-
-    const now = Date.now();
-    tapHistory.current.push(now);
-    tapHistory.current = tapHistory.current.filter(t => now - t < TRIPLE_TAP_DELAY);
-
-    if (tapHistory.current.length >= 3 && onTripleTap) {
-      tapHistory.current = [];
-      onTripleTap(displayWord);
-      return;
-    }
-
-    onTap(clean, clientX, clientY);
+    onTap(clean, displayWord, clientX, clientY);
   };
 
   const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
@@ -706,15 +690,13 @@ function InterlinearWord({
   isRedLetter,
   onTap,
   onLongPress,
-  onTripleTap,
   displayMode,
 }: {
   word: string;
   entry?: { strongsNumber: string; originalWord: string; gloss: string };
   isRedLetter?: boolean;
-  onTap: (w: string, x: number, y: number) => void;
+  onTap: (clean: string, displayWord: string, x: number, y: number) => void;
   onLongPress: (w: string) => void;
-  onTripleTap?: (displayWord: string) => void;
   displayMode?: LexiconDisplayMode;
 }) {
   const clean = normaliseWord(word);
@@ -729,7 +711,6 @@ function InterlinearWord({
   const didLongPress = useRef(false);
   const didScroll = useRef(false);
   const startPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const tapHistory = useRef<number[]>([]);
 
   const startPress = (x: number, y: number) => {
     didLongPress.current = false;
@@ -744,15 +725,7 @@ function InterlinearWord({
   const handleTapEnd = (clientX: number, clientY: number) => {
     cancelPress();
     if (didLongPress.current) return;
-    const now = Date.now();
-    tapHistory.current.push(now);
-    tapHistory.current = tapHistory.current.filter(t => now - t < TRIPLE_TAP_DELAY);
-    if (tapHistory.current.length >= 3 && onTripleTap) {
-      tapHistory.current = [];
-      onTripleTap(displayWord);
-      return;
-    }
-    onTap(clean, clientX, clientY);
+    onTap(clean, displayWord, clientX, clientY);
   };
 
   const isHebrew = entry?.strongsNumber.startsWith("H");
@@ -1338,8 +1311,16 @@ export default function ReadPage() {
   }, [nameReplacementsData]);
 
   const [editingVerseId, setEditingVerseId] = useState<number | null>(null);
-  const lastTapRef = useRef<{ verseId: number; time: number } | null>(null);
+  const multiTapRef = useRef<{
+    verseId: number;
+    word: string;
+    displayWord: string;
+    count: number;
+    time: number;
+    timer: ReturnType<typeof setTimeout> | null;
+  } | null>(null);
   const DOUBLE_TAP_DELAY = 400;
+  const TRIPLE_TAP_DELAY = 500;
 
   const detectWordReplacements = useCallback((oldText: string, newText: string): { find: string; replace: string }[] => {
     const namePattern = /[\w''-]+\s*\([\w''-]+\)/g;
@@ -1422,21 +1403,6 @@ export default function ReadPage() {
       toast({ title: err.message || "Failed to update verse", variant: "destructive" });
     },
   });
-
-  const handleVerseDoubleTap = useCallback((verseId: number): boolean => {
-    if (!user?.isAdmin) return false;
-    const now = Date.now();
-    if (lastTapRef.current && lastTapRef.current.verseId === verseId && now - lastTapRef.current.time < DOUBLE_TAP_DELAY) {
-      setEditingVerseId(verseId);
-      setPopupWord(null);
-      setAnnotationMenu(null);
-      lastTapRef.current = null;
-      return true;
-    } else {
-      lastTapRef.current = { verseId, time: now };
-      return false;
-    }
-  }, [user?.isAdmin]);
 
   const { data: bookmarkCheck } = useTanQuery<{ bookmarked: boolean }>({
     queryKey: ["/api/bookmarks/check", selectedBookId, selectedChapter],
@@ -1570,6 +1536,53 @@ export default function ReadPage() {
     },
     []
   );
+
+  const handleMultiTap = useCallback((cleanWord: string, displayWord: string, verseId: number, x: number, y: number, verseRef: VerseRef) => {
+    const now = Date.now();
+
+    if (multiTapRef.current?.timer) {
+      clearTimeout(multiTapRef.current.timer);
+      multiTapRef.current.timer = null;
+    }
+
+    if (multiTapRef.current && multiTapRef.current.word === cleanWord && now - multiTapRef.current.time < TRIPLE_TAP_DELAY) {
+      multiTapRef.current.count++;
+      multiTapRef.current.time = now;
+
+      if (multiTapRef.current.count >= 3 && user?.isAdmin) {
+        const dw = multiTapRef.current.displayWord;
+        multiTapRef.current = null;
+        handleTripleTap(dw);
+        return;
+      }
+
+      if (multiTapRef.current.count === 2 && user?.isAdmin) {
+        const capturedVerseId = verseId;
+        multiTapRef.current.timer = setTimeout(() => {
+          setEditingVerseId(capturedVerseId);
+          setPopupWord(null);
+          setAnnotationMenu(null);
+          multiTapRef.current = null;
+        }, TRIPLE_TAP_DELAY);
+        return;
+      }
+    } else if (
+      user?.isAdmin &&
+      multiTapRef.current &&
+      multiTapRef.current.verseId === verseId &&
+      multiTapRef.current.word !== cleanWord &&
+      now - multiTapRef.current.time < DOUBLE_TAP_DELAY
+    ) {
+      multiTapRef.current = null;
+      setEditingVerseId(verseId);
+      setPopupWord(null);
+      setAnnotationMenu(null);
+      return;
+    }
+
+    multiTapRef.current = { verseId, word: cleanWord, displayWord, count: 1, time: now, timer: null };
+    handleWordTap(cleanWord, x, y, verseRef);
+  }, [user?.isAdmin, handleTripleTap, handleWordTap]);
 
   const handleWordLongPress = useCallback((word: string) => {
     setPopupWord(null);
@@ -2098,15 +2111,14 @@ export default function ReadPage() {
                                 entry={entry}
                                 isRedLetter={redLetter}
                                 displayMode={lexiconDisplayMode}
-                                onTripleTap={handleTripleTap}
-                                onTap={(w, x, y) =>
-                                  handleWordTap(w, x, y, {
+                                onTap={(w, dw, x, y) => {
+                                  handleMultiTap(w, dw, verse.id, x, y, {
                                     bookName: displayBookName(selectedBook?.name ?? ""),
                                     chapter: selectedChapter,
                                     verseNum: verse.verse,
                                     text: verse.text,
-                                  })
-                                }
+                                  });
+                                }}
                                 onLongPress={handleWordLongPress}
                               />
                             );
@@ -2186,17 +2198,13 @@ export default function ReadPage() {
                                 word={word}
                                 isRedLetter={redLetter}
                                 pronunciations={mergedPronunciations}
-                                onTripleTap={handleTripleTap}
-                                onTap={(w, x, y) => {
-                                  const wasDoubleTap = handleVerseDoubleTap(verse.id);
-                                  if (!wasDoubleTap) {
-                                    handleWordTap(w, x, y, {
-                                      bookName: displayBookName(selectedBook?.name ?? ""),
-                                      chapter: selectedChapter,
-                                      verseNum: verse.verse,
-                                      text: verse.text,
-                                    });
-                                  }
+                                onTap={(w, dw, x, y) => {
+                                  handleMultiTap(w, dw, verse.id, x, y, {
+                                    bookName: displayBookName(selectedBook?.name ?? ""),
+                                    chapter: selectedChapter,
+                                    verseNum: verse.verse,
+                                    text: verse.text,
+                                  });
                                 }}
                                 onLongPress={handleWordLongPress}
                               />
