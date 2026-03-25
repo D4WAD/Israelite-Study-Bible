@@ -12,7 +12,7 @@ async function fixGenesis1Ahlahayam(client: any) {
     const godCount = parseInt(godFix.rows[0].cnt, 10);
     if (godCount > 0) {
       await client.query(
-        "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
+        "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])God([^a-zA-Z(]|$)', '\\1God (Ahlahayam)\\2', 'g') WHERE book_id = 1 AND chapter = 1 AND text ~ '(^|[^a-zA-Z])God([^a-zA-Z(]|$)' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
       );
       console.log(`[sacred-names] Fixed ${godCount} Genesis 1 verses: God → God (Ahlahayam)`);
     }
@@ -27,7 +27,7 @@ async function fixGenesis1Ahlahayam(client: any) {
   );
   if (parseInt(remainingGod.rows[0].cnt, 10) > 0) {
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = 1 AND chapter = 1 AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])God([^a-zA-Z(]|$)', '\\1God (Ahlahayam)\\2', 'g') WHERE book_id = 1 AND chapter = 1 AND text ~ '(^|[^a-zA-Z])God([^a-zA-Z(]|$)' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
     );
   }
 }
@@ -191,7 +191,7 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'",
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])God([^a-zA-Z(]|$)', '\\1God (Ahlahayam)\\2', 'g') WHERE book_id = ANY($1) AND text ~ '(^|[^a-zA-Z])God([^a-zA-Z(]|$)' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'",
       [otBookIds]
     );
 
@@ -225,28 +225,28 @@ export async function applySacredNameReplacements() {
 
     const ntApoIds = [...ntBookIds, ...apoBookIds];
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE book_id = ANY($1) AND text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'",
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])God([^a-zA-Z(]|$)', '\\1God (Ahlahayam)\\2', 'g') WHERE book_id = ANY($1) AND text ~ '(^|[^a-zA-Z])God([^a-zA-Z(]|$)' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'",
       [ntApoIds]
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Joshua', 'Joshua(Yahawashi)') WHERE text LIKE '%Joshua%' AND text NOT LIKE '%Joshua(Yahawashi)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Joshua([^a-zA-Z(]|$)', '\\1Joshua (Yahawashi)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Joshua([^a-zA-Z(]|$)' AND text NOT LIKE '%Yahawashi%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Ezra', 'Ezra(Izara)') WHERE text LIKE '%Ezra%' AND text NOT LIKE '%Ezra(Izara)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Ezra([^a-zA-Z(]|$)', '\\1Ezra (Izara)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Ezra([^a-zA-Z(]|$)' AND text NOT LIKE '%Izara%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Nehemiah', 'Nehemiah(Nachamayah)') WHERE text LIKE '%Nehemiah%' AND text NOT LIKE '%Nehemiah(Nachamayah)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Nehemiah([^a-zA-Z(]|$)', '\\1Nehemiah (Nachamayah)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Nehemiah([^a-zA-Z(]|$)' AND text NOT LIKE '%Nachamayah%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Esther', 'Esther(Asathar)') WHERE text LIKE '%Esther%' AND text NOT LIKE '%Esther(Asathar)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Esther([^a-zA-Z(]|$)', '\\1Esther (Asathar)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Esther([^a-zA-Z(]|$)' AND text NOT LIKE '%Asathar%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Job', 'Job(Ayawab)') WHERE text LIKE '%Job%' AND text NOT LIKE '%Job(Ayawab)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Job([^a-zA-Z(]|$)', '\\1Job (Ayawab)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Job([^a-zA-Z(]|$)' AND text NOT LIKE '%Ayawab%'"
     );
 
     await client.query(
@@ -256,11 +256,11 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'David(Dawad)', 'David (Dawad)') WHERE text LIKE '%David(Dawad)%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'David', 'David (Dawad)') WHERE text LIKE '%David%' AND text NOT LIKE '%David (Dawad)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])David([^a-zA-Z(]|$)', '\\1David (Dawad)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])David([^a-zA-Z(]|$)' AND text NOT LIKE '%Dawad%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Psalm', 'Psalm(Zamayar)') WHERE text LIKE '%Psalm%' AND text NOT LIKE '%Psalm(Zamayar)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Psalm([^a-zA-Z(]|$)', '\\1Psalm (Zamayar)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Psalm([^a-zA-Z(]|$)' AND text NOT LIKE '%Zamayar%'"
     );
 
     await client.query(
@@ -284,19 +284,19 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Judah', 'Judah(Yahawadah)') WHERE text LIKE '%Judah%' AND text NOT LIKE '%Yahawadah%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Judah([^a-zA-Z(]|$)', '\\1Judah (Yahawadah)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Judah([^a-zA-Z(]|$)' AND text NOT LIKE '%Yahawadah%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Judea', 'Judah(Yahawadah)') WHERE text LIKE '%Judea%' AND text NOT LIKE '%Judah(Yahawadah)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Judea([^a-zA-Z(]|$)', '\\1Judah (Yahawadah)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Judea([^a-zA-Z(]|$)' AND text NOT LIKE '%Yahawadah%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Ephraim', 'Ephraim(Ahparyam)') WHERE text LIKE '%Ephraim%' AND text NOT LIKE '%Ahparyam%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Ephraim([^a-zA-Z(]|$)', '\\1Ephraim (Ahparyam)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Ephraim([^a-zA-Z(]|$)' AND text NOT LIKE '%Ahparyam%'"
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Jacob', 'Jacob(Yaiqab)') WHERE text LIKE '%Jacob%' AND text NOT LIKE '%Yaiqab%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Jacob([^a-zA-Z(]|$)', '\\1Jacob (Yaiqab)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Jacob([^a-zA-Z(]|$)' AND text NOT LIKE '%Yaiqab%'"
     );
 
     await client.query(
@@ -312,10 +312,10 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Nimrod', 'Nimrod (Bamarawad)') WHERE text LIKE '%Nimrod%' AND text NOT LIKE '%Bamarawad%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Canaan', 'Canaan (Kanain)') WHERE text LIKE '%Canaan%' AND text NOT LIKE '%Kanain%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Canaan([^a-zA-Z(]|$)', '\\1Canaan (Kanain)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Canaan([^a-zA-Z(]|$)' AND text NOT LIKE '%Kanain%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Asshur', 'Asshur (Ahshawar)') WHERE text LIKE '%Asshur%' AND text NOT LIKE '%Ahshawar%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Asshur([^a-zA-Z(]|$)', '\\1Asshur (Ahshawar)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Asshur([^a-zA-Z(]|$)' AND text NOT LIKE '%Ahshawar%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Japheth', 'Japheth (Yapath)') WHERE text LIKE '%Japheth%' AND text NOT LIKE '%Yapath%'"
@@ -342,7 +342,7 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Sarai (Shara)', 'Sarai (Sharay)') WHERE text LIKE '%Sarai (Shara)%' AND text NOT LIKE '%Sharay%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Sarai', 'Sarai (Sharay)') WHERE text LIKE '%Sarai%' AND text NOT LIKE '%Sharay%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Sarai([^a-zA-Z(]|$)', '\\1Sarai (Sharay)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Sarai([^a-zA-Z(]|$)' AND text NOT LIKE '%Sharay%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Sarah', 'Sarah (Sharah)') WHERE text LIKE '%Sarah%' AND text NOT LIKE '%Sharah%'"
@@ -360,31 +360,31 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Jared', 'Jared (Yarad)') WHERE text LIKE '%Jared%' AND text NOT LIKE '%Yarad%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Cain', 'Cain (Qayan)') WHERE text LIKE '%Cain%' AND text NOT LIKE '%Qayan%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Cain([^a-zA-Z(]|$)', '\\1Cain (Qayan)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Cain([^a-zA-Z(]|$)' AND text NOT LIKE '%Qayan%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Abel', 'Abel (Habal)') WHERE text LIKE '%Abel%' AND text NOT LIKE '%Habal%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Abel([^a-zA-Z(]|$)', '\\1Abel (Habal)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Abel([^a-zA-Z(]|$)' AND text NOT LIKE '%Habal%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Eber', 'Eber (Ibar)') WHERE text LIKE '%Eber%' AND text NOT LIKE '%Ibar%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Eber([^a-zA-Z(]|$)', '\\1Eber (Ibar)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Eber([^a-zA-Z(]|$)' AND text NOT LIKE '%Ibar%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Phut', 'Phut (Payat)') WHERE text LIKE '%Phut%' AND text NOT LIKE '%Payat%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Edom', 'Edom (Ahdawam)') WHERE text LIKE '%Edom%' AND text NOT LIKE '%Ahdawam%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Edom([^a-zA-Z(]|$)', '\\1Edom (Ahdawam)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Edom([^a-zA-Z(]|$)' AND text NOT LIKE '%Ahdawam%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Elam', 'Elam (Iyalam)') WHERE text LIKE '%Elam%' AND text NOT LIKE '%Iyalam%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Elam([^a-zA-Z(]|$)', '\\1Elam (Iyalam)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Elam([^a-zA-Z(]|$)' AND text NOT LIKE '%Iyalam%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Enos', 'Enos (Anawasha)') WHERE text LIKE '%Enos%' AND text NOT LIKE '%Anawasha%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Enos([^a-zA-Z(]|$)', '\\1Enos (Anawasha)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Enos([^a-zA-Z(]|$)' AND text NOT LIKE '%Anawasha%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Cush', 'Kush (Kawash)') WHERE text LIKE '%Cush%' AND text NOT LIKE '%Kawash%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Cush([^a-zA-Z(]|$)', '\\1Kush (Kawash)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Cush([^a-zA-Z(]|$)' AND text NOT LIKE '%Kawash%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Kush', 'Kush (Kawash)') WHERE text LIKE '%Kush%' AND text NOT LIKE '%Kawash%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Kush([^a-zA-Z(]|$)', '\\1Kush (Kawash)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Kush([^a-zA-Z(]|$)' AND text NOT LIKE '%Kawash%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Irad', 'Irad (Iyarad)') WHERE text LIKE '%Irad%' AND text NOT LIKE '%Iyarad%'"
@@ -396,13 +396,13 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = regexp_replace(text, '\\mAram\\M', 'Aram (Ahram)', 'g') WHERE text ~ '\\mAram\\M' AND text NOT LIKE '%Ahram)%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Shem', 'Shem (Sham)') WHERE text LIKE '%Shem%' AND text NOT LIKE '%Sham)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Shem([^a-zA-Z(]|$)', '\\1Shem (Sham)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Shem([^a-zA-Z(]|$)' AND text NOT LIKE '%Sham)%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Seth', 'Seth (Shath)') WHERE text LIKE '%Seth%' AND text NOT LIKE '%Shath%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Seth([^a-zA-Z(]|$)', '\\1Seth (Shath)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Seth([^a-zA-Z(]|$)' AND text NOT LIKE '%Shath%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Lud', 'Lud (Lawad)') WHERE text LIKE '%Lud%' AND text NOT LIKE '%Lawad%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Lud([^a-zA-Z(]|$)', '\\1Lud (Lawad)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Lud([^a-zA-Z(]|$)' AND text NOT LIKE '%Lawad%'"
     );
     await client.query(
       "UPDATE verses SET text = regexp_replace(text, '\\mHam\\M', 'Ham (Chaim)', 'g') WHERE text ~ '\\mHam\\M' AND text NOT LIKE '%Chaim%'"
@@ -424,7 +424,7 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Elijah', 'Elijah (Alayah)') WHERE text LIKE '%Elijah%' AND text NOT LIKE '%Alayah%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Elisha', 'Elisha (Alayasha)') WHERE text LIKE '%Elisha%' AND text NOT LIKE '%Alayasha%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Elisha([^a-zA-Z(]|$)', '\\1Elisha (Alayasha)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Elisha([^a-zA-Z(]|$)' AND text NOT LIKE '%Alayasha%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Isaiah', 'Isaiah (Yashiyah)') WHERE text LIKE '%Isaiah%' AND text NOT LIKE '%Yashiyah%'"
@@ -475,19 +475,19 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Malachi', 'Malachi (Mala''akaya)') WHERE text LIKE '%Malachi%' AND text NOT LIKE '%Mala''akaya%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Aaron', 'Aaron (Aharawan)') WHERE text LIKE '%Aaron%' AND text NOT LIKE '%Aharawan%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Aaron([^a-zA-Z(]|$)', '\\1Aaron (Aharawan)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Aaron([^a-zA-Z(]|$)' AND text NOT LIKE '%Aharawan%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Joseph', 'Joseph (Yawasap)') WHERE text LIKE '%Joseph%' AND text NOT LIKE '%Yawasap%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Joseph([^a-zA-Z(]|$)', '\\1Joseph (Yawasap)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Joseph([^a-zA-Z(]|$)' AND text NOT LIKE '%Yawasap%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Benjamin', 'Benjamin (Banyaman)') WHERE text LIKE '%Benjamin%' AND text NOT LIKE '%Banyaman%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Reuben', 'Reuben (Rawaban)') WHERE text LIKE '%Reuben%' AND text NOT LIKE '%Rawaban%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Reuben([^a-zA-Z(]|$)', '\\1Reuben (Rawaban)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Reuben([^a-zA-Z(]|$)' AND text NOT LIKE '%Rawaban%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Simeon', 'Simeon (Shamayawan)') WHERE text LIKE '%Simeon%' AND text NOT LIKE '%Shamayawan%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Simeon([^a-zA-Z(]|$)', '\\1Simeon (Shamayawan)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Simeon([^a-zA-Z(]|$)' AND text NOT LIKE '%Shamayawan%'"
     );
     await client.query(
       "UPDATE verses SET text = regexp_replace(text, '\\mLevi\\M', 'Levi (Lawy)', 'g') WHERE text ~ '\\mLevi\\M' AND text NOT LIKE '%Lawy%'"
@@ -496,10 +496,10 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Naphtali', 'Naphtali (Naphataly)') WHERE text LIKE '%Naphtali%' AND text NOT LIKE '%Naphataly%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Asher', 'Asher (Ashar)') WHERE text LIKE '%Asher%' AND text NOT LIKE '%Ashar%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Asher([^a-zA-Z(]|$)', '\\1Asher (Ashar)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Asher([^a-zA-Z(]|$)' AND text NOT LIKE '%Ashar%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Zebulun', 'Zebulun (Zabalawan)') WHERE text LIKE '%Zebulun%' AND text NOT LIKE '%Zabalawan%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Zebulun([^a-zA-Z(]|$)', '\\1Zebulun (Zabalawan)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Zebulun([^a-zA-Z(]|$)' AND text NOT LIKE '%Zabalawan%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Manasseh', 'Manasseh (Manashah)') WHERE text LIKE '%Manasseh%' AND text NOT LIKE '%Manashah%'"
@@ -521,7 +521,7 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Jeroboam', 'Jeroboam (Yarabam)') WHERE text LIKE '%Jeroboam%' AND text NOT LIKE '%Yarabam%'"
     );
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Ahab', 'Ahab (Achab)') WHERE text LIKE '%Ahab%' AND text NOT LIKE '%Achab%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Ahab([^a-zA-Z(]|$)', '\\1Ahab (Achab)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Ahab([^a-zA-Z(]|$)' AND text NOT LIKE '%Achab%'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Jehoiakim', 'Jehoiakim (Yahawayaqaym)') WHERE text LIKE '%Jehoiakim%' AND text NOT LIKE '%Yahawayaqaym%'"
@@ -619,7 +619,7 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'God', 'God (Ahlahayam)') WHERE text LIKE '%God%' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])God([^a-zA-Z(]|$)', '\\1God (Ahlahayam)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])God([^a-zA-Z(]|$)' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
     );
 
     await client.query(
