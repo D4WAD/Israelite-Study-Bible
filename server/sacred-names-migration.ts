@@ -828,6 +828,119 @@ async function fixLordGodByStrongs(client: any) {
       console.log(`[sacred-names] Fixed ${godHostsFix.rowCount} 'God of hosts' verses`);
     }
 
+    const godOnlyVerses = await client.query(`
+      SELECT id, text FROM verses
+      WHERE original_text IS NOT NULL AND original_text != ''
+      AND original_text ~ '(^|[^a-zA-Z])God([^a-zA-Z]|$)'
+      AND original_text NOT LIKE '%GOD%'
+      AND original_text NOT LIKE '%LORD%'
+      AND text LIKE '%Yahawah%'
+      AND text NOT LIKE '%God (Ahlahayam)%'
+      AND text NOT LIKE '%God (Ahla)%'
+      AND text NOT LIKE '%God (Ahlawah)%'
+    `);
+    let fixedGodOnly = 0;
+    for (const row of godOnlyVerses.rows) {
+      const newText = row.text.replace(/\bYahawah\b/g, 'God (Ahlahayam)');
+      if (newText !== row.text) {
+        await client.query("UPDATE verses SET text = $1 WHERE id = $2", [newText, row.id]);
+        fixedGodOnly++;
+      }
+    }
+    if (fixedGodOnly > 0) {
+      console.log(`[sacred-names] Fixed ${fixedGodOnly} God-only verses (Yahawah → God (Ahlahayam))`);
+    }
+
+    const godLordMixed = await client.query(`
+      SELECT id, text, original_text FROM verses
+      WHERE original_text IS NOT NULL AND original_text != ''
+      AND original_text ~ '(^|[^a-zA-Z])God([^a-zA-Z]|$)'
+      AND original_text NOT LIKE '%GOD%'
+      AND original_text LIKE '%LORD%'
+      AND text LIKE '%Yahawah%'
+      AND text NOT LIKE '%God (Ahlahayam)%'
+      AND text NOT LIKE '%God (Ahla)%'
+      AND text NOT LIKE '%God (Ahlawah)%'
+    `);
+    let fixedGodLordMixed = 0;
+    for (const row of godLordMixed.rows) {
+      const origTokens = row.original_text.split(/\s+/);
+      const LORDCount = origTokens.filter((t: string) => t.replace(/[^a-zA-Z]/g, '') === 'LORD').length;
+      const yahawahCount = (row.text.match(/\bYahawah\b/g) || []).length;
+      if (yahawahCount > LORDCount) {
+        let newText = row.text;
+        let idx = 0;
+        newText = newText.replace(/\bYahawah\b/g, () => {
+          idx++;
+          return idx > LORDCount ? 'God (Ahlahayam)' : 'Yahawah';
+        });
+        if (newText !== row.text) {
+          await client.query("UPDATE verses SET text = $1 WHERE id = $2", [newText, row.id]);
+          fixedGodLordMixed++;
+        }
+      }
+    }
+    if (fixedGodLordMixed > 0) {
+      console.log(`[sacred-names] Fixed ${fixedGodLordMixed} mixed God+LORD verses`);
+    }
+
+    const positionSwapped = await client.query(`
+      SELECT id, text, original_text FROM verses
+      WHERE original_text IS NOT NULL AND original_text != ''
+      AND original_text ~ '(^|[^a-zA-Z])God([^a-zA-Z]|$)'
+      AND (original_text LIKE '%LORD%' OR original_text LIKE '%GOD%')
+      AND text LIKE '%Yahawah%'
+    `);
+    let fixedSwapped = 0;
+    for (const row of positionSwapped.rows) {
+      const origDivine: string[] = [];
+      const origRegex = /\b(GOD|LORD|God|Gods|Lord)\b/g;
+      let mt;
+      while ((mt = origRegex.exec(row.original_text)) !== null) {
+        const w = mt[0];
+        if (w === 'LORD' || w === 'GOD') origDivine.push('YHWH');
+        else if (w === 'God' || w === 'Gods') origDivine.push('ELOHIM');
+        else origDivine.push('ADONAI');
+      }
+      if (origDivine.length < 2) continue;
+
+      const curRegex = /(Yahawah|God \(Ahlahayam\)|God \(Ahla\)|God \(Ahlawah\)|Lord \(Ahdawan\))/g;
+      const curDivine: Array<{index: number; length: number; value: string; type: string}> = [];
+      while ((mt = curRegex.exec(row.text)) !== null) {
+        curDivine.push({ index: mt.index, length: mt[0].length, value: mt[0],
+          type: mt[0] === 'Yahawah' ? 'YHWH' : mt[0].startsWith('God') ? 'ELOHIM' : 'ADONAI'
+        });
+      }
+      if (curDivine.length !== origDivine.length) continue;
+
+      let needsFix = false;
+      for (let i = 0; i < origDivine.length; i++) {
+        if (origDivine[i] !== curDivine[i].type) { needsFix = true; break; }
+      }
+      if (!needsFix) continue;
+
+      let newText = row.text;
+      for (let i = curDivine.length - 1; i >= 0; i--) {
+        let replacement: string;
+        if (origDivine[i] === 'YHWH') replacement = 'Yahawah';
+        else if (origDivine[i] === 'ELOHIM') {
+          replacement = (curDivine[i].value === 'God (Ahla)' || curDivine[i].value === 'God (Ahlawah)')
+            ? curDivine[i].value : 'God (Ahlahayam)';
+        } else replacement = 'Lord (Ahdawan)';
+
+        if (curDivine[i].value !== replacement) {
+          newText = newText.substring(0, curDivine[i].index) + replacement + newText.substring(curDivine[i].index + curDivine[i].length);
+        }
+      }
+      if (newText !== row.text) {
+        await client.query("UPDATE verses SET text = $1 WHERE id = $2", [newText, row.id]);
+        fixedSwapped++;
+      }
+    }
+    if (fixedSwapped > 0) {
+      console.log(`[sacred-names] Fixed ${fixedSwapped} position-swapped divine name verses`);
+    }
+
     await client.query("COMMIT");
     console.log("[sacred-names] Lord/God Strong's fixes applied successfully.");
   } catch (err) {
