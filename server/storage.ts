@@ -1,7 +1,7 @@
 import { db, pool } from "./db";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -11,6 +11,7 @@ import {
   type Flag, type InsertFlag, type FlagWithDetails,
   type CustomFeast, type InsertCustomFeast,
   type PushSubscription, type InsertPushSubscription,
+  type NameReplacement,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 import OpenAI from "openai";
@@ -257,6 +258,8 @@ export interface IStorage {
   deletePageContent(pageId: string, sectionId: string, userId?: string | null): Promise<void>;
   updateVerseText(verseId: number, text: string): Promise<Verse | undefined>;
   replaceAllInVerses(find: string, replace: string): Promise<number>;
+  saveNameReplacement(oldName: string, newName: string): Promise<void>;
+  getNameReplacements(): Promise<NameReplacement[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1236,6 +1239,18 @@ export class DatabaseStorage implements IStorage {
       sql`UPDATE verses SET text = regexp_replace(text, ${pattern}, ${replacement}, 'g') WHERE text ~ ${escaped}`
     );
     return Number(result.rowCount ?? 0);
+  }
+
+  async saveNameReplacement(oldName: string, newName: string): Promise<void> {
+    const existing = await db.select().from(nameReplacements)
+      .where(and(eq(nameReplacements.oldName, oldName), eq(nameReplacements.newName, newName)));
+    if (existing.length === 0) {
+      await db.insert(nameReplacements).values({ oldName, newName });
+    }
+  }
+
+  async getNameReplacements(): Promise<NameReplacement[]> {
+    return await db.select().from(nameReplacements).orderBy(nameReplacements.id);
   }
 }
 

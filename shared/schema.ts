@@ -277,6 +277,15 @@ export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema
 export type PageContent = typeof pageContent.$inferSelect;
 export type InsertPageContent = z.infer<typeof insertPageContentSchema>;
 
+export const nameReplacements = pgTable("name_replacements", {
+  id: serial("id").primaryKey(),
+  oldName: text("old_name").notNull(),
+  newName: text("new_name").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type NameReplacement = typeof nameReplacements.$inferSelect;
+
 export type VerseWithBook = {
   verse: Verse;
   book: Book;

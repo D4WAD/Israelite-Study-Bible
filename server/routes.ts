@@ -136,10 +136,14 @@ export async function registerRoutes(
     const { find, replace } = req.body;
     if (typeof find !== "string" || !find.trim()) return res.status(400).json({ message: "find is required" });
     if (typeof replace !== "string") return res.status(400).json({ message: "replace is required" });
-    console.log(`[replace-all] "${find.trim()}" → "${replace.trim()}"`);
-    const count = await storage.replaceAllInVerses(find.trim(), replace.trim());
+    const findTrimmed = find.trim();
+    const replaceTrimmed = replace.trim();
+    console.log(`[replace-all] "${findTrimmed}" → "${replaceTrimmed}"`);
+    const count = await storage.replaceAllInVerses(findTrimmed, replaceTrimmed);
     console.log(`[replace-all] Updated ${count} verses`);
-    res.json({ count, find: find.trim(), replace: replace.trim() });
+    await storage.saveNameReplacement(findTrimmed, replaceTrimmed);
+    console.log(`[replace-all] Saved name replacement: "${findTrimmed}" → "${replaceTrimmed}"`);
+    res.json({ count, find: findTrimmed, replace: replaceTrimmed });
   });
 
   app.get(api.verses.search.path, async (req, res) => {
@@ -147,6 +151,11 @@ export async function registerRoutes(
     if (!query.trim()) return res.json([]);
     const results = await storage.searchVerses(query);
     res.json(results);
+  });
+
+  app.get("/api/name-replacements", async (_req, res) => {
+    const replacements = await storage.getNameReplacements();
+    res.json(replacements);
   });
 
   app.get(api.strongs.get.path, async (req, res) => {

@@ -38,6 +38,7 @@ import { useQuery as useTanQuery, useMutation } from "@tanstack/react-query";
 import { useSwipe } from "@/hooks/use-swipe";
 import { isRedLetterVerse } from "@/lib/red-letter-verses";
 import { getHeadingForVerse } from "@/lib/section-headings";
+import type { NameReplacement } from "@shared/schema";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -1234,6 +1235,21 @@ export default function ReadPage() {
   const { user } = useAuth();
   const { toast } = useToast();
 
+  const { data: nameReplacementsData } = useTanQuery<NameReplacement[]>({
+    queryKey: ['/api/name-replacements'],
+  });
+
+  const applyNameReplacements = useCallback((text: string): string => {
+    if (!nameReplacementsData || nameReplacementsData.length === 0) return text;
+    let result = text;
+    for (const { oldName, newName } of nameReplacementsData) {
+      if (result.includes(oldName)) {
+        result = result.split(oldName).join(newName);
+      }
+    }
+    return result;
+  }, [nameReplacementsData]);
+
   const [editingVerseId, setEditingVerseId] = useState<number | null>(null);
   const lastTapRef = useRef<{ verseId: number; time: number } | null>(null);
   const DOUBLE_TAP_DELAY = 400;
@@ -1954,7 +1970,8 @@ export default function ReadPage() {
                       const nt = noteMap.get(verse.verse);
                       const hlClass = hl ? getHighlightBg(hl.color) : "";
                       const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
-                      const sectionHeading = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
+                      const sectionHeadingRaw = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
+                      const sectionHeading = sectionHeadingRaw ? applyNameReplacements(sectionHeadingRaw) : null;
                       return (
                         <Fragment key={verse.id}>
                         {sectionHeading && (
@@ -2021,7 +2038,8 @@ export default function ReadPage() {
                       const nt = noteMap.get(verse.verse);
                       const hlClass = hl ? getHighlightBg(hl.color) : "";
                       const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
-                      const sectionHeading = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
+                      const sectionHeadingRaw = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
+                      const sectionHeading = sectionHeadingRaw ? applyNameReplacements(sectionHeadingRaw) : null;
 
                       if (editingVerseId === verse.id) {
                         return (
