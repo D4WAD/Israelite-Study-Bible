@@ -1974,6 +1974,14 @@ export default function ReadPage() {
                                 annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
                               );
                             }}
+                            onDoubleClick={(e) => {
+                              e.stopPropagation();
+                              if (user?.isAdmin) {
+                                setEditingVerseId(verse.id);
+                                setPopupWord(null);
+                                setAnnotationMenu(null);
+                              }
+                            }}
                             data-testid={`verse-number-${verse.verse}`}
                           >
                             {verse.verse}
@@ -1989,14 +1997,17 @@ export default function ReadPage() {
                                 entry={entry}
                                 isRedLetter={redLetter}
                                 displayMode={lexiconDisplayMode}
-                                onTap={(w, x, y) =>
-                                  handleWordTap(w, x, y, {
-                                    bookName: displayBookName(selectedBook?.name ?? ""),
-                                    chapter: selectedChapter,
-                                    verseNum: verse.verse,
-                                    text: verse.text,
-                                  })
-                                }
+                                onTap={(w, x, y) => {
+                                  const wasDoubleTap = handleVerseDoubleTap(verse.id);
+                                  if (!wasDoubleTap) {
+                                    handleWordTap(w, x, y, {
+                                      bookName: displayBookName(selectedBook?.name ?? ""),
+                                      chapter: selectedChapter,
+                                      verseNum: verse.verse,
+                                      text: verse.text,
+                                    });
+                                  }
+                                }}
                                 onLongPress={handleWordLongPress}
                               />
                             );
