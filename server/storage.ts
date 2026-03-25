@@ -1234,13 +1234,12 @@ export class DatabaseStorage implements IStorage {
 
   async replaceAllInVerses(find: string, replace: string): Promise<number> {
     const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const hasParens = find.includes('(') || find.includes(')');
-    const lead = hasParens ? '(^|[[:space:],;:])' : '(^|[[:space:](])';
-    const trail = hasParens ? "([[:space:].,;:!?'\\])]|$)" : "([[:space:]()\\].,;:!?]|$)";
+    const lead = '(^|[^a-zA-Z])';
+    const trail = '([^a-zA-Z]|$)';
     const pattern = `${lead}${escaped}${trail}`;
     const replacement = `\\1${replace}\\2`;
     const result = await db.execute(
-      sql`UPDATE verses SET text = regexp_replace(text, ${pattern}, ${replacement}, 'g') WHERE text ~ ${escaped}`
+      sql`UPDATE verses SET text = regexp_replace(text, ${pattern}, ${replacement}, 'g') WHERE text ~ ${pattern}`
     );
     return Number(result.rowCount ?? 0);
   }
