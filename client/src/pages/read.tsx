@@ -1537,6 +1537,8 @@ export default function ReadPage() {
     []
   );
 
+  const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const handleMultiTap = useCallback((cleanWord: string, displayWord: string, verseId: number, x: number, y: number, verseRef: VerseRef) => {
     const now = Date.now();
 
@@ -1544,6 +1546,12 @@ export default function ReadPage() {
       clearTimeout(multiTapRef.current.timer);
       multiTapRef.current.timer = null;
     }
+    if (singleTapTimerRef.current) {
+      clearTimeout(singleTapTimerRef.current);
+      singleTapTimerRef.current = null;
+    }
+
+    setPopupWord(null);
 
     if (multiTapRef.current && multiTapRef.current.word === cleanWord && now - multiTapRef.current.time < TRIPLE_TAP_DELAY) {
       multiTapRef.current.count++;
@@ -1581,7 +1589,18 @@ export default function ReadPage() {
     }
 
     multiTapRef.current = { verseId, word: cleanWord, displayWord, count: 1, time: now, timer: null };
-    handleWordTap(cleanWord, x, y, verseRef);
+
+    if (user?.isAdmin) {
+      const capturedWord = cleanWord;
+      const capturedPos = { x, y };
+      const capturedRef = verseRef;
+      singleTapTimerRef.current = setTimeout(() => {
+        singleTapTimerRef.current = null;
+        handleWordTap(capturedWord, capturedPos.x, capturedPos.y, capturedRef);
+      }, DOUBLE_TAP_DELAY);
+    } else {
+      handleWordTap(cleanWord, x, y, verseRef);
+    }
   }, [user?.isAdmin, handleTripleTap, handleWordTap]);
 
   const handleWordLongPress = useCallback((word: string) => {
