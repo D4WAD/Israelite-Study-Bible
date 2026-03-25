@@ -1,7 +1,7 @@
 import { db, pool } from "./db";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations,
   type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -12,6 +12,7 @@ import {
   type CustomFeast, type InsertCustomFeast,
   type PushSubscription, type InsertPushSubscription,
   type NameReplacement,
+  type NamePronunciation,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 import OpenAI from "openai";
@@ -260,6 +261,9 @@ export interface IStorage {
   replaceAllInVerses(find: string, replace: string): Promise<number>;
   saveNameReplacement(oldName: string, newName: string): Promise<void>;
   getNameReplacements(): Promise<NameReplacement[]>;
+  getNamePronunciations(): Promise<NamePronunciation[]>;
+  setNamePronunciation(name: string, pronunciation: string): Promise<NamePronunciation>;
+  deleteNamePronunciation(name: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1251,6 +1255,26 @@ export class DatabaseStorage implements IStorage {
 
   async getNameReplacements(): Promise<NameReplacement[]> {
     return await db.select().from(nameReplacements).orderBy(nameReplacements.id);
+  }
+
+  async getNamePronunciations(): Promise<NamePronunciation[]> {
+    return await db.select().from(namePronunciations).orderBy(namePronunciations.name);
+  }
+
+  async setNamePronunciation(name: string, pronunciation: string): Promise<NamePronunciation> {
+    const [result] = await db
+      .insert(namePronunciations)
+      .values({ name, pronunciation })
+      .onConflictDoUpdate({
+        target: namePronunciations.name,
+        set: { pronunciation },
+      })
+      .returning();
+    return result;
+  }
+
+  async deleteNamePronunciation(name: string): Promise<void> {
+    await db.delete(namePronunciations).where(eq(namePronunciations.name, name));
   }
 }
 

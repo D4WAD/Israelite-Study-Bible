@@ -277,6 +277,15 @@ export type InsertPushSubscription = z.infer<typeof insertPushSubscriptionSchema
 export type PageContent = typeof pageContent.$inferSelect;
 export type InsertPageContent = z.infer<typeof insertPageContentSchema>;
 
+export const namePronunciations = pgTable("name_pronunciations", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  pronunciation: text("pronunciation").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type NamePronunciation = typeof namePronunciations.$inferSelect;
+
 export const nameReplacements = pgTable("name_replacements", {
   id: serial("id").primaryKey(),
   oldName: text("old_name").notNull(),

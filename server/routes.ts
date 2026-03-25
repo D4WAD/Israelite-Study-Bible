@@ -158,6 +158,27 @@ export async function registerRoutes(
     res.json(replacements);
   });
 
+  app.get("/api/name-pronunciations", async (_req, res) => {
+    const pronunciations = await storage.getNamePronunciations();
+    res.json(pronunciations);
+  });
+
+  app.post("/api/name-pronunciations", async (req, res) => {
+    const user = (req as any).user;
+    if (!user?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const { name, pronunciation } = req.body;
+    if (!name || !pronunciation) return res.status(400).json({ message: "name and pronunciation required" });
+    const result = await storage.setNamePronunciation(name.trim(), pronunciation.trim());
+    res.json(result);
+  });
+
+  app.delete("/api/name-pronunciations/:name", async (req, res) => {
+    const user = (req as any).user;
+    if (!user?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    await storage.deleteNamePronunciation(req.params.name);
+    res.json({ success: true });
+  });
+
   app.get(api.strongs.get.path, async (req, res) => {
     const entry = await storage.getStrongsEntry(req.params.strongsNumber);
     if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
