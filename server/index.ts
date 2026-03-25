@@ -113,9 +113,6 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  await applySacredNameReplacements();
-  await applyDiscipleNameReplacements();
-  await fixApocryphaTestament();
   await registerRoutes(httpServer, app);
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
@@ -150,6 +147,9 @@ app.use((req, res, next) => {
 
       (async () => {
         try {
+          await applySacredNameReplacements();
+          await applyDiscipleNameReplacements();
+          await fixApocryphaTestament();
           await populateOriginalText();
           await enrichStrongsIfNeeded();
         } catch (err) {
