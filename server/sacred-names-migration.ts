@@ -677,6 +677,13 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Esau([^a-zA-Z(]|$)', '\\1Esau (Isha)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Esau([^a-zA-Z(]|$)' AND text NOT LIKE '%Esau (Isha)%'"
+    );
+    await client.query(
+      "INSERT INTO name_replacements (old_name, new_name) SELECT 'Esau', 'Esau (Isha)' WHERE NOT EXISTS (SELECT 1 FROM name_replacements WHERE old_name = 'Esau')"
+    );
+
+    await client.query(
       "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])God([^a-zA-Z(]|$)', '\\1God (Ahlahayam)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])God([^a-zA-Z(]|$)' AND text NOT LIKE '%God (Ahlahayam)%' AND text NOT LIKE '%God (Ahlawah)%' AND text NOT LIKE '%God (Ahla)%'"
     );
 
