@@ -143,6 +143,10 @@ export async function registerRoutes(
     console.log(`[replace-all] Updated ${count} verses`);
     await storage.saveNameReplacement(findTrimmed, replaceTrimmed);
     console.log(`[replace-all] Saved name replacement: "${findTrimmed}" → "${replaceTrimmed}"`);
+    const pronUpdated = await storage.updateNamePronunciationKey(findTrimmed, replaceTrimmed);
+    if (pronUpdated) {
+      console.log(`[replace-all] Updated pronunciation key: "${findTrimmed}" → "${replaceTrimmed}"`);
+    }
     res.json({ count, find: findTrimmed, replace: replaceTrimmed });
   });
 

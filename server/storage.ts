@@ -1275,6 +1275,20 @@ export class DatabaseStorage implements IStorage {
   async deleteNamePronunciation(name: string): Promise<void> {
     await db.delete(namePronunciations).where(eq(namePronunciations.name, name));
   }
+
+  async updateNamePronunciationKey(oldName: string, newName: string): Promise<boolean> {
+    const [existing] = await db.select().from(namePronunciations).where(eq(namePronunciations.name, oldName));
+    if (!existing) return false;
+    await db.delete(namePronunciations).where(eq(namePronunciations.name, oldName));
+    await db
+      .insert(namePronunciations)
+      .values({ name: newName, pronunciation: existing.pronunciation })
+      .onConflictDoUpdate({
+        target: namePronunciations.name,
+        set: { pronunciation: existing.pronunciation },
+      });
+    return true;
+  }
 }
 
 export const storage = new DatabaseStorage();
