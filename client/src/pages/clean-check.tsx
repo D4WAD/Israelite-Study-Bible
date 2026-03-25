@@ -8,6 +8,7 @@ import { useLanguage } from "@/lib/i18n";
 import { useSacredNames } from "@/hooks/use-sacred-names";
 import { EditModeToggle } from "@/components/edit-mode-toggle";
 import { EditableText } from "@/components/editable-text";
+import { ScriptureLink } from "@/components/scripture-link";
 
 type Verdict = "clean" | "unclean" | "uncertain";
 
@@ -77,7 +78,7 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
             <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-1">{t.cleanCheck.scriptureReferences}</p>
             <div className="flex flex-wrap gap-1.5">
               {result.scriptures.map((s, i) => (
-                <span key={i} className="text-xs bg-primary/10 text-primary rounded-full px-2.5 py-1 font-medium">{s}</span>
+                <ScriptureLink key={i} reference={s} />
               ))}
             </div>
           </div>

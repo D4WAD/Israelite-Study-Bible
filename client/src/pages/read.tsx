@@ -38,6 +38,7 @@ import { useQuery as useTanQuery, useMutation } from "@tanstack/react-query";
 import { useSwipe } from "@/hooks/use-swipe";
 import { isRedLetterVerse } from "@/lib/red-letter-verses";
 import { getHeadingForVerse } from "@/lib/section-headings";
+import { ScriptureText } from "@/components/scripture-link";
 import {
   Dialog,
   DialogContent,
@@ -2065,7 +2066,7 @@ export default function ReadPage() {
                             className="font-sans text-base sm:text-lg font-bold text-primary/90 mt-4 mb-1 border-b border-primary/20 pb-1"
                             data-testid={`section-heading-${verse.verse}`}
                           >
-                            {sectionHeading}
+                            <ScriptureText text={sectionHeading} />
                           </h3>
                         )}
                         <div
@@ -2148,7 +2149,7 @@ export default function ReadPage() {
                                 className="font-sans text-base sm:text-lg font-bold text-primary/90 mt-5 mb-2 border-b border-primary/20 pb-1"
                                 data-testid={`section-heading-${verse.verse}`}
                               >
-                                {sectionHeading}
+                                <ScriptureText text={sectionHeading} />
                               </h3>
                             </span>
                           )}

@@ -27,6 +27,86 @@ const BOOK_NAME_TO_ID: Record<string, number> = {
   "1 Maccabees": 79, "2 Maccabees": 80, "3 Maccabees": 81, "4 Maccabees": 82,
 };
 
+const ABBREV_TO_BOOK: Record<string, string> = {
+  "gen": "Genesis", "ge": "Genesis", "gn": "Genesis",
+  "exo": "Exodus", "exod": "Exodus", "ex": "Exodus",
+  "lev": "Leviticus", "le": "Leviticus", "lv": "Leviticus",
+  "num": "Numbers", "nu": "Numbers", "nm": "Numbers", "nb": "Numbers",
+  "deut": "Deuteronomy", "de": "Deuteronomy", "dt": "Deuteronomy",
+  "josh": "Joshua", "jos": "Joshua",
+  "judg": "Judges", "jdg": "Judges", "jg": "Judges",
+  "ru": "Ruth", "rth": "Ruth",
+  "1 sam": "1 Samuel", "1sam": "1 Samuel", "1sa": "1 Samuel",
+  "2 sam": "2 Samuel", "2sam": "2 Samuel", "2sa": "2 Samuel",
+  "1 kgs": "1 Kings", "1kgs": "1 Kings", "1ki": "1 Kings", "1 ki": "1 Kings",
+  "2 kgs": "2 Kings", "2kgs": "2 Kings", "2ki": "2 Kings", "2 ki": "2 Kings",
+  "1 chr": "1 Chronicles", "1chr": "1 Chronicles", "1ch": "1 Chronicles", "1 ch": "1 Chronicles",
+  "2 chr": "2 Chronicles", "2chr": "2 Chronicles", "2ch": "2 Chronicles", "2 ch": "2 Chronicles",
+  "ezr": "Ezra",
+  "neh": "Nehemiah", "ne": "Nehemiah",
+  "est": "Esther", "esth": "Esther",
+  "jb": "Job",
+  "ps": "Psalms", "psa": "Psalms", "psalm": "Psalms", "pss": "Psalms",
+  "prov": "Proverbs", "pro": "Proverbs", "pr": "Proverbs",
+  "ecc": "Ecclesiastes", "eccl": "Ecclesiastes", "eccles": "Ecclesiastes",
+  "song": "Solomon's Song", "sos": "Solomon's Song", "sol": "Solomon's Song", "ss": "Solomon's Song",
+  "isa": "Isaiah", "is": "Isaiah",
+  "jer": "Jeremiah", "je": "Jeremiah",
+  "lam": "Lamentations", "la": "Lamentations",
+  "eze": "Ezekiel", "ezek": "Ezekiel", "ezk": "Ezekiel",
+  "dan": "Daniel", "da": "Daniel", "dn": "Daniel",
+  "hos": "Hosea", "ho": "Hosea",
+  "joe": "Joel", "jl": "Joel",
+  "am": "Amos",
+  "oba": "Obadiah", "ob": "Obadiah", "obad": "Obadiah",
+  "jon": "Jonah", "jnh": "Jonah",
+  "mic": "Micah", "mi": "Micah",
+  "nah": "Nahum", "na": "Nahum",
+  "hab": "Habakkuk",
+  "zeph": "Zephaniah", "zep": "Zephaniah",
+  "hag": "Haggai", "hg": "Haggai",
+  "zech": "Zechariah", "zec": "Zechariah",
+  "mal": "Malachi", "ml": "Malachi",
+  "matt": "Matthew", "mat": "Matthew", "mt": "Matthew",
+  "mrk": "Mark", "mk": "Mark", "mar": "Mark",
+  "luk": "Luke", "lk": "Luke",
+  "joh": "John", "jn": "John",
+  "act": "Acts", "ac": "Acts",
+  "rom": "Romans", "ro": "Romans", "rm": "Romans",
+  "1 cor": "1 Corinthians", "1cor": "1 Corinthians", "1co": "1 Corinthians",
+  "2 cor": "2 Corinthians", "2cor": "2 Corinthians", "2co": "2 Corinthians",
+  "gal": "Galatians", "ga": "Galatians",
+  "eph": "Ephesians", "ep": "Ephesians",
+  "phil": "Philippians", "php": "Philippians", "pp": "Philippians",
+  "col": "Colossians", "co": "Colossians",
+  "1 thess": "1 Thessalonians", "1thess": "1 Thessalonians", "1th": "1 Thessalonians", "1 th": "1 Thessalonians",
+  "2 thess": "2 Thessalonians", "2thess": "2 Thessalonians", "2th": "2 Thessalonians", "2 th": "2 Thessalonians",
+  "1 tim": "1 Timothy", "1tim": "1 Timothy", "1ti": "1 Timothy", "1 ti": "1 Timothy",
+  "2 tim": "2 Timothy", "2tim": "2 Timothy", "2ti": "2 Timothy", "2 ti": "2 Timothy",
+  "tit": "Titus", "ti": "Titus",
+  "phm": "Philemon", "phlm": "Philemon",
+  "heb": "Hebrews",
+  "jas": "James", "jm": "James",
+  "1 pet": "1 Peter", "1pet": "1 Peter", "1pe": "1 Peter", "1pt": "1 Peter", "1 pe": "1 Peter",
+  "2 pet": "2 Peter", "2pet": "2 Peter", "2pe": "2 Peter", "2pt": "2 Peter", "2 pe": "2 Peter",
+  "1 jn": "1 John", "1jn": "1 John", "1jo": "1 John", "1 jo": "1 John",
+  "2 jn": "2 John", "2jn": "2 John", "2jo": "2 John", "2 jo": "2 John",
+  "3 jn": "3 John", "3jn": "3 John", "3jo": "3 John", "3 jo": "3 John",
+  "jud": "Jude", "jde": "Jude",
+  "rev": "Revelation", "re": "Revelation",
+  "1 esd": "1 Esdras", "1esd": "1 Esdras",
+  "2 esd": "2 Esdras", "2esd": "2 Esdras",
+  "tob": "Tobit",
+  "jdt": "Judith", "jdth": "Judith",
+  "wis": "Wisdom of Solomon", "wisd": "Wisdom of Solomon", "wisdom": "Wisdom of Solomon",
+  "sir": "Sirach", "ecclus": "Sirach",
+  "bar": "Baruch",
+  "1 macc": "1 Maccabees", "1macc": "1 Maccabees", "1mac": "1 Maccabees", "1 mac": "1 Maccabees",
+  "2 macc": "2 Maccabees", "2macc": "2 Maccabees", "2mac": "2 Maccabees", "2 mac": "2 Maccabees",
+  "3 macc": "3 Maccabees", "3macc": "3 Maccabees", "3mac": "3 Maccabees", "3 mac": "3 Maccabees",
+  "4 macc": "4 Maccabees", "4macc": "4 Maccabees", "4mac": "4 Maccabees", "4 mac": "4 Maccabees",
+};
+
 const ENGLISH_TO_SPANISH_BOOKS: Record<string, string> = {
   "Genesis": "Génesis", "Exodus": "Éxodo", "Leviticus": "Levítico", "Numbers": "Números", "Deuteronomy": "Deuteronomio",
   "Joshua": "Josué", "Judges": "Jueces", "Ruth": "Rut", "1 Samuel": "1 Samuel", "2 Samuel": "2 Samuel",
@@ -63,13 +143,30 @@ function translateReference(reference: string, language: string): string {
   );
 }
 
+function resolveBookName(raw: string): string | null {
+  const trimmed = raw.trim().replace(/\.+$/, "");
+  if (BOOK_NAME_TO_ID[trimmed]) return trimmed;
+  const lower = trimmed.toLowerCase();
+  for (const [name] of Object.entries(BOOK_NAME_TO_ID)) {
+    if (name.toLowerCase() === lower) return name;
+  }
+  const resolved = ABBREV_TO_BOOK[lower];
+  if (resolved) return resolved;
+  for (const [name] of Object.entries(BOOK_NAME_TO_ID)) {
+    if (name.toLowerCase().startsWith(lower) && lower.length >= 2) return name;
+  }
+  return null;
+}
+
 export function parseScriptureRef(ref: string): { bookId: number; chapter: number; verse?: number } | null {
   const firstPart = ref.split(";")[0].trim();
-  const match = firstPart.match(/^(\d?\s?[A-Za-z]+(?:\s[A-Za-z]+)?(?:\s[A-Za-z]+)?)\s+(\d+)(?::(\d+))?/);
+  const match = firstPart.match(/^(\d?\s?[A-Za-z]+\.?(?:\s[A-Za-z]+\.?)?(?:\s(?:of\s)?[A-Za-z]+\.?)?)\s+(\d+)(?:\s*[:\.]\s*(\d+))?/);
   if (!match) return null;
-  const bookName = match[1].trim();
+  const bookRaw = match[1].trim();
   const chapter = parseInt(match[2], 10);
   const verse = match[3] ? parseInt(match[3], 10) : undefined;
+  const bookName = resolveBookName(bookRaw);
+  if (!bookName) return null;
   const bookId = BOOK_NAME_TO_ID[bookName];
   if (!bookId) return null;
   return { bookId, chapter, verse };
@@ -106,5 +203,80 @@ export function ScriptureLink({ reference, className }: { reference: string; cla
     >
       {displayRef}
     </button>
+  );
+}
+
+const SCRIPTURE_REF_REGEX = /(\d?\s?[A-Za-z]+\.?(?:\s[A-Za-z]+\.?)?(?:\s(?:of\s)?[A-Za-z]+\.?)?)\s+(\d+(?:\s*[:]\s*\d+(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-–]\s*\d+)?)*)?)/g;
+
+type Segment = { type: "text"; value: string } | { type: "ref"; value: string; parsed: { bookId: number; chapter: number; verse?: number } };
+
+export function splitScriptureReferences(text: string): Segment[] {
+  const segments: Segment[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  const regex = new RegExp(SCRIPTURE_REF_REGEX.source, "g");
+
+  while ((match = regex.exec(text)) !== null) {
+    const bookRaw = match[1].trim();
+    const parsed = resolveBookName(bookRaw);
+    if (!parsed) continue;
+
+    const bookId = BOOK_NAME_TO_ID[parsed];
+    if (!bookId) continue;
+
+    const fullRef = match[0];
+    const chapterVerseStr = match[2];
+    const cvMatch = chapterVerseStr.match(/^(\d+)(?:\s*[:]\s*(\d+))?/);
+    if (!cvMatch) continue;
+
+    const chapter = parseInt(cvMatch[1], 10);
+    const verse = cvMatch[2] ? parseInt(cvMatch[2], 10) : undefined;
+
+    if (match.index > lastIndex) {
+      segments.push({ type: "text", value: text.slice(lastIndex, match.index) });
+    }
+    segments.push({ type: "ref", value: fullRef, parsed: { bookId, chapter, verse } });
+    lastIndex = match.index + fullRef.length;
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ type: "text", value: text.slice(lastIndex) });
+  }
+
+  return segments;
+}
+
+export function ScriptureText({ text, className }: { text: string; className?: string }) {
+  const [, navigate] = useLocation();
+  const segments = splitScriptureReferences(text);
+
+  if (segments.length === 1 && segments[0].type === "text") {
+    return <span className={className}>{text}</span>;
+  }
+
+  return (
+    <span className={className}>
+      {segments.map((seg, i) => {
+        if (seg.type === "text") {
+          return <span key={i}>{seg.value}</span>;
+        }
+        return (
+          <button
+            key={i}
+            data-testid={`scripture-inline-${seg.value.replace(/\s+/g, "-")}`}
+            onClick={() => {
+              const params = new URLSearchParams();
+              params.set("book", String(seg.parsed.bookId));
+              params.set("chapter", String(seg.parsed.chapter));
+              if (seg.parsed.verse) params.set("verse", String(seg.parsed.verse));
+              navigate(`/?${params.toString()}`);
+            }}
+            className="text-primary hover:underline underline-offset-2 cursor-pointer transition-colors font-inherit"
+          >
+            {seg.value}
+          </button>
+        );
+      })}
+    </span>
   );
 }
