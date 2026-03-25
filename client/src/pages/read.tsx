@@ -30,7 +30,7 @@ import { useTTS } from "@/hooks/use-tts";
 import { useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { Highlight, Note, NameReplacement, NamePronunciation } from "@shared/schema";
+import type { Highlight, Note, NameReplacement } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -39,15 +39,6 @@ import { useSwipe } from "@/hooks/use-swipe";
 import { isRedLetterVerse } from "@/lib/red-letter-verses";
 import { getHeadingForVerse } from "@/lib/section-headings";
 import { ScriptureText } from "@/components/scripture-link";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -570,25 +561,16 @@ function VerseAnnotationMenu({
   );
 }
 
-const DEFAULT_PRONUNCIATIONS: Record<string, string> = {
-  "Yahawashi": "Yaha-wa-shy",
-  "YAHAWASHI": "YAHA-WA-SHY",
-  "Yahawah": "Yaha-wa",
-  "HaMashiach": "Ha-Ma-shy-ach",
-};
-
 function WordToken({
   word,
   onTap,
   onLongPress,
   isRedLetter,
-  pronunciations,
 }: {
   word: string;
-  onTap: (clean: string, displayWord: string, x: number, y: number) => void;
+  onTap: (w: string, x: number, y: number) => void;
   onLongPress: (w: string) => void;
   isRedLetter?: boolean;
-  pronunciations?: Record<string, string>;
 }) {
   const { t: tr } = useLanguage();
   const clean = normaliseWord(word);
@@ -624,13 +606,11 @@ function WordToken({
   };
 
   const displayWord = word.slice(idx, idx + clean.length);
-  const allPronunciations = pronunciations || DEFAULT_PRONUNCIATIONS;
-  const pronunciation = allPronunciations[displayWord];
 
   const handleTapEnd = (clientX: number, clientY: number) => {
     cancelPress();
     if (didLongPress.current) return;
-    onTap(clean, displayWord, clientX, clientY);
+    onTap(clean, clientX, clientY);
   };
 
   const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
@@ -664,18 +644,9 @@ function WordToken({
         }}
         onTouchCancel={cancelPress}
         className={`${redClass} hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none`}
-        title={pronunciation ? `${pronunciation} · ${tr.read.tapForOriginalHoldConcordance}` : tr.read.tapForOriginalHoldConcordance}
+        title={tr.read.tapForOriginalHoldConcordance}
       >
-        {pronunciation ? (
-          <ruby className="inline">
-            {displayWord}
-            <rp>(</rp>
-            <rt className="text-[9px] font-sans font-normal text-primary/70 tracking-wide">{pronunciation}</rt>
-            <rp>)</rp>
-          </ruby>
-        ) : (
-          displayWord
-        )}
+        {displayWord}
       </button>
       <span className={redClass}>{after}</span>{" "}
     </>
@@ -695,7 +666,7 @@ function InterlinearWord({
   word: string;
   entry?: { strongsNumber: string; originalWord: string; gloss: string };
   isRedLetter?: boolean;
-  onTap: (clean: string, displayWord: string, x: number, y: number) => void;
+  onTap: (w: string, x: number, y: number) => void;
   onLongPress: (w: string) => void;
   displayMode?: LexiconDisplayMode;
 }) {
@@ -725,7 +696,7 @@ function InterlinearWord({
   const handleTapEnd = (clientX: number, clientY: number) => {
     cancelPress();
     if (didLongPress.current) return;
-    onTap(clean, displayWord, clientX, clientY);
+    onTap(clean, clientX, clientY);
   };
 
   const isHebrew = entry?.strongsNumber.startsWith("H");
@@ -1246,59 +1217,6 @@ export default function ReadPage() {
     queryKey: ['/api/name-replacements'],
   });
 
-  const { data: dbPronunciations } = useTanQuery<NamePronunciation[]>({
-    queryKey: ['/api/name-pronunciations'],
-  });
-
-  const mergedPronunciations = useMemo(() => {
-    const map: Record<string, string> = { ...DEFAULT_PRONUNCIATIONS };
-    if (dbPronunciations) {
-      for (const p of dbPronunciations) {
-        map[p.name] = p.pronunciation;
-      }
-    }
-    return map;
-  }, [dbPronunciations]);
-
-  const [pronunciationDialog, setPronunciationDialog] = useState<{ word: string } | null>(null);
-  const [pronunciationInput, setPronunciationInput] = useState("");
-
-  const handleTripleTap = useCallback((displayWord: string) => {
-    if (!user?.isAdmin) return;
-    setPronunciationDialog({ word: displayWord });
-    setPronunciationInput(mergedPronunciations[displayWord] || "");
-    setPopupWord(null);
-    setAnnotationMenu(null);
-  }, [user?.isAdmin, mergedPronunciations]);
-
-  const savePronunciationMutation = useMutation({
-    mutationFn: async ({ name, pronunciation }: { name: string; pronunciation: string }) => {
-      await apiRequest("POST", "/api/name-pronunciations", { name, pronunciation });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/name-pronunciations'] });
-      toast({ title: "Pronunciation saved" });
-      setPronunciationDialog(null);
-    },
-    onError: (err: Error) => {
-      toast({ title: err.message || "Failed to save pronunciation", variant: "destructive" });
-    },
-  });
-
-  const deletePronunciationMutation = useMutation({
-    mutationFn: async (name: string) => {
-      await apiRequest("DELETE", `/api/name-pronunciations/${encodeURIComponent(name)}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/name-pronunciations'] });
-      toast({ title: "Pronunciation removed" });
-      setPronunciationDialog(null);
-    },
-    onError: (err: Error) => {
-      toast({ title: err.message || "Failed to remove pronunciation", variant: "destructive" });
-    },
-  });
-
   const applyNameReplacements = useCallback((text: string): string => {
     if (!nameReplacementsData || nameReplacementsData.length === 0) return text;
     let result = text;
@@ -1311,16 +1229,8 @@ export default function ReadPage() {
   }, [nameReplacementsData]);
 
   const [editingVerseId, setEditingVerseId] = useState<number | null>(null);
-  const multiTapRef = useRef<{
-    verseId: number;
-    word: string;
-    displayWord: string;
-    count: number;
-    time: number;
-    timer: ReturnType<typeof setTimeout> | null;
-  } | null>(null);
+  const lastTapRef = useRef<{ verseId: number; time: number } | null>(null);
   const DOUBLE_TAP_DELAY = 400;
-  const TRIPLE_TAP_DELAY = 500;
 
   const detectWordReplacements = useCallback((oldText: string, newText: string): { find: string; replace: string }[] => {
     const namePattern = /[\w''-]+\s*\([\w''-]+\)/g;
@@ -1537,71 +1447,20 @@ export default function ReadPage() {
     []
   );
 
-  const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const handleMultiTap = useCallback((cleanWord: string, displayWord: string, verseId: number, x: number, y: number, verseRef: VerseRef) => {
+  const handleVerseDoubleTap = useCallback((verseId: number): boolean => {
+    if (!user?.isAdmin) return false;
     const now = Date.now();
-
-    if (multiTapRef.current?.timer) {
-      clearTimeout(multiTapRef.current.timer);
-      multiTapRef.current.timer = null;
-    }
-    if (singleTapTimerRef.current) {
-      clearTimeout(singleTapTimerRef.current);
-      singleTapTimerRef.current = null;
-    }
-
-    setPopupWord(null);
-
-    if (multiTapRef.current && multiTapRef.current.word === cleanWord && now - multiTapRef.current.time < TRIPLE_TAP_DELAY) {
-      multiTapRef.current.count++;
-      multiTapRef.current.time = now;
-
-      if (multiTapRef.current.count >= 3 && user?.isAdmin) {
-        const dw = multiTapRef.current.displayWord;
-        multiTapRef.current = null;
-        handleTripleTap(dw);
-        return;
-      }
-
-      if (multiTapRef.current.count === 2 && user?.isAdmin) {
-        const capturedVerseId = verseId;
-        multiTapRef.current.timer = setTimeout(() => {
-          setEditingVerseId(capturedVerseId);
-          setPopupWord(null);
-          setAnnotationMenu(null);
-          multiTapRef.current = null;
-        }, TRIPLE_TAP_DELAY);
-        return;
-      }
-    } else if (
-      user?.isAdmin &&
-      multiTapRef.current &&
-      multiTapRef.current.verseId === verseId &&
-      multiTapRef.current.word !== cleanWord &&
-      now - multiTapRef.current.time < DOUBLE_TAP_DELAY
-    ) {
-      multiTapRef.current = null;
+    if (lastTapRef.current && lastTapRef.current.verseId === verseId && now - lastTapRef.current.time < DOUBLE_TAP_DELAY) {
       setEditingVerseId(verseId);
       setPopupWord(null);
       setAnnotationMenu(null);
-      return;
-    }
-
-    multiTapRef.current = { verseId, word: cleanWord, displayWord, count: 1, time: now, timer: null };
-
-    if (user?.isAdmin) {
-      const capturedWord = cleanWord;
-      const capturedPos = { x, y };
-      const capturedRef = verseRef;
-      singleTapTimerRef.current = setTimeout(() => {
-        singleTapTimerRef.current = null;
-        handleWordTap(capturedWord, capturedPos.x, capturedPos.y, capturedRef);
-      }, DOUBLE_TAP_DELAY);
+      lastTapRef.current = null;
+      return true;
     } else {
-      handleWordTap(cleanWord, x, y, verseRef);
+      lastTapRef.current = { verseId, time: now };
+      return false;
     }
-  }, [user?.isAdmin, handleTripleTap, handleWordTap]);
+  }, [user?.isAdmin]);
 
   const handleWordLongPress = useCallback((word: string) => {
     setPopupWord(null);
@@ -2130,14 +1989,14 @@ export default function ReadPage() {
                                 entry={entry}
                                 isRedLetter={redLetter}
                                 displayMode={lexiconDisplayMode}
-                                onTap={(w, dw, x, y) => {
-                                  handleMultiTap(w, dw, verse.id, x, y, {
+                                onTap={(w, x, y) =>
+                                  handleWordTap(w, x, y, {
                                     bookName: displayBookName(selectedBook?.name ?? ""),
                                     chapter: selectedChapter,
                                     verseNum: verse.verse,
                                     text: verse.text,
-                                  });
-                                }}
+                                  })
+                                }
                                 onLongPress={handleWordLongPress}
                               />
                             );
@@ -2216,14 +2075,16 @@ export default function ReadPage() {
                                 key={wi}
                                 word={word}
                                 isRedLetter={redLetter}
-                                pronunciations={mergedPronunciations}
-                                onTap={(w, dw, x, y) => {
-                                  handleMultiTap(w, dw, verse.id, x, y, {
-                                    bookName: displayBookName(selectedBook?.name ?? ""),
-                                    chapter: selectedChapter,
-                                    verseNum: verse.verse,
-                                    text: verse.text,
-                                  });
+                                onTap={(w, x, y) => {
+                                  const wasDoubleTap = handleVerseDoubleTap(verse.id);
+                                  if (!wasDoubleTap) {
+                                    handleWordTap(w, x, y, {
+                                      bookName: displayBookName(selectedBook?.name ?? ""),
+                                      chapter: selectedChapter,
+                                      verseNum: verse.verse,
+                                      text: verse.text,
+                                    });
+                                  }
                                 }}
                                 onLongPress={handleWordLongPress}
                               />
@@ -2285,73 +2146,6 @@ export default function ReadPage() {
         </SheetContent>
       </Sheet>
 
-      <Dialog open={!!pronunciationDialog} onOpenChange={(open) => { if (!open) setPronunciationDialog(null); }}>
-        <DialogContent className="sm:max-w-md" data-testid="pronunciation-dialog">
-          <DialogHeader>
-            <DialogTitle>Set Pronunciation</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <Label className="text-sm text-muted-foreground">Word</Label>
-              <p className="text-lg font-serif font-semibold" data-testid="pronunciation-word">{pronunciationDialog?.word}</p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="pronunciation-input">Pronunciation (syllables separated by hyphens)</Label>
-              <Input
-                id="pronunciation-input"
-                data-testid="input-pronunciation"
-                value={pronunciationInput}
-                onChange={(e) => setPronunciationInput(e.target.value)}
-                placeholder="e.g. Yaha-wa-shy"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && pronunciationInput.trim() && pronunciationDialog) {
-                    savePronunciationMutation.mutate({ name: pronunciationDialog.word, pronunciation: pronunciationInput.trim() });
-                  }
-                }}
-              />
-              {mergedPronunciations[pronunciationDialog?.word ?? ""] && (
-                <p className="text-xs text-muted-foreground">
-                  Current: <span className="font-mono">{mergedPronunciations[pronunciationDialog?.word ?? ""]}</span>
-                </p>
-              )}
-            </div>
-          </div>
-          <DialogFooter className="flex gap-2 sm:gap-0">
-            {mergedPronunciations[pronunciationDialog?.word ?? ""] && (
-              <Button
-                variant="destructive"
-                size="sm"
-                data-testid="button-remove-pronunciation"
-                disabled={deletePronunciationMutation.isPending}
-                onClick={() => {
-                  if (pronunciationDialog) deletePronunciationMutation.mutate(pronunciationDialog.word);
-                }}
-              >
-                Remove
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPronunciationDialog(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              data-testid="button-save-pronunciation"
-              disabled={!pronunciationInput.trim() || savePronunciationMutation.isPending}
-              onClick={() => {
-                if (pronunciationDialog && pronunciationInput.trim()) {
-                  savePronunciationMutation.mutate({ name: pronunciationDialog.word, pronunciation: pronunciationInput.trim() });
-                }
-              }}
-            >
-              Save
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }
