@@ -169,6 +169,14 @@ app.use((req, res, next) => {
           if (jerReplace.rowCount && jerReplace.rowCount > 0) {
             console.log("[fix] Replaced Jerusalem -> Yarawasalam in", jerReplace.rowCount, "verses");
           }
+
+          // Replace Zion -> Tazayawan across all verses
+          const zionReplace = await pool.query(
+            `UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Zion([^a-zA-Z]|$)', E'\\1Tazayawan\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Zion([^a-zA-Z]|$)'`
+          );
+          if (zionReplace.rowCount && zionReplace.rowCount > 0) {
+            console.log("[fix] Replaced Zion -> Tazayawan in", zionReplace.rowCount, "verses");
+          }
         } catch (err) {
           console.error("[migrations] Background migration error:", err);
         }
