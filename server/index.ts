@@ -156,10 +156,18 @@ app.use((req, res, next) => {
           // Fix any verses where Jerusalem was accidentally removed via live editing
           const { pool } = await import("./db");
           const jerFix = await pool.query(
-            `UPDATE verses SET text = regexp_replace(text, 'came to  at the end', 'came to Jerusalem at the end') WHERE id = 8701 AND text LIKE '%came to  at the end%'`
+            `UPDATE verses SET text = regexp_replace(text, 'came to  at the end', 'came to Yarawasalam at the end') WHERE id = 8701 AND text LIKE '%came to  at the end%'`
           );
           if (jerFix.rowCount && jerFix.rowCount > 0) {
-            console.log("[fix] Restored 'Jerusalem' in 2 Samuel 24:8");
+            console.log("[fix] Restored 'Yarawasalam' in 2 Samuel 24:8");
+          }
+
+          // Replace Jerusalem -> Yarawasalam across all verses
+          const jerReplace = await pool.query(
+            `UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Jerusalem([^a-zA-Z]|$)', E'\\1Yarawasalam\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Jerusalem([^a-zA-Z]|$)'`
+          );
+          if (jerReplace.rowCount && jerReplace.rowCount > 0) {
+            console.log("[fix] Replaced Jerusalem -> Yarawasalam in", jerReplace.rowCount, "verses");
           }
         } catch (err) {
           console.error("[migrations] Background migration error:", err);

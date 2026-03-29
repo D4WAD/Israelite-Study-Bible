@@ -149,7 +149,7 @@ const FEAST_VERSES: Record<string, Verse[]> = {
     { book: "Revelation", chapter: 20, verse: 12, text: "And I saw the dead, small and great, stand before God (Ahlahayam); and the books were opened." },
   ],
   "feast-of-dedication": [
-    { book: "John", chapter: 10, verse: 22, text: "And it was at Jerusalem the feast of the dedication, and it was winter." },
+    { book: "John", chapter: 10, verse: 22, text: "And it was at Yarawasalam the feast of the dedication, and it was winter." },
     { book: "John", chapter: 10, verse: 28, text: "And I give unto them eternal life; and they shall never perish, neither shall any man pluck them out of my hand." },
     { book: "Psalms", chapter: 30, verse: 1, text: "I will extol thee, O Yahawah; for thou hast lifted me up, and hast not made my foes to rejoice over me." },
     { book: "1 Maccabees", chapter: 4, verse: 59, text: "Moreover Judas and his brethren with the whole congregation of Yasharahla ordained, that the days of the dedication of the altar should be kept in their season." },
