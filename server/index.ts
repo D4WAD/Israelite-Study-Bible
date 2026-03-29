@@ -170,12 +170,18 @@ app.use((req, res, next) => {
             console.log("[fix] Replaced Jerusalem -> Yarawasalam in", jerReplace.rowCount, "verses");
           }
 
-          // Replace Zion -> Tazayawan across all verses
+          // Replace standalone Zion -> Zion (Tazayawan) and fix any bare Tazayawan -> Zion (Tazayawan)
+          const zionBare = await pool.query(
+            `UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z(])Tazayawan([^a-zA-Z)]|$)', E'\\1Zion (Tazayawan)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z(])Tazayawan([^a-zA-Z)]|$)'`
+          );
+          if (zionBare.rowCount && zionBare.rowCount > 0) {
+            console.log("[fix] Fixed bare Tazayawan -> Zion (Tazayawan) in", zionBare.rowCount, "verses");
+          }
           const zionReplace = await pool.query(
-            `UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Zion([^a-zA-Z]|$)', E'\\1Tazayawan\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Zion([^a-zA-Z]|$)'`
+            `UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Zion([^a-zA-Z(]|$)', E'\\1Zion (Tazayawan)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Zion([^a-zA-Z(]|$)' AND text NOT LIKE '%Zion (Tazayawan)%'`
           );
           if (zionReplace.rowCount && zionReplace.rowCount > 0) {
-            console.log("[fix] Replaced Zion -> Tazayawan in", zionReplace.rowCount, "verses");
+            console.log("[fix] Replaced Zion -> Zion (Tazayawan) in", zionReplace.rowCount, "verses");
           }
         } catch (err) {
           console.error("[migrations] Background migration error:", err);
