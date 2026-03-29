@@ -152,6 +152,15 @@ app.use((req, res, next) => {
           await fixApocryphaTestament();
           await populateOriginalText();
           await enrichStrongsIfNeeded();
+
+          // Fix any verses where Jerusalem was accidentally removed via live editing
+          const { pool } = await import("./db");
+          const jerFix = await pool.query(
+            `UPDATE verses SET text = regexp_replace(text, 'came to  at the end', 'came to Jerusalem at the end') WHERE id = 8701 AND text LIKE '%came to  at the end%'`
+          );
+          if (jerFix.rowCount && jerFix.rowCount > 0) {
+            console.log("[fix] Restored 'Jerusalem' in 2 Samuel 24:8");
+          }
         } catch (err) {
           console.error("[migrations] Background migration error:", err);
         }
