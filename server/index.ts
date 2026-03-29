@@ -190,6 +190,13 @@ app.use((req, res, next) => {
           if (zionReplace.rowCount && zionReplace.rowCount > 0) {
             console.log("[fix] Replaced Zion -> Zion (Tazayawan) in", zionReplace.rowCount, "verses");
           }
+          // Replace Solomon -> Solomon (Shalamah)
+          const solReplace = await pool.query(
+            `UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Solomon([^a-zA-Z(]|$)', E'\\1Solomon (Shalamah)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Solomon([^a-zA-Z(]|$)' AND text NOT LIKE '%Solomon (Shalamah)%'`
+          );
+          if (solReplace.rowCount && solReplace.rowCount > 0) {
+            console.log("[fix] Replaced Solomon -> Solomon (Shalamah) in", solReplace.rowCount, "verses");
+          }
         } catch (err) {
           console.error("[migrations] Background migration error:", err);
         }
