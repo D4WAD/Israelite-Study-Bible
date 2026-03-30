@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BookOpen, X, ExternalLink, Star } from "lucide-react";
+import { BookOpen, X, ExternalLink, Star, Share2, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { useLocation } from "wouter";
 import { getLeviticalFeasts, type MoonType } from "@/lib/hebrew-calendar";
+import { useToast } from "@/hooks/use-toast";
 
 const VOTD_SEEN_KEY = "isb-votd-seen";
 
@@ -61,14 +62,21 @@ const bookMap: Record<string, number> = {
   "Philippians": 49, "Colossians": 50, "2 Timothy": 54,
   "Hebrews": 57, "James": 58, "1 Peter": 59, "1 John": 61,
   "Revelation": 65, "Wisdom of Solomon": 72, "Sirach": 73,
-  "Acts": 43, "1 Maccabees": 74,
+  "Acts": 43, "1 Maccabees": 79, "Baruch": 74, "2 Esdras": 68,
+  "Hosea": 27, "Amos": 29, "Ezekiel": 25,
 };
+
+function cleanTextForShare(text: string): string {
+  return text.replace(/^#\s*/, "").replace(/\[([^\]]+)\]/g, "$1").trim();
+}
 
 export function VerseOfTheDay() {
   const [open, setOpen] = useState(false);
   const [verse, setVerse] = useState<Verse | null>(null);
   const [feastVerse, setFeastVerse] = useState<{ verse: Verse; feastName: string } | null>(null);
+  const [copied, setCopied] = useState(false);
   const [, navigate] = useLocation();
+  const { toast } = useToast();
 
   useEffect(() => {
     const todayKey = getTodayKey();
@@ -108,6 +116,35 @@ export function VerseOfTheDay() {
     navigate(`/?book=${bookId}&chapter=${v.chapter}`);
   };
 
+  const buildShareText = (v: Verse): string => {
+    const clean = cleanTextForShare(v.text);
+    return `"${clean}"\n\n— ${v.book} ${v.chapter}:${v.verse}\n\nIsraelite Study Bible`;
+  };
+
+  const handleShare = async (v: Verse) => {
+    const text = buildShareText(v);
+    const title = `${v.book} ${v.chapter}:${v.verse} — Verse of the Day`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text });
+        toast({ title: "Verse shared" });
+        return;
+      } catch (e: any) {
+        if (e.name === "AbortError") return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast({ title: "Verse copied to clipboard" });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Could not share", variant: "destructive" });
+    }
+  };
+
   if (!verse) return null;
 
   return (
@@ -135,12 +172,24 @@ export function VerseOfTheDay() {
         <div className="mt-2 mb-2">
           <blockquote className="relative pl-4 border-l-2 border-primary/30">
             <p className="font-serif text-base leading-relaxed text-foreground italic" data-testid="text-votd-verse">
-              "{verse.text}"
+              "{cleanTextForShare(verse.text)}"
             </p>
           </blockquote>
-          <p className="mt-3 text-right font-sans text-sm font-semibold text-primary" data-testid="text-votd-reference">
-            — {verse.book} {verse.chapter}:{verse.verse}
-          </p>
+          <div className="mt-3 flex items-center justify-between">
+            <p className="font-sans text-sm font-semibold text-primary" data-testid="text-votd-reference">
+              — {verse.book} {verse.chapter}:{verse.verse}
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleShare(verse)}
+              className="gap-1.5 text-xs h-8 px-2"
+              data-testid="button-votd-share"
+            >
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+              Share
+            </Button>
+          </div>
         </div>
 
         {feastVerse && (
@@ -153,12 +202,24 @@ export function VerseOfTheDay() {
             </div>
             <blockquote className="relative pl-4 border-l-2 border-amber-400/50">
               <p className="font-serif text-base leading-relaxed text-foreground italic" data-testid="text-feast-verse">
-                "{feastVerse.verse.text}"
+                "{cleanTextForShare(feastVerse.verse.text)}"
               </p>
             </blockquote>
-            <p className="mt-3 text-right font-sans text-sm font-semibold text-amber-700 dark:text-amber-400" data-testid="text-feast-reference">
-              — {feastVerse.verse.book} {feastVerse.verse.chapter}:{feastVerse.verse.verse}
-            </p>
+            <div className="mt-3 flex items-center justify-between">
+              <p className="font-sans text-sm font-semibold text-amber-700 dark:text-amber-400" data-testid="text-feast-reference">
+                — {feastVerse.verse.book} {feastVerse.verse.chapter}:{feastVerse.verse.verse}
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleShare(feastVerse.verse)}
+                className="gap-1.5 text-xs h-8 px-2"
+                data-testid="button-feast-share"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                Share
+              </Button>
+            </div>
           </div>
         )}
 

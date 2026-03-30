@@ -177,11 +177,8 @@ export function getAllFeastVerses(): Record<string, Verse> {
 }
 
 export function getServerVotd(): typeof VOTD_VERSES[0] {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 0);
-  const diff = now.getTime() - start.getTime();
-  const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
-  return VOTD_VERSES[dayOfYear % VOTD_VERSES.length];
+  const index = Math.floor(Math.random() * VOTD_VERSES.length);
+  return VOTD_VERSES[index];
 }
 
 export function startDailyVotdPush() {
