@@ -88,21 +88,17 @@ export function VerseOfTheDay() {
       .then((data: VotdResponse) => {
         const { feastVerses, ...mainVerse } = data;
 
+        setVerse(mainVerse);
+
         const todaysFeasts = getTodaysFeastIds();
-        let usedFeast = false;
         if (todaysFeasts.length > 0 && feastVerses) {
           for (const feast of todaysFeasts) {
             const fv = feastVerses[feast.feastId];
             if (fv) {
-              setVerse(fv);
               setFeastVerse({ verse: fv, feastName: feast.name });
-              usedFeast = true;
               break;
             }
           }
-        }
-        if (!usedFeast) {
-          setVerse(mainVerse);
         }
 
         setTimeout(() => setOpen(true), 1200);
@@ -163,42 +159,25 @@ export function VerseOfTheDay() {
           <X className="h-4 w-4" />
         </button>
         <DialogHeader className="text-center pb-2">
-          <div className={`mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-3 ${feastVerse ? "bg-amber-100 dark:bg-amber-900/30" : "bg-primary/10"}`}>
-            {feastVerse ? (
-              <Star className="w-7 h-7 text-amber-500 fill-amber-500" />
-            ) : (
-              <BookOpen className="w-7 h-7 text-primary" />
-            )}
+          <div className="mx-auto w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+            <BookOpen className="w-7 h-7 text-primary" />
           </div>
-          {feastVerse ? (
-            <>
-              <DialogTitle className="font-serif text-lg" data-testid="text-votd-title">
-                {feastVerse.feastName}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans" data-testid="text-feast-subtitle">
-                Feast Day — {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
-              </DialogDescription>
-            </>
-          ) : (
-            <>
-              <DialogTitle className="font-serif text-lg" data-testid="text-votd-title">
-                Verse of the Day
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans">
-                {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
-              </DialogDescription>
-            </>
-          )}
+          <DialogTitle className="font-serif text-lg" data-testid="text-votd-title">
+            Verse of the Day
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-sans">
+            {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="mt-2 mb-2">
-          <blockquote className={`relative pl-4 border-l-2 ${feastVerse ? "border-amber-400/50" : "border-primary/30"}`}>
+          <blockquote className="relative pl-4 border-l-2 border-primary/30">
             <p className="font-serif text-base leading-relaxed text-foreground italic" data-testid="text-votd-verse">
               "{cleanTextForShare(verse.text)}"
             </p>
           </blockquote>
           <div className="mt-3 flex items-center justify-between">
-            <p className={`font-sans text-sm font-semibold ${feastVerse ? "text-amber-700 dark:text-amber-400" : "text-primary"}`} data-testid="text-votd-reference">
+            <p className="font-sans text-sm font-semibold text-primary" data-testid="text-votd-reference">
               — {verse.book} {verse.chapter}:{verse.verse}
             </p>
             <Button
@@ -214,6 +193,37 @@ export function VerseOfTheDay() {
           </div>
         </div>
 
+        {feastVerse && (
+          <div className="mt-1 mb-2 pt-3 border-t border-border" data-testid="votd-feast-section">
+            <div className="flex items-center gap-2 mb-2">
+              <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+              <span className="font-sans text-sm font-semibold text-amber-700 dark:text-amber-400" data-testid="text-feast-name">
+                {feastVerse.feastName}
+              </span>
+            </div>
+            <blockquote className="relative pl-4 border-l-2 border-amber-400/50">
+              <p className="font-serif text-base leading-relaxed text-foreground italic" data-testid="text-feast-verse">
+                "{cleanTextForShare(feastVerse.verse.text)}"
+              </p>
+            </blockquote>
+            <div className="mt-3 flex items-center justify-between">
+              <p className="font-sans text-sm font-semibold text-amber-700 dark:text-amber-400" data-testid="text-feast-reference">
+                — {feastVerse.verse.book} {feastVerse.verse.chapter}:{feastVerse.verse.verse}
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleShare(feastVerse.verse)}
+                className="gap-1.5 text-xs h-8 px-2"
+                data-testid="button-feast-share"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                Share
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex gap-2">
           <Button
             variant="outline"
@@ -225,7 +235,7 @@ export function VerseOfTheDay() {
           </Button>
           {feastVerse ? (
             <Button
-              onClick={() => navigateToVerse(verse)}
+              onClick={() => navigateToVerse(feastVerse.verse)}
               className="flex-1 gap-1.5 font-sans bg-amber-600 hover:bg-amber-700"
               data-testid="button-votd-read-feast"
             >
