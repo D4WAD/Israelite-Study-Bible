@@ -651,6 +651,105 @@ export function getServerVotd(): typeof VOTD_VERSES[0] {
   return VOTD_VERSES[index];
 }
 
+function getServerFeastVerse(): { verse: Verse; feastName: string } | null {
+  const SYNODIC_MONTH = 29.53058868;
+  const REF_NEW_MOON = Date.UTC(2024, 0, 11, 11, 57);
+  const now = new Date();
+  const year = now.getFullYear();
+
+  function getNewMoons(): Date[] {
+    const targetStart = Date.UTC(year, 0, 1);
+    const diffDays = (targetStart - REF_NEW_MOON) / (24 * 60 * 60 * 1000);
+    let startCycle = Math.floor(diffDays / SYNODIC_MONTH) - 2;
+    const moons: Date[] = [];
+    for (let i = startCycle; i < startCycle + 20; i++) {
+      const moonTime = REF_NEW_MOON + i * SYNODIC_MONTH * 24 * 60 * 60 * 1000;
+      const d = new Date(moonTime);
+      if (d.getFullYear() >= year - 1 && d.getFullYear() <= year + 1) moons.push(d);
+    }
+    return moons;
+  }
+
+  function getAbibIndex(moons: Date[]): number {
+    const equinox = new Date(year, 2, 20);
+    for (let i = 0; i < moons.length; i++) {
+      if (moons[i] >= equinox || (equinox.getTime() - moons[i].getTime()) < 15 * 24 * 60 * 60 * 1000) {
+        const prev = i > 0 ? moons[i - 1] : null;
+        if (prev && prev >= new Date(year, 2, 1)) return i - 1;
+        return i;
+      }
+    }
+    return moons.findIndex(m => m.getMonth() >= 2 && m.getFullYear() === year);
+  }
+
+  function hebrewToGreg(moons: Date[], abibIdx: number, month: number, day: number): Date | null {
+    const moonIdx = abibIdx + month - 1;
+    if (moonIdx >= moons.length) return null;
+    const d = new Date(moons[moonIdx]);
+    d.setDate(d.getDate() + day - 1);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  const moons = getNewMoons();
+  const abibIdx = getAbibIndex(moons);
+  if (abibIdx < 0) return null;
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const feastChecks: { feastId: string; name: string; month: number; days: number[] }[] = [
+    { feastId: "passover", name: "Passover", month: 1, days: [14] },
+    { feastId: "unleavened-bread", name: "Feast of Unleavened Bread", month: 1, days: [15, 16, 17, 18, 19, 20, 21] },
+    { feastId: "trumpets", name: "Feast of Trumpets", month: 7, days: [1] },
+    { feastId: "atonement", name: "Day of Atonement", month: 7, days: [10] },
+    { feastId: "tabernacles", name: "Feast of Tabernacles", month: 7, days: [15, 16, 17, 18, 19, 20, 21] },
+    { feastId: "last-great-day", name: "The Last Great Day", month: 7, days: [22] },
+  ];
+
+  for (const fc of feastChecks) {
+    for (const d of fc.days) {
+      const fDate = hebrewToGreg(moons, abibIdx, fc.month, d);
+      if (fDate && fDate.getTime() === today.getTime()) {
+        const verses = FEAST_VERSES[fc.feastId];
+        if (verses && verses.length > 0) {
+          const v = verses[Math.floor(Math.random() * verses.length)];
+          return { verse: v, feastName: fc.name };
+        }
+      }
+    }
+  }
+
+  const unleavenedStart = hebrewToGreg(moons, abibIdx, 1, 15);
+  if (unleavenedStart) {
+    const dayOfWeek = unleavenedStart.getDay();
+    const daysUntilSunday = dayOfWeek === 0 ? 7 : 7 - dayOfWeek;
+    const firstfruits = new Date(unleavenedStart);
+    firstfruits.setDate(firstfruits.getDate() + daysUntilSunday);
+    if (firstfruits.getTime() === today.getTime()) {
+      const verses = FEAST_VERSES["firstfruits"];
+      if (verses && verses.length > 0) return { verse: verses[Math.floor(Math.random() * verses.length)], feastName: "Firstfruits" };
+    }
+
+    const pentecost = new Date(firstfruits);
+    pentecost.setDate(pentecost.getDate() + 49);
+    if (pentecost.getTime() === today.getTime()) {
+      const verses = FEAST_VERSES["pentecost"];
+      if (verses && verses.length > 0) return { verse: verses[Math.floor(Math.random() * verses.length)], feastName: "Feast of Weeks / Pentecost" };
+    }
+  }
+
+  for (let d = 25; d <= 32; d++) {
+    const mNum = d <= 30 ? 9 : 10;
+    const day = d <= 30 ? d : d - 30;
+    const fDate = hebrewToGreg(moons, abibIdx, mNum, day);
+    if (fDate && fDate.getTime() === today.getTime()) {
+      const verses = FEAST_VERSES["feast-of-dedication"];
+      if (verses && verses.length > 0) return { verse: verses[Math.floor(Math.random() * verses.length)], feastName: "Feast of Dedication" };
+    }
+  }
+
+  return null;
+}
+
 export function startDailyVotdPush() {
   const check = async () => {
     const now = new Date();
@@ -664,16 +763,20 @@ export function startDailyVotdPush() {
 
     await storage.setAppSetting("votd_last_push_date", todayKey);
 
-    const verse = getServerVotd();
-    const allSubs = await storage.getAllPushSubscriptions();
+    const feastResult = getServerFeastVerse();
+    const verse = feastResult ? feastResult.verse : getServerVotd();
+    const title = feastResult
+      ? `${feastResult.feastName} — ${verse.book} ${verse.chapter}:${verse.verse}`
+      : `Verse of the Day — ${verse.book} ${verse.chapter}:${verse.verse}`;
 
+    const allSubs = await storage.getAllPushSubscriptions();
     const uniqueUsers = [...new Set(allSubs.map(s => s.userId))];
 
-    console.log(`[VOTD] Sending daily verse to ${uniqueUsers.length} users: ${verse.book} ${verse.chapter}:${verse.verse}`);
+    console.log(`[VOTD] Sending ${feastResult ? "feast" : "daily"} verse to ${uniqueUsers.length} users: ${verse.book} ${verse.chapter}:${verse.verse}`);
 
     for (const userId of uniqueUsers) {
       sendPushToUser(userId, {
-        title: `Verse of the Day — ${verse.book} ${verse.chapter}:${verse.verse}`,
+        title,
         body: verse.text,
         url: "/",
         icon: "/icon-192.png",
