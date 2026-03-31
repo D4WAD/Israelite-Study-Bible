@@ -31,7 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal, AlertTriangle, CheckCircle2, BookOpenCheck } from "lucide-react";
 import { useDraggable } from "@/hooks/use-draggable";
 import ShareVerseImage from "@/components/share-verse-image";
 import { useTTS } from "@/hooks/use-tts";
@@ -1379,6 +1379,18 @@ export default function ReadPage() {
   const DOUBLE_TAP_DELAY = 400;
   const [pronunciationWord, setPronunciationWord] = useState<string | null>(null);
 
+  const [pendingReplacements, setPendingReplacements] = useState<{
+    replacements: { find: string; replace: string }[];
+    validations: {
+      find: string;
+      replace: string;
+      affectedVerses: number;
+      strongsEntries: { strongsNumber: string; originalWord: string; definition: string; gloss: string | null; pronunciation: string | null }[];
+      pronunciation: string;
+    }[];
+  } | null>(null);
+  const [validationLoading, setValidationLoading] = useState(false);
+
   const detectWordReplacements = useCallback((oldText: string, newText: string): { find: string; replace: string }[] => {
     const namePattern = /[\w''-]+\s*\([\w''-]+\)/g;
     const extractNames = (text: string) => {
@@ -1421,12 +1433,39 @@ export default function ReadPage() {
     return Array.from(replacements.entries()).map(([find, replace]) => ({ find, replace }));
   }, []);
 
-  const applyGlobalReplacements = useCallback(async (replacements: { find: string; replace: string }[]) => {
+  const validateAndPrepareReplacements = useCallback(async (replacements: { find: string; replace: string }[]) => {
+    setValidationLoading(true);
+    try {
+      const validations = [];
+      for (const r of replacements) {
+        try {
+          const res = await apiRequest("POST", "/api/admin/validate-name-change", { oldName: r.find, newName: r.replace });
+          const data = await res.json();
+          validations.push({ ...data, find: r.find, replace: r.replace, pronunciation: "" });
+        } catch {
+          validations.push({ find: r.find, replace: r.replace, affectedVerses: 0, strongsEntries: [], pronunciation: "" });
+        }
+      }
+      setPendingReplacements({ replacements, validations });
+    } catch {
+      toast({ title: "Failed to validate name changes", variant: "destructive" });
+    } finally {
+      setValidationLoading(false);
+    }
+  }, [toast]);
+
+  const confirmGlobalReplacements = useCallback(async () => {
+    if (!pendingReplacements) return;
     let totalCount = 0;
     let failures = 0;
-    for (const r of replacements) {
+    for (let i = 0; i < pendingReplacements.replacements.length; i++) {
+      const r = pendingReplacements.replacements[i];
+      const v = pendingReplacements.validations[i];
       try {
-        const res = await apiRequest("POST", "/api/admin/replace-all-verses", r);
+        const res = await apiRequest("POST", "/api/admin/replace-all-verses", {
+          ...r,
+          pronunciation: v?.pronunciation || "",
+        });
         const data = await res.json();
         totalCount += data.count;
       } catch {
@@ -1435,12 +1474,14 @@ export default function ReadPage() {
     }
     if (totalCount > 0) {
       queryClient.invalidateQueries({ queryKey: ['chapter'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/name-pronunciations'] });
       toast({ title: `Applied change to ${totalCount} more verse${totalCount === 1 ? "" : "s"} globally` });
     }
     if (failures > 0) {
       toast({ title: `${failures} replacement${failures === 1 ? "" : "s"} failed to apply globally`, variant: "destructive" });
     }
-  }, [toast]);
+    setPendingReplacements(null);
+  }, [pendingReplacements, toast]);
 
   const verseEditMutation = useMutation({
     mutationFn: async ({ id, text, originalText }: { id: number; text: string; originalText: string }) => {
@@ -1453,7 +1494,7 @@ export default function ReadPage() {
       toast({ title: "Verse updated" });
       const replacements = detectWordReplacements(originalText, text);
       if (replacements.length > 0) {
-        applyGlobalReplacements(replacements);
+        validateAndPrepareReplacements(replacements);
       }
     },
     onError: (err: any) => {
@@ -2330,6 +2371,115 @@ export default function ReadPage() {
         onDelete={(name) => deletePronunciationMutation.mutate(name)}
         isSaving={setPronunciationMutation.isPending}
       />
+
+      <Dialog open={!!pendingReplacements} onOpenChange={(open) => { if (!open) setPendingReplacements(null); }}>
+        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto" data-testid="strongs-validation-dialog">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg font-serif">
+              <BookOpenCheck className="h-5 w-5 text-primary" />
+              Strong's Validation
+            </DialogTitle>
+          </DialogHeader>
+          {pendingReplacements && (
+            <div className="space-y-4 py-2">
+              <p className="text-sm text-muted-foreground">
+                Review the Strong's concordance entries below to confirm the name change aligns with scripture before applying everywhere.
+              </p>
+              {pendingReplacements.validations.map((v, idx) => (
+                <div key={idx} className="space-y-3 border border-border rounded-lg p-3" data-testid={`validation-entry-${idx}`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-sm font-medium text-muted-foreground">{v.find}</span>
+                      <span className="text-sm text-muted-foreground mx-2">→</span>
+                      <span className="text-sm font-bold text-foreground">{v.replace}</span>
+                    </div>
+                    <Badge variant="secondary" className="text-xs">
+                      {v.affectedVerses} verse{v.affectedVerses !== 1 ? "s" : ""}
+                    </Badge>
+                  </div>
+
+                  {v.strongsEntries.length > 0 ? (
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-green-600 dark:text-green-400 flex items-center gap-1">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Strong's entries found
+                      </p>
+                      {v.strongsEntries.map((entry, eIdx) => (
+                        <div key={eIdx} className="bg-muted/50 rounded-md p-2.5 text-xs space-y-1" data-testid={`strongs-entry-${idx}-${eIdx}`}>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-[10px] font-mono">{entry.strongsNumber}</Badge>
+                            <span className="font-serif font-medium">{entry.originalWord}</span>
+                            {entry.pronunciation && (
+                              <span className="text-muted-foreground italic">({entry.pronunciation})</span>
+                            )}
+                          </div>
+                          {entry.gloss && (
+                            <p className="text-muted-foreground"><span className="font-semibold">Gloss:</span> {entry.gloss}</p>
+                          )}
+                          <p className="text-muted-foreground leading-relaxed">{entry.definition}</p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      No matching Strong's entries found — proceed with caution
+                    </p>
+                  )}
+
+                  <div>
+                    <Label htmlFor={`pronunciation-${idx}`} className="text-xs text-muted-foreground">
+                      TTS Pronunciation (optional)
+                    </Label>
+                    <Input
+                      id={`pronunciation-${idx}`}
+                      data-testid={`input-pronunciation-${idx}`}
+                      value={v.pronunciation}
+                      onChange={(e) => {
+                        setPendingReplacements(prev => {
+                          if (!prev) return null;
+                          const updated = { ...prev };
+                          updated.validations = [...updated.validations];
+                          updated.validations[idx] = { ...updated.validations[idx], pronunciation: e.target.value };
+                          return updated;
+                        });
+                      }}
+                      placeholder="e.g. Ya-ra-wa-sa-lam"
+                      className="mt-1 text-sm font-serif"
+                    />
+                  </div>
+                </div>
+              ))}
+              <div className="flex gap-2 justify-end pt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPendingReplacements(null)}
+                  data-testid="button-cancel-replacements"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={confirmGlobalReplacements}
+                  data-testid="button-confirm-replacements"
+                >
+                  Apply to All {pendingReplacements.validations.reduce((sum, v) => sum + v.affectedVerses, 0)} Verses
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {validationLoading && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" data-testid="validation-loading">
+          <div className="bg-card rounded-xl p-6 flex flex-col items-center gap-3 shadow-xl">
+            <div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <p className="text-sm font-medium text-foreground">Checking Strong's concordance...</p>
+          </div>
+        </div>
+      )}
 
     </>
   );

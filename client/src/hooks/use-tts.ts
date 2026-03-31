@@ -336,6 +336,16 @@ function getSilentAudioUrl(): string {
   return _silentBlobUrl;
 }
 
+function applyDynamicPronunciations(text: string, pronunciations: { name: string; pronunciation: string }[]): string {
+  let result = text;
+  const sorted = [...pronunciations].sort((a, b) => b.name.length - a.name.length);
+  for (const p of sorted) {
+    const escaped = p.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    result = result.replace(new RegExp(`\\b${escaped}\\b`, 'gi'), p.pronunciation);
+  }
+  return result;
+}
+
 function cleanBookNameForTTS(name: string): string {
   return cleanVerseText(
     name
@@ -398,6 +408,16 @@ export function useTTS(
 
   const voiceRef = useRef<TTSVoice>(voice);
   const isSpanishRef = useRef(options?.isSpanish ?? false);
+  const dynamicPronunciationsRef = useRef<{ name: string; pronunciation: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/name-pronunciations")
+      .then(r => r.ok ? r.json() : [])
+      .then((data: { name: string; pronunciation: string }[]) => {
+        dynamicPronunciationsRef.current = data;
+      })
+      .catch(() => {});
+  }, []);
 
   versesRef.current = verses;
   rateRef.current = rate;
@@ -471,7 +491,8 @@ export function useTTS(
     const controller = new AbortController();
     prefetchAbortRef.current = controller;
 
-    const cleanText = isSpanishRef.current ? cleanSpanishVerseText(v[nextIndex].text) : cleanVerseText(v[nextIndex].text);
+    const baseClean = isSpanishRef.current ? cleanSpanishVerseText(v[nextIndex].text) : cleanVerseText(v[nextIndex].text);
+    const cleanText = applyDynamicPronunciations(baseClean, dynamicPronunciationsRef.current);
     const lang = isSpanishRef.current ? "es" : "en";
     fetchTTSWithRetry(cleanText, controller.signal, voiceRef.current, 2, lang)
       .then((blob) => {
@@ -708,7 +729,8 @@ export function useTTS(
       return;
     }
 
-    const cleanText = isSpanishRef.current ? cleanSpanishVerseText(v[index].text) : cleanVerseText(v[index].text);
+    const baseClean = isSpanishRef.current ? cleanSpanishVerseText(v[index].text) : cleanVerseText(v[index].text);
+    const cleanText = applyDynamicPronunciations(baseClean, dynamicPronunciationsRef.current);
     const verseLang = isSpanishRef.current ? "es" : "en";
 
     try {

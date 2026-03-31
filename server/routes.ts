@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
+import { pool } from "./db";
 import { api } from "@shared/routes";
 import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema } from "@shared/schema";
 import { sendPushToUser, sendPushToAll } from "./push";
@@ -128,12 +129,63 @@ export async function registerRoutes(
     res.json(updated);
   });
 
+  app.post("/api/admin/validate-name-change", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const { oldName, newName } = req.body;
+    if (!oldName || !newName) return res.status(400).json({ message: "oldName and newName required" });
+
+    const rawName = oldName.trim();
+    const coreName = rawName.replace(/\s*\([^)]*\)\s*/g, "").trim();
+    const searchTerms = [coreName];
+    if (coreName !== rawName) searchTerms.push(rawName);
+
+    const allMatches: Awaited<ReturnType<typeof storage.searchStrongs>> = [];
+    for (const term of searchTerms) {
+      const results = await storage.searchStrongs(term);
+      const filtered = results.filter(e => {
+        const def = (e.definition || "").toLowerCase();
+        const gloss = (e.gloss || "").toLowerCase();
+        const orig = (e.originalWord || "").toLowerCase();
+        const s = term.toLowerCase();
+        return def.includes(s) || gloss.includes(s) || orig.includes(s);
+      });
+      for (const f of filtered) {
+        if (!allMatches.some(n => n.strongsNumber === f.strongsNumber)) {
+          allMatches.push(f);
+        }
+      }
+    }
+    const strongsResults = allMatches.slice(0, 10);
+
+    const verseCountResult = await pool.query(
+      `SELECT COUNT(*) as cnt FROM verses WHERE text ~* $1`,
+      [`(^|[^a-zA-Z])${oldName.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-zA-Z]|$)`]
+    );
+    const affectedVerses = parseInt(verseCountResult.rows[0].cnt, 10);
+
+    res.json({
+      oldName: oldName.trim(),
+      newName: newName.trim(),
+      affectedVerses,
+      strongsEntries: nameResults.map(e => ({
+        strongsNumber: e.strongsNumber,
+        originalWord: e.originalWord,
+        definition: (e.definition || "").substring(0, 300),
+        gloss: e.gloss,
+        pronunciation: e.pronunciation,
+      })),
+    });
+  });
+
   app.post("/api/admin/replace-all-verses", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
     const { authStorage } = await import("./replit_integrations/auth/storage");
     const currentUser = await authStorage.getUser(userId);
     if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
-    const { find, replace } = req.body;
+    const { find, replace, pronunciation } = req.body;
     if (typeof find !== "string" || !find.trim()) return res.status(400).json({ message: "find is required" });
     if (typeof replace !== "string") return res.status(400).json({ message: "replace is required" });
     const findTrimmed = find.trim();
@@ -146,6 +198,17 @@ export async function registerRoutes(
     const pronUpdated = await storage.updateNamePronunciationKey(findTrimmed, replaceTrimmed);
     if (pronUpdated) {
       console.log(`[replace-all] Updated pronunciation key: "${findTrimmed}" → "${replaceTrimmed}"`);
+    }
+    if (pronunciation && typeof pronunciation === "string" && pronunciation.trim()) {
+      const newNameCore = replaceTrimmed.includes("(")
+        ? replaceTrimmed.match(/\(([^)]+)\)/)?.[1] || replaceTrimmed
+        : replaceTrimmed;
+      try {
+        await storage.setNamePronunciation(newNameCore.trim(), pronunciation.trim());
+        console.log(`[replace-all] Saved pronunciation: "${newNameCore}" → "${pronunciation}"`);
+      } catch (e) {
+        console.log(`[replace-all] Pronunciation save skipped (may already exist)`);
+      }
     }
     res.json({ count, find: findTrimmed, replace: replaceTrimmed });
   });
