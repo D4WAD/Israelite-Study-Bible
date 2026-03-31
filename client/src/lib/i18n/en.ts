@@ -185,6 +185,8 @@ const en = {
     lionOfJudah: "Lion of Judah",
     burningBush: "Burning Bush",
     redSea: "Red Sea Parting",
+    selectVerses: "Select verses",
+    tapToExtendSelection: "Tap another verse number to select range",
   },
   search: {
     title: "Search",

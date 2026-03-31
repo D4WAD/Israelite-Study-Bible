@@ -435,6 +435,7 @@ function VerseAnnotationMenu({
   onReadAloud,
   bookName,
   verseText,
+  onStartSelection,
 }: {
   bookId: number;
   chapter: number;
@@ -446,6 +447,7 @@ function VerseAnnotationMenu({
   onReadAloud: () => void;
   bookName?: string;
   verseText?: string;
+  onStartSelection?: (verseNum: number) => void;
 }) {
   const { t } = useLanguage();
   const { displayBookName } = useVersion();
@@ -556,6 +558,16 @@ function VerseAnnotationMenu({
         >
           <ImagePlus className="w-4 h-4" />
         </button>
+        {onStartSelection && (
+          <button
+            onClick={() => { onStartSelection(verseNum); onClose(); }}
+            data-testid="button-select-verses"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-sans text-sm font-medium transition-colors"
+            title={t.read.selectVerses}
+          >
+            <BookOpenCheck className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       <div>
@@ -1320,6 +1332,43 @@ export default function ReadPage() {
   const { data: chapterHighlights } = useHighlights(selectedBookId, selectedChapter);
   const { data: chapterNotes } = useNotes(selectedBookId, selectedChapter);
   const [annotationMenu, setAnnotationMenu] = useState<{ verse: number; x: number; y: number } | null>(null);
+  const [selectionStart, setSelectionStart] = useState<number | null>(null);
+  const [selectionEnd, setSelectionEnd] = useState<number | null>(null);
+  const [shareSelectionImageOpen, setShareSelectionImageOpen] = useState(false);
+
+  const selectedRange = useMemo(() => {
+    if (selectionStart === null || selectionEnd === null) return null;
+    const min = Math.min(selectionStart, selectionEnd);
+    const max = Math.max(selectionStart, selectionEnd);
+    return { start: min, end: max };
+  }, [selectionStart, selectionEnd]);
+
+  const isVerseSelected = useCallback((verseNum: number) => {
+    if (!selectedRange) return false;
+    return verseNum >= selectedRange.start && verseNum <= selectedRange.end;
+  }, [selectedRange]);
+
+
+  const clearSelection = useCallback(() => {
+    setSelectionStart(null);
+    setSelectionEnd(null);
+    setShareSelectionImageOpen(false);
+  }, []);
+
+  const handleVerseSelect = useCallback((verseNum: number) => {
+    if (selectionStart === null) {
+      setSelectionStart(verseNum);
+      setSelectionEnd(verseNum);
+    } else if (selectionStart === verseNum && selectionEnd === verseNum) {
+      clearSelection();
+    } else {
+      setSelectionEnd(verseNum);
+    }
+  }, [selectionStart, selectionEnd, clearSelection]);
+
+  useEffect(() => {
+    clearSelection();
+  }, [selectedBookId, selectedChapter]);
 
   const { user } = useAuth();
   const { toast } = useToast();
@@ -1546,6 +1595,17 @@ export default function ReadPage() {
 
   const selectedBook = books?.find((b) => b.id === selectedBookId);
   const chapterCount = selectedBook?.chapterCount ?? 50;
+
+  const getSelectedText = useCallback(() => {
+    if (!selectedRange || !verses) return { text: "", ref: "" };
+    const bookName = displayBookName(selectedBook?.name ?? "");
+    const selectedVerses = verses.filter(v => v.verse >= selectedRange.start && v.verse <= selectedRange.end);
+    const text = selectedVerses.map(v => `${v.verse} ${v.text}`).join("\n");
+    const ref = selectedRange.start === selectedRange.end
+      ? `${bookName} ${selectedChapter}:${selectedRange.start}`
+      : `${bookName} ${selectedChapter}:${selectedRange.start}-${selectedRange.end}`;
+    return { text, ref };
+  }, [selectedRange, verses, selectedBook, selectedChapter, displayBookName]);
 
   const isLexicon = version === "lexicon";
   const [lexiconDisplayMode, setLexiconDisplayMode] = useState<LexiconDisplayMode>("english");
@@ -2164,13 +2224,17 @@ export default function ReadPage() {
                         )}
                         <div
                           ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
-                          className={`flex flex-wrap items-end gap-y-2 gap-x-0 p-2 rounded-lg border border-border/30 transition-colors duration-300 ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/10" : "bg-card/40"}`}
+                          className={`flex flex-wrap items-end gap-y-2 gap-x-0 p-2 rounded-lg border transition-colors duration-300 ${isVerseSelected(verse.verse) ? "border-primary bg-primary/15 ring-1 ring-primary/30" : `border-border/30 ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/10" : "bg-card/40"}`}`}
                           data-testid={`verse-span-${verse.verse}`}
                         >
                           <span
-                            className="font-sans text-sm font-bold text-primary mr-2 self-start mt-0.5 cursor-pointer select-none"
+                            className={`font-sans text-sm font-bold mr-2 self-start mt-0.5 cursor-pointer select-none ${isVerseSelected(verse.verse) ? "text-primary-foreground bg-primary rounded-full w-6 h-6 flex items-center justify-center text-xs" : "text-primary"}`}
                             onClick={(e) => {
                               e.stopPropagation();
+                              if (selectionStart !== null) {
+                                handleVerseSelect(verse.verse);
+                                return;
+                              }
                               setPopupWord(null);
                               setAnnotationMenu(
                                 annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
@@ -2260,13 +2324,17 @@ export default function ReadPage() {
                           )}
                           <span
                             ref={(el) => { if (el) verseRefs.current.set(verseIdx, el); }}
-                            className={`inline group transition-colors duration-300 rounded-sm ${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/15" : ""}`}
+                            className={`inline group transition-colors duration-300 rounded-sm ${isVerseSelected(verse.verse) ? "bg-primary/15 ring-1 ring-primary/30 rounded" : `${hlClass} ${tts.currentVerseIndex === verseIdx && !hl ? "bg-primary/15" : ""}`}`}
                             data-testid={`verse-span-${verse.verse}`}
                           >
                             <sup
-                              className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors cursor-pointer hover:scale-110 ${tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
+                              className={`ml-1 mr-1 text-xs sm:text-sm font-sans font-medium select-none transition-colors cursor-pointer hover:scale-110 ${isVerseSelected(verse.verse) ? "text-primary font-bold" : tts.currentVerseIndex === verseIdx ? "text-primary font-bold" : "text-muted-foreground group-hover:text-primary"}`}
                               onClick={(e) => {
                                 e.stopPropagation();
+                                if (selectionStart !== null) {
+                                  handleVerseSelect(verse.verse);
+                                  return;
+                                }
                                 setPopupWord(null);
                                 setAnnotationMenu(
                                   annotationMenu?.verse === verse.verse ? null : { verse: verse.verse, x: e.clientX, y: e.clientY }
@@ -2335,7 +2403,99 @@ export default function ReadPage() {
             const idx = verses?.findIndex(v => v.verse === annotationMenu.verse) ?? -1;
             if (idx >= 0) tts.speakSingle(idx);
           }}
+          onStartSelection={(vn) => {
+            handleVerseSelect(vn);
+          }}
         />
+      )}
+
+      {selectedRange && (
+        <>
+          {shareSelectionImageOpen && (
+            <ShareVerseImage
+              open={shareSelectionImageOpen}
+              onOpenChange={setShareSelectionImageOpen}
+              verseText={getSelectedText().text}
+              verseRef={getSelectedText().ref}
+              verseLink={`${window.location.origin}/?book=${selectedBookId}&chapter=${selectedChapter}&verse=${selectedRange.start}`}
+            />
+          )}
+          {!shareSelectionImageOpen && (
+            <div
+              className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl border border-primary/30 bg-card/95 backdrop-blur-md shadow-2xl animate-in slide-in-from-bottom-4 fade-in duration-200"
+              data-testid="share-selection-bar"
+            >
+              <div className="flex flex-col mr-1" data-testid="text-selection-range">
+                <span className="text-xs font-sans font-semibold text-foreground">
+                  {getSelectedText().ref}
+                </span>
+                {selectedRange.start === selectedRange.end && (
+                  <span className="text-[10px] font-sans text-muted-foreground">
+                    {t.read.tapToExtendSelection}
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={async () => {
+                  const { text, ref } = getSelectedText();
+                  const shareText = `${ref}\n\n${text}\n\n— Israelite Study Bible`;
+                  if (navigator.share) {
+                    try {
+                      await navigator.share({ title: ref, text: shareText });
+                    } catch (e: any) {
+                      if (e.name !== "AbortError") {
+                        try {
+                          await navigator.clipboard.writeText(shareText);
+                          toast({ title: t.bookmarks.copiedToClipboard });
+                        } catch { toast({ title: t.bookmarks.copiedToClipboard }); }
+                      }
+                    }
+                  } else {
+                    try {
+                      await navigator.clipboard.writeText(shareText);
+                      toast({ title: t.bookmarks.copiedToClipboard });
+                    } catch { toast({ title: t.bookmarks.copiedToClipboard }); }
+                  }
+                }}
+                data-testid="button-share-selection"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-sans text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                {t.common.share}
+              </button>
+              <button
+                onClick={() => setShareSelectionImageOpen(true)}
+                data-testid="button-share-selection-image"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-sans text-sm font-medium hover:bg-primary/20 transition-colors"
+                title={t.read.shareAsImage}
+              >
+                <ImagePlus className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={async () => {
+                  const { text, ref } = getSelectedText();
+                  const copyText = `${ref}\n\n${text}`;
+                  try {
+                    await navigator.clipboard.writeText(copyText);
+                  } catch {}
+                  toast({ title: t.bookmarks.copiedToClipboard });
+                }}
+                data-testid="button-copy-selection"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-sans text-sm font-medium hover:bg-primary/20 transition-colors"
+                title={t.read.copyVerse}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={clearSelection}
+                data-testid="button-clear-selection"
+                className="flex items-center justify-center w-7 h-7 rounded-full bg-muted hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {/* Single-tap word popup */}

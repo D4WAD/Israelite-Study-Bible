@@ -187,6 +187,8 @@ const es: TranslationKeys = {
     lionOfJudah: "León de Judá",
     burningBush: "Zarza Ardiente",
     redSea: "Mar Rojo",
+    selectVerses: "Seleccionar versículos",
+    tapToExtendSelection: "Toca otro número de versículo para seleccionar rango",
   },
   search: {
     title: "Buscar",
