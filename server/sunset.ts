@@ -172,12 +172,30 @@ function isSameDay(a: Date, b: Date): boolean {
     a.getDate() === b.getDate();
 }
 
-function isFridayEvening(date: Date): boolean {
-  return date.getDay() === 5;
-}
-
-function isSaturdayEvening(date: Date): boolean {
-  return date.getDay() === 6;
+function getLocalDateParts(date: Date, timezone?: string): { year: number; month: number; day: number; weekday: number } {
+  if (timezone) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: timezone,
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        weekday: "short",
+      }).formatToParts(date);
+      const yearPart = parts.find(p => p.type === "year");
+      const monthPart = parts.find(p => p.type === "month");
+      const dayPart = parts.find(p => p.type === "day");
+      const weekdayPart = parts.find(p => p.type === "weekday");
+      const weekdayMap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      return {
+        year: parseInt(yearPart?.value || String(date.getFullYear())),
+        month: parseInt(monthPart?.value || String(date.getMonth() + 1)),
+        day: parseInt(dayPart?.value || String(date.getDate())),
+        weekday: weekdayMap[weekdayPart?.value || ""] ?? date.getDay(),
+      };
+    } catch {}
+  }
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(), weekday: date.getDay() };
 }
 
 function getFeastOnDate(date: Date, year: number): FeastInfo | null {
@@ -218,8 +236,6 @@ export async function checkAndSendSundownNotifications() {
 
   const uniqueUsers = [...new Set(allSubs.map(s => s.userId))];
   const now = new Date();
-  const year = now.getFullYear();
-  const todayKey = `${year}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   for (const userId of uniqueUsers) {
     try {
@@ -230,37 +246,44 @@ export async function checkAndSendSundownNotifications() {
       const { lat, lng } = locData;
       if (typeof lat !== "number" || typeof lng !== "number") continue;
 
-      const sunset = getSunsetTimeUTC(lat, lng, now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const userTz: string | undefined = locData.timezone;
+      const localParts = getLocalDateParts(now, userTz);
+
+      const sunset = getSunsetTimeUTC(lat, lng, localParts.year, localParts.month, localParts.day);
       if (!sunset) continue;
 
       const diffMinutes = (sunset.getTime() - now.getTime()) / (1000 * 60);
       if (diffMinutes < -5 || diffMinutes > 20) continue;
 
-      const sunsetTimeStr = formatSunsetLocal(sunset, locData.timezone);
+      const sunsetTimeStr = formatSunsetLocal(sunset, userTz);
+      const localTodayKey = `${localParts.year}-${String(localParts.month).padStart(2, "0")}-${String(localParts.day).padStart(2, "0")}`;
 
-      const feastTomorrow = getFeastOnNextDay(now, year);
-      if (feastTomorrow) {
-        const notifKey = `sundown_feast_${userId}_${todayKey}_${feastTomorrow.id}`;
+      const localToday = new Date(localParts.year, localParts.month - 1, localParts.day);
+      const localTomorrow = new Date(localToday);
+      localTomorrow.setDate(localTomorrow.getDate() + 1);
+      const feastForNotif = getFeastOnDate(localTomorrow, localTomorrow.getFullYear());
+      if (feastForNotif) {
+        const notifKey = `sundown_feast_${userId}_${localTodayKey}_${feastForNotif.id}`;
         const alreadySent = await storage.getAppSetting(notifKey);
         if (!alreadySent) {
           await sendPushToUser(userId, {
-            title: `${feastTomorrow.name} Begins at Sundown (${sunsetTimeStr})`,
-            body: `${feastTomorrow.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yahawah.`,
+            title: `${feastForNotif.name} Begins at Sundown (${sunsetTimeStr})`,
+            body: `${feastForNotif.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yahawah.`,
             url: "/feasts",
             icon: "/icon-192.png",
           });
           await storage.createNotification({
             userId,
             type: "feast_reminder",
-            title: `${feastTomorrow.name} Begins at Sundown (${sunsetTimeStr})`,
-            message: `${feastTomorrow.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yahawah.`,
+            title: `${feastForNotif.name} Begins at Sundown (${sunsetTimeStr})`,
+            message: `${feastForNotif.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yahawah.`,
           });
           await storage.setAppSetting(notifKey, "true");
         }
       }
 
-      if (isFridayEvening(now)) {
-        const notifKey = `sundown_sabbath_begin_${userId}_${todayKey}`;
+      if (localParts.weekday === 5) {
+        const notifKey = `sundown_sabbath_begin_${userId}_${localTodayKey}`;
         const alreadySent = await storage.getAppSetting(notifKey);
         if (!alreadySent) {
           await sendPushToUser(userId, {
@@ -279,8 +302,8 @@ export async function checkAndSendSundownNotifications() {
         }
       }
 
-      if (isSaturdayEvening(now)) {
-        const notifKey = `sundown_sabbath_end_${userId}_${todayKey}`;
+      if (localParts.weekday === 6) {
+        const notifKey = `sundown_sabbath_end_${userId}_${localTodayKey}`;
         const alreadySent = await storage.getAppSetting(notifKey);
         if (!alreadySent) {
           await sendPushToUser(userId, {
