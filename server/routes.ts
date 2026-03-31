@@ -475,9 +475,41 @@ You must respond with ONLY valid JSON in this exact format:
 
 If you cannot identify the item, set verdict to "uncertain" and explain why. Always cite specific scripture verses.`;
 
+  const PASSOVER_PROMPT_EXTENSION = `
+
+PASSOVER / FEAST OF UNLEAVENED BREAD CHECK:
+In addition to the standard clean/unclean dietary analysis, you MUST also check whether this item contains LEAVEN (chametz) which is forbidden during Passover and the Feast of Unleavened Bread (Exodus 12:15-20, 13:7, Deuteronomy 16:3-4).
+
+LEAVENED ITEMS (MUST BE REMOVED):
+- Any bread, cake, pastry, cookie, or baked good made with yeast, baking powder, or baking soda
+- Beer, malt liquor, and grain-based fermented beverages
+- Flour tortillas (contain leavening agents)
+- Most cereals (contain malt or leavening)
+- Pizza dough, pancake/waffle batter
+- Breadcrumbs, croutons, stuffing
+- Sourdough (active leaven culture)
+- Products containing malt, malt extract, or malt flavoring
+
+ITEMS TO CHECK CAREFULLY:
+- Soy sauce (some brands use wheat ferment)
+- Malt vinegar (grain-based ferment — apple cider vinegar is fine)
+- Pasta (some types contain yeast)
+- Processed foods (check for hidden leavening agents in ingredient lists)
+- Condiments and sauces (may contain malt or yeast extract)
+
+ALLOWED FOR PASSOVER:
+- Unleavened bread / matzah
+- Corn tortillas (no leavening)
+- Rice, fruits, vegetables, clean meats
+- Wine and grape juice (fruit-based, not grain-based ferment)
+- Eggs, nuts, seeds, honey, olive oil, butter
+
+If the item contains leaven/chametz, mark it as "unclean" with an explanation that it is not permitted during Passover. Include both the Leviticus 11 dietary analysis AND the Passover leaven analysis. Add relevant Passover scriptures (Exodus 12:15-20, 13:7, Leviticus 23:6, Deuteronomy 16:3-4) to the scriptures array. Add a warning about leaven/chametz in the warnings array.`;
+
   app.post("/api/clean-check", async (req, res) => {
     try {
-      const { type, data, language } = req.body;
+      const { type, data, language, passoverMode: rawPassoverMode } = req.body;
+      const passoverMode = rawPassoverMode === true;
       if (!type || !data) {
         return res.status(400).json({ message: "Missing type or data" });
       }
@@ -486,11 +518,15 @@ If you cannot identify the item, set verdict to "uncertain" and explain why. Alw
         return res.status(400).json({ message: "Payload too large. Max 5MB." });
       }
 
+      const passoverSuffix = passoverMode
+        ? " Also check whether this item contains leaven (chametz) which is forbidden during Passover and the Feast of Unleavened Bread."
+        : "";
+
       let userContent: any[];
 
       if (type === "image") {
         userContent = [
-          { type: "text", text: "Analyze this food item or product. Identify what it is, read any visible ingredients, and determine if it is clean or unclean according to the Law of Moses. If you can see an ingredients list, analyze each ingredient carefully." },
+          { type: "text", text: `Analyze this food item or product. Identify what it is, read any visible ingredients, and determine if it is clean or unclean according to the Law of Moses. If you can see an ingredients list, analyze each ingredient carefully.${passoverSuffix}` },
           { type: "image_url", image_url: { url: data } }
         ];
       } else if (type === "barcode") {
@@ -512,15 +548,15 @@ Labels: ${p.labels || "None"}`;
           productInfo = `Could not look up barcode ${data}. API may be unavailable.`;
         }
         userContent = [
-          { type: "text", text: `I scanned a product barcode: ${data}\n\nProduct information from database:\n${productInfo}\n\nDetermine if this product is clean or unclean according to the Law of Moses.` }
+          { type: "text", text: `I scanned a product barcode: ${data}\n\nProduct information from database:\n${productInfo}\n\nDetermine if this product is clean or unclean according to the Law of Moses.${passoverSuffix}` }
         ];
       } else if (type === "link") {
         userContent = [
-          { type: "text", text: `I want to check if a product is clean or unclean according to the Law of Moses. Here is the product link: ${data}\n\nBased on the URL and any product information you can infer from it (brand name, product type, common ingredients for this type of product), provide your analysis. If you cannot determine the exact product, explain what information you would need.` }
+          { type: "text", text: `I want to check if a product is clean or unclean according to the Law of Moses. Here is the product link: ${data}\n\nBased on the URL and any product information you can infer from it (brand name, product type, common ingredients for this type of product), provide your analysis. If you cannot determine the exact product, explain what information you would need.${passoverSuffix}` }
         ];
       } else if (type === "search") {
         userContent = [
-          { type: "text", text: `Is "${data}" clean or unclean according to the Law of Moses? Analyze this food or product by name. Consider its common ingredients, how it is typically prepared, and any variations that might affect its status. Be thorough in your analysis.` }
+          { type: "text", text: `Is "${data}" clean or unclean according to the Law of Moses? Analyze this food or product by name. Consider its common ingredients, how it is typically prepared, and any variations that might affect its status. Be thorough in your analysis.${passoverSuffix}` }
         ];
       } else {
         return res.status(400).json({ message: "Invalid type. Use 'image', 'barcode', 'link', or 'search'" });
@@ -530,10 +566,12 @@ Labels: ${p.labels || "None"}`;
         ? "\n\nIMPORTANT: Respond entirely in Spanish. The item name, explanation, ingredients, warnings, and all text values in the JSON must be in Spanish. Keep scripture references in their standard format (e.g. Levítico 11:X, Deuteronomio 14:X)."
         : "";
 
+      const passoverInstruction = passoverMode ? PASSOVER_PROMPT_EXTENSION : "";
+
       const completion = await cleanCheckOpenai.chat.completions.create({
         model: "gpt-4o",
         messages: [
-          { role: "system", content: CLEAN_CHECK_SYSTEM_PROMPT + langInstruction },
+          { role: "system", content: CLEAN_CHECK_SYSTEM_PROMPT + passoverInstruction + langInstruction },
           { role: "user", content: userContent }
         ],
         max_tokens: 1000,

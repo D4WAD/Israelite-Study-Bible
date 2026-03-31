@@ -246,6 +246,7 @@ export default function CleanCheckPage() {
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<any>(null);
   const videoContainerRef = useRef<HTMLDivElement>(null);
+  const [passoverMode, setPassoverMode] = useState(false);
 
   const analyzeWithAI = useCallback(async (payload: { type: string; data: string }) => {
     setIsAnalyzing(true);
@@ -254,7 +255,7 @@ export default function CleanCheckPage() {
       const res = await fetch("/api/clean-check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, language }),
+        body: JSON.stringify({ ...payload, language, passoverMode }),
       });
       if (!res.ok) {
         const err = await res.json();
@@ -267,7 +268,7 @@ export default function CleanCheckPage() {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [toast, t, language]);
+  }, [toast, t, language, passoverMode]);
 
   const handlePhotoCapture = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -357,6 +358,33 @@ export default function CleanCheckPage() {
       </div>
 
       <PassoverChecklist />
+
+      <div className="flex items-center justify-between p-3 rounded-xl border border-border bg-card" data-testid="passover-mode-toggle">
+        <div className="flex items-center gap-3">
+          <Wheat className={cn("h-5 w-5 shrink-0", passoverMode ? "text-amber-500" : "text-muted-foreground")} />
+          <div>
+            <p className="text-sm font-medium text-foreground">
+              {language === "es" ? "Modo Pascua" : "Passover Mode"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {language === "es" ? "También verificar levadura y chametz" : "Also check for leaven & chametz"}
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={() => setPassoverMode(!passoverMode)}
+          className={cn(
+            "relative w-11 h-6 rounded-full transition-colors shrink-0",
+            passoverMode ? "bg-amber-500" : "bg-muted"
+          )}
+          data-testid="button-passover-mode"
+        >
+          <span className={cn(
+            "absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform",
+            passoverMode && "translate-x-5"
+          )} />
+        </button>
+      </div>
 
       {!mode && !result && (
         <div className="grid grid-cols-1 gap-3" data-testid="mode-selector">
