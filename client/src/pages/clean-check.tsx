@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import { Camera, Barcode, Link2, Loader2, CheckCircle2, XCircle, AlertTriangle, RotateCcw, X, Search } from "lucide-react";
+import { Camera, Barcode, Link2, Loader2, CheckCircle2, XCircle, AlertTriangle, RotateCcw, X, Search, ChevronDown, ChevronUp, Wheat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -84,6 +84,149 @@ function VerdictDisplay({ result }: { result: AnalysisResult }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+type PassoverItem = {
+  name: string;
+  nameEs: string;
+  status: "remove" | "allowed" | "check";
+  note: string;
+  noteEs: string;
+};
+
+const PASSOVER_ITEMS: PassoverItem[] = [
+  { name: "Bread (leavened)", nameEs: "Pan (con levadura)", status: "remove", note: "All leavened bread must be removed — Exodus 12:15", noteEs: "Todo pan con levadura debe ser eliminado — Éxodo 12:15" },
+  { name: "Flour tortillas", nameEs: "Tortillas de harina", status: "remove", note: "Contains leavening agents — remove from home", noteEs: "Contiene agentes leudantes — eliminar del hogar" },
+  { name: "Cake / Pastries", nameEs: "Pastel / Repostería", status: "remove", note: "Made with yeast or baking powder — Exodus 13:7", noteEs: "Hechos con levadura o polvo de hornear — Éxodo 13:7" },
+  { name: "Cookies / Crackers", nameEs: "Galletas", status: "remove", note: "Most contain leavening — check ingredients", noteEs: "La mayoría contienen levadura — revisar ingredientes" },
+  { name: "Beer / Malt beverages", nameEs: "Cerveza / Bebidas de malta", status: "remove", note: "Brewed with yeast — fermented grain", noteEs: "Elaborada con levadura — grano fermentado" },
+  { name: "Cereal (most brands)", nameEs: "Cereal (mayoría de marcas)", status: "remove", note: "Often contains malt or leavening", noteEs: "A menudo contiene malta o leudantes" },
+  { name: "Pizza / Pizza dough", nameEs: "Pizza / Masa de pizza", status: "remove", note: "Dough is leavened — Exodus 12:19", noteEs: "La masa es leudada — Éxodo 12:19" },
+  { name: "Pancakes / Waffles", nameEs: "Panqueques / Waffles", status: "remove", note: "Made with baking powder or yeast", noteEs: "Hechos con polvo de hornear o levadura" },
+  { name: "Pasta (some types)", nameEs: "Pasta (algunos tipos)", status: "check", note: "Check ingredients — some contain yeast or egg-based leavening", noteEs: "Revisar ingredientes — algunos contienen levadura" },
+  { name: "Baking soda / Baking powder", nameEs: "Bicarbonato / Polvo de hornear", status: "remove", note: "Leavening agents — remove from home during the feast", noteEs: "Agentes leudantes — eliminar del hogar durante la fiesta" },
+  { name: "Yeast packets", nameEs: "Paquetes de levadura", status: "remove", note: "Seor/leaven itself — must be removed — Exodus 12:15", noteEs: "La levadura misma — debe ser eliminada — Éxodo 12:15" },
+  { name: "Sourdough starter", nameEs: "Masa madre", status: "remove", note: "Active leaven culture — discard before Passover", noteEs: "Cultivo de levadura activo — descartar antes de Pascua" },
+  { name: "Breadcrumbs / Croutons", nameEs: "Pan rallado / Crutones", status: "remove", note: "Made from leavened bread", noteEs: "Hechos de pan con levadura" },
+  { name: "Soy sauce (some brands)", nameEs: "Salsa de soja (algunas marcas)", status: "check", note: "Some contain wheat ferment — check label", noteEs: "Algunos contienen fermento de trigo — revisar etiqueta" },
+  { name: "Vinegar (malt vinegar)", nameEs: "Vinagre (de malta)", status: "check", note: "Malt vinegar is grain-based ferment — apple cider vinegar is fine", noteEs: "El vinagre de malta es fermento de grano — el de manzana está bien" },
+  { name: "Unleavened bread / Matzah", nameEs: "Pan sin levadura / Matzá", status: "allowed", note: "Commanded to eat — Exodus 12:18, Leviticus 23:6", noteEs: "Mandado a comer — Éxodo 12:18, Levítico 23:6" },
+  { name: "Corn tortillas", nameEs: "Tortillas de maíz", status: "allowed", note: "No leavening — made from corn masa only", noteEs: "Sin levadura — hechas solo de masa de maíz" },
+  { name: "Fresh fruits & vegetables", nameEs: "Frutas y verduras frescas", status: "allowed", note: "No leaven — clean and permissible", noteEs: "Sin levadura — limpias y permitidas" },
+  { name: "Meat (clean animals)", nameEs: "Carne (animales limpios)", status: "allowed", note: "Beef, lamb, chicken, turkey, clean fish — Leviticus 11", noteEs: "Res, cordero, pollo, pavo, pescado limpio — Levítico 11" },
+  { name: "Rice", nameEs: "Arroz", status: "allowed", note: "Not a leavened grain product — permissible", noteEs: "No es un producto de grano leudado — permitido" },
+  { name: "Eggs", nameEs: "Huevos", status: "allowed", note: "No leaven — clean and permissible", noteEs: "Sin levadura — limpios y permitidos" },
+  { name: "Nuts & Seeds", nameEs: "Nueces y semillas", status: "allowed", note: "No leaven — clean and permissible", noteEs: "Sin levadura — limpias y permitidas" },
+  { name: "Butter / Olive oil", nameEs: "Mantequilla / Aceite de oliva", status: "allowed", note: "No leaven — clean and permissible", noteEs: "Sin levadura — limpios y permitidos" },
+  { name: "Honey", nameEs: "Miel", status: "allowed", note: "Natural sweetener — no leaven", noteEs: "Endulzante natural — sin levadura" },
+  { name: "Herbs & Bitter herbs", nameEs: "Hierbas y hierbas amargas", status: "allowed", note: "Commanded with Passover meal — Exodus 12:8", noteEs: "Mandadas con la cena de Pascua — Éxodo 12:8" },
+  { name: "Wine / Grape juice", nameEs: "Vino / Jugo de uva", status: "allowed", note: "Fruit of the vine — not grain-based ferment", noteEs: "Fruto de la vid — no es fermento de grano" },
+];
+
+function PassoverChecklist() {
+  const { t, language } = useLanguage();
+  const [expanded, setExpanded] = useState(false);
+  const [filter, setFilter] = useState<"all" | "remove" | "allowed" | "check">("all");
+
+  const filtered = PASSOVER_ITEMS.filter(item => filter === "all" || item.status === filter);
+
+  const statusConfig = {
+    remove: { icon: XCircle, color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950/30", label: language === "es" ? "Eliminar" : "Remove" },
+    allowed: { icon: CheckCircle2, color: "text-green-600 dark:text-green-400", bg: "bg-green-50 dark:bg-green-950/30", label: language === "es" ? "Permitido" : "Allowed" },
+    check: { icon: AlertTriangle, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/30", label: language === "es" ? "Verificar" : "Check Label" },
+  };
+
+  return (
+    <div className="border border-amber-200 dark:border-amber-800 rounded-xl overflow-hidden" data-testid="passover-checklist">
+      <button
+        className="w-full flex items-center justify-between p-4 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors text-left"
+        onClick={() => setExpanded(!expanded)}
+        data-testid="button-passover-toggle"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center shrink-0">
+            <Wheat className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          </div>
+          <div>
+            <p className="font-serif font-bold text-sm text-foreground" data-testid="text-passover-title">
+              {language === "es" ? "Lista de Verificación de Pascua" : "Passover Checklist"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {language === "es" ? "Leudado y chametz — qué eliminar y qué es permitido" : "Leaven & chametz — what to remove and what is allowed"}
+            </p>
+          </div>
+        </div>
+        {expanded ? <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />}
+      </button>
+
+      {expanded && (
+        <div className="p-4 space-y-3">
+          <div className="bg-card border border-border/50 rounded-lg p-3">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {language === "es"
+                ? "\"Siete días comeréis panes sin levadura; y así el primer día haréis que no haya levadura en vuestras casas; porque cualquiera que comiere leudado desde el primer día hasta el séptimo, será cortado de Yasharahla.\" — Éxodo 12:15"
+                : "\"Seven days shall ye eat unleavened bread; even the first day ye shall put away leaven out of your houses: for whosoever eateth leavened bread from the first day until the seventh day, that soul shall be cut off from Yasharahla.\" — Exodus 12:15"}
+            </p>
+          </div>
+
+          <div className="flex gap-1.5 flex-wrap">
+            {(["all", "remove", "allowed", "check"] as const).map(f => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={cn(
+                  "text-xs px-3 py-1.5 rounded-full border transition-colors font-medium",
+                  filter === f
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card border-border text-muted-foreground hover:bg-accent"
+                )}
+                data-testid={`button-filter-${f}`}
+              >
+                {f === "all" ? (language === "es" ? "Todos" : "All") :
+                 f === "remove" ? (language === "es" ? "Eliminar" : "Remove") :
+                 f === "allowed" ? (language === "es" ? "Permitido" : "Allowed") :
+                 (language === "es" ? "Verificar" : "Check")}
+                {f !== "all" && ` (${PASSOVER_ITEMS.filter(i => i.status === f).length})`}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-2">
+            {filtered.map((item, idx) => {
+              const cfg = statusConfig[item.status];
+              const Icon = cfg.icon;
+              return (
+                <div
+                  key={idx}
+                  className={cn("flex items-start gap-3 p-3 rounded-lg border border-border/30", cfg.bg)}
+                  data-testid={`passover-item-${idx}`}
+                >
+                  <Icon className={cn("h-5 w-5 shrink-0 mt-0.5", cfg.color)} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-medium text-foreground">{language === "es" ? item.nameEs : item.name}</p>
+                      <span className={cn("text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded", cfg.color)}>{cfg.label}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{language === "es" ? item.noteEs : item.note}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="pt-2 border-t border-border/50">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              <span className="font-semibold">{language === "es" ? "Escrituras clave:" : "Key scriptures:"}</span>{" "}
+              <ScriptureLink reference="Exodus 12:15-20" />{", "}
+              <ScriptureLink reference="Exodus 13:7" />{", "}
+              <ScriptureLink reference="Leviticus 23:6" />{", "}
+              <ScriptureLink reference="Deuteronomy 16:3-4" />
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -212,6 +355,8 @@ export default function CleanCheckPage() {
           {t.cleanCheck.subtitle}
         </p>
       </div>
+
+      <PassoverChecklist />
 
       {!mode && !result && (
         <div className="grid grid-cols-1 gap-3" data-testid="mode-selector">
