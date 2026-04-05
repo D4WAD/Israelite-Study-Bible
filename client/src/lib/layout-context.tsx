@@ -26,6 +26,7 @@ export const ALL_PANELS: PanelDef[] = [
   { id: "yahawashi", title: "Yahawashi", shortTitle: "Yahawashi", url: "/yahawashi", icon: Sparkles },
   { id: "disciples", title: "12 Disciples", shortTitle: "Disciples", url: "/disciples", icon: UsersRound },
   { id: "paul", title: "Saul/Paul (Sha'ahwala/Inayawa)", shortTitle: "Saul/Paul", url: "/paul", icon: Feather },
+  { id: "david", title: "King David (Dawad)", shortTitle: "King David", url: "/david", icon: Crown },
   { id: "lashawan", title: "Learn Lashawan Qadash", shortTitle: "Lashawan", url: "/lashawan-qadash", icon: Languages },
   { id: "translator", title: "Study Keyboard", shortTitle: "Keyboard", url: "/name-translator", icon: Keyboard },
   { id: "bookmarks", title: "Notes & Bookmarks", shortTitle: "Notes", url: "/bookmarks", icon: Bookmark },
