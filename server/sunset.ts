@@ -213,16 +213,46 @@ function getFeastOnNextDay(date: Date, year: number): FeastInfo | null {
 }
 
 function formatSunsetLocal(sunset: Date, timezone?: string): string {
-  try {
-    if (timezone) {
-      return sunset.toLocaleTimeString("en-US", {
+  if (timezone) {
+    try {
+      const fmt = new Intl.DateTimeFormat("en-US", {
         timeZone: timezone,
         hour: "numeric",
         minute: "2-digit",
         hour12: true,
       });
+      const parts = fmt.formatToParts(sunset);
+      const hourPart = parts.find(p => p.type === "hour")?.value;
+      const minutePart = parts.find(p => p.type === "minute")?.value;
+      const dayPeriod = parts.find(p => p.type === "dayPeriod")?.value;
+      if (hourPart && minutePart && dayPeriod) {
+        return `${hourPart}:${minutePart} ${dayPeriod}`;
+      }
+      const formatted = fmt.format(sunset);
+      if (formatted && !formatted.includes("UTC") && !formatted.includes("GMT")) {
+        return formatted;
+      }
+    } catch (e) {
+      console.log(`[sundown] formatSunsetLocal Intl fallback for tz=${timezone}:`, e);
     }
-  } catch {}
+
+    try {
+      const utcStr = sunset.toLocaleString("en-US", { timeZone: "UTC" });
+      const localStr = sunset.toLocaleString("en-US", { timeZone: timezone });
+      const utcMs = new Date(utcStr).getTime();
+      const localMs = new Date(localStr).getTime();
+      const offsetMs = localMs - utcMs;
+      const localDate = new Date(sunset.getTime() + offsetMs);
+      const h = localDate.getUTCHours();
+      const m = localDate.getUTCMinutes();
+      const ampm = h >= 12 ? "PM" : "AM";
+      const hour12 = h % 12 || 12;
+      return `${hour12}:${String(m).padStart(2, "0")} ${ampm}`;
+    } catch (e2) {
+      console.log(`[sundown] formatSunsetLocal offset fallback failed for tz=${timezone}:`, e2);
+    }
+  }
+
   const h = sunset.getUTCHours();
   const m = sunset.getUTCMinutes();
   const ampm = h >= 12 ? "PM" : "AM";
@@ -256,6 +286,7 @@ export async function checkAndSendSundownNotifications() {
       if (diffMinutes < -5 || diffMinutes > 20) continue;
 
       const sunsetTimeStr = formatSunsetLocal(sunset, userTz);
+      console.log(`[sundown] User ${userId}: tz=${userTz || "none"}, sunsetUTC=${sunset.toISOString()}, formatted="${sunsetTimeStr}"`);
       const localTodayKey = `${localParts.year}-${String(localParts.month).padStart(2, "0")}-${String(localParts.day).padStart(2, "0")}`;
 
       const localToday = new Date(localParts.year, localParts.month - 1, localParts.day);
