@@ -78,6 +78,86 @@ export const GENEALOGY_MATTHEW: GenealogyPerson[] = [
   { name: "Yahawashi HaMashiach", nameEs: "Yahawashi HaMashiach (Jesucristo)", note: "The Anointed One", noteEs: "El Ungido" },
 ];
 
+export const GENEALOGY_LUKE: GenealogyPerson[] = [
+  { name: "God (Ahlahayam)", nameEs: "Dios (Ahlahayam)", note: "The Creator", noteEs: "El Creador" },
+  { name: "Adam (Adam)", nameEs: "Adán (Adam)", note: "First man", noteEs: "Primer hombre" },
+  { name: "Seth (Shath)", nameEs: "Set (Shath)" },
+  { name: "Enosh (Anawash)", nameEs: "Enós (Anawash)" },
+  { name: "Kenan (Qaynan)", nameEs: "Cainán (Qaynan)" },
+  { name: "Mahalaleel (Mahalalahla)", nameEs: "Mahalaleel (Mahalalahla)" },
+  { name: "Jared (Yarad)", nameEs: "Jared (Yarad)" },
+  { name: "Enoch (Chanawk)", nameEs: "Enoc (Chanawk)", note: "Walked with God", noteEs: "Caminó con Dios" },
+  { name: "Methuselah (Mathawashalach)", nameEs: "Matusalén (Mathawashalach)", note: "Longest lived man", noteEs: "El hombre más longevo" },
+  { name: "Lamech (Lamak)", nameEs: "Lamec (Lamak)" },
+  { name: "Noah (Nach)", nameEs: "Noé (Nach)", note: "Survived the flood", noteEs: "Sobrevivió al diluvio" },
+  { name: "Shem (Sham)", nameEs: "Sem (Sham)", note: "Father of the Shemites", noteEs: "Padre de los semitas" },
+  { name: "Arphaxad (Arpakashad)", nameEs: "Arfaxad (Arpakashad)" },
+  { name: "Cainan (Qaynan)", nameEs: "Cainán (Qaynan)" },
+  { name: "Shelah (Shalach)", nameEs: "Sala (Shalach)" },
+  { name: "Eber (Abar)", nameEs: "Heber (Abar)", note: "Father of the Hebrews", noteEs: "Padre de los hebreos" },
+  { name: "Peleg (Palag)", nameEs: "Peleg (Palag)" },
+  { name: "Reu (Raaw)", nameEs: "Ragau (Raaw)" },
+  { name: "Serug (Sarawg)", nameEs: "Serug (Sarawg)" },
+  { name: "Nahor (Nachawar)", nameEs: "Nacor (Nachawar)" },
+  { name: "Terah (Tarach)", nameEs: "Taré (Tarach)" },
+  { name: "Abraham (Abaraham)", nameEs: "Abraham (Abaraham)", note: "Father of many nations", noteEs: "Padre de muchas naciones" },
+  { name: "Isaac (Yatsachaq)", nameEs: "Isaac (Yatsachaq)", note: "Son of promise", noteEs: "Hijo de la promesa" },
+  { name: "Jacob (Yaiqab)", nameEs: "Jacob (Yaiqab)", note: "Renamed Yasharahla", noteEs: "Renombrado Yasharahla" },
+  { name: "Judah (Yahawadah)", nameEs: "Judá (Yahawadah)", note: "Tribe of the scepter", noteEs: "Tribu del cetro" },
+  { name: "Perez (Parats)", nameEs: "Fares (Parats)" },
+  { name: "Hezron (Chatsarawn)", nameEs: "Esrom (Chatsarawn)" },
+  { name: "Ram (Rawm)", nameEs: "Aram (Rawm)" },
+  { name: "Amminadab (Amaynadab)", nameEs: "Aminadab (Amaynadab)" },
+  { name: "Nahshon (Nachashawn)", nameEs: "Naasón (Nachashawn)" },
+  { name: "Salmon (Salmawn)", nameEs: "Salmón (Salmawn)" },
+  { name: "Boaz (Baaz)", nameEs: "Booz (Baaz)", note: "Married Ruth the Moabitess", noteEs: "Se casó con Rut la moabita" },
+  { name: "Obed (Awbad)", nameEs: "Obed (Awbad)" },
+  { name: "Jesse (Yashay)", nameEs: "Isaí (Yashay)", note: "Father of David", noteEs: "Padre de David" },
+  { name: "King David (Dawad)", nameEs: "Rey David (Dawad)", note: "The shepherd king", noteEs: "El rey pastor" },
+  { name: "Nathan (Nathan)", nameEs: "Natán (Nathan)", note: "Son of David", noteEs: "Hijo de David" },
+  { name: "Mattatha (Matatha)", nameEs: "Matata (Matatha)" },
+  { name: "Menna (Mayna)", nameEs: "Mainán (Mayna)" },
+  { name: "Melea (Malaya)", nameEs: "Melea (Malaya)" },
+  { name: "Eliakim (Ahlayaqaym)", nameEs: "Eliaquim (Ahlayaqaym)" },
+  { name: "Jonam (Yawnam)", nameEs: "Jonán (Yawnam)" },
+  { name: "Joseph (Yawasap)", nameEs: "José (Yawasap)" },
+  { name: "Judah (Yahawadah)", nameEs: "Judá (Yahawadah)" },
+  { name: "Simeon (Shamaawn)", nameEs: "Simeón (Shamaawn)" },
+  { name: "Levi (Laaway)", nameEs: "Leví (Laaway)" },
+  { name: "Matthat (Mathat)", nameEs: "Matat (Mathat)" },
+  { name: "Jorim (Yawraym)", nameEs: "Jorim (Yawraym)" },
+  { name: "Eliezer (Ahlayazar)", nameEs: "Eliezer (Ahlayazar)" },
+  { name: "Joshua (Yahawasha)", nameEs: "Josué (Yahawasha)" },
+  { name: "Er (Ar)", nameEs: "Er (Ar)" },
+  { name: "Elmadam (Almadam)", nameEs: "Elmadam (Almadam)" },
+  { name: "Cosam (Qawsam)", nameEs: "Cosam (Qawsam)" },
+  { name: "Addi (Aday)", nameEs: "Adi (Aday)" },
+  { name: "Melchi (Malkay)", nameEs: "Melqui (Malkay)" },
+  { name: "Neri (Naray)", nameEs: "Neri (Naray)" },
+  { name: "Shealtiel (Shalatayala)", nameEs: "Salatiel (Shalatayala)" },
+  { name: "Zerubbabel (Zarababala)", nameEs: "Zorobabel (Zarababala)" },
+  { name: "Rhesa (Rasa)", nameEs: "Resa (Rasa)" },
+  { name: "Joanan (Yawchanan)", nameEs: "Joanán (Yawchanan)" },
+  { name: "Joda (Yawda)", nameEs: "Judá (Yawda)" },
+  { name: "Josech (Yawsak)", nameEs: "Josec (Yawsak)" },
+  { name: "Semein (Shamayn)", nameEs: "Semeí (Shamayn)" },
+  { name: "Mattathias (Matathayah)", nameEs: "Matatías (Matathayah)" },
+  { name: "Maath (Maath)", nameEs: "Maat (Maath)" },
+  { name: "Naggai (Nagay)", nameEs: "Nagai (Nagay)" },
+  { name: "Hesli (Chaslay)", nameEs: "Esli (Chaslay)" },
+  { name: "Nahum (Nachawm)", nameEs: "Nahum (Nachawm)" },
+  { name: "Amos (Amaws)", nameEs: "Amós (Amaws)" },
+  { name: "Mattathias (Matathayah)", nameEs: "Matatías (Matathayah)" },
+  { name: "Joseph (Yawasap)", nameEs: "José (Yawasap)" },
+  { name: "Jannai (Yanay)", nameEs: "Janai (Yanay)" },
+  { name: "Melchi (Malkay)", nameEs: "Melqui (Malkay)" },
+  { name: "Levi (Laaway)", nameEs: "Leví (Laaway)" },
+  { name: "Matthat (Mathat)", nameEs: "Matat (Mathat)" },
+  { name: "Heli (Alay)", nameEs: "Elí (Alay)", note: "Father of Mariam", noteEs: "Padre de Mariam" },
+  { name: "Joseph (Yawasap)", nameEs: "José (Yawasap)", note: "Husband of Mariam", noteEs: "Esposo de Mariam" },
+  { name: "Yahawashi HaMashiach", nameEs: "Yahawashi HaMashiach (Jesucristo)", note: "The Anointed One", noteEs: "El Ungido" },
+];
+
 export const PROPHECIES: Prophecy[] = [
   {
     title: "Born of a virgin",
@@ -643,10 +723,14 @@ export type LocalizedMiracle = {
 export function getLocalizedYahawashi(language: string) {
   const isEs = language === "es";
 
-  const genealogy: LocalizedGenealogyPerson[] = GENEALOGY_MATTHEW.map((p) => ({
-    name: isEs ? (p.nameEs ?? p.name) : p.name,
-    note: isEs ? (p.noteEs ?? p.note) : p.note,
-  }));
+  const localizeGenealogy = (list: GenealogyPerson[]): LocalizedGenealogyPerson[] =>
+    list.map((p) => ({
+      name: isEs ? (p.nameEs ?? p.name) : p.name,
+      note: isEs ? (p.noteEs ?? p.note) : p.note,
+    }));
+
+  const genealogy = localizeGenealogy(GENEALOGY_MATTHEW);
+  const genealogyLuke = localizeGenealogy(GENEALOGY_LUKE);
 
   const prophecies: LocalizedProphecy[] = PROPHECIES.map((p) => ({
     slug: p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
@@ -676,5 +760,5 @@ export function getLocalizedYahawashi(language: string) {
     displayCategory: isEs ? (m.categoryEs ?? m.category) : m.category,
   }));
 
-  return { genealogy, prophecies, teachings, miracles };
+  return { genealogy, genealogyLuke, prophecies, teachings, miracles };
 }

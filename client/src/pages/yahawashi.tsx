@@ -311,6 +311,7 @@ const MIRACLE_CATEGORIES: Miracle["category"][] = ["Healing", "Nature", "Resurre
 export default function YahawashiPage() {
   const { t, language } = useLanguage();
   const [section, setSection] = useState<Section>("genealogy");
+  const [genealogySource, setGenealogySource] = useState<"matthew" | "luke">("matthew");
   const [search, setSearch] = useState("");
   const [prophecyFilter, setProphecyFilter] = useState<string>("All");
   const [teachingFilter, setTeachingFilter] = useState<string>("All");
@@ -447,36 +448,71 @@ export default function YahawashiPage() {
         <div className="space-y-4">
           <div className="text-center">
             <p className="text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground mb-1">{t.yahawashi.royalLineage}</p>
-            <p className="text-sm font-sans text-muted-foreground">{t.yahawashi.fromAbraham}</p>
             <div className="flex justify-center gap-2 mt-2">
-              <ScriptureLink reference="Matthew 1:1-17" />
-              <ScriptureLink reference="Luke 3:23-38" />
+              <button
+                onClick={() => setGenealogySource("matthew")}
+                data-testid="button-genealogy-matthew"
+                className={cn(
+                  "px-4 py-2 rounded-lg text-sm font-sans font-medium transition-colors border",
+                  genealogySource === "matthew"
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card border-border/50 text-muted-foreground hover:text-foreground hover:border-primary/30"
+                )}
+              >
+                {t.yahawashi.matthewLineage}
+              </button>
+              <button
+                onClick={() => setGenealogySource("luke")}
+                data-testid="button-genealogy-luke"
+                className={cn(
+                  "px-4 py-2 rounded-lg text-sm font-sans font-medium transition-colors border",
+                  genealogySource === "luke"
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card border-border/50 text-muted-foreground hover:text-foreground hover:border-primary/30"
+                )}
+              >
+                {t.yahawashi.lukeLineage}
+              </button>
             </div>
+            <p className="text-sm font-sans text-muted-foreground mt-2">
+              {genealogySource === "matthew" ? t.yahawashi.fromAbraham : t.yahawashi.fromAdam}
+            </p>
+            <div className="flex justify-center mt-1">
+              <ScriptureLink reference={genealogySource === "matthew" ? "Matthew 1:1-17" : "Luke 3:23-38"} />
+            </div>
+            <p className="text-xs font-sans text-muted-foreground/70 mt-1 italic">
+              {genealogySource === "matthew" ? t.yahawashi.matthewDesc : t.yahawashi.lukeDesc}
+            </p>
           </div>
-          <div className="relative">
-            <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-primary/20 -translate-x-1/2" />
-            <div className="space-y-0">
-              {localized.genealogy.map((person, i) => (
-                <div key={i} className="relative flex items-center justify-center" data-testid={`genealogy-person-${i}`}>
-                  <div className="absolute left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-primary/30 border-2 border-background z-10" />
-                  {i < localized.genealogy.length - 1 ? (
-                    <div className={cn(
-                      "relative z-10 px-4 py-2.5 rounded-xl border border-border/50 bg-card max-w-xs w-full",
-                      i % 2 === 0 ? "mr-auto ml-[52%] pl-6" : "ml-auto mr-[52%] pr-6 text-right"
-                    )}>
-                      <p className="font-serif text-sm font-semibold text-foreground">{person.name}</p>
-                      {person.note && <p className="text-[11px] font-sans text-muted-foreground">{person.note}</p>}
+          {(() => {
+            const lineageData = genealogySource === "matthew" ? localized.genealogy : localized.genealogyLuke;
+            return (
+              <div className="relative">
+                <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-primary/20 -translate-x-1/2" />
+                <div className="space-y-0">
+                  {lineageData.map((person, i) => (
+                    <div key={`${genealogySource}-${i}`} className="relative flex items-center justify-center" data-testid={`genealogy-person-${i}`}>
+                      <div className="absolute left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-primary/30 border-2 border-background z-10" />
+                      {i < lineageData.length - 1 ? (
+                        <div className={cn(
+                          "relative z-10 px-4 py-2.5 rounded-xl border border-border/50 bg-card max-w-xs w-full",
+                          i % 2 === 0 ? "mr-auto ml-[52%] pl-6" : "ml-auto mr-[52%] pr-6 text-right"
+                        )}>
+                          <p className="font-serif text-sm font-semibold text-foreground">{person.name}</p>
+                          {person.note && <p className="text-[11px] font-sans text-muted-foreground">{person.note}</p>}
+                        </div>
+                      ) : (
+                        <div className="relative z-10 px-6 py-4 rounded-xl border-2 border-primary/50 bg-primary/5 max-w-sm w-full text-center mt-2">
+                          <p className="font-serif text-lg font-bold text-primary">{person.name}</p>
+                          {person.note && <p className="text-xs font-sans text-primary/70">{person.note}</p>}
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="relative z-10 px-6 py-4 rounded-xl border-2 border-primary/50 bg-primary/5 max-w-sm w-full text-center mt-2">
-                      <p className="font-serif text-lg font-bold text-primary">{person.name}</p>
-                      {person.note && <p className="text-xs font-sans text-primary/70">{person.note}</p>}
-                    </div>
-                  )}
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 
