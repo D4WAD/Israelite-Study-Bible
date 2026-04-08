@@ -44,6 +44,22 @@ export function useStrongsVerses(strongsNumber?: string) {
   });
 }
 
+export function useGeseniusDefinition(strongsNumber?: string) {
+  const isHebrew = strongsNumber?.startsWith("H");
+  return useQuery({
+    queryKey: ['/api/strongs/gesenius', strongsNumber],
+    queryFn: async () => {
+      if (!strongsNumber) return null;
+      const res = await fetch(`/api/strongs/${strongsNumber}/gesenius`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.geseniusDefinition as string | null;
+    },
+    enabled: !!strongsNumber && !!isHebrew,
+    staleTime: Infinity,
+  });
+}
+
 export function useDictionary(word?: string) {
   return useQuery({
     queryKey: [api.dictionary.get.path, word],

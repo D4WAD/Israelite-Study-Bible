@@ -207,6 +207,7 @@ export interface IStorage {
   searchStrongs(query: string): Promise<StrongsEntry[]>;
   batchSearchStrongs(words: string[], testament: string): Promise<Record<string, { strongsNumber: string; originalWord: string; gloss: string }>>;
   getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]>;
+  updateGeseniusDefinition(strongsNumber: string, definition: string): Promise<void>;
   getDictionaryEntry(word: string): Promise<DictionaryEntry | undefined>;
   searchDictionary(query: string): Promise<DictionaryEntry[]>;
   getCrudensEntry(word: string): Promise<CrudensEntry | undefined>;
@@ -399,6 +400,12 @@ export class DatabaseStorage implements IStorage {
     const [entry] = await db.select().from(strongs)
       .where(eq(strongs.strongsNumber, strongsNumber));
     return entry;
+  }
+
+  async updateGeseniusDefinition(strongsNumber: string, definition: string): Promise<void> {
+    await db.update(strongs)
+      .set({ geseniusDefinition: definition })
+      .where(eq(strongs.strongsNumber, strongsNumber));
   }
 
   async searchStrongs(query: string): Promise<StrongsEntry[]> {

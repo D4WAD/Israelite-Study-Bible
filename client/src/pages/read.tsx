@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
-import { useSearchStrongs, useStrongs, useStrongsVerses } from "@/hooks/use-reference";
+import { useSearchStrongs, useStrongs, useStrongsVerses, useGeseniusDefinition } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
 import { useHighlights, useSetHighlight, useRemoveHighlight, useNotes, useAddNote, useUpdateNote, useDeleteNote } from "@/hooks/use-annotations";
@@ -31,7 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal, AlertTriangle, CheckCircle2, BookOpenCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal, AlertTriangle, CheckCircle2, BookOpenCheck, Loader2, BookText } from "lucide-react";
 import { useDraggable } from "@/hooks/use-draggable";
 import ShareVerseImage from "@/components/share-verse-image";
 import { useTTS } from "@/hooks/use-tts";
@@ -939,6 +939,63 @@ function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string
   );
 }
 
+function GeseniusSection({ strongsNumber }: { strongsNumber: string }) {
+  const { t } = useLanguage();
+  const [expanded, setExpanded] = useState(false);
+  const { data: geseniusDef, isLoading, isError } = useGeseniusDefinition(
+    expanded ? strongsNumber : undefined
+  );
+
+  if (!expanded) {
+    return (
+      <button
+        onClick={() => setExpanded(true)}
+        data-testid={`button-gesenius-${strongsNumber}`}
+        className="w-full flex items-center gap-2 rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/60 dark:bg-amber-950/30 px-3 py-2.5 text-left hover:bg-amber-100/80 dark:hover:bg-amber-900/40 transition-colors group"
+      >
+        <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+        <span className="font-sans text-xs font-semibold text-amber-800 dark:text-amber-300 group-hover:underline">
+          {t.strongs.geseniusDefinition}
+        </span>
+        <ChevronDown className="w-3 h-3 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
+      </button>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/50 dark:bg-amber-950/20 overflow-hidden">
+      <button
+        onClick={() => setExpanded(false)}
+        className="w-full flex items-center gap-2 px-3 py-2 border-b border-amber-200/40 dark:border-amber-700/30 hover:bg-amber-100/60 dark:hover:bg-amber-900/30 transition-colors"
+      >
+        <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+        <span className="font-sans text-xs font-semibold text-amber-800 dark:text-amber-300">
+          {t.strongs.geseniusDefinition}
+        </span>
+        <ChevronUp className="w-3 h-3 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
+      </button>
+      <div className="px-3 py-2.5">
+        {isLoading ? (
+          <div className="flex items-center gap-2 py-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600 dark:text-amber-400" />
+            <span className="font-sans text-xs text-amber-700 dark:text-amber-300">
+              {t.strongs.geseniusLoading}
+            </span>
+          </div>
+        ) : isError || !geseniusDef ? (
+          <p className="font-sans text-xs text-muted-foreground italic py-1">
+            {t.strongs.geseniusUnavailable}
+          </p>
+        ) : (
+          <p className="font-serif text-xs text-foreground/85 leading-relaxed whitespace-pre-line" data-testid={`text-gesenius-${strongsNumber}`}>
+            {geseniusDef}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function StrongsPanel({
   word,
   testament,
@@ -1079,6 +1136,9 @@ function StrongsPanel({
                       <p className="font-sans text-xs text-muted-foreground leading-relaxed italic">
                         {entry.etymology || derivation}
                       </p>
+                    )}
+                    {isHebrew && (
+                      <GeseniusSection strongsNumber={entry.strongsNumber} />
                     )}
                     <p className="text-[9px] font-sans text-muted-foreground/40 italic">
                       {t.strongs.source}: {isHebrew ? t.strongs.geseniusLexicon : t.strongs.greekDictionary}

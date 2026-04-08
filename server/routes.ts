@@ -16,6 +16,19 @@ import OpenAI from "openai";
 import xss from "xss";
 import { checkContent } from "./content-filter";
 
+function parseStrongsDefinition(definition: string): { englishUsage: string; derivation: string; gloss: string } {
+  let englishUsage = "";
+  let derivation = "";
+  let gloss = "";
+  const kjvMatch = definition.match(/KJV:\s*(.+?)(?:\.|$)/m);
+  if (kjvMatch) englishUsage = kjvMatch[1].trim();
+  const derMatch = definition.match(/Derivation:\s*(.+?)(?:\.|$)/m);
+  if (derMatch) derivation = derMatch[1].trim();
+  const lines = definition.split('\n');
+  if (lines.length > 0) gloss = lines[0].trim();
+  return { englishUsage, derivation, gloss };
+}
+
 function getUserId(req: any): string | undefined {
   return req.user?.claims?.sub;
 }
@@ -274,6 +287,75 @@ export async function registerRoutes(
       res.json(result);
     } catch (err) {
       res.status(500).json({ message: "Batch lookup failed" });
+    }
+  });
+
+  app.get("/api/strongs/:strongsNumber/gesenius", async (req, res) => {
+    try {
+      const { strongsNumber } = req.params;
+      if (!strongsNumber || !strongsNumber.startsWith("H")) {
+        return res.status(400).json({ message: "Gesenius lexicon is only available for Hebrew entries (H numbers)" });
+      }
+      const entry = await storage.getStrongsEntry(strongsNumber);
+      if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
+
+      if (entry.geseniusDefinition) {
+        return res.json({ geseniusDefinition: entry.geseniusDefinition });
+      }
+
+      const geseniusOpenai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const { englishUsage, derivation } = parseStrongsDefinition(entry.definition);
+      const primaryGloss = entry.gloss || '';
+      const etymologyText = entry.etymology || derivation || '';
+
+      const response = await geseniusOpenai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a biblical Hebrew lexicographer reproducing entries from Gesenius' Hebrew-Chaldee Lexicon (translated by Samuel Prideaux Tregelles). Given a Strong's concordance entry, produce the corresponding Gesenius lexicon entry in a scholarly but readable format.
+
+Format rules:
+- Start with the Hebrew word in transliteration, followed by the root/stem information
+- Include the primary meaning with numbered sub-definitions if applicable
+- Include biblical usage examples with book references (e.g. Gen. 1:1, Isa. 40:3)
+- Include cognate language notes (Aramaic, Arabic, etc.) where relevant
+- Include figurative and extended meanings
+- Keep the tone scholarly and concise, matching Gesenius' style
+- Do NOT include the Hebrew characters (they are shown separately in the UI)
+- Keep the entry between 150-400 words
+- Use standard biblical abbreviations (Gen., Ex., Lev., Num., Deut., Josh., Judg., etc.)`
+          },
+          {
+            role: "user",
+            content: `Strong's Number: ${strongsNumber}
+Hebrew Word: ${entry.originalWord}
+Strong's Definition: ${entry.definition}
+Gloss: ${primaryGloss}
+Part of Speech: ${entry.partOfSpeech || 'unknown'}
+Etymology: ${etymologyText}
+Pronunciation: ${entry.pronunciation || ''}
+
+Please produce the Gesenius' Hebrew-Chaldee Lexicon entry for this word.`
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 800,
+      });
+
+      const geseniusDef = response.choices[0]?.message?.content?.trim() || "";
+      if (geseniusDef) {
+        await storage.updateGeseniusDefinition(strongsNumber, geseniusDef);
+      }
+
+      res.json({ geseniusDefinition: geseniusDef });
+    } catch (err: any) {
+      console.error("[gesenius] Error generating definition:", err?.message);
+      res.status(500).json({ message: "Failed to generate Gesenius definition" });
     }
   });
 
