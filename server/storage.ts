@@ -267,6 +267,8 @@ export interface IStorage {
   getCrossReferences(bookId: number, chapter: number): Promise<CrossReference[]>;
   getCrossReferencesForVerse(bookId: number, chapter: number, verse: number): Promise<CrossReference | undefined>;
   saveCrossReferences(bookId: number, chapter: number, verse: number, refs: CrossRef[]): Promise<CrossReference>;
+  addCrossReference(bookId: number, chapter: number, verse: number, ref: CrossRef): Promise<CrossReference>;
+  removeCrossReference(bookId: number, chapter: number, verse: number, refIndex: number): Promise<CrossReference | null>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1316,6 +1318,41 @@ export class DatabaseStorage implements IStorage {
       .values({ sourceBookId: bookId, sourceChapter: chapter, sourceVerse: verse, references: refs })
       .returning();
     return created;
+  }
+
+  async addCrossReference(bookId: number, chapter: number, verse: number, ref: CrossRef): Promise<CrossReference> {
+    const existing = await this.getCrossReferencesForVerse(bookId, chapter, verse);
+    if (existing) {
+      const currentRefs = existing.references as CrossRef[];
+      const isDuplicate = currentRefs.some(r => r.book === ref.book && r.chapter === ref.chapter && r.verseStart === ref.verseStart && r.verseEnd === ref.verseEnd);
+      if (isDuplicate) return existing;
+      const [updated] = await db.update(crossReferences)
+        .set({ references: [...currentRefs, ref] })
+        .where(eq(crossReferences.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [created] = await db.insert(crossReferences)
+      .values({ sourceBookId: bookId, sourceChapter: chapter, sourceVerse: verse, references: [ref] })
+      .returning();
+    return created;
+  }
+
+  async removeCrossReference(bookId: number, chapter: number, verse: number, refIndex: number): Promise<CrossReference | null> {
+    const existing = await this.getCrossReferencesForVerse(bookId, chapter, verse);
+    if (!existing) return null;
+    const currentRefs = existing.references as CrossRef[];
+    if (refIndex < 0 || refIndex >= currentRefs.length) return null;
+    const newRefs = currentRefs.filter((_, i) => i !== refIndex);
+    if (newRefs.length === 0) {
+      await db.delete(crossReferences).where(eq(crossReferences.id, existing.id));
+      return { ...existing, references: [] };
+    }
+    const [updated] = await db.update(crossReferences)
+      .set({ references: newRefs })
+      .where(eq(crossReferences.id, existing.id))
+      .returning();
+    return updated;
   }
 
   async updateNamePronunciationKey(oldName: string, newName: string): Promise<boolean> {

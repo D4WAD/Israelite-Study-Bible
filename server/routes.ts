@@ -432,6 +432,41 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
     }
   });
 
+  app.post("/api/cross-references/:bookId/:chapter/:verse/add", async (req, res) => {
+    try {
+      const bookId = parseInt(req.params.bookId);
+      const chapter = parseInt(req.params.chapter);
+      const verse = parseInt(req.params.verse);
+      if (isNaN(bookId) || isNaN(chapter) || isNaN(verse)) return res.status(400).json({ message: "Invalid params" });
+      const { book, chapter: refChapter, verseStart, verseEnd } = req.body;
+      if (!book || typeof refChapter !== "number" || typeof verseStart !== "number") {
+        return res.status(400).json({ message: "Missing required fields: book, chapter, verseStart" });
+      }
+      const ref = { book, chapter: refChapter, verseStart, ...(verseEnd ? { verseEnd } : {}) };
+      const result = await storage.addCrossReference(bookId, chapter, verse, ref);
+      res.json(result);
+    } catch (err) {
+      console.error("[cross-refs] Add failed:", err);
+      res.status(500).json({ message: "Failed to add cross reference" });
+    }
+  });
+
+  app.delete("/api/cross-references/:bookId/:chapter/:verse/:refIndex", async (req, res) => {
+    try {
+      const bookId = parseInt(req.params.bookId);
+      const chapter = parseInt(req.params.chapter);
+      const verse = parseInt(req.params.verse);
+      const refIndex = parseInt(req.params.refIndex);
+      if (isNaN(bookId) || isNaN(chapter) || isNaN(verse) || isNaN(refIndex)) return res.status(400).json({ message: "Invalid params" });
+      const result = await storage.removeCrossReference(bookId, chapter, verse, refIndex);
+      if (!result) return res.status(404).json({ message: "Cross reference not found" });
+      res.json(result);
+    } catch (err) {
+      console.error("[cross-refs] Remove failed:", err);
+      res.status(500).json({ message: "Failed to remove cross reference" });
+    }
+  });
+
   app.get(api.strongs.get.path, async (req, res) => {
     const entry = await storage.getStrongsEntry(req.params.strongsNumber);
     if (!entry) return res.status(404).json({ message: "Strong's entry not found" });

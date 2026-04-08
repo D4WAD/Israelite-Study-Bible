@@ -31,7 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal, AlertTriangle, CheckCircle2, BookOpenCheck, Loader2, BookText, MessageSquareText } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal, AlertTriangle, CheckCircle2, BookOpenCheck, Loader2, BookText, MessageSquareText, Plus } from "lucide-react";
 import { useDraggable } from "@/hooks/use-draggable";
 import ShareVerseImage from "@/components/share-verse-image";
 import { useTTS } from "@/hooks/use-tts";
@@ -1185,6 +1185,10 @@ function CrossRefPopup({
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewCenter, setPreviewCenter] = useState(0);
   const [previewChapterMax, setPreviewChapterMax] = useState(999);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [addInput, setAddInput] = useState("");
+  const [addError, setAddError] = useState("");
+  const [removing, setRemoving] = useState<number | null>(null);
 
   const resolveBookId = useCallback((bookName: string) => {
     if (!books) return null;
@@ -1264,6 +1268,57 @@ function CrossRefPopup({
       }
     } catch {}
     setGenerating(false);
+  };
+
+  const parseRefInput = (input: string): { book: string; chapter: number; verseStart: number; verseEnd?: number } | null => {
+    const match = input.trim().match(/^(.+?)\s+(\d+):(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!match) return null;
+    const [, book, ch, vs, ve] = match;
+    const result: { book: string; chapter: number; verseStart: number; verseEnd?: number } = {
+      book: book.trim(),
+      chapter: parseInt(ch),
+      verseStart: parseInt(vs),
+    };
+    if (ve) result.verseEnd = parseInt(ve);
+    return result;
+  };
+
+  const handleAddRef = async () => {
+    const parsed = parseRefInput(addInput);
+    if (!parsed) {
+      setAddError(t.strongs.crossRefInvalidFormat);
+      return;
+    }
+    setAddError("");
+    try {
+      const res = await fetch(`/api/cross-references/${bookId}/${chapter}/${verse}/add`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setRefs(data.references || []);
+        setAddInput("");
+        setShowAddForm(false);
+        queryClient.invalidateQueries({ queryKey: ['/api/cross-references', bookId, chapter] });
+      }
+    } catch {}
+  };
+
+  const handleRemoveRef = async (index: number) => {
+    setRemoving(index);
+    try {
+      const res = await fetch(`/api/cross-references/${bookId}/${chapter}/${verse}/${index}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setRefs(data.references || []);
+        queryClient.invalidateQueries({ queryKey: ['/api/cross-references', bookId, chapter] });
+      }
+    } catch {}
+    setRemoving(null);
   };
 
   const popupStyle: React.CSSProperties = {
@@ -1369,43 +1424,98 @@ function CrossRefPopup({
               <Loader2 className="w-3 h-3 animate-spin" />
               {t.strongs.crossRefsLoading}
             </div>
-          ) : refs.length > 0 ? (
-            <div className="space-y-1">
-              {refs.map((ref, i) => {
-                const label = ref.verseEnd
-                  ? `${ref.book} ${ref.chapter}:${ref.verseStart}-${ref.verseEnd}`
-                  : `${ref.book} ${ref.chapter}:${ref.verseStart}`;
-                return (
-                  <button
-                    key={i}
-                    className="block w-full text-left text-xs px-2 py-1.5 rounded hover:bg-accent/60 text-primary transition-colors"
-                    data-testid={`cross-ref-link-${i}`}
-                    onClick={() => openPreview(ref)}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
           ) : (
-            <div className="py-2">
-              <p className="text-xs text-muted-foreground mb-2">{t.strongs.crossRefsNone}</p>
-              <button
-                className="text-xs text-primary hover:underline flex items-center gap-1 disabled:opacity-50"
-                onClick={handleGenerate}
-                disabled={generating}
-                data-testid="button-generate-cross-refs"
-              >
-                {generating ? (
-                  <>
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                    {t.strongs.crossRefsGenerating}
-                  </>
+            <>
+              {refs.length > 0 ? (
+                <div className="space-y-0.5">
+                  {refs.map((ref, i) => {
+                    const label = ref.verseEnd
+                      ? `${ref.book} ${ref.chapter}:${ref.verseStart}-${ref.verseEnd}`
+                      : `${ref.book} ${ref.chapter}:${ref.verseStart}`;
+                    return (
+                      <div key={i} className="flex items-center group">
+                        <button
+                          className="flex-1 text-left text-xs px-2 py-1.5 rounded hover:bg-accent/60 text-primary transition-colors"
+                          data-testid={`cross-ref-link-${i}`}
+                          onClick={() => openPreview(ref)}
+                        >
+                          {label}
+                        </button>
+                        <button
+                          className="opacity-40 sm:opacity-0 sm:group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-all shrink-0"
+                          onClick={() => handleRemoveRef(i)}
+                          disabled={removing === i}
+                          data-testid={`cross-ref-remove-${i}`}
+                        >
+                          {removing === i ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="py-2">
+                  <p className="text-xs text-muted-foreground mb-2">{t.strongs.crossRefsNone}</p>
+                  <button
+                    className="text-xs text-primary hover:underline flex items-center gap-1 disabled:opacity-50"
+                    onClick={handleGenerate}
+                    disabled={generating}
+                    data-testid="button-generate-cross-refs"
+                  >
+                    {generating ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        {t.strongs.crossRefsGenerating}
+                      </>
+                    ) : (
+                      t.strongs.crossRefsGenerate
+                    )}
+                  </button>
+                </div>
+              )}
+              <div className="mt-2 pt-2 border-t border-border/50">
+                {showAddForm ? (
+                  <div className="space-y-1.5">
+                    <input
+                      type="text"
+                      value={addInput}
+                      onChange={(e) => { setAddInput(e.target.value); setAddError(""); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") handleAddRef(); }}
+                      placeholder={t.strongs.crossRefAddPlaceholder}
+                      className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      autoFocus
+                      data-testid="input-add-cross-ref"
+                    />
+                    {addError && <p className="text-xs text-destructive">{addError}</p>}
+                    <div className="flex gap-1.5">
+                      <button
+                        onClick={handleAddRef}
+                        className="flex-1 text-xs px-2 py-1 rounded bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                        data-testid="button-confirm-add-ref"
+                      >
+                        {t.strongs.crossRefAdd}
+                      </button>
+                      <button
+                        onClick={() => { setShowAddForm(false); setAddInput(""); setAddError(""); }}
+                        className="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:text-foreground transition-colors"
+                        data-testid="button-cancel-add-ref"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
                 ) : (
-                  t.strongs.crossRefsGenerate
+                  <button
+                    onClick={() => setShowAddForm(true)}
+                    className="w-full text-xs text-primary hover:underline flex items-center gap-1 justify-center py-1"
+                    data-testid="button-add-cross-ref"
+                  >
+                    <Plus className="w-3 h-3" />
+                    {t.strongs.crossRefAdd}
+                  </button>
                 )}
-              </button>
-            </div>
+              </div>
+            </>
           )}
         </>
       )}
