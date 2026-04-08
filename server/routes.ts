@@ -259,6 +259,179 @@ export async function registerRoutes(
     res.json({ success: true });
   });
 
+  app.get("/api/cross-references/:bookId/:chapter", async (req, res) => {
+    try {
+      const bookId = parseInt(req.params.bookId);
+      const chapter = parseInt(req.params.chapter);
+      if (isNaN(bookId) || isNaN(chapter)) return res.status(400).json({ message: "Invalid bookId or chapter" });
+      const refs = await storage.getCrossReferences(bookId, chapter);
+      const refMap: Record<number, { book: string; chapter: number; verseStart: number; verseEnd?: number }[]> = {};
+      for (const r of refs) {
+        refMap[r.sourceVerse] = r.references;
+      }
+      res.json(refMap);
+    } catch (err) {
+      res.status(500).json({ message: "Failed to get cross references" });
+    }
+  });
+
+  const crossRefGenerationInProgress = new Set<string>();
+
+  app.post("/api/cross-references/:bookId/:chapter/generate-all", async (req, res) => {
+    try {
+      const bookId = parseInt(req.params.bookId);
+      const chapter = parseInt(req.params.chapter);
+      if (isNaN(bookId) || isNaN(chapter)) return res.status(400).json({ message: "Invalid params" });
+
+      const key = `${bookId}:${chapter}`;
+      if (crossRefGenerationInProgress.has(key)) {
+        return res.json({ status: "in-progress" });
+      }
+
+      const existing = await storage.getCrossReferences(bookId, chapter);
+      if (existing.length >= 5) {
+        return res.json({ status: "already-exists", count: existing.length });
+      }
+
+      crossRefGenerationInProgress.add(key);
+      res.json({ status: "started" });
+
+      try {
+        const allBooks = await storage.getBooks();
+        const bookName = allBooks.find(b => b.id === bookId)?.name?.replace(/\s*\([^)]*\)\s*/g, "");
+        if (!bookName) return;
+
+        const chapterVerses = await storage.getChapter(bookId, chapter);
+        if (!chapterVerses.length) return;
+
+        const openai = new OpenAI({
+          apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+          baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+        });
+
+        const batchSize = 10;
+        for (let i = 0; i < chapterVerses.length; i += batchSize) {
+          const batch = chapterVerses.slice(i, i + batchSize);
+          const versesText = batch.map(v => `[${v.verse}] ${v.text.replace(/^#\s*/, "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s*\[[^\]]*\]\s*/g, " ")}`).join("\n");
+
+          try {
+            const completion = await openai.chat.completions.create({
+              model: "gpt-4o-mini",
+              messages: [
+                {
+                  role: "system",
+                  content: `You are a KJV cross-reference expert. Given Bible verses from ${bookName} ${chapter}, provide the most important marginal cross-references from the original KJV margins and Treasury of Scripture Knowledge.
+
+Return a JSON object where each key is a verse number and the value is an array of 3-6 cross-references. Each reference has:
+- "book": Standard KJV book name (e.g., "Genesis", "Psalms", "1 Corinthians")
+- "chapter": number
+- "verseStart": number
+- "verseEnd": number (optional, only for multi-verse ranges)
+
+Return ONLY valid JSON, no markdown.`,
+                },
+                { role: "user", content: versesText },
+              ],
+              max_tokens: 2000,
+              temperature: 0.2,
+            });
+
+            const content = completion.choices[0]?.message?.content || "{}";
+            let parsed: Record<string, { book: string; chapter: number; verseStart: number; verseEnd?: number }[]>;
+            try {
+              const cleaned = content.replace(/```json\n?|\n?```/g, "").trim();
+              parsed = JSON.parse(cleaned);
+            } catch {
+              continue;
+            }
+
+            for (const [verseNum, refs] of Object.entries(parsed)) {
+              if (Array.isArray(refs) && refs.length > 0) {
+                await storage.saveCrossReferences(bookId, chapter, parseInt(verseNum), refs);
+              }
+            }
+          } catch (err) {
+            console.error(`[cross-refs] Batch generation error for ${bookName} ${chapter}:${i}:`, err);
+          }
+        }
+      } finally {
+        crossRefGenerationInProgress.delete(key);
+      }
+    } catch (err) {
+      console.error("[cross-refs] Chapter generation failed:", err);
+      res.status(500).json({ message: "Failed" });
+    }
+  });
+
+  app.get("/api/cross-references/:bookId/:chapter/:verse/generate", async (req, res) => {
+    try {
+      const bookId = parseInt(req.params.bookId);
+      const chapter = parseInt(req.params.chapter);
+      const verse = parseInt(req.params.verse);
+      if (isNaN(bookId) || isNaN(chapter) || isNaN(verse)) return res.status(400).json({ message: "Invalid params" });
+
+      const existing = await storage.getCrossReferencesForVerse(bookId, chapter, verse);
+      if (existing) return res.json(existing);
+
+      const allBooks = await storage.getBooks();
+      const bookName = allBooks.find(b => b.id === bookId)?.name;
+      if (!bookName) return res.status(404).json({ message: "Book not found" });
+
+      const verses = await storage.getChapter(bookId, chapter);
+      const verseText = verses.find(v => v.verse === verse)?.text;
+      if (!verseText) return res.status(404).json({ message: "Verse not found" });
+
+      const openai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a biblical cross-reference expert specializing in the King James Version (KJV) marginal references and the Treasury of Scripture Knowledge. Given a Bible verse, provide the most important cross-references and marginal references that appear in the original KJV margins and traditional reference Bibles.
+
+Return a JSON array of references. Each reference should have:
+- "book": Standard KJV book name (e.g., "Genesis", "1 Corinthians", "Revelation")
+- "chapter": chapter number
+- "verseStart": starting verse number
+- "verseEnd": ending verse number (optional, only if the reference spans multiple verses)
+
+Include 3-8 of the most relevant cross-references. Prioritize references that appear in the original KJV marginal notes. Return ONLY valid JSON array, no markdown or explanation.`,
+          },
+          {
+            role: "user",
+            content: `${bookName} ${chapter}:${verse} - "${verseText}"`,
+          },
+        ],
+        max_tokens: 500,
+        temperature: 0.2,
+      });
+
+      const content = completion.choices[0]?.message?.content || "[]";
+      let refs: { book: string; chapter: number; verseStart: number; verseEnd?: number }[];
+      try {
+        const cleaned = content.replace(/```json\n?|\n?```/g, "").trim();
+        refs = JSON.parse(cleaned);
+        if (!Array.isArray(refs)) refs = [];
+      } catch {
+        refs = [];
+      }
+
+      if (refs.length > 0) {
+        const saved = await storage.saveCrossReferences(bookId, chapter, verse, refs);
+        return res.json(saved);
+      }
+
+      res.json({ sourceBookId: bookId, sourceChapter: chapter, sourceVerse: verse, references: [] });
+    } catch (err) {
+      console.error("[cross-refs] Generation failed:", err);
+      res.status(500).json({ message: "Failed to generate cross references" });
+    }
+  });
+
   app.get(api.strongs.get.path, async (req, res) => {
     const entry = await storage.getStrongsEntry(req.params.strongsNumber);
     if (!entry) return res.status(404).json({ message: "Strong's entry not found" });

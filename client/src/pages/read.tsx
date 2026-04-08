@@ -31,7 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal, AlertTriangle, CheckCircle2, BookOpenCheck, Loader2, BookText } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp, X, BookOpen, Play, Pause, Square, Volume2, Highlighter, StickyNote, Trash2, Pencil, Bookmark, BookmarkCheck, Search as SearchIcon, Share2, ImagePlus, GripHorizontal, AlertTriangle, CheckCircle2, BookOpenCheck, Loader2, BookText, MessageSquareText } from "lucide-react";
 import { useDraggable } from "@/hooks/use-draggable";
 import ShareVerseImage from "@/components/share-verse-image";
 import { useTTS } from "@/hooks/use-tts";
@@ -1157,6 +1157,141 @@ function StrongsPanel({
   );
 }
 
+function CrossRefPopup({
+  bookId,
+  chapter,
+  verse,
+  position,
+  onClose,
+  onNavigate,
+}: {
+  bookId: number;
+  chapter: number;
+  verse: number;
+  position: { x: number; y: number };
+  onClose: () => void;
+  onNavigate: (bookName: string, chapter: number, verse: number) => void;
+}) {
+  const { t } = useLanguage();
+  const [refs, setRefs] = useState<{ book: string; chapter: number; verseStart: number; verseEnd?: number }[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    fetch(`/api/cross-references/${bookId}/${chapter}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data[verse] && data[verse].length > 0) {
+          setRefs(data[verse]);
+        }
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [bookId, chapter, verse]);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent | TouchEvent) => {
+      if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    document.addEventListener("touchstart", handler);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
+  }, [onClose]);
+
+  const handleGenerate = async () => {
+    setGenerating(true);
+    try {
+      const res = await fetch(`/api/cross-references/${bookId}/${chapter}/${verse}/generate`);
+      const data = await res.json();
+      if (data.references && data.references.length > 0) {
+        setRefs(data.references);
+        queryClient.invalidateQueries({ queryKey: ['/api/cross-references', bookId, chapter] });
+      }
+    } catch {}
+    setGenerating(false);
+  };
+
+  const popupStyle: React.CSSProperties = {
+    position: "fixed",
+    left: Math.min(position.x, window.innerWidth - 260),
+    top: Math.min(position.y + 10, window.innerHeight - 300),
+    zIndex: 60,
+    maxWidth: 280,
+    maxHeight: 320,
+  };
+
+  return (
+    <div
+      ref={popupRef}
+      style={popupStyle}
+      className="bg-popover border border-border rounded-lg shadow-xl p-3 overflow-y-auto"
+      data-testid={`cross-ref-popup-${verse}`}
+    >
+      <div className="flex items-center justify-between mb-2">
+        <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+          <MessageSquareText className="w-3.5 h-3.5 text-blue-500" />
+          {t.strongs.crossReferences}
+        </h4>
+        <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+      {loading ? (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          {t.strongs.crossRefsLoading}
+        </div>
+      ) : refs.length > 0 ? (
+        <div className="space-y-1">
+          {refs.map((ref, i) => {
+            const label = ref.verseEnd
+              ? `${ref.book} ${ref.chapter}:${ref.verseStart}-${ref.verseEnd}`
+              : `${ref.book} ${ref.chapter}:${ref.verseStart}`;
+            return (
+              <button
+                key={i}
+                className="block w-full text-left text-xs px-2 py-1.5 rounded hover:bg-accent/60 text-primary transition-colors"
+                data-testid={`cross-ref-link-${i}`}
+                onClick={() => {
+                  onNavigate(ref.book, ref.chapter, ref.verseStart);
+                  onClose();
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="py-2">
+          <p className="text-xs text-muted-foreground mb-2">{t.strongs.crossRefsNone}</p>
+          <button
+            className="text-xs text-primary hover:underline flex items-center gap-1 disabled:opacity-50"
+            onClick={handleGenerate}
+            disabled={generating}
+            data-testid="button-generate-cross-refs"
+          >
+            {generating ? (
+              <>
+                <Loader2 className="w-3 h-3 animate-spin" />
+                {t.strongs.crossRefsGenerating}
+              </>
+            ) : (
+              t.strongs.crossRefsGenerate
+            )}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ReadPage() {
   const { version, displayBookName, isSpanish } = useVersion();
   const { t } = useLanguage();
@@ -1177,6 +1312,8 @@ export default function ReadPage() {
   const [popupWord, setPopupWord] = useState<string | null>(null);
   const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [popupVerseRef, setPopupVerseRef] = useState<VerseRef | null>(null);
+  const [crossRefVerse, setCrossRefVerse] = useState<number | null>(null);
+  const [crossRefPos, setCrossRefPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [showTTSControls, setShowTTSControls] = useState(false);
   const [scrollToVerse, setScrollToVerse] = useState<number | null>(null);
   const verseRefs = useRef<Map<number, HTMLSpanElement>>(new Map());
@@ -1391,6 +1528,30 @@ export default function ReadPage() {
   const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
   const { data: chapterHighlights } = useHighlights(selectedBookId, selectedChapter);
   const { data: chapterNotes } = useNotes(selectedBookId, selectedChapter);
+  const { data: crossRefMap } = useTanQuery<Record<number, { book: string; chapter: number; verseStart: number; verseEnd?: number }[]>>({
+    queryKey: ['/api/cross-references', selectedBookId, selectedChapter],
+    queryFn: async () => {
+      const res = await fetch(`/api/cross-references/${selectedBookId}/${selectedChapter}`);
+      const data = await res.json();
+      const key = `crossref-gen-${selectedBookId}-${selectedChapter}`;
+      if (Object.keys(data).length < 3 && !sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        fetch(`/api/cross-references/${selectedBookId}/${selectedChapter}/generate-all`, { method: "POST" })
+          .then(() => {
+            setTimeout(() => {
+              queryClient.invalidateQueries({ queryKey: ['/api/cross-references', selectedBookId, selectedChapter] });
+            }, 10000);
+            setTimeout(() => {
+              queryClient.invalidateQueries({ queryKey: ['/api/cross-references', selectedBookId, selectedChapter] });
+            }, 25000);
+          })
+          .catch(() => {});
+      }
+      return data;
+    },
+    enabled: !!selectedBookId && !!selectedChapter,
+    staleTime: 5 * 60 * 1000,
+  });
   const [annotationMenu, setAnnotationMenu] = useState<{ verse: number; x: number; y: number } | null>(null);
   const [selectionStart, setSelectionStart] = useState<number | null>(null);
   const [selectionEnd, setSelectionEnd] = useState<number | null>(null);
@@ -2340,6 +2501,19 @@ export default function ReadPage() {
                               />
                             );
                           })}
+                          <div
+                            className="flex items-center cursor-pointer select-none self-end mb-1"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPopupWord(null);
+                              setAnnotationMenu(null);
+                              setCrossRefVerse(crossRefVerse === verse.verse ? null : verse.verse);
+                              setCrossRefPos({ x: e.clientX, y: e.clientY });
+                            }}
+                            data-testid={`cross-ref-icon-${verse.verse}`}
+                          >
+                            <MessageSquareText className={`w-3.5 h-3.5 ${crossRefMap?.[verse.verse] ? "text-blue-500/70 hover:text-blue-500" : "text-muted-foreground/20 hover:text-muted-foreground/50"}`} />
+                          </div>
                         </div>
                         </Fragment>
                       );
@@ -2434,6 +2608,19 @@ export default function ReadPage() {
                                 onLongPress={handleWordLongPress}
                               />
                             ))}
+                            <sup
+                              className="inline-flex items-center ml-0.5 cursor-pointer select-none"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setPopupWord(null);
+                                setAnnotationMenu(null);
+                                setCrossRefVerse(crossRefVerse === verse.verse ? null : verse.verse);
+                                setCrossRefPos({ x: e.clientX, y: e.clientY });
+                              }}
+                              data-testid={`cross-ref-icon-${verse.verse}`}
+                            >
+                              <MessageSquareText className={`w-3 h-3 ${crossRefMap?.[verse.verse] ? "text-blue-500/70 hover:text-blue-500" : "text-muted-foreground/20 hover:text-muted-foreground/50"}`} />
+                            </sup>
                           </span>
                         </Fragment>
                       );
@@ -2447,6 +2634,32 @@ export default function ReadPage() {
           <div className="h-32" />
         </div>
       </div>
+
+      {crossRefVerse !== null && selectedBookId && (
+        <CrossRefPopup
+          bookId={selectedBookId}
+          chapter={selectedChapter}
+          verse={crossRefVerse}
+          position={crossRefPos}
+          onClose={() => setCrossRefVerse(null)}
+          onNavigate={(bookName, ch, vs) => {
+            const normalizedSearch = bookName.toLowerCase().replace(/\s*\([^)]*\)/g, "").trim();
+            const target = books?.find(b => {
+              const normalizedBook = b.name.toLowerCase().replace(/\s*\([^)]*\)/g, "").trim();
+              return normalizedBook === normalizedSearch
+                || normalizedBook === normalizedSearch + "s"
+                || normalizedBook + "s" === normalizedSearch
+                || normalizedBook.startsWith(normalizedSearch);
+            });
+            if (target) {
+              setSelectedBookId(target.id);
+              setSelectedChapter(ch);
+              setScrollToVerse(vs);
+            }
+            setCrossRefVerse(null);
+          }}
+        />
+      )}
 
       {annotationMenu && selectedBookId && (
         <VerseAnnotationMenu

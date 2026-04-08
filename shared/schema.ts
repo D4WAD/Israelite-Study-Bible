@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, varchar, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, varchar, boolean, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -295,6 +295,23 @@ export const nameReplacements = pgTable("name_replacements", {
 });
 
 export type NameReplacement = typeof nameReplacements.$inferSelect;
+
+export const crossReferences = pgTable("cross_references", {
+  id: serial("id").primaryKey(),
+  sourceBookId: integer("source_book_id").notNull(),
+  sourceChapter: integer("source_chapter").notNull(),
+  sourceVerse: integer("source_verse").notNull(),
+  references: jsonb("references").notNull().$type<CrossRef[]>(),
+});
+
+export type CrossRef = {
+  book: string;
+  chapter: number;
+  verseStart: number;
+  verseEnd?: number;
+};
+
+export type CrossReference = typeof crossReferences.$inferSelect;
 
 export type VerseWithBook = {
   verse: Verse;

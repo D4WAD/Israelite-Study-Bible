@@ -1,8 +1,8 @@
 import { db, pool } from "./db";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations,
-  type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations, crossReferences,
+  type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook, type CrossReference, type CrossRef,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
   type PostComment, type InsertPostComment, type PostCommentWithUser,
@@ -264,6 +264,9 @@ export interface IStorage {
   getNamePronunciations(): Promise<NamePronunciation[]>;
   setNamePronunciation(name: string, pronunciation: string): Promise<NamePronunciation>;
   deleteNamePronunciation(name: string): Promise<void>;
+  getCrossReferences(bookId: number, chapter: number): Promise<CrossReference[]>;
+  getCrossReferencesForVerse(bookId: number, chapter: number, verse: number): Promise<CrossReference | undefined>;
+  saveCrossReferences(bookId: number, chapter: number, verse: number, refs: CrossRef[]): Promise<CrossReference>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1280,6 +1283,39 @@ export class DatabaseStorage implements IStorage {
 
   async deleteNamePronunciation(name: string): Promise<void> {
     await db.delete(namePronunciations).where(eq(namePronunciations.name, name));
+  }
+
+  async getCrossReferences(bookId: number, chapter: number): Promise<CrossReference[]> {
+    return db.select().from(crossReferences)
+      .where(and(
+        eq(crossReferences.sourceBookId, bookId),
+        eq(crossReferences.sourceChapter, chapter)
+      ));
+  }
+
+  async getCrossReferencesForVerse(bookId: number, chapter: number, verse: number): Promise<CrossReference | undefined> {
+    const [row] = await db.select().from(crossReferences)
+      .where(and(
+        eq(crossReferences.sourceBookId, bookId),
+        eq(crossReferences.sourceChapter, chapter),
+        eq(crossReferences.sourceVerse, verse)
+      ));
+    return row;
+  }
+
+  async saveCrossReferences(bookId: number, chapter: number, verse: number, refs: CrossRef[]): Promise<CrossReference> {
+    const existing = await this.getCrossReferencesForVerse(bookId, chapter, verse);
+    if (existing) {
+      const [updated] = await db.update(crossReferences)
+        .set({ references: refs })
+        .where(eq(crossReferences.id, existing.id))
+        .returning();
+      return updated;
+    }
+    const [created] = await db.insert(crossReferences)
+      .values({ sourceBookId: bookId, sourceChapter: chapter, sourceVerse: verse, references: refs })
+      .returning();
+    return created;
   }
 
   async updateNamePronunciationKey(oldName: string, newName: string): Promise<boolean> {
