@@ -120,7 +120,7 @@ function TimeAgo({ date, t }: { date: string | Date; t: any }) {
 
 const SUGGESTED_QUESTIONS = [
   "What are the 10 Commandments?",
-  "Explain the meaning of Yahawah",
+  "Explain the meaning of Yah",
   "Who are the 12 tribes of Yasharahla?",
   "What prophecies did Yahawashi fulfill?",
   "Explain Deuteronomy 28",

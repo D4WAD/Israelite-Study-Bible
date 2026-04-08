@@ -39,8 +39,8 @@ export const UNITED_KINGDOM: King[] = [
     prophets: ["Nathan (Nathan)", "Gad (Gad)"],
     priests: ["Abiathar (Abaythar)", "Zadok (Tsadawq)"],
     scriptures: ["2 Samuel 1–24", "1 Kings 1–2", "1 Chronicles 11–29"],
-    notes: "Man after Yahawah's own heart; established Jerusalem",
-    notesEs: "Hombre conforme al corazón de Yahawah; estableció Jerusalén",
+    notes: "Man after Yah's own heart; established Jerusalem",
+    notesEs: "Hombre conforme al corazón de Yah; estableció Jerusalén",
   },
   {
     name: "Solomon (Shalawmawn)",
@@ -226,8 +226,8 @@ export const KINGS_OF_JUDAH: King[] = [
     prophets: ["Isaiah (Yashiyah)", "Micah (Mayakah)"],
     priests: ["Azariah (Azarayah), son of Johanan", "Levites who cleansed the Temple"],
     scriptures: ["2 Kings 18–20", "2 Chronicles 29–32", "Isaiah 36–39"],
-    notes: "Great reformer; Yahawah added 15 years to his life",
-    notesEs: "Gran reformador; Yahawah añadió 15 años a su vida",
+    notes: "Great reformer; Yah added 15 years to his life",
+    notesEs: "Gran reformador; Yah añadió 15 años a su vida",
   },
   {
     name: "Manasseh (Manashah)",

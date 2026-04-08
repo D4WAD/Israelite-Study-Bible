@@ -12,7 +12,7 @@ import {
 interface VersionInfo { id: BibleVersion; name: string; desc: string }
 
 const EN_VERSIONS: VersionInfo[] = [
-  { id: "isb", name: "ISB Edition", desc: "Sacred names (Yahawah, Yahawashi)" },
+  { id: "isb", name: "ISB Edition", desc: "Sacred names (Yah, Yahawashi)" },
   { id: "kjv", name: "KJV + Apocrypha", desc: "Clean King James Version" },
   { id: "lexicon", name: "Lexicon", desc: "Interlinear Hebrew / Greek" },
   { id: "nlt", name: "NLT", desc: "New Living Translation" },
@@ -23,7 +23,7 @@ const EN_VERSIONS: VersionInfo[] = [
 ];
 
 const ES_VERSIONS: VersionInfo[] = [
-  { id: "isb-es", name: "ISB Edición", desc: "Nombres sagrados (Yahawah, Yahawashi)" },
+  { id: "isb-es", name: "ISB Edición", desc: "Nombres sagrados (Yah, Yahawashi)" },
   { id: "rv1960", name: "RV1960", desc: "Reina-Valera 1960" },
   { id: "nvi-es", name: "NVI", desc: "Nueva Versión Internacional" },
   { id: "lbla", name: "LBLA", desc: "La Biblia de las Américas" },

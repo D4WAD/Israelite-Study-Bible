@@ -242,7 +242,7 @@ const STRONGS_NAMES: Record<string, StrongsName> = {
       { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
       { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
     ]},
-  joshua: { hebrew: "יְהוֹשֻׁעַ", strongs: "H3091", meaning: "Yahawah is salvation", lashawan: "YaHaWaShI",
+  joshua: { hebrew: "יְהוֹשֻׁעַ", strongs: "H3091", meaning: "Yah is salvation", lashawan: "YaHaWaShI",
     letterBreakdown: [
       { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
       { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
@@ -250,7 +250,7 @@ const STRONGS_NAMES: Record<string, StrongsName> = {
       { letter: "שׁ", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
       { letter: "ע", ancient: "\u{1090F}", modern: "ע", name: "Ayin", sound: "I", pictograph: "Eye" },
     ]},
-  elijah: { hebrew: "אֵלִיָּהוּ", strongs: "H452", meaning: "My God is Yahawah", lashawan: "AhLaYaHaWa",
+  elijah: { hebrew: "אֵלִיָּהוּ", strongs: "H452", meaning: "My God is Yah", lashawan: "AhLaYaHaWa",
     letterBreakdown: [
       { letter: "א", ancient: "\u{10900}", modern: "א", name: "AL", sound: "Ah", pictograph: "Ox Head" },
       { letter: "ל", ancient: "\u{1090B}", modern: "ל", name: "Lam", sound: "La", pictograph: "Shepherd's Staff" },
@@ -258,7 +258,7 @@ const STRONGS_NAMES: Record<string, StrongsName> = {
       { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
       { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
     ]},
-  isaiah: { hebrew: "יְשַׁעְיָהוּ", strongs: "H3470", meaning: "Salvation of Yahawah", lashawan: "YaShIYaHaWa",
+  isaiah: { hebrew: "יְשַׁעְיָהוּ", strongs: "H3470", meaning: "Salvation of Yah", lashawan: "YaShIYaHaWa",
     letterBreakdown: [
       { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
       { letter: "שׁ", ancient: "\u{10914}", modern: "שׁ", name: "Shan", sound: "Sha", pictograph: "Teeth" },
@@ -267,7 +267,7 @@ const STRONGS_NAMES: Record<string, StrongsName> = {
       { letter: "ה", ancient: "\u{10904}", modern: "ה", name: "Hay", sound: "Ha", pictograph: "Man With Arms Up" },
       { letter: "ו", ancient: "\u{10905}", modern: "ו", name: "Waw", sound: "Wa", pictograph: "Nail" },
     ]},
-  jeremiah: { hebrew: "יִרְמְיָהוּ", strongs: "H3414", meaning: "Yahawah will exalt", lashawan: "YaRaMaYaHaWa",
+  jeremiah: { hebrew: "יִרְמְיָהוּ", strongs: "H3414", meaning: "Yah will exalt", lashawan: "YaRaMaYaHaWa",
     letterBreakdown: [
       { letter: "י", ancient: "\u{10909}", modern: "י", name: "Yad", sound: "Ya", pictograph: "Arm & Hand" },
       { letter: "ר", ancient: "\u{10913}", modern: "ר", name: "Rash", sound: "Ra", pictograph: "Man's Head" },
@@ -303,7 +303,7 @@ const STRONGS_NAMES: Record<string, StrongsName> = {
       { letter: "ח", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },
       { letter: "ק", ancient: "\u{10912}", modern: "ק", name: "Qwah", sound: "Qa", pictograph: "Sun On Horizon" },
     ]},
-  nehemiah: { hebrew: "נְחֶמְיָה", strongs: "H5166", meaning: "Comfort of Yahawah", lashawan: "NaChaMyaHa",
+  nehemiah: { hebrew: "נְחֶמְיָה", strongs: "H5166", meaning: "Comfort of Yah", lashawan: "NaChaMyaHa",
     letterBreakdown: [
       { letter: "נ", ancient: "\u{1090D}", modern: "נ", name: "Nan", sound: "Na", pictograph: "Seed" },
       { letter: "ח", ancient: "\u{10907}", modern: "ח", name: "Chat", sound: "Cha", pictograph: "Wall" },

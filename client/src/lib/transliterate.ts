@@ -309,8 +309,8 @@ const TRANSLITERATION_OVERRIDES: Record<string, string> = {
   H3290: "yaiqab",
   H430: "ahlahayam",
   H433: "ahlawah",
-  H3068: "Yahawah",
-  H3069: "Yahawah",
+  H3068: "Yah",
+  H3069: "Yah",
   H3091: "Yahawashi",
   G2424: "Yahawashi",
 };
@@ -321,14 +321,14 @@ export const PRONUNCIATION_GUIDES: Record<string, string> = {
   H3290: "Yi-qab",
   H430: "ah-lah-hay-am",
   H433: "ah-law-ah",
-  H3068: "Yah-How-ah",
-  H3069: "Yah-How-ah",
+  H3068: "Yah",
+  H3069: "Yah",
   H3091: "Yah-How-ah-shy",
   G2424: "Yah-How-ah-shy",
 };
 
 export const SACRED_NAME_TO_STRONGS: Record<string, string[]> = {
-  yahawah: ["H3068", "H3069"],
+  yah: ["H3068", "H3069"],
   ahlahayam: ["H430"],
   ahlawah: ["H433"],
   ahla: ["H410"],

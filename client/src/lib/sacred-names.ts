@@ -31,9 +31,9 @@ export function transformSacredNames(
     t = t.replace(/YAHAWASHI/g, "YAHUSHA");
     t = t.replace(/Yahawashi/g, "Yahusha");
     t = t.replace(/yahawashi/g, "yahusha");
-    t = t.replace(/Yahawah/g, "Yahuah");
-    t = t.replace(/YAHAWAH/g, "YAHUAH");
-    t = t.replace(/yahawah/g, "yahuah");
+    t = t.replace(/\bYah\b/g, "Yahuah");
+    t = t.replace(/\bYAH\b/g, "YAHUAH");
+    t = t.replace(/\byah\b/g, "yahuah");
     t = t.replace(/Ahlahayam/g, "Elohim");
     t = t.replace(/ahlahayam/g, "elohim");
     t = t.replace(/AHLAHAYAM/g, "ELOHIM");
@@ -58,9 +58,9 @@ export function transformSacredNames(
       t = t.replace(/yahawashi/g, messiah.toLowerCase());
     }
     if (god) {
-      t = t.replace(/Yahawah/g, god);
-      t = t.replace(/YAHAWAH/g, god.toUpperCase());
-      t = t.replace(/yahawah/g, god.toLowerCase());
+      t = t.replace(/\bYah\b/g, god);
+      t = t.replace(/\bYAH\b/g, god.toUpperCase());
+      t = t.replace(/\byah\b/g, god.toLowerCase());
     }
     if (elohim) {
       t = t.replace(/Ahlahayam/g, elohim);

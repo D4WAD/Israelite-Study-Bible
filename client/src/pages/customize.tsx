@@ -285,7 +285,7 @@ export default function CustomizePage() {
                       : "border-border hover:border-primary/40"
                   )}
                 >
-                  <div className="font-serif text-sm font-bold text-foreground">Yahawah</div>
+                  <div className="font-serif text-sm font-bold text-foreground">Yah</div>
                   <div className="font-serif text-xs text-muted-foreground mt-0.5">& Yahawashi</div>
                 </button>
                 <button

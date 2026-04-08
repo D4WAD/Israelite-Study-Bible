@@ -47,7 +47,7 @@ async function translateVersesToSpanish(englishVerses: Verse[], bookId: number, 
         messages: [
           {
             role: "system",
-            content: `You are a biblical Scripture translator specializing in the Deuterocanonical/Apocrypha books. Translate the following Bible verses from English to Spanish. Maintain the solemn, reverent tone appropriate for Scripture. Keep verse numbers in [brackets] exactly as given. Keep proper nouns (names of people and places) in their standard Spanish biblical forms. When referring to the divine name, always use "Jehová (Yahawah)" instead of just "Jehová" or "the LORD". Return ONLY the translated verses, one per line, preserving the [number] format.`,
+            content: `You are a biblical Scripture translator specializing in the Deuterocanonical/Apocrypha books. Translate the following Bible verses from English to Spanish. Maintain the solemn, reverent tone appropriate for Scripture. Keep verse numbers in [brackets] exactly as given. Keep proper nouns (names of people and places) in their standard Spanish biblical forms. When referring to the divine name, always use "Jehová (Yah)" instead of just "Jehová" or "the LORD". Return ONLY the translated verses, one per line, preserving the [number] format.`,
           },
           { role: "user", content: numberedText },
         ],
@@ -122,16 +122,15 @@ function reverseSacredNames(text: string): string {
   t = t.replace(/YAHAWASHI/g, "JESUS");
   t = t.replace(/Yahawashi/g, "Jesus");
   t = t.replace(/HaMashiach/g, "Christ");
-  t = t.replace(/Yahawah ahlahayam/g, "the LORD God");
-  t = t.replace(/the Lord Yahawah/g, "the Lord GOD");
-  t = t.replace(/Yahawah thy God/g, "the LORD thy God");
-  t = t.replace(/Yahawah your God/g, "the LORD your God");
-  t = t.replace(/Yahawah my God/g, "the LORD my God");
-  t = t.replace(/Yahawah our God/g, "the LORD our God");
-  t = t.replace(/Yahawah his God/g, "the LORD his God");
-  t = t.replace(/Yahawah their God/g, "the LORD their God");
-  t = t.replace(/Yahawah/g, "the LORD");
-  t = t.replace(/the the LORD/g, "the LORD");
+  t = t.replace(/\bYah ahlahayam\b/g, "the LORD God");
+  t = t.replace(/\bthe Lord Yah\b/g, "the Lord GOD");
+  t = t.replace(/\bYah thy God\b/g, "the LORD thy God");
+  t = t.replace(/\bYah your God\b/g, "the LORD your God");
+  t = t.replace(/\bYah my God\b/g, "the LORD my God");
+  t = t.replace(/\bYah our God\b/g, "the LORD our God");
+  t = t.replace(/\bYah his God\b/g, "the LORD his God");
+  t = t.replace(/\bYah their God\b/g, "the LORD their God");
+  t = t.replace(/\bYah\b/g, "the LORD");
   return t;
 }
 
@@ -147,14 +146,14 @@ function applySpanishSacredNames(text: string, bookId?: number, chapter?: number
   t = t.replace(/\bJesús\b/g, "Yahawashi (Jesús)");
   t = t.replace(/\bJESÚS\b/g, "YAHAWASHI (JESÚS)");
   t = t.replace(/\bCristo\b/g, "HaMashiach (Cristo)");
-  t = t.replace(/\bel SEÑOR Dios\b/g, `Yahawah Dios (${godName})`);
-  t = t.replace(/\bel SEÑOR tu Dios\b/g, `Yahawah tu Dios (${godName})`);
-  t = t.replace(/\bel SEÑOR su Dios\b/g, `Yahawah su Dios (${godName})`);
-  t = t.replace(/\bel SEÑOR nuestro Dios\b/g, `Yahawah nuestro Dios (${godName})`);
-  t = t.replace(/\bel SEÑOR mi Dios\b/g, `Yahawah mi Dios (${godName})`);
-  t = t.replace(/\bel SEÑOR vuestro Dios\b/g, `Yahawah vuestro Dios (${godName})`);
-  t = t.replace(/\bSEÑOR\b/g, "Yahawah");
-  t = t.replace(/\bJehová\b/g, "Yahawah");
+  t = t.replace(/\bel SEÑOR Dios\b/g, `Yah Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR tu Dios\b/g, `Yah tu Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR su Dios\b/g, `Yah su Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR nuestro Dios\b/g, `Yah nuestro Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR mi Dios\b/g, `Yah mi Dios (${godName})`);
+  t = t.replace(/\bel SEÑOR vuestro Dios\b/g, `Yah vuestro Dios (${godName})`);
+  t = t.replace(/\bSEÑOR\b/g, "Yah");
+  t = t.replace(/\bJehová\b/g, "Yah");
   t = t.replace(/\bDios\b(?! \(Ahlahayam\)| \(Ahlawah\))/g, `Dios (${godName})`);
   t = t.replace(/\bIsrael\b/g, "Yasharahla (Israel)");
   t = t.replace(/\bisraelitas\b/g, "Yasharahlitas (israelitas)");

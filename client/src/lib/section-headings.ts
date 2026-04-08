@@ -26,7 +26,7 @@ const headings: BookHeadings = {
     ],
     3: [
       { verse: 1, heading: "The Temptation and the Fall (2 Cor. 11:3; 1 Tim. 2:14; Rev. 12:9)" },
-      { verse: 8, heading: "The Judgment of Yahawah upon the Serpent, the Woman, and the Man" },
+      { verse: 8, heading: "The Judgment of Yah upon the Serpent, the Woman, and the Man" },
       { verse: 15, heading: "The First Promise of a Redeemer (Rom. 16:20; Gal. 4:4; Rev. 12:17)" },
       { verse: 21, heading: "The Expulsion from Eden" },
     ],
@@ -54,7 +54,7 @@ const headings: BookHeadings = {
       { verse: 1, heading: "God (Ahlahayam) Remembereth Noah (Nawach) (Gen. 7:24)" },
       { verse: 4, heading: "The Ark Resteth upon Ararat" },
       { verse: 15, heading: "Noah (Nawach) Goeth Forth from the Ark" },
-      { verse: 20, heading: "Noah's (Nawach's) Sacrifice and Yahawah's Promise" },
+      { verse: 20, heading: "Noah's (Nawach's) Sacrifice and Yah's Promise" },
     ],
     9: [
       { verse: 1, heading: "God's (Ahlahayam's) Covenant with Noah (Nawach) (Gen. 8:21-22; Isa. 54:9)" },
@@ -76,12 +76,12 @@ const headings: BookHeadings = {
     12: [
       { verse: 1, heading: "The Call of Abram (Abaraham) (Acts 7:2-4; Heb. 11:8)" },
       { verse: 4, heading: "Abram (Abaraham) Departeth from Haran" },
-      { verse: 7, heading: "Yahawah's Promise of the Land (Gen. 13:15; 15:18; Gal. 3:16)" },
+      { verse: 7, heading: "Yah's Promise of the Land (Gen. 13:15; 15:18; Gal. 3:16)" },
       { verse: 10, heading: "Abram (Abaraham) Goeth Down into Egypt" },
     ],
     13: [
       { verse: 1, heading: "Abram (Abaraham) and Lot Separate" },
-      { verse: 14, heading: "Yahawah Reneweth His Promise to Abram (Abaraham) (Gen. 12:7; 15:18)" },
+      { verse: 14, heading: "Yah Reneweth His Promise to Abram (Abaraham) (Gen. 12:7; 15:18)" },
     ],
     14: [
       { verse: 1, heading: "The War of the Kings and the Captivity of Lot" },
@@ -89,12 +89,12 @@ const headings: BookHeadings = {
       { verse: 18, heading: "Melchizedek Blesseth Abram (Abaraham) (Psa. 110:4; Heb. 5:6-10; 7:1-17)" },
     ],
     15: [
-      { verse: 1, heading: "Yahawah's Covenant with Abram (Abaraham) (Rom. 4:3, 18-22; Gal. 3:6; Heb. 11:12)" },
+      { verse: 1, heading: "Yah's Covenant with Abram (Abaraham) (Rom. 4:3, 18-22; Gal. 3:6; Heb. 11:12)" },
       { verse: 12, heading: "The Prophecy of Israel's Bondage in Egypt (Exod. 12:40; Acts 7:6)" },
     ],
     16: [
       { verse: 1, heading: "Sarai and Hagar (Gal. 4:22-25)" },
-      { verse: 7, heading: "The Angel of Yahawah Findeth Hagar" },
+      { verse: 7, heading: "The Angel of Yah Findeth Hagar" },
       { verse: 15, heading: "The Birth of Ishmael" },
     ],
     17: [
@@ -123,7 +123,7 @@ const headings: BookHeadings = {
     ],
     22: [
       { verse: 1, heading: "The Offering of Isaac (Heb. 11:17-19; James 2:21)" },
-      { verse: 15, heading: "Yahawah's Oath to Bless Abraham (Abaraham) (Gen. 12:2-3; 26:4; Heb. 6:13-14)" },
+      { verse: 15, heading: "Yah's Oath to Bless Abraham (Abaraham) (Gen. 12:2-3; 26:4; Heb. 6:13-14)" },
       { verse: 20, heading: "The Children of Nahor" },
     ],
     23: [
@@ -142,7 +142,7 @@ const headings: BookHeadings = {
       { verse: 29, heading: "Esau Selleth His Birthright (Heb. 12:16)" },
     ],
     26: [
-      { verse: 1, heading: "Isaac and Abimelech — Yahawah's Promise Renewed (Gen. 22:17-18)" },
+      { verse: 1, heading: "Isaac and Abimelech — Yah's Promise Renewed (Gen. 22:17-18)" },
       { verse: 12, heading: "Isaac's Wells" },
       { verse: 26, heading: "The Covenant at Beer-sheba" },
     ],
@@ -279,7 +279,7 @@ const headings: BookHeadings = {
       { verse: 6, heading: "Pharaoh Increaseth Israel's Burdens" },
     ],
     6: [
-      { verse: 1, heading: "Yahawah Reneweth His Promise of Deliverance (Gen. 15:13-14)" },
+      { verse: 1, heading: "Yah Reneweth His Promise of Deliverance (Gen. 15:13-14)" },
       { verse: 14, heading: "The Genealogy of Moses (Mashah) and Aaron (Aharawan)" },
     ],
     7: [
@@ -335,7 +335,7 @@ const headings: BookHeadings = {
     ],
     19: [
       { verse: 1, heading: "Israel at Mount Sinai (Deut. 4:10-13; Heb. 12:18-20)" },
-      { verse: 16, heading: "Yahawah Descendeth upon the Mount" },
+      { verse: 16, heading: "Yah Descendeth upon the Mount" },
     ],
     20: [
       { verse: 1, heading: "The Ten Commandments (Deut. 5:6-21; Matt. 19:18-19; Rom. 13:9)" },
@@ -399,13 +399,13 @@ const headings: BookHeadings = {
       { verse: 30, heading: "Moses (Mashah) Intercedeth for Israel (Deut. 9:25-29)" },
     ],
     33: [
-      { verse: 1, heading: "Yahawah Commandeth Israel to Depart from Sinai" },
+      { verse: 1, heading: "Yah Commandeth Israel to Depart from Sinai" },
       { verse: 7, heading: "The Tabernacle of the Congregation" },
-      { verse: 12, heading: "Moses (Mashah) Desireth to See the Glory of Yahawah" },
+      { verse: 12, heading: "Moses (Mashah) Desireth to See the Glory of Yah" },
     ],
     34: [
       { verse: 1, heading: "The Second Tables of Stone (Deut. 10:1-4)" },
-      { verse: 5, heading: "Yahawah Proclaimeth His Name (Exod. 33:19; Num. 14:18; Psa. 86:15)" },
+      { verse: 5, heading: "Yah Proclaimeth His Name (Exod. 33:19; Num. 14:18; Psa. 86:15)" },
       { verse: 10, heading: "The Covenant Renewed" },
       { verse: 29, heading: "The Shining Face of Moses (Mashah) (2 Cor. 3:7-16)" },
     ],
@@ -430,7 +430,7 @@ const headings: BookHeadings = {
     ],
     40: [
       { verse: 1, heading: "The Tabernacle Reared Up and Anointed" },
-      { verse: 34, heading: "The Glory of Yahawah Filleth the Tabernacle (1 Kgs. 8:10-11; 2 Chr. 5:13-14)" },
+      { verse: 34, heading: "The Glory of Yah Filleth the Tabernacle (1 Kgs. 8:10-11; 2 Chr. 5:13-14)" },
     ],
   },
   3: { // Leviticus
@@ -440,7 +440,7 @@ const headings: BookHeadings = {
     4: [{ verse: 1, heading: "The Law of the Sin Offering (Lev. 6:24-30; Heb. 13:11)" }],
     5: [
       { verse: 1, heading: "The Trespass Offering (Lev. 7:1-7)" },
-      { verse: 14, heading: "Trespasses Against Yahawah" },
+      { verse: 14, heading: "Trespasses Against Yah" },
     ],
     6: [
       { verse: 1, heading: "Trespasses Against a Neighbour (Num. 5:5-8)" },
@@ -458,7 +458,7 @@ const headings: BookHeadings = {
     ],
     9: [
       { verse: 1, heading: "The First Offerings of Aaron (Aharawan)" },
-      { verse: 23, heading: "The Glory of Yahawah Appeareth" },
+      { verse: 23, heading: "The Glory of Yah Appeareth" },
     ],
     10: [
       { verse: 1, heading: "The Death of Nadab and Abihu (Num. 3:4; 26:61)" },
@@ -494,7 +494,7 @@ const headings: BookHeadings = {
       { verse: 17, heading: "Offerings Without Blemish (Deut. 15:21; 17:1; Mal. 1:8)" },
     ],
     23: [
-      { verse: 1, heading: "The Feasts of Yahawah (Deut. 16)" },
+      { verse: 1, heading: "The Feasts of Yah (Deut. 16)" },
       { verse: 3, heading: "The Sabbath" },
       { verse: 4, heading: "The Passover and Unleavened Bread (Exod. 12:1-20; Num. 28:16-25; Deut. 16:1-8)" },
       { verse: 9, heading: "The Feast of Firstfruits (1 Cor. 15:20)" },
@@ -996,7 +996,7 @@ const headings: BookHeadings = {
     ],
     11: [
       { verse: 1, heading: "The Two Witnesses (Zech. 4:11-14; Mal. 4:5)" },
-      { verse: 15, heading: "The Seventh Trumpet: The Kingdoms of This World Become Yahawah's (Rev. 10:7; Dan. 2:44)" },
+      { verse: 15, heading: "The Seventh Trumpet: The Kingdoms of This World Become Yah's (Rev. 10:7; Dan. 2:44)" },
     ],
     12: [
       { verse: 1, heading: "The Woman Clothed with the Sun and the Dragon (Gen. 3:15; Isa. 66:7)" },

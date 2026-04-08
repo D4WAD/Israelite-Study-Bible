@@ -33,9 +33,9 @@ function convertToYahuahStyle(text: string): string {
   t = t.replace(/YAHAWASHI/g, "YAHUSHA");
   t = t.replace(/Yahawashi/g, "Yahusha");
   t = t.replace(/yahawashi/g, "yahusha");
-  t = t.replace(/Yahawah/g, "Yahuah");
-  t = t.replace(/YAHAWAH/g, "YAHUAH");
-  t = t.replace(/yahawah/g, "yahuah");
+  t = t.replace(/\bYah\b/g, "Yahuah");
+  t = t.replace(/\bYAH\b/g, "YAHUAH");
+  t = t.replace(/\byah\b/g, "yahuah");
   t = t.replace(/Ahlahayam/g, "Elohim");
   t = t.replace(/ahlahayam/g, "elohim");
   t = t.replace(/AHLAHAYAM/g, "ELOHIM");
@@ -55,9 +55,9 @@ function convertToCustomStyle(text: string, god: string, messiah: string, elohim
     t = t.replace(/yahawashi/g, messiah.toLowerCase());
   }
   if (god) {
-    t = t.replace(/Yahawah/g, god);
-    t = t.replace(/YAHAWAH/g, god.toUpperCase());
-    t = t.replace(/yahawah/g, god.toLowerCase());
+    t = t.replace(/\bYah\b/g, god);
+    t = t.replace(/\bYAH\b/g, god.toUpperCase());
+    t = t.replace(/\byah\b/g, god.toLowerCase());
   }
   if (elohim) {
     t = t.replace(/Ahlahayam/g, elohim);
@@ -304,7 +304,7 @@ export async function registerRoutes(
         messages: [
           {
             role: "system",
-            content: `You are a biblical lexicon translator. Translate the following Strong's Concordance entry fields to ${targetLanguage}. Keep the section labels (DEFINITION:, GLOSS:, ETYMOLOGY:) exactly as-is. Keep all transliterations, original Hebrew/Greek/Aramaic words, Strong's numbers, and scripture references unchanged. Translate only the English explanatory text. When referring to the divine name, always use "Jehová (Yahawah)" instead of just "Jehová" or "the LORD". Return ONLY the translated sections.`,
+            content: `You are a biblical lexicon translator. Translate the following Strong's Concordance entry fields to ${targetLanguage}. Keep the section labels (DEFINITION:, GLOSS:, ETYMOLOGY:) exactly as-is. Keep all transliterations, original Hebrew/Greek/Aramaic words, Strong's numbers, and scripture references unchanged. Translate only the English explanatory text. When referring to the divine name, always use "Jehová (Yah)" instead of just "Jehová" or "the LORD". Return ONLY the translated sections.`,
           },
           { role: "user", content: parts.join("\n\n") },
         ],
@@ -871,7 +871,7 @@ Labels: ${p.labels || "None"}`;
         messages: [
           {
             role: "system",
-            content: `You are a translator. Translate the following text to ${targetLanguage}. If the text contains a "Title:" and "Content:" section, preserve that structure in your response. Return ONLY the translated text, nothing else. Keep any proper nouns, scripture references, and sacred names (like Yahawah, Yahawashi, etc.) unchanged.`,
+            content: `You are a translator. Translate the following text to ${targetLanguage}. If the text contains a "Title:" and "Content:" section, preserve that structure in your response. Return ONLY the translated text, nothing else. Keep any proper nouns, scripture references, and sacred names (like Yah, Yahawashi, etc.) unchanged.`,
           },
           { role: "user", content: textToTranslate },
         ],
