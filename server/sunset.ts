@@ -299,7 +299,7 @@ export async function checkAndSendSundownNotifications() {
         if (!alreadySent) {
           await sendPushToUser(userId, {
             title: `${feastForNotif.name} Begins at Sundown (${sunsetTimeStr})`,
-            body: `${feastForNotif.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yah.`,
+            body: `${feastForNotif.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yahawah.`,
             url: "/feasts",
             icon: "/icon-192.png",
           });
@@ -307,7 +307,7 @@ export async function checkAndSendSundownNotifications() {
             userId,
             type: "feast_reminder",
             title: `${feastForNotif.name} Begins at Sundown (${sunsetTimeStr})`,
-            message: `${feastForNotif.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yah.`,
+            message: `${feastForNotif.name} begins tonight at sundown (${sunsetTimeStr}). Prepare your hearts for this appointed time of Yahawah.`,
           });
           await storage.setAppSetting(notifKey, "true");
         }
@@ -319,7 +319,7 @@ export async function checkAndSendSundownNotifications() {
         if (!alreadySent) {
           await sendPushToUser(userId, {
             title: `Sabbath Begins at Sundown (${sunsetTimeStr})`,
-            body: `The weekly Sabbath begins tonight at sundown (${sunsetTimeStr}). Rest in Yah.`,
+            body: `The weekly Sabbath begins tonight at sundown (${sunsetTimeStr}). Rest in Yahawah.`,
             url: "/feasts",
             icon: "/icon-192.png",
           });
@@ -327,7 +327,7 @@ export async function checkAndSendSundownNotifications() {
             userId,
             type: "feast_reminder",
             title: `Sabbath Begins at Sundown (${sunsetTimeStr})`,
-            message: `The weekly Sabbath begins tonight at sundown (${sunsetTimeStr}). Rest in Yah.`,
+            message: `The weekly Sabbath begins tonight at sundown (${sunsetTimeStr}). Rest in Yahawah.`,
           });
           await storage.setAppSetting(notifKey, "true");
         }

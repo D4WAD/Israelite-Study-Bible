@@ -96,8 +96,8 @@ export const PROPHETS: Prophet[] = [
     categoryEs: "No escritor",
     kings: ["Asa (Asa)", "Baasha (Ba'asha) (Yasharahla/Ephraim (Ahparyam))"],
     scriptures: ["2 Chronicles 16:7–10"],
-    notes: "Rebuked Asa (Asa) for relying on Syria instead of Yah; imprisoned by Asa (Asa)",
-    notesEs: "Reprendió a Asa (Asa) por depender de Siria en lugar de Yah; encarcelado por Asa (Asa)",
+    notes: "Rebuked Asa (Asa) for relying on Syria instead of Yahawah; imprisoned by Asa (Asa)",
+    notesEs: "Reprendió a Asa (Asa) por depender de Siria en lugar de Yahawah; encarcelado por Asa (Asa)",
   },
   {
     name: "Jehu (Yahaw) (son of Hanani (Chananay))",
@@ -206,8 +206,8 @@ export const PROPHETS: Prophet[] = [
     categoryEs: "Menor",
     kings: ["Jeroboam (Yarabam) II (Yasharahla/Ephraim (Ahparyam))", "Uzziah (Azayah) (Yahawadah)", "Jotham (Yawtham)", "Ahaz (Achaz)", "Hezekiah (Chazaqayah)"],
     scriptures: ["Hosea 1–14"],
-    notes: "Commanded to marry an unfaithful wife as a picture of Yasharahla's unfaithfulness to Yah",
-    notesEs: "Se le ordenó casarse con una esposa infiel como imagen de la infidelidad de Yasharahla hacia Yah",
+    notes: "Commanded to marry an unfaithful wife as a picture of Yasharahla's unfaithfulness to Yahawah",
+    notesEs: "Se le ordenó casarse con una esposa infiel como imagen de la infidelidad de Yasharahla hacia Yahawah",
   },
   {
     name: "Isaiah (Yashiyah)",
@@ -217,8 +217,8 @@ export const PROPHETS: Prophet[] = [
     categoryEs: "Mayor",
     kings: ["Uzziah (Azayah) (Yahawadah)", "Jotham (Yawtham)", "Ahaz (Achaz)", "Hezekiah (Chazaqayah)"],
     scriptures: ["2 Kings 19–20", "2 Chronicles 26:22; 32:20, 32", "Isaiah 1–66"],
-    notes: "Called in a vision of Yah's throne; prophesied the coming of HaMashiach; tradition says he was sawn in two under Manasseh (Manashah)",
-    notesEs: "Llamado en una visión del trono de Yah; profetizó la venida de HaMashiach; la tradición dice que fue aserrado en dos bajo Manasés (Manashah)",
+    notes: "Called in a vision of Yahawah's throne; prophesied the coming of HaMashiach; tradition says he was sawn in two under Manasseh (Manashah)",
+    notesEs: "Llamado en una visión del trono de Yahawah; profetizó la venida de HaMashiach; la tradición dice que fue aserrado en dos bajo Manasés (Manashah)",
   },
   {
     name: "Micah (Mayakah)",
@@ -250,8 +250,8 @@ export const PROPHETS: Prophet[] = [
     categoryEs: "Menor",
     kings: ["Josiah (Yashayahaw)"],
     scriptures: ["Zephaniah 1–3"],
-    notes: "Great-great-grandson of King Hezekiah (Chazaqayah); prophesied the Day of Yah",
-    notesEs: "Tataranieto del rey Ezequías (Chazaqayah); profetizó el Día de Yah",
+    notes: "Great-great-grandson of King Hezekiah (Chazaqayah); prophesied the Day of Yahawah",
+    notesEs: "Tataranieto del rey Ezequías (Chazaqayah); profetizó el Día de Yahawah",
   },
   {
     name: "Huldah (Chaldah)",
@@ -283,8 +283,8 @@ export const PROPHETS: Prophet[] = [
     categoryEs: "Menor",
     kings: ["Jehoiakim (Yahawayaqaym)"],
     scriptures: ["Habakkuk 1–3"],
-    notes: "Questioned Yah about using wicked Babylon as judgment; 'the just shall live by faith'",
-    notesEs: "Cuestionó a Yah sobre usar a la malvada Babilonia como juicio; 'el justo vivirá por la fe'",
+    notes: "Questioned Yahawah about using wicked Babylon as judgment; 'the just shall live by faith'",
+    notesEs: "Cuestionó a Yahawah sobre usar a la malvada Babilonia como juicio; 'el justo vivirá por la fe'",
   },
   {
     name: "Daniel (Danayahla)",
@@ -349,8 +349,8 @@ export const PROPHETS: Prophet[] = [
     categoryEs: "Menor",
     kings: ["Joash (Yawash) (Yahawadah) (probable)"],
     scriptures: ["Joel 1–3", "Acts 2:16–21"],
-    notes: "Prophesied a locust plague and the outpouring of Yah's Spirit on all flesh",
-    notesEs: "Profetizó una plaga de langostas y el derramamiento del Espíritu de Yah sobre toda carne",
+    notes: "Prophesied a locust plague and the outpouring of Yahawah's Spirit on all flesh",
+    notesEs: "Profetizó una plaga de langostas y el derramamiento del Espíritu de Yahawah sobre toda carne",
   },
   {
     name: "Malachi (Mala'akaya)",
@@ -360,8 +360,8 @@ export const PROPHETS: Prophet[] = [
     categoryEs: "Menor",
     kings: ["Artaxerxes I (Persia)", "Nehemiah (Governor)"],
     scriptures: ["Malachi 1–4"],
-    notes: "Last Old Testament prophet; foretold the coming of Elijah (Alayah) before the great day of Yah",
-    notesEs: "Último profeta del Antiguo Testamento; predijo la venida de Elías (Alayah) antes del gran día de Yah",
+    notes: "Last Old Testament prophet; foretold the coming of Elijah (Alayah) before the great day of Yahawah",
+    notesEs: "Último profeta del Antiguo Testamento; predijo la venida de Elías (Alayah) antes del gran día de Yahawah",
   },
 ];
 
