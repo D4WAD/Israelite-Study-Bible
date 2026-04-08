@@ -1164,6 +1164,7 @@ function CrossRefPopup({
   position,
   onClose,
   onNavigate,
+  books,
 }: {
   bookId: number;
   chapter: number;
@@ -1171,12 +1172,29 @@ function CrossRefPopup({
   position: { x: number; y: number };
   onClose: () => void;
   onNavigate: (bookName: string, chapter: number, verse: number) => void;
+  books: { id: number; name: string; chapterCount: number }[] | undefined;
 }) {
   const { t } = useLanguage();
+  const { version } = useVersion();
   const [refs, setRefs] = useState<{ book: string; chapter: number; verseStart: number; verseEnd?: number }[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
+  const [preview, setPreview] = useState<{ book: string; chapter: number; verseStart: number; verseEnd?: number } | null>(null);
+  const [previewVerses, setPreviewVerses] = useState<{ verse: number; text: string }[]>([]);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewCenter, setPreviewCenter] = useState(0);
+  const [previewChapterMax, setPreviewChapterMax] = useState(999);
+
+  const resolveBookId = useCallback((bookName: string) => {
+    if (!books) return null;
+    const normalized = bookName.toLowerCase().replace(/\s*\([^)]*\)/g, "").trim();
+    const target = books.find(b => {
+      const n = b.name.toLowerCase().replace(/\s*\([^)]*\)/g, "").trim();
+      return n === normalized || n === normalized + "s" || n + "s" === normalized || n.startsWith(normalized);
+    });
+    return target || null;
+  }, [books]);
 
   useEffect(() => {
     fetch(`/api/cross-references/${bookId}/${chapter}`)
@@ -1204,6 +1222,37 @@ function CrossRefPopup({
     };
   }, [onClose]);
 
+  const fetchPreviewVerses = useCallback(async (bookName: string, ch: number, centerVerse: number) => {
+    setPreviewLoading(true);
+    const book = resolveBookId(bookName);
+    if (!book) { setPreviewLoading(false); return; }
+    try {
+      const res = await fetch(`/api/books/${book.id}/chapters/${ch}?version=${version}`);
+      const allVerses: { verse: number; text: string }[] = await res.json();
+      setPreviewChapterMax(allVerses.length);
+      const start = Math.max(1, centerVerse - 2);
+      const end = Math.min(allVerses.length, centerVerse + 2);
+      setPreviewVerses(allVerses.filter(v => v.verse >= start && v.verse <= end));
+    } catch {
+      setPreviewVerses([]);
+    }
+    setPreviewLoading(false);
+  }, [resolveBookId, version]);
+
+  const openPreview = (ref: { book: string; chapter: number; verseStart: number; verseEnd?: number }) => {
+    setPreview(ref);
+    setPreviewCenter(ref.verseStart);
+    fetchPreviewVerses(ref.book, ref.chapter, ref.verseStart);
+  };
+
+  const shiftPreview = (direction: number) => {
+    if (!preview) return;
+    const newCenter = previewCenter + direction;
+    if (newCenter < 1 || newCenter > previewChapterMax) return;
+    setPreviewCenter(newCenter);
+    fetchPreviewVerses(preview.book, preview.chapter, newCenter);
+  };
+
   const handleGenerate = async () => {
     setGenerating(true);
     try {
@@ -1219,11 +1268,11 @@ function CrossRefPopup({
 
   const popupStyle: React.CSSProperties = {
     position: "fixed",
-    left: Math.min(position.x, window.innerWidth - 260),
-    top: Math.min(position.y + 10, window.innerHeight - 300),
+    left: Math.min(position.x, window.innerWidth - 300),
+    top: Math.min(position.y + 10, window.innerHeight - 380),
     zIndex: 60,
-    maxWidth: 280,
-    maxHeight: 320,
+    width: preview ? 320 : 280,
+    maxHeight: preview ? 400 : 320,
   };
 
   return (
@@ -1233,60 +1282,132 @@ function CrossRefPopup({
       className="bg-popover border border-border rounded-lg shadow-xl p-3 overflow-y-auto"
       data-testid={`cross-ref-popup-${verse}`}
     >
-      <div className="flex items-center justify-between mb-2">
-        <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-          <MessageSquareText className="w-3.5 h-3.5 text-blue-500" />
-          {t.strongs.crossReferences}
-        </h4>
-        <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
-          <X className="w-3.5 h-3.5" />
-        </button>
-      </div>
-      {loading ? (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
-          <Loader2 className="w-3 h-3 animate-spin" />
-          {t.strongs.crossRefsLoading}
-        </div>
-      ) : refs.length > 0 ? (
-        <div className="space-y-1">
-          {refs.map((ref, i) => {
-            const label = ref.verseEnd
-              ? `${ref.book} ${ref.chapter}:${ref.verseStart}-${ref.verseEnd}`
-              : `${ref.book} ${ref.chapter}:${ref.verseStart}`;
-            return (
+      {preview ? (
+        <>
+          <div className="flex items-center justify-between mb-2">
+            <button
+              onClick={() => { setPreview(null); setPreviewVerses([]); }}
+              className="text-xs text-primary hover:underline flex items-center gap-1"
+              data-testid="button-back-to-refs"
+            >
+              <ChevronLeft className="w-3 h-3" />
+              {t.strongs.crossRefBackToRefs}
+            </button>
+            <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5 text-blue-500" />
+            {preview.book} {preview.chapter}
+          </div>
+          {previewLoading ? (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground py-3">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              {t.strongs.crossRefLoadingVerse}
+            </div>
+          ) : (
+            <div className="space-y-2">
               <button
-                key={i}
-                className="block w-full text-left text-xs px-2 py-1.5 rounded hover:bg-accent/60 text-primary transition-colors"
-                data-testid={`cross-ref-link-${i}`}
-                onClick={() => {
-                  onNavigate(ref.book, ref.chapter, ref.verseStart);
-                  onClose();
-                }}
+                onClick={() => shiftPreview(-1)}
+                disabled={previewCenter - 2 <= 0}
+                className="w-full flex justify-center py-1 text-muted-foreground hover:text-foreground disabled:opacity-20 transition-opacity"
+                data-testid="button-preview-up"
               >
-                {label}
+                <ChevronUp className="w-4 h-4" />
               </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="py-2">
-          <p className="text-xs text-muted-foreground mb-2">{t.strongs.crossRefsNone}</p>
+              <div className="space-y-1.5 max-h-[250px] overflow-y-auto" data-testid="preview-verses-container">
+                {previewVerses.map(v => {
+                  const isTarget = v.verse >= (preview.verseStart) && v.verse <= (preview.verseEnd || preview.verseStart);
+                  return (
+                    <div
+                      key={v.verse}
+                      className={`text-xs leading-relaxed px-2 py-1.5 rounded ${isTarget ? "bg-blue-500/10 border border-blue-500/20" : "text-muted-foreground"}`}
+                      data-testid={`preview-verse-${v.verse}`}
+                    >
+                      <span className="font-bold text-blue-600 dark:text-blue-400 mr-1">{v.verse}</span>
+                      <span className={isTarget ? "text-foreground" : ""}>{v.text}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <button
+                onClick={() => shiftPreview(1)}
+                disabled={previewCenter + 2 >= previewChapterMax}
+                className="w-full flex justify-center py-1 text-muted-foreground hover:text-foreground disabled:opacity-20 transition-opacity"
+                data-testid="button-preview-down"
+              >
+                <ChevronDown className="w-4 h-4" />
+              </button>
+            </div>
+          )}
           <button
-            className="text-xs text-primary hover:underline flex items-center gap-1 disabled:opacity-50"
-            onClick={handleGenerate}
-            disabled={generating}
-            data-testid="button-generate-cross-refs"
+            className="mt-2 w-full text-xs text-center text-primary hover:underline flex items-center justify-center gap-1"
+            data-testid="button-go-to-chapter"
+            onClick={() => {
+              onNavigate(preview.book, preview.chapter, preview.verseStart);
+              onClose();
+            }}
           >
-            {generating ? (
-              <>
-                <Loader2 className="w-3 h-3 animate-spin" />
-                {t.strongs.crossRefsGenerating}
-              </>
-            ) : (
-              t.strongs.crossRefsGenerate
-            )}
+            <BookOpenCheck className="w-3 h-3" />
+            {t.strongs.crossRefGoToChapter}
           </button>
-        </div>
+        </>
+      ) : (
+        <>
+          <div className="flex items-center justify-between mb-2">
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+              <MessageSquareText className="w-3.5 h-3.5 text-blue-500" />
+              {t.strongs.crossReferences}
+            </h4>
+            <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          {loading ? (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground py-2">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              {t.strongs.crossRefsLoading}
+            </div>
+          ) : refs.length > 0 ? (
+            <div className="space-y-1">
+              {refs.map((ref, i) => {
+                const label = ref.verseEnd
+                  ? `${ref.book} ${ref.chapter}:${ref.verseStart}-${ref.verseEnd}`
+                  : `${ref.book} ${ref.chapter}:${ref.verseStart}`;
+                return (
+                  <button
+                    key={i}
+                    className="block w-full text-left text-xs px-2 py-1.5 rounded hover:bg-accent/60 text-primary transition-colors"
+                    data-testid={`cross-ref-link-${i}`}
+                    onClick={() => openPreview(ref)}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="py-2">
+              <p className="text-xs text-muted-foreground mb-2">{t.strongs.crossRefsNone}</p>
+              <button
+                className="text-xs text-primary hover:underline flex items-center gap-1 disabled:opacity-50"
+                onClick={handleGenerate}
+                disabled={generating}
+                data-testid="button-generate-cross-refs"
+              >
+                {generating ? (
+                  <>
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    {t.strongs.crossRefsGenerating}
+                  </>
+                ) : (
+                  t.strongs.crossRefsGenerate
+                )}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -2641,6 +2762,7 @@ export default function ReadPage() {
           chapter={selectedChapter}
           verse={crossRefVerse}
           position={crossRefPos}
+          books={books}
           onClose={() => setCrossRefVerse(null)}
           onNavigate={(bookName, ch, vs) => {
             const normalizedSearch = bookName.toLowerCase().replace(/\s*\([^)]*\)/g, "").trim();
