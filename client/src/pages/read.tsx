@@ -54,13 +54,16 @@ function normaliseWord(raw: string) {
 }
 
 function matchHighlightWord(verseWord: string, highlightWord: string): boolean {
-  const vw = verseWord.toLowerCase();
+  const vw = verseWord.toLowerCase().replace(/[^a-z']/g, "");
+  if (!vw || vw.length < 2) return false;
   const hw = highlightWord.toLowerCase().trim();
   if (vw === hw) return true;
-  const hwWords = hw.split(/\s+/);
-  if (hwWords.some(w => w === vw)) return true;
-  if (vw.length >= 3 && hw.startsWith(vw)) return true;
-  if (vw.length >= 3 && vw.startsWith(hw)) return true;
+  const glossTokens = hw
+    .split(/[,;:\s]+/)
+    .map(t => t.replace(/[^a-z']/g, ""))
+    .filter(t => t.length >= 3);
+  if (glossTokens.some(t => t === vw)) return true;
+  if (glossTokens.some(t => vw.length >= 4 && (t.startsWith(vw) || vw.startsWith(t)))) return true;
   return false;
 }
 
@@ -892,7 +895,7 @@ function InterlinearWord({
   );
 }
 
-function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string; onNavigate?: (bookId: number, chapter: number, verse: number) => void }) {
+function StrongsVerseList({ strongsNumber, gloss, onNavigate }: { strongsNumber: string; gloss?: string; onNavigate?: (bookId: number, chapter: number, verse: number, highlightHint?: string) => void }) {
   const [expanded, setExpanded] = useState(false);
   const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
   const { displayBookName } = useVersion();
@@ -927,7 +930,7 @@ function StrongsVerseList({ strongsNumber, onNavigate }: { strongsNumber: string
           <button
             key={verse.id}
             data-testid={`strongs-verse-${verse.id}`}
-            onClick={() => onNavigate?.(verse.bookId, verse.chapter, verse.verse)}
+            onClick={() => onNavigate?.(verse.bookId, verse.chapter, verse.verse, gloss)}
             className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2 group"
           >
             <span className="block text-[11px] font-sans font-semibold text-primary mb-0.5 group-hover:underline">
@@ -1022,7 +1025,7 @@ function StrongsPanel({
   word: string;
   testament?: string;
   onClose: () => void;
-  onVerseNavigate?: (bookId: number, chapter: number, verse: number) => void;
+  onVerseNavigate?: (bookId: number, chapter: number, verse: number, highlightHint?: string) => void;
 }) {
   const { t } = useLanguage();
   const sacredNums = getSacredNameStrongsNumbers(word);
@@ -1161,7 +1164,7 @@ function StrongsPanel({
                       {t.strongs.source}: {isHebrew ? t.strongs.geseniusLexicon : t.strongs.greekDictionary}
                     </p>
                     <div className="border-t border-border/40 pt-3 mt-3">
-                      <StrongsVerseList strongsNumber={entry.strongsNumber} onNavigate={onVerseNavigate} />
+                      <StrongsVerseList strongsNumber={entry.strongsNumber} gloss={[word, englishUsage, primaryGloss].filter(Boolean).join(", ")} onNavigate={onVerseNavigate} />
                     </div>
                   </div>
                 </div>
@@ -2153,15 +2156,16 @@ export default function ReadPage() {
     }
   }, [highlightStrongsWord, verses, scrollToVerse]);
 
-  const handleVerseNavigate = useCallback((bookId: number, chapter: number, verse: number) => {
+  const handleVerseNavigate = useCallback((bookId: number, chapter: number, verse: number, highlightHint?: string) => {
     setSelectedBookId(bookId);
     setSelectedChapter(chapter);
     setScrollToVerse(verse);
     setPanelOpen(false);
     setPopupWord(null);
     setAnnotationMenu(null);
-    if (clickedWord) {
-      setHighlightStrongsWord(clickedWord);
+    const wordToHighlight = highlightHint || clickedWord;
+    if (wordToHighlight) {
+      setHighlightStrongsWord(wordToHighlight);
     }
   }, [clickedWord]);
 

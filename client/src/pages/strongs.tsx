@@ -284,7 +284,7 @@ function StrongsCard({ entry }: {
         </div>
 
         <div className="border-t border-border/40 pt-4">
-          <VerseList strongsNumber={entry.strongsNumber} word={(entry.gloss || englishUsage || "").split(/[,;]/)[0].trim()} />
+          <VerseList strongsNumber={entry.strongsNumber} word={englishUsage || entry.gloss || ""} />
         </div>
       </div>
     </div>
