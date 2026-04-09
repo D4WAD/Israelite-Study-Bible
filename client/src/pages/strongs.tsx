@@ -18,7 +18,7 @@ function isStrongsNumber(val: string) {
 }
 
 
-function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?: number }) {
+function VerseList({ strongsNumber, word, limit = 8 }: { strongsNumber: string; word?: string; limit?: number }) {
   const [expanded, setExpanded] = useState(false);
   const [, navigate] = useLocation();
   const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
@@ -52,7 +52,7 @@ function VerseList({ strongsNumber, limit = 8 }: { strongsNumber: string; limit?
           <button
             key={verse.id}
             data-testid={`verse-result-${verse.id}`}
-            onClick={() => navigate(`/?book=${verse.bookId}&chapter=${verse.chapter}&verse=${verse.verse}`)}
+            onClick={() => navigate(`/?book=${verse.bookId}&chapter=${verse.chapter}&verse=${verse.verse}${word ? `&word=${encodeURIComponent(word)}` : ""}`)}
             className="w-full text-left rounded-lg bg-background border border-border/50 hover:border-primary/40 hover:bg-primary/5 transition-colors px-3 py-2.5 group"
           >
             <span className="block text-xs font-sans font-semibold text-primary mb-0.5 group-hover:underline">
@@ -284,7 +284,7 @@ function StrongsCard({ entry }: {
         </div>
 
         <div className="border-t border-border/40 pt-4">
-          <VerseList strongsNumber={entry.strongsNumber} />
+          <VerseList strongsNumber={entry.strongsNumber} word={(entry.gloss || englishUsage || "").split(/[,;]/)[0].trim()} />
         </div>
       </div>
     </div>

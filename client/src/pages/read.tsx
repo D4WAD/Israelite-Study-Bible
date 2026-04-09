@@ -53,6 +53,17 @@ function normaliseWord(raw: string) {
   return raw.replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, "").toLowerCase();
 }
 
+function matchHighlightWord(verseWord: string, highlightWord: string): boolean {
+  const vw = verseWord.toLowerCase();
+  const hw = highlightWord.toLowerCase().trim();
+  if (vw === hw) return true;
+  const hwWords = hw.split(/\s+/);
+  if (hwWords.some(w => w === vw)) return true;
+  if (vw.length >= 3 && hw.startsWith(vw)) return true;
+  if (vw.length >= 3 && vw.startsWith(hw)) return true;
+  return false;
+}
+
 type VerseRef = { bookName: string; chapter: number; verseNum: number; text: string };
 
 function PronunciationDialog({
@@ -689,11 +700,13 @@ function WordToken({
   onTap,
   onLongPress,
   isRedLetter,
+  highlightWord,
 }: {
   word: string;
   onTap: (w: string, x: number, y: number) => void;
   onLongPress: (w: string) => void;
   isRedLetter?: boolean;
+  highlightWord?: string | null;
 }) {
   const { t: tr } = useLanguage();
   const clean = normaliseWord(word);
@@ -737,6 +750,7 @@ function WordToken({
   };
 
   const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
+  const isHighlighted = highlightWord && matchHighlightWord(clean, highlightWord);
 
   return (
     <>
@@ -766,7 +780,7 @@ function WordToken({
           }
         }}
         onTouchCancel={cancelPress}
-        className={`${redClass} hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none`}
+        className={`${redClass} hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none ${isHighlighted ? "bg-yellow-300/60 dark:bg-yellow-500/30 rounded px-0.5 font-bold animate-pulse" : ""}`}
         title={tr.read.tapForOriginalHoldConcordance}
       >
         {displayWord}
@@ -785,6 +799,7 @@ function InterlinearWord({
   onTap,
   onLongPress,
   displayMode,
+  highlightWord,
 }: {
   word: string;
   entry?: { strongsNumber: string; originalWord: string; gloss: string };
@@ -792,6 +807,7 @@ function InterlinearWord({
   onTap: (w: string, x: number, y: number) => void;
   onLongPress: (w: string) => void;
   displayMode?: LexiconDisplayMode;
+  highlightWord?: string | null;
 }) {
   const clean = normaliseWord(word);
   if (!clean) return <span className="mx-0.5">{word} </span>;
@@ -824,6 +840,7 @@ function InterlinearWord({
 
   const isHebrew = entry?.strongsNumber.startsWith("H");
   const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
+  const isHighlighted = highlightWord && matchHighlightWord(clean, highlightWord);
 
   const showOriginalPrimary = displayMode === "hebrew" || displayMode === "greek";
   const primaryText = showOriginalPrimary && entry ? entry.originalWord : displayWord;
@@ -849,7 +866,7 @@ function InterlinearWord({
         }}
         onTouchEnd={(e) => { cancelPress(); if (!didLongPress.current && !didScroll.current) { const t = e.changedTouches[0]; handleTapEnd(t.clientX, t.clientY); e.preventDefault(); } }}
         onTouchCancel={cancelPress}
-        className={`flex flex-col items-center cursor-pointer transition-colors focus:outline-none hover:bg-primary/10 rounded px-0.5 ${redClass}`}
+        className={`flex flex-col items-center cursor-pointer transition-colors focus:outline-none hover:bg-primary/10 rounded px-0.5 ${redClass} ${isHighlighted ? "bg-yellow-300/60 dark:bg-yellow-500/30 ring-2 ring-yellow-400/50 animate-pulse" : ""}`}
       >
         <span className={`font-serif ${primarySize} leading-snug ${showOriginalPrimary && entry ? (isHebrew ? "text-amber-700 dark:text-amber-400" : "text-blue-700 dark:text-blue-400") : ""}`} dir={primaryDir}>
           {primaryText}
@@ -1540,6 +1557,7 @@ export default function ReadPage() {
   const [initialNavDone, setInitialNavDone] = useState(false);
   const [clickedWord, setClickedWord] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [highlightStrongsWord, setHighlightStrongsWord] = useState<string | null>(null);
   const [popupWord, setPopupWord] = useState<string | null>(null);
   const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [popupVerseRef, setPopupVerseRef] = useState<VerseRef | null>(null);
@@ -1741,6 +1759,8 @@ export default function ReadPage() {
         setSelectedBookId(parseInt(bookParam, 10));
         if (chapterParam) setSelectedChapter(parseInt(chapterParam, 10));
         if (verseParam) setScrollToVerse(parseInt(verseParam, 10));
+        const wordParam = params.get("word");
+        if (wordParam) setHighlightStrongsWord(wordParam);
         setInitialNavDone(true);
       } else if (!selectedBookId) {
         setSelectedBookId(books[0].id);
@@ -2126,6 +2146,13 @@ export default function ReadPage() {
     }
   }, [scrollToVerse, verses]);
 
+  useEffect(() => {
+    if (highlightStrongsWord && verses && verses.length > 0 && scrollToVerse === null) {
+      const timer = setTimeout(() => setHighlightStrongsWord(null), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [highlightStrongsWord, verses, scrollToVerse]);
+
   const handleVerseNavigate = useCallback((bookId: number, chapter: number, verse: number) => {
     setSelectedBookId(bookId);
     setSelectedChapter(chapter);
@@ -2133,7 +2160,10 @@ export default function ReadPage() {
     setPanelOpen(false);
     setPopupWord(null);
     setAnnotationMenu(null);
-  }, []);
+    if (clickedWord) {
+      setHighlightStrongsWord(clickedWord);
+    }
+  }, [clickedWord]);
 
   const chapters = Array.from({ length: chapterCount }, (_, i) => i + 1);
 
@@ -2715,6 +2745,7 @@ export default function ReadPage() {
                                 entry={entry}
                                 isRedLetter={redLetter}
                                 displayMode={lexiconDisplayMode}
+                                highlightWord={highlightStrongsWord}
                                 onTap={(w, x, y) => {
                                   const tapResult = handleMultiTap(w, verse.id);
                                   if (tapResult === "single") {
@@ -2823,6 +2854,7 @@ export default function ReadPage() {
                                 key={wi}
                                 word={word}
                                 isRedLetter={redLetter}
+                                highlightWord={highlightStrongsWord}
                                 onTap={(w, x, y) => {
                                   const tapResult = handleMultiTap(w, verse.id);
                                   if (tapResult === "single") {
