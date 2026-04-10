@@ -122,6 +122,14 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/books/:id/introduction", async (req, res) => {
+    const bookId = Number(req.params.id);
+    if (isNaN(bookId) || bookId <= 0) return res.status(400).json({ message: "Invalid book ID" });
+    const intro = await storage.getBookIntroduction(bookId);
+    if (!intro) return res.status(404).json({ message: "No introduction available" });
+    res.json(intro);
+  });
+
   app.get(api.verses.list.path, async (req, res) => {
     const bookId = Number(req.params.bookId);
     const chapter = Number(req.params.chapter);

@@ -129,6 +129,12 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const bookIntroductions = pgTable("book_introductions", {
+  id: serial("id").primaryKey(),
+  bookId: integer("book_id").notNull().unique(),
+  introduction: text("introduction").notNull(),
+});
+
 // === BASE SCHEMAS ===
 export const insertBookSchema = createInsertSchema(books).omit({ id: true });
 export const insertVerseSchema = createInsertSchema(verses).omit({ id: true });
@@ -214,6 +220,7 @@ export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions
 
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
+export type BookIntroduction = typeof bookIntroductions.$inferSelect;
 export type BookWithChapterCount = Book & { chapterCount: number };
 export type Verse = typeof verses.$inferSelect;
 export type StrongsEntry = typeof strongs.$inferSelect;

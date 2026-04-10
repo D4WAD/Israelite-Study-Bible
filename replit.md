@@ -39,6 +39,7 @@ Key architectural decisions include:
 - **Cross References & Marginal Notes**: KJV-style cross references and marginal notes appear as tappable icons, providing navigation to linked verses. These are AI-generated and cached.
 - **Section Headings**: Descriptive section headings with cross-references and sacred names are integrated into various books.
 - **Tappable Scripture References**: All scripture references throughout the app are tappable, navigating directly to the specified book, chapter, and verse in the Bible reader.
+- **1611 KJV Book Introductions**: Each book displays a modernized introduction (adapted from the 1611 KJV "arguments") at the top of Chapter 1 for both KJV and ISB versions. ISB introductions use sacred name transliterations; KJV uses standard English names.
 
 ## External Dependencies
 - **bolls.life API**: For various Bible versions (NLT, NIV, ESV, TS2009) and GNTD API.

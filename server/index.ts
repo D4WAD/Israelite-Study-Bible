@@ -10,6 +10,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 
 import { enrichStrongsIfNeeded } from "./strongs-migration";
+import { seedBookIntroductions } from "./seed-introductions";
 
 const app = express();
 const httpServer = createServer(app);
@@ -152,6 +153,7 @@ app.use((req, res, next) => {
           await fixApocryphaTestament();
           await populateOriginalText();
           await enrichStrongsIfNeeded();
+          await seedBookIntroductions();
 
           // Fix any verses where Jerusalem was accidentally removed via live editing
           const { pool } = await import("./db");

@@ -67,6 +67,66 @@ function matchHighlightWord(verseWord: string, highlightWord: string): boolean {
   return false;
 }
 
+function applyIntroSacredNames(text: string): string {
+  return text
+    .replace(/\bthe Messiah\b/g, "Yahawashi the Messiah")
+    .replace(/\bthe Son of God\b/g, "the Son of the Most High")
+    .replace(/\bJesus\b/g, "Yahawashi")
+    .replace(/\bChrist\b/g, "the Messiah")
+    .replace(/\bIsrael\b/g, "Yasharahla")
+    .replace(/\bIsraelites\b/g, "Yasharahlites")
+    .replace(/\bthe LORD\b/g, "Yahawah")
+    .replace(/\bthe Lord\b/g, "Yahawah")
+    .replace(/\bGod's\b/g, "the Most High's")
+    .replace(/\bGod\b/g, "the Most High")
+    .replace(/\bJerusalem\b/g, "Yarawasalam")
+    .replace(/\bSolomon\b/g, "Shalamah")
+    .replace(/\bMoses\b/g, "Mashah")
+    .replace(/\bAbraham\b/g, "Abaraham")
+    .replace(/\bIsaac\b/g, "Yashaaq")
+    .replace(/\bJacob\b/g, "Ya'aqab")
+    .replace(/\bJoshua\b/g, "Yahawashi")
+    .replace(/\bDavid\b/g, "Dawad")
+    .replace(/\bAaron\b/g, "Aharan")
+    .replace(/\bJoseph\b/g, "Yashaph")
+    .replace(/\bNoah\b/g, "Nawach")
+    .replace(/\bEli\b(?!jah|sha)/g, "Aly")
+    .replace(/\bElijah\b/g, "Alayah")
+    .replace(/\bElisha\b/g, "Alayhasha")
+    .replace(/\bSamuel\b/g, "Shamawal")
+    .replace(/\bSamson\b/g, "Shamashawan")
+    .replace(/\bJudah\b/g, "Yahawadah")
+    .replace(/\bPaul\b/g, "Sha'awal")
+    .replace(/\bPeter\b/g, "Kapah")
+    .replace(/\bJohn\b/g, "Yahawchanan")
+    .replace(/\bJames\b/g, "Ya'aqab")
+    .replace(/\bLuke\b/g, "Luwqas")
+    .replace(/\bMark\b/g, "Marqus")
+    .replace(/\bSaul\b/g, "Sha'awal")
+    .replace(/\bJeremiah\b/g, "Yaramayah")
+    .replace(/\bIsaiah\b/g, "Yashayah")
+    .replace(/\bEzekiel\b/g, "Yachazaqal")
+    .replace(/\bDaniel\b/g, "Danaya'al")
+    .replace(/\bHosea\b/g, "Hawasha")
+    .replace(/\bJoel\b/g, "Ya'al")
+    .replace(/\bAmos\b/g, "Amas")
+    .replace(/\bObadiah\b/g, "Abadyah")
+    .replace(/\bJonah\b/g, "Yawnah")
+    .replace(/\bMicah\b/g, "Maykayah")
+    .replace(/\bNahum\b/g, "Nachawam")
+    .replace(/\bHabakkuk\b/g, "Chabaaqaq")
+    .replace(/\bZephaniah\b/g, "Tsaphanyah")
+    .replace(/\bHaggai\b/g, "Chagy")
+    .replace(/\bZechariah\b/g, "Zakaryah")
+    .replace(/\bMalachi\b/g, "Malaky")
+    .replace(/\bNebuchadnezzar\b/g, "Nabakadanatsar")
+    .replace(/\bTimothy\b/g, "Taymathawas")
+    .replace(/\bTitus\b/g, "Taytas")
+    .replace(/\bPhilemon\b/g, "Paylamawn")
+    .replace(/\bJude\b/g, "Yahawadah")
+    .replace(/\bthe Promised Land\b/g, "the Promised Land");
+}
+
 type VerseRef = { bookName: string; chapter: number; verseNum: number; text: string };
 
 function PronunciationDialog({
@@ -1782,6 +1842,17 @@ export default function ReadPage() {
   const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
   const { data: chapterHighlights } = useHighlights(selectedBookId, selectedChapter);
   const { data: chapterNotes } = useNotes(selectedBookId, selectedChapter);
+  const { data: bookIntroduction } = useTanQuery<{ introduction: string } | null>({
+    queryKey: ['/api/books', selectedBookId, 'introduction'],
+    queryFn: async () => {
+      const res = await fetch(`/api/books/${selectedBookId}/introduction`);
+      if (res.status === 404) return null;
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: selectedChapter === 1 && selectedBookId > 0,
+    staleTime: Infinity,
+  });
   const { data: crossRefMap } = useTanQuery<Record<number, { book: string; chapter: number; verseStart: number; verseEnd?: number }[]>>({
     queryKey: ['/api/cross-references', selectedBookId, selectedChapter],
     queryFn: async () => {
@@ -2729,6 +2800,22 @@ export default function ReadPage() {
                       ) : (
                         t.read.tapVerseNumber
                       )}
+                    </p>
+                  </div>
+                )}
+
+                {selectedChapter === 1 && bookIntroduction?.introduction && (version === "isb" || version === "isb-es" || version === "kjv") && (
+                  <div className="mb-6 p-4 rounded-lg border border-amber-300/40 dark:border-amber-700/30 bg-amber-50/50 dark:bg-amber-950/20" data-testid="book-introduction">
+                    <h3 className="text-sm font-semibold font-sans uppercase tracking-wider text-amber-800 dark:text-amber-400 mb-2">
+                      {isSpanish ? "Introducción del Libro" : "Book Introduction"}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-foreground/80 italic font-serif">
+                      {(version === "isb" || version === "isb-es")
+                        ? applyIntroSacredNames(bookIntroduction.introduction)
+                        : bookIntroduction.introduction}
+                    </p>
+                    <p className="text-[10px] font-sans text-muted-foreground mt-2">
+                      {isSpanish ? "Adaptado de los argumentos de la Biblia King James de 1611" : "Adapted from the 1611 King James Bible arguments"}
                     </p>
                   </div>
                 )}
