@@ -34,6 +34,7 @@ Key architectural decisions include:
 - **Sacred Name Style Consistency**: User-selected sacred name preferences (e.g., Yahawah/Yahuah) are consistently applied across the entire application, including dynamic data and editable content.
 - **Triple-Tap Pronunciation**: Users can triple-tap a word in the Bible reader to add or edit custom pronunciation guides, which are stored and used by the TTS system.
 - **Admin Verse Editing**: Admins can inline-edit verse text in the Bible reader, with a system for global find-and-replace that includes Strong's validation and pronunciation management.
+- **Admin Book Name Editing**: Admins can rename Bible books via an inline editor (pencil icon next to chapter title). Changes are persisted and reflected throughout the app.
 - **Gesenius' Hebrew-Chaldee Lexicon**: Hebrew Strong's entries include expandable Gesenius lexicon definitions, generated via AI and cached.
 - **Cross References & Marginal Notes**: KJV-style cross references and marginal notes appear as tappable icons, providing navigation to linked verses. These are AI-generated and cached.
 - **Section Headings**: Descriptive section headings with cross-references and sacred names are integrated into various books.

@@ -101,6 +101,27 @@ export async function registerRoutes(
     res.json(allBooks);
   });
 
+  app.patch("/api/books/:id", async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const bookId = Number(req.params.id);
+    if (isNaN(bookId) || bookId <= 0) return res.status(400).json({ message: "Invalid book ID" });
+    const { name } = req.body;
+    if (!name || typeof name !== "string" || name.trim().length === 0) {
+      return res.status(400).json({ message: "Name is required" });
+    }
+    try {
+      const updated = await storage.updateBookName(bookId, name.trim());
+      res.json(updated);
+    } catch (err: any) {
+      if (err.message === "Book not found") return res.status(404).json({ message: "Book not found" });
+      throw err;
+    }
+  });
+
   app.get(api.verses.list.path, async (req, res) => {
     const bookId = Number(req.params.bookId);
     const chapter = Number(req.params.chapter);

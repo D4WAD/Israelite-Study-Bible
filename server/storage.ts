@@ -2,7 +2,7 @@ import { db, pool } from "./db";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
   books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations, crossReferences,
-  type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook, type CrossReference, type CrossRef,
+  type Book, type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook, type CrossReference, type CrossRef,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
   type PostComment, type InsertPostComment, type PostCommentWithUser,
@@ -200,6 +200,7 @@ const DB_BOOK_TO_GNT_API = new Map<number, number>([
 
 export interface IStorage {
   getBooks(): Promise<BookWithChapterCount[]>;
+  updateBookName(bookId: number, name: string): Promise<Book>;
   getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]>;
   searchVerses(query: string): Promise<VerseWithBook[]>;
   getGntChapter(bookId: number, chapter: number): Promise<Verse[]>;
@@ -292,6 +293,12 @@ export class DatabaseStorage implements IStorage {
         END
     `);
     return rows.rows as BookWithChapterCount[];
+  }
+
+  async updateBookName(bookId: number, name: string): Promise<Book> {
+    const [updated] = await db.update(books).set({ name }).where(eq(books.id, bookId)).returning();
+    if (!updated) throw new Error("Book not found");
+    return updated;
   }
 
   async getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]> {

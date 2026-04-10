@@ -1897,6 +1897,21 @@ export default function ReadPage() {
     },
   });
 
+  const [editingBookName, setEditingBookName] = useState<string | null>(null);
+  const bookNameMutation = useMutation({
+    mutationFn: async ({ bookId, name }: { bookId: number; name: string }) => {
+      await apiRequest("PATCH", `/api/books/${bookId}`, { name });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/books"] });
+      setEditingBookName(null);
+      toast({ title: "Book name updated" });
+    },
+    onError: () => {
+      toast({ title: "Failed to update book name", variant: "destructive" });
+    },
+  });
+
   const [editingVerseId, setEditingVerseId] = useState<number | null>(null);
   const multiTapRef = useRef<{ word: string; verseId: number; count: number; time: number } | null>(null);
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -2612,9 +2627,60 @@ export default function ReadPage() {
               </div>
             ) : (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
-                <h1 className="font-sans text-3xl sm:text-4xl mb-2 font-bold text-primary tracking-tight">
-                  {displayBookName(selectedBook?.name ?? "")} {selectedChapter}
-                </h1>
+                <div className="flex items-center gap-2 mb-2">
+                  {editingBookName !== null ? (
+                    <form
+                      className="flex items-center gap-2 flex-1"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (editingBookName.trim() && selectedBookId) {
+                          bookNameMutation.mutate({ bookId: selectedBookId, name: editingBookName.trim() });
+                        }
+                      }}
+                    >
+                      <Input
+                        data-testid="input-book-name"
+                        value={editingBookName}
+                        onChange={(e) => setEditingBookName(e.target.value)}
+                        className="font-sans text-2xl sm:text-3xl font-bold text-primary h-auto py-1 px-2 flex-1"
+                        autoFocus
+                      />
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={bookNameMutation.isPending || !editingBookName.trim()}
+                        data-testid="button-save-book-name"
+                      >
+                        {bookNameMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setEditingBookName(null)}
+                        data-testid="button-cancel-book-name"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </form>
+                  ) : (
+                    <>
+                      <h1 className="font-sans text-3xl sm:text-4xl font-bold text-primary tracking-tight" data-testid="text-chapter-title">
+                        {displayBookName(selectedBook?.name ?? "")} {selectedChapter}
+                      </h1>
+                      {user?.isAdmin && (
+                        <button
+                          onClick={() => setEditingBookName(selectedBook?.name ?? "")}
+                          className="text-muted-foreground/40 hover:text-primary transition-colors p-1"
+                          title="Edit book name"
+                          data-testid="button-edit-book-name"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
 
                 {selectedBook && (
                   <div className="mb-6 space-y-1.5">
