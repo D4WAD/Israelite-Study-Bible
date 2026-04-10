@@ -202,6 +202,7 @@ export interface IStorage {
   getBooks(): Promise<BookWithChapterCount[]>;
   updateBookName(bookId: number, name: string): Promise<Book>;
   getBookIntroduction(bookId: number): Promise<BookIntroduction | undefined>;
+  updateBookIntroduction(bookId: number, introduction: string): Promise<BookIntroduction>;
   getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]>;
   searchVerses(query: string): Promise<VerseWithBook[]>;
   getGntChapter(bookId: number, chapter: number): Promise<Verse[]>;
@@ -305,6 +306,17 @@ export class DatabaseStorage implements IStorage {
   async getBookIntroduction(bookId: number): Promise<BookIntroduction | undefined> {
     const [row] = await db.select().from(bookIntroductions).where(eq(bookIntroductions.bookId, bookId));
     return row;
+  }
+
+  async updateBookIntroduction(bookId: number, introduction: string): Promise<BookIntroduction> {
+    const [existing] = await db.select().from(bookIntroductions).where(eq(bookIntroductions.bookId, bookId));
+    if (existing) {
+      const [updated] = await db.update(bookIntroductions).set({ introduction }).where(eq(bookIntroductions.bookId, bookId)).returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(bookIntroductions).values({ bookId, introduction }).returning();
+      return created;
+    }
   }
 
   async getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]> {

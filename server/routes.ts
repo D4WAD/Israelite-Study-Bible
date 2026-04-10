@@ -130,6 +130,22 @@ export async function registerRoutes(
     res.json(intro);
   });
 
+  app.patch("/api/books/:id/introduction", async (req, res) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+    const bookId = Number(req.params.id);
+    if (isNaN(bookId) || bookId <= 0) return res.status(400).json({ message: "Invalid book ID" });
+    const { introduction } = req.body;
+    if (!introduction || typeof introduction !== "string" || introduction.trim().length === 0) {
+      return res.status(400).json({ message: "Introduction text is required" });
+    }
+    const updated = await storage.updateBookIntroduction(bookId, introduction.trim());
+    res.json(updated);
+  });
+
   app.get(api.verses.list.path, async (req, res) => {
     const bookId = Number(req.params.bookId);
     const chapter = Number(req.params.chapter);

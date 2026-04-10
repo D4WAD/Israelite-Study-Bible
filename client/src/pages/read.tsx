@@ -1795,6 +1795,20 @@ export default function ReadPage() {
     staleTime: Infinity,
   });
   const isIntroChapter = selectedChapter === 0;
+  const [editingIntro, setEditingIntro] = useState<string | null>(null);
+  const introMutation = useMutation({
+    mutationFn: async ({ bookId, introduction }: { bookId: number; introduction: string }) => {
+      await apiRequest("PATCH", `/api/books/${bookId}/introduction`, { introduction });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/books', selectedBookId, 'introduction'] });
+      setEditingIntro(null);
+      toast({ title: "Introduction updated" });
+    },
+    onError: () => {
+      toast({ title: "Failed to update introduction", variant: "destructive" });
+    },
+  });
   const { data: crossRefMap } = useTanQuery<Record<number, { book: string; chapter: number; verseStart: number; verseEnd?: number }[]>>({
     queryKey: ['/api/cross-references', selectedBookId, selectedChapter],
     queryFn: async () => {
@@ -2755,9 +2769,50 @@ export default function ReadPage() {
                         <div className="h-4 bg-muted rounded w-5/6" />
                         <div className="h-4 bg-muted rounded w-2/3" />
                       </div>
+                    ) : editingIntro !== null ? (
+                      <div className="space-y-3">
+                        <textarea
+                          data-testid="textarea-edit-intro"
+                          className="w-full min-h-[200px] p-4 text-sm font-serif leading-relaxed rounded-lg border border-amber-300/40 dark:border-amber-700/30 bg-amber-50/30 dark:bg-amber-950/15 text-foreground resize-y focus:outline-none focus:ring-2 focus:ring-primary/40"
+                          value={editingIntro}
+                          onChange={(e) => setEditingIntro(e.target.value)}
+                        />
+                        <div className="flex gap-2 justify-end">
+                          <Button
+                            data-testid="button-cancel-intro"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setEditingIntro(null)}
+                          >
+                            {isSpanish ? "Cancelar" : "Cancel"}
+                          </Button>
+                          <Button
+                            data-testid="button-save-intro"
+                            size="sm"
+                            disabled={introMutation.isPending || !editingIntro.trim()}
+                            onClick={() => {
+                              if (editingIntro.trim() && selectedBookId) {
+                                introMutation.mutate({ bookId: selectedBookId, introduction: editingIntro.trim() });
+                              }
+                            }}
+                          >
+                            {introMutation.isPending ? (isSpanish ? "Guardando..." : "Saving...") : (isSpanish ? "Guardar" : "Save")}
+                          </Button>
+                        </div>
+                      </div>
                     ) : bookIntroduction?.introduction ? (
                       <div className="space-y-4">
-                        <div className="p-5 rounded-lg border border-amber-300/40 dark:border-amber-700/30 bg-amber-50/30 dark:bg-amber-950/15">
+                        <div className="relative p-5 rounded-lg border border-amber-300/40 dark:border-amber-700/30 bg-amber-50/30 dark:bg-amber-950/15">
+                          {user?.isAdmin && (
+                            <button
+                              data-testid="button-edit-intro"
+                              onClick={() => setEditingIntro(bookIntroduction.introduction)}
+                              className="absolute top-3 right-3 text-muted-foreground/40 hover:text-primary transition-colors p-1"
+                              title="Edit introduction"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                          )}
                           <p className="text-base leading-[1.9] text-foreground/85 font-serif" style={{ textAlign: "justify", textIndent: "1.5em" }}>
                             {(version === "isb" || version === "isb-es")
                               ? applyIntroSacredNames(bookIntroduction.introduction)
@@ -2769,9 +2824,23 @@ export default function ReadPage() {
                         </p>
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground italic text-center py-8">
-                        {isSpanish ? "No hay introducción disponible para este libro." : "No introduction available for this book."}
-                      </p>
+                      <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground italic text-center py-8">
+                          {isSpanish ? "No hay introducción disponible para este libro." : "No introduction available for this book."}
+                        </p>
+                        {user?.isAdmin && (
+                          <div className="text-center">
+                            <Button
+                              data-testid="button-add-intro"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setEditingIntro("")}
+                            >
+                              <Pencil className="w-3 h-3 mr-1" /> {isSpanish ? "Agregar introducción" : "Add Introduction"}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
                 ) : isLexicon ? (
