@@ -7,6 +7,7 @@ const en = {
     settings: "Settings",
     adminPanel: "Admin Panel",
     readBible: "Read Bible",
+    introductions: "Book Introductions",
     bibleAI: "Bible AI",
     search: "Search",
     strongs: "Strong's Concordance",
@@ -31,6 +32,7 @@ const en = {
   },
   navShort: {
     readBible: "Read",
+    introductions: "Introductions",
     bibleAI: "Bible AI",
     search: "Search",
     strongs: "Strong's",

@@ -52,11 +52,13 @@ import DisciplesPage from "@/pages/disciples";
 import PaulPage from "@/pages/paul";
 import DavidPage from "@/pages/david";
 import AdminPage from "@/pages/admin";
+import BookIntroductionsPage from "@/pages/book-introductions";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={ReadPage} />
+      <Route path="/introductions" component={BookIntroductionsPage} />
       <Route path="/bible-ai" component={BibleAIPage} />
       <Route path="/search" component={SearchPage} />
       <Route path="/strongs" component={StrongsPage} />

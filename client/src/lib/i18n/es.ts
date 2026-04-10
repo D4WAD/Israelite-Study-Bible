@@ -9,6 +9,7 @@ const es: TranslationKeys = {
     settings: "Configuración",
     adminPanel: "Panel de Administración",
     readBible: "Leer la Biblia",
+    introductions: "Introducciones de los Libros",
     bibleAI: "Biblia IA",
     search: "Buscar",
     strongs: "Concordancia de Strong",
@@ -33,6 +34,7 @@ const es: TranslationKeys = {
   },
   navShort: {
     readBible: "Leer",
+    introductions: "Introducciones",
     bibleAI: "Biblia IA",
     search: "Buscar",
     strongs: "Strong's",
