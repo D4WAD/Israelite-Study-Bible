@@ -20,7 +20,6 @@ import { useCallback } from "react";
 
 const PANEL_TITLE_KEYS: Record<string, string> = {
   read: "readBible",
-  introductions: "introductions",
   "bible-ai": "bibleAI",
   search: "search",
   strongs: "strongs",

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "rea
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useSearchStrongs, useStrongs, useStrongsVerses, useGeseniusDefinition } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
+import { applyIntroSacredNames } from "@/lib/sacred-name-intro";
 import { useLanguage } from "@/lib/i18n";
 import { useHighlights, useSetHighlight, useRemoveHighlight, useNotes, useAddNote, useUpdateNote, useDeleteNote } from "@/hooks/use-annotations";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
@@ -1779,9 +1780,21 @@ export default function ReadPage() {
     localStorage.setItem("isb-read-chapter", String(selectedChapter));
   }, [selectedChapter]);
 
-  const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter);
-  const { data: chapterHighlights } = useHighlights(selectedBookId, selectedChapter);
-  const { data: chapterNotes } = useNotes(selectedBookId, selectedChapter);
+  const { data: verses, isLoading: versesLoading } = useChapter(selectedBookId, selectedChapter === 0 ? 1 : selectedChapter);
+  const { data: chapterHighlights } = useHighlights(selectedBookId, selectedChapter === 0 ? 1 : selectedChapter);
+  const { data: chapterNotes } = useNotes(selectedBookId, selectedChapter === 0 ? 1 : selectedChapter);
+  const { data: bookIntroduction, isLoading: introLoading } = useTanQuery<{ introduction: string } | null>({
+    queryKey: ['/api/books', selectedBookId, 'introduction'],
+    queryFn: async () => {
+      const res = await fetch(`/api/books/${selectedBookId}/introduction`);
+      if (res.status === 404) return null;
+      if (!res.ok) return null;
+      return res.json();
+    },
+    enabled: selectedChapter === 0 && selectedBookId > 0,
+    staleTime: Infinity,
+  });
+  const isIntroChapter = selectedChapter === 0;
   const { data: crossRefMap } = useTanQuery<Record<number, { book: string; chapter: number; verseStart: number; verseEnd?: number }[]>>({
     queryKey: ['/api/cross-references', selectedBookId, selectedChapter],
     queryFn: async () => {
@@ -2064,7 +2077,7 @@ export default function ReadPage() {
         await apiRequest("POST", "/api/bookmarks", {
           bookId: selectedBookId,
           chapter: selectedChapter,
-          label: `${displayBookName(selectedBook?.name ?? "")} ${selectedChapter}`,
+          label: selectedChapter === 0 ? `${displayBookName(selectedBook?.name ?? "")} Introduction` : `${displayBookName(selectedBook?.name ?? "")} ${selectedChapter}`,
         });
       }
     },
@@ -2184,7 +2197,7 @@ export default function ReadPage() {
     }
   }, [clickedWord]);
 
-  const chapters = Array.from({ length: chapterCount }, (_, i) => i + 1);
+  const chapters = [0, ...Array.from({ length: chapterCount }, (_, i) => i + 1)];
 
   const handleWordTap = useCallback(
     (word: string, x: number, y: number, vRef?: VerseRef) => {
@@ -2241,7 +2254,7 @@ export default function ReadPage() {
       const currentIdx = books?.findIndex((b) => b.id === selectedBookId) ?? -1;
       if (books && currentIdx >= 0 && currentIdx < books.length - 1) {
         setSelectedBookId(books[currentIdx + 1].id);
-        setSelectedChapter(1);
+        setSelectedChapter(0);
       } else {
         ttsStopRef.current();
       }
@@ -2251,7 +2264,7 @@ export default function ReadPage() {
   handleNextChapterRef.current = handleNextChapter;
 
   const handlePrevChapter = useCallback(() => {
-    if (selectedChapter > 1) {
+    if (selectedChapter > 0) {
       setSelectedChapter((prev) => prev - 1);
     } else {
       const currentIdx = books?.findIndex((b) => b.id === selectedBookId) ?? -1;
@@ -2281,7 +2294,7 @@ export default function ReadPage() {
     },
     onSwipeRight: () => {
       const canGoPrev =
-        selectedChapter > 1 ||
+        selectedChapter > 0 ||
         (books?.findIndex((b) => b.id === selectedBookId) ?? -1) > 0;
       if (!canGoPrev) return;
       setSwipeDirection("right");
@@ -2366,7 +2379,7 @@ export default function ReadPage() {
               <SelectContent className="max-h-[300px]">
                 {chapters.map((ch) => (
                   <SelectItem key={ch} value={ch.toString()} className="font-sans">
-                    {t.read.chapter} {ch}
+                    {ch === 0 ? (isSpanish ? "Introducción" : "Introduction") : `${t.read.chapter} ${ch}`}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -2432,7 +2445,7 @@ export default function ReadPage() {
               size="icon"
               onClick={handlePrevChapter}
               disabled={
-                selectedChapter <= 1 &&
+                selectedChapter <= 0 &&
                 books?.findIndex((b) => b.id === selectedBookId) === 0
               }
               className="text-muted-foreground hover:text-foreground"
@@ -2666,7 +2679,7 @@ export default function ReadPage() {
                   ) : (
                     <>
                       <h1 className="font-sans text-3xl sm:text-4xl font-bold text-primary tracking-tight" data-testid="text-chapter-title">
-                        {displayBookName(selectedBook?.name ?? "")} {selectedChapter}
+                        {displayBookName(selectedBook?.name ?? "")} {isIntroChapter ? (isSpanish ? "— Introducción" : "— Introduction") : selectedChapter}
                       </h1>
                       {user?.isAdmin && (
                         <button
@@ -2733,7 +2746,35 @@ export default function ReadPage() {
                   </div>
                 )}
 
-                {isLexicon ? (
+                {isIntroChapter ? (
+                  <div className="py-6 space-y-6" data-testid="book-introduction">
+                    {introLoading ? (
+                      <div className="space-y-4 animate-pulse">
+                        <div className="h-4 bg-muted rounded w-3/4" />
+                        <div className="h-4 bg-muted rounded w-full" />
+                        <div className="h-4 bg-muted rounded w-5/6" />
+                        <div className="h-4 bg-muted rounded w-2/3" />
+                      </div>
+                    ) : bookIntroduction?.introduction ? (
+                      <div className="space-y-4">
+                        <div className="p-5 rounded-lg border border-amber-300/40 dark:border-amber-700/30 bg-amber-50/30 dark:bg-amber-950/15">
+                          <p className="text-base leading-[1.9] text-foreground/85 font-serif" style={{ textAlign: "justify", textIndent: "1.5em" }}>
+                            {(version === "isb" || version === "isb-es")
+                              ? applyIntroSacredNames(bookIntroduction.introduction)
+                              : bookIntroduction.introduction}
+                          </p>
+                        </div>
+                        <p className="text-[10px] font-sans text-muted-foreground text-center">
+                          {isSpanish ? "Adaptado de los argumentos de la Biblia King James (Sociedad Bíblica Americana)" : "Adapted from the King James Bible arguments (American Bible Society)"}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic text-center py-8">
+                        {isSpanish ? "No hay introducción disponible para este libro." : "No introduction available for this book."}
+                      </p>
+                    )}
+                  </div>
+                ) : isLexicon ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-center gap-1 p-1 rounded-lg bg-card border border-border/50" data-testid="lexicon-language-toggle">
                       {(
