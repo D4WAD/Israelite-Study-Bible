@@ -60,6 +60,32 @@ export function useGeseniusDefinition(strongsNumber?: string) {
   });
 }
 
+export function useGreekLexiconDefinition(strongsNumber?: string) {
+  const isGreek = strongsNumber?.startsWith("G");
+  return useQuery({
+    queryKey: ['/api/strongs/greek-lexicon', strongsNumber],
+    queryFn: async () => {
+      if (!strongsNumber) return null;
+      const res = await fetch(`/api/strongs/${strongsNumber}/greek-lexicon`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.greekLexiconDefinition as string | null;
+    },
+    enabled: !!strongsNumber && !!isGreek,
+    staleTime: Infinity,
+  });
+}
+
+export function useLexiconDefinition(strongsNumber?: string) {
+  const isHebrew = strongsNumber?.startsWith("H");
+  const isGreek = strongsNumber?.startsWith("G");
+  const gesenius = useGeseniusDefinition(isHebrew ? strongsNumber : undefined);
+  const greek = useGreekLexiconDefinition(isGreek ? strongsNumber : undefined);
+  if (isHebrew) return gesenius;
+  if (isGreek) return greek;
+  return { data: null, isLoading: false, isError: false } as const;
+}
+
 export function useDictionary(word?: string) {
   return useQuery({
     queryKey: [api.dictionary.get.path, word],

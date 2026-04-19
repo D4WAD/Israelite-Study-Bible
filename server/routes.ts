@@ -612,6 +612,75 @@ Please produce the Gesenius' Hebrew-Chaldee Lexicon entry for this word.`
     }
   });
 
+  app.get("/api/strongs/:strongsNumber/greek-lexicon", async (req, res) => {
+    try {
+      const { strongsNumber } = req.params;
+      if (!strongsNumber || !strongsNumber.startsWith("G")) {
+        return res.status(400).json({ message: "Greek lexicon is only available for Greek entries (G numbers)" });
+      }
+      const entry = await storage.getStrongsEntry(strongsNumber);
+      if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
+
+      if (entry.greekLexiconDefinition) {
+        return res.json({ greekLexiconDefinition: entry.greekLexiconDefinition });
+      }
+
+      const greekOpenai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const { englishUsage, derivation } = parseStrongsDefinition(entry.definition);
+      const primaryGloss = entry.gloss || '';
+      const etymologyText = entry.etymology || derivation || '';
+
+      const response = await greekOpenai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: `You are a biblical Greek lexicographer reproducing entries from Thayer's Greek-English Lexicon of the New Testament. Given a Strong's concordance entry, produce the corresponding Thayer lexicon entry in a scholarly but readable format.
+
+Format rules:
+- Start with the Greek word in transliteration, followed by the root/stem and morphological information
+- Include the primary meaning with numbered sub-definitions if applicable
+- Include New Testament usage examples with book references (e.g. Matt. 5:3, John 1:1, Rom. 3:23)
+- Include cognate or classical Greek background where relevant
+- Include figurative and extended meanings
+- Keep the tone scholarly and concise, matching Thayer's style
+- Do NOT include the Greek characters (they are shown separately in the UI)
+- Keep the entry between 150-400 words
+- Use standard biblical abbreviations (Matt., Mk., Lk., Jn., Acts, Rom., 1 Cor., etc.)`
+          },
+          {
+            role: "user",
+            content: `Strong's Number: ${strongsNumber}
+Greek Word: ${entry.originalWord}
+Strong's Definition: ${entry.definition}
+Gloss: ${primaryGloss}
+Part of Speech: ${entry.partOfSpeech || 'unknown'}
+Etymology: ${etymologyText}
+Pronunciation: ${entry.pronunciation || ''}
+
+Please produce the Thayer's Greek-English Lexicon entry for this word.`
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 800,
+      });
+
+      const greekDef = response.choices[0]?.message?.content?.trim() || "";
+      if (greekDef) {
+        await storage.updateGreekLexiconDefinition(strongsNumber, greekDef);
+      }
+
+      res.json({ greekLexiconDefinition: greekDef });
+    } catch (err: any) {
+      console.error("[greek-lexicon] Error generating definition:", err?.message);
+      res.status(500).json({ message: "Failed to generate Greek lexicon definition" });
+    }
+  });
+
   const strongsTranslationCache = new Map<string, { definition: string; gloss: string; etymology: string }>();
 
   app.post("/api/strongs/translate", async (req, res) => {

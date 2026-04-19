@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useStrongs, useSearchStrongs, useStrongsVerses, useGeseniusDefinition } from "@/hooks/use-reference";
+import { useStrongs, useSearchStrongs, useStrongsVerses, useGeseniusDefinition, useGreekLexiconDefinition } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
@@ -80,23 +80,31 @@ function VerseList({ strongsNumber, word, limit = 8 }: { strongsNumber: string; 
   );
 }
 
-function GeseniusSection({ strongsNumber }: { strongsNumber: string }) {
+function LexiconSection({ strongsNumber }: { strongsNumber: string }) {
   const { t } = useLanguage();
-  const [expanded, setExpanded] = useState(false);
-  const { data: geseniusDef, isLoading, isError } = useGeseniusDefinition(
-    expanded ? strongsNumber : undefined
-  );
+  const isHebrew = strongsNumber.startsWith("H");
+  const isGreek = strongsNumber.startsWith("G");
+  const [expanded, setExpanded] = useState(true);
+  const gesenius = useGeseniusDefinition(isHebrew && expanded ? strongsNumber : undefined);
+  const greek = useGreekLexiconDefinition(isGreek && expanded ? strongsNumber : undefined);
+  const { data: lexiconDef, isLoading, isError } = isHebrew ? gesenius : greek;
+
+  if (!isHebrew && !isGreek) return null;
+
+  const titleLabel = isHebrew ? t.strongs.geseniusDefinition : t.strongs.thayerDefinition;
+  const loadingLabel = isHebrew ? t.strongs.geseniusLoading : t.strongs.thayerLoading;
+  const unavailableLabel = isHebrew ? t.strongs.geseniusUnavailable : t.strongs.thayerUnavailable;
 
   if (!expanded) {
     return (
       <button
         onClick={() => setExpanded(true)}
-        data-testid={`button-gesenius-${strongsNumber}`}
+        data-testid={`button-lexicon-${strongsNumber}`}
         className="w-full flex items-center gap-2 rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/60 dark:bg-amber-950/30 px-4 py-3 text-left hover:bg-amber-100/80 dark:hover:bg-amber-900/40 transition-colors group"
       >
         <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
         <span className="font-sans text-sm font-semibold text-amber-800 dark:text-amber-300 group-hover:underline">
-          {t.strongs.geseniusDefinition}
+          {titleLabel}
         </span>
         <ChevronDown className="w-3.5 h-3.5 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
       </button>
@@ -111,7 +119,7 @@ function GeseniusSection({ strongsNumber }: { strongsNumber: string }) {
       >
         <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
         <span className="font-sans text-sm font-semibold text-amber-800 dark:text-amber-300">
-          {t.strongs.geseniusDefinition}
+          {titleLabel}
         </span>
         <ChevronUp className="w-3.5 h-3.5 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
       </button>
@@ -120,16 +128,16 @@ function GeseniusSection({ strongsNumber }: { strongsNumber: string }) {
           <div className="flex items-center gap-2 py-3">
             <Loader2 className="w-4 h-4 animate-spin text-amber-600 dark:text-amber-400" />
             <span className="font-sans text-sm text-amber-700 dark:text-amber-300">
-              {t.strongs.geseniusLoading}
+              {loadingLabel}
             </span>
           </div>
-        ) : isError || !geseniusDef ? (
+        ) : isError || !lexiconDef ? (
           <p className="font-sans text-sm text-muted-foreground italic py-2">
-            {t.strongs.geseniusUnavailable}
+            {unavailableLabel}
           </p>
         ) : (
-          <p className="font-serif text-sm text-foreground/85 leading-relaxed whitespace-pre-line" data-testid={`text-gesenius-${strongsNumber}`}>
-            {geseniusDef}
+          <p className="font-serif text-sm text-foreground/85 leading-relaxed whitespace-pre-line" data-testid={`text-lexicon-${strongsNumber}`}>
+            {lexiconDef}
           </p>
         )}
       </div>
@@ -158,7 +166,7 @@ function StrongsCard({ entry }: {
   const isHebrew = lang === "Hebrew" || lang === "Aramaic";
   const lexiconSource = isHebrew
     ? t.strongs.geseniusLexicon
-    : t.strongs.greekDictionary;
+    : t.strongs.thayerLexicon;
 
   const [translated, setTranslated] = useState<{ definition: string; gloss: string; etymology: string } | null>(null);
   const [translating, setTranslating] = useState(false);
@@ -273,9 +281,7 @@ function StrongsCard({ entry }: {
           </div>
         )}
 
-        {isHebrew && (
-          <GeseniusSection strongsNumber={entry.strongsNumber} />
-        )}
+        <LexiconSection strongsNumber={entry.strongsNumber} />
 
         <div className="flex items-center gap-1.5 pt-1">
           <span className="text-[10px] font-sans text-muted-foreground/50 italic">

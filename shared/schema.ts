@@ -29,6 +29,7 @@ export const strongs = pgTable("strongs", {
   pronunciation: text("pronunciation"),
   etymology: text("etymology"),
   geseniusDefinition: text("gesenius_definition"),
+  greekLexiconDefinition: text("greek_lexicon_definition"),
 });
 
 export const dictionary = pgTable("dictionary", {
