@@ -1,7 +1,7 @@
 import { db, pool } from "./db";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations, crossReferences, bookIntroductions,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations, crossReferences, bookIntroductions, historyEntries,
   type Book, type BookIntroduction, type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook, type CrossReference, type CrossRef,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -10,6 +10,7 @@ import {
   type Notification, type InsertNotification, type NotificationWithUser,
   type Flag, type InsertFlag, type FlagWithDetails,
   type CustomFeast, type InsertCustomFeast,
+  type HistoryEntry, type InsertHistoryEntry,
   type PushSubscription, type InsertPushSubscription,
   type NameReplacement,
   type NamePronunciation,
@@ -249,6 +250,11 @@ export interface IStorage {
   getFlagCount(): Promise<number>;
   hasUserFlagged(reporterId: string, targetType: string, targetId: number): Promise<boolean>;
   notifyAdminsOfBlockedContent(userId: string, contentType: string, blockedText: string): Promise<void>;
+  getHistoryEntries(): Promise<HistoryEntry[]>;
+  getHistoryEntry(id: number): Promise<HistoryEntry | undefined>;
+  createHistoryEntry(data: InsertHistoryEntry): Promise<HistoryEntry>;
+  updateHistoryEntry(id: number, data: Partial<InsertHistoryEntry>): Promise<HistoryEntry | undefined>;
+  deleteHistoryEntry(id: number): Promise<void>;
   getCustomFeasts(userId: string): Promise<CustomFeast[]>;
   createCustomFeast(data: InsertCustomFeast): Promise<CustomFeast>;
   updateCustomFeast(id: number, userId: string, data: Partial<Pick<InsertCustomFeast, "name" | "hebrewName" | "date" | "endDate" | "description">>): Promise<CustomFeast>;
@@ -1188,6 +1194,29 @@ export class DatabaseStorage implements IStorage {
         message: `${userName} attempted to post inappropriate content (${contentType}): "${preview}"`,
       });
     }
+  }
+
+  async getHistoryEntries(): Promise<HistoryEntry[]> {
+    return await db.select().from(historyEntries).orderBy(historyEntries.sortYear, historyEntries.id);
+  }
+
+  async getHistoryEntry(id: number): Promise<HistoryEntry | undefined> {
+    const [entry] = await db.select().from(historyEntries).where(eq(historyEntries.id, id));
+    return entry;
+  }
+
+  async createHistoryEntry(data: InsertHistoryEntry): Promise<HistoryEntry> {
+    const [entry] = await db.insert(historyEntries).values(data).returning();
+    return entry;
+  }
+
+  async updateHistoryEntry(id: number, data: Partial<InsertHistoryEntry>): Promise<HistoryEntry | undefined> {
+    const [entry] = await db.update(historyEntries).set(data).where(eq(historyEntries.id, id)).returning();
+    return entry;
+  }
+
+  async deleteHistoryEntry(id: number): Promise<void> {
+    await db.delete(historyEntries).where(eq(historyEntries.id, id));
   }
 
   async getCustomFeasts(userId: string): Promise<CustomFeast[]> {

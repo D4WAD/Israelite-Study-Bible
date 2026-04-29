@@ -51,6 +51,7 @@ import MusicPage from "@/pages/music";
 import DisciplesPage from "@/pages/disciples";
 import PaulPage from "@/pages/paul";
 import DavidPage from "@/pages/david";
+import HistoryPage from "@/pages/history";
 import AdminPage from "@/pages/admin";
 
 function Router() {
@@ -74,6 +75,7 @@ function Router() {
       <Route path="/disciples" component={DisciplesPage} />
       <Route path="/paul" component={PaulPage} />
       <Route path="/david" component={DavidPage} />
+      <Route path="/history" component={HistoryPage} />
       <Route path="/music" component={MusicPage} />
       <Route path="/community" component={CommunityPage} />
       <Route path="/bookmarks" component={BookmarksPage} />

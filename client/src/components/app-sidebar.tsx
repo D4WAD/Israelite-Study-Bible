@@ -35,6 +35,7 @@ const PANEL_TITLE_KEYS: Record<string, string> = {
   disciples: "disciples",
   paul: "paul",
   david: "david",
+  history: "history",
   translator: "translator",
   bookmarks: "bookmarks",
   "clean-check": "cleanCheck",

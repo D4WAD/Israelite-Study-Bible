@@ -3,7 +3,7 @@ import type { Server } from "http";
 import { storage } from "./storage";
 import { pool } from "./db";
 import { api } from "@shared/routes";
-import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema } from "@shared/schema";
+import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema, insertHistoryEntrySchema } from "@shared/schema";
 import { sendPushToUser, sendPushToAll } from "./push";
 import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { startSundownNotificationScheduler } from "./sunset";
@@ -1558,6 +1558,68 @@ Respond ONLY with valid JSON.`;
     } catch (err) {
       console.error("[page-content] Error deleting:", err);
       res.status(500).json({ message: "Failed to delete page content" });
+    }
+  });
+
+  app.get("/api/history", async (_req, res) => {
+    try {
+      const entries = await storage.getHistoryEntries();
+      res.json(entries);
+    } catch (err: any) {
+      console.error("[history] list error:", err?.message);
+      res.status(500).json({ message: "Failed to load history entries" });
+    }
+  });
+
+  app.post("/api/history", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ message: "Unauthorized" });
+      const currentUser = await storage.getUser(userId);
+      if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+      const parsed = insertHistoryEntrySchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid history entry", errors: parsed.error.errors });
+      }
+      const entry = await storage.createHistoryEntry(parsed.data);
+      res.json(entry);
+    } catch (err: any) {
+      console.error("[history] create error:", err?.message);
+      res.status(500).json({ message: "Failed to create history entry" });
+    }
+  });
+
+  app.patch("/api/history/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ message: "Unauthorized" });
+      const currentUser = await storage.getUser(userId);
+      if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+      const updateSchema = insertHistoryEntrySchema.partial();
+      const parsed = updateSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+      const updates = Object.fromEntries(Object.entries(parsed.data).filter(([, v]) => v !== undefined));
+      if (Object.keys(updates).length === 0) return res.status(400).json({ message: "No fields to update" });
+      const entry = await storage.updateHistoryEntry(Number(req.params.id), updates);
+      if (!entry) return res.status(404).json({ message: "Entry not found" });
+      res.json(entry);
+    } catch (err: any) {
+      console.error("[history] update error:", err?.message);
+      res.status(500).json({ message: "Failed to update history entry" });
+    }
+  });
+
+  app.delete("/api/history/:id", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ message: "Unauthorized" });
+      const currentUser = await storage.getUser(userId);
+      if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+      await storage.deleteHistoryEntry(Number(req.params.id));
+      res.json({ ok: true });
+    } catch (err: any) {
+      console.error("[history] delete error:", err?.message);
+      res.status(500).json({ message: "Failed to delete history entry" });
     }
   });
 

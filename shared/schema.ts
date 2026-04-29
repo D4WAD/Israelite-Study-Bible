@@ -219,6 +219,22 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
 
 export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions).omit({ id: true, createdAt: true });
 
+export const historyEntries = pgTable("history_entries", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  year: text("year").notNull(),
+  sortYear: integer("sort_year").notNull(),
+  period: text("period"),
+  description: text("description").notNull(),
+  references: text("references"),
+  imageUrl: text("image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertHistoryEntrySchema = createInsertSchema(historyEntries).omit({ id: true, createdAt: true });
+export type HistoryEntry = typeof historyEntries.$inferSelect;
+export type InsertHistoryEntry = z.infer<typeof insertHistoryEntrySchema>;
+
 // === EXPLICIT API CONTRACT TYPES ===
 export type Book = typeof books.$inferSelect;
 export type BookIntroduction = typeof bookIntroductions.$inferSelect;
