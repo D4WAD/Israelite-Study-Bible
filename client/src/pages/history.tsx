@@ -82,6 +82,7 @@ function HistoryEntryCard({
   onEdit: (entry: HistoryEntry) => void;
   onDelete: (entry: HistoryEntry) => void;
 }) {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const refs = useMemo(() => {
     if (!entry.references) return [] as string[];
     return entry.references.split(/[;\n]+/).map((s) => s.trim()).filter(Boolean);
@@ -93,14 +94,55 @@ function HistoryEntryCard({
       className="overflow-hidden border-l-4 border-l-amber-500/70 hover:shadow-md transition-shadow"
     >
       {entry.imageUrl && (
-        <div className="w-full h-40 sm:h-48 overflow-hidden bg-muted">
-          <img
-            src={entry.imageUrl}
-            alt={entry.title}
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
-        </div>
+        <>
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
+            aria-label={`View full image: ${entry.title}`}
+            className="group relative block w-full h-40 sm:h-48 overflow-hidden bg-muted cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-amber-500/60"
+            data-testid={`button-history-image-${entry.id}`}
+          >
+            <img
+              src={entry.imageUrl}
+              alt={entry.title}
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              loading="lazy"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors flex items-end justify-end p-2"
+            >
+              <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 text-white text-[10px] font-sans uppercase tracking-wider px-2 py-1 rounded">
+                Tap to enlarge
+              </span>
+            </div>
+          </button>
+          <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
+            <DialogContent
+              className="max-w-4xl p-0 sm:p-0 bg-background border-border overflow-hidden"
+              data-testid={`dialog-history-image-${entry.id}`}
+            >
+              <DialogHeader className="px-4 pt-4 pb-2">
+                <DialogTitle className="font-serif text-lg pr-6">
+                  {entry.title}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="bg-black/95 flex items-center justify-center p-2 sm:p-4">
+                <img
+                  src={entry.imageUrl}
+                  alt={entry.title}
+                  className="max-w-full max-h-[75vh] w-auto h-auto object-contain rounded"
+                  data-testid={`img-history-fullsize-${entry.id}`}
+                />
+              </div>
+              {entry.year && (
+                <div className="px-4 py-3 text-xs font-sans text-muted-foreground border-t border-border/40">
+                  {entry.year}
+                  {entry.period ? ` · ${entry.period}` : ""}
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
+        </>
       )}
       <div className="p-5 space-y-3">
         <div className="flex items-start justify-between gap-3">
