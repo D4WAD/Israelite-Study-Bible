@@ -11,6 +11,7 @@ import rateLimit from "express-rate-limit";
 
 import { enrichStrongsIfNeeded } from "./strongs-migration";
 import { seedBookIntroductions } from "./seed-introductions";
+import { seedHistoryEntries } from "./seed-history";
 
 const app = express();
 const httpServer = createServer(app);
@@ -154,6 +155,7 @@ app.use((req, res, next) => {
           await populateOriginalText();
           await enrichStrongsIfNeeded();
           await seedBookIntroductions();
+          await seedHistoryEntries();
 
           // Fix any verses where Jerusalem was accidentally removed via live editing
           const { pool } = await import("./db");
