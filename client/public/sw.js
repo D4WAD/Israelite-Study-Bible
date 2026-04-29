@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lumina-v1';
+const CACHE_NAME = 'isb-v3-2026-04-29';
 const OFFLINE_URL = '/';
 
 self.addEventListener('install', (event) => {
@@ -15,8 +15,20 @@ self.addEventListener('activate', (event) => {
       Promise.all(
         keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    ).then(() => self.clients.claim()).then(() =>
+      self.clients.matchAll({ type: 'window' }).then((clients) => {
+        for (const client of clients) {
+          client.postMessage({ type: 'SW_ACTIVATED', cache: CACHE_NAME });
+        }
+      })
+    )
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('push', (event) => {
