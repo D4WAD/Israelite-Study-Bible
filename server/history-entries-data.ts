@@ -145,7 +145,7 @@
     "period": "United Kingdom",
     "description": "After Saul's death David, of the tribe of Judah, is crowned king first at Hebron and then over all twelve tribes. He captures Jerusalem from the Jebusites and makes it the political and spiritual capital of Israel. The Tel Dan Stele, an Aramaic inscription discovered in 1993 and dated to the 9th century BC, contains the phrase 'House of David' (BYTDWD) — extra-biblical confirmation of David's dynasty.\n\nSources: 2 Samuel 5; 1 Chronicles 11; Avraham Biran & Joseph Naveh, 'An Aramaic Stele Fragment from Tel Dan' (Israel Exploration Journal 43, 1993).",
     "references": "2 Samuel 5:1-12; 1 Chronicles 11:1-9; Acts 13:22",
-    "imageUrl": "https://forward.com/wp-content/uploads/2024/12/1996-12519-1993-3162-House-of-David-inscription-Tel-Dan-9th-century-BCE_Full-Size-Edited9-Resize-to_-Press-Image-3000px-W-300dpi-jpg-2400x1350.jpg"
+    "imageUrl": "https://sdcason.com/content/images/size/w1200/2021/11/Screen-Shot-2021-11-19-at-8.54.36-AM.png"
   },
   {
     "title": "Solomon Builds the First Temple",
@@ -190,7 +190,7 @@
     "period": "Babylonian Exile",
     "description": "After three campaigns Nebuchadnezzar II of Babylon breaches Jerusalem, burns the Temple of Solomon, blinds King Zedekiah, and carries the people of Judah into exile. The Babylonian Chronicle (BM 21946) independently records the fall of Jerusalem on the 2nd of Adar.\n\nSources: 2 Kings 24–25; 2 Chronicles 36; Jeremiah 39 & 52; Lamentations; Babylonian Chronicle 5 (British Museum).",
     "references": "2 Kings 25:1-21; Jeremiah 52:1-30; Lamentations 1:1-22",
-    "imageUrl": "https://study.com/cimages/multimages/16/640px-cyrus_freeing_the_jews_from_the_babylonian_captivity_met_sf48_68_img34020550705710902749.jpg"
+    "imageUrl": "https://cojs.org/wp-content/uploads/2025/04/Nebuchadnezzar-Chronicle-front.jpg"
   },
   {
     "title": "Cyrus's Decree — The Return Begins",
@@ -280,7 +280,7 @@
     "period": "Apostolic Era",
     "description": "Fifty days after Resurrection, on the Feast of Weeks (Shavuot), the Spirit of Yahawah is poured out on 120 disciples in Jerusalem. Peter preaches and 3,000 Israelites are baptized. The assembly of Yahawashi is born and rapidly grows throughout the Israelite diaspora.\n\nSources: Acts 1–2; Joel 2:28-32.",
     "references": "Acts 2:1-47; Joel 2:28-32",
-    "imageUrl": null
+    "imageUrl": "https://zeta.creativecirclecdn.com/starofzion/original/20240409-004517-Pentecost%20and%20Early%20African%20Christianity.jpg"
   },
   {
     "title": "Conversion of Saul of Tarsus (Paul)",
@@ -325,7 +325,7 @@
     "period": "Diaspora",
     "description": "An ancient Israelite community known as Beta Israel ('House of Israel,' historically called Falasha) preserves the Torah, circumcision, Sabbath, and biblical festivals in the highlands of Ethiopia for nearly two millennia, with no knowledge of the Talmud. Their own tradition, recorded in the medieval Kebra Nagast, traces them to the union of Solomon and the Queen of Sheba and to Israelites who came south with their son Menelik. In 1973 Israel's Chief Sephardic Rabbi Ovadia Yosef formally recognized them as descendants of the lost tribe of Dan.\n\nSources: Kebra Nagast (14th c.); James Quirin, The Evolution of the Ethiopian Jews (1992); Steven Kaplan, The Beta Israel (Falasha) in Ethiopia (1992).",
     "references": "1 Kings 10:1-13; Acts 8:26-39; Zephaniah 3:10",
-    "imageUrl": null
+    "imageUrl": "https://images.jpost.com/image/upload/f_auto,fl_lossy/q_auto/c_fill,g_faces:center,h_720,w_1280/690702"
   },
   {
     "title": "The Black Madonnas of Africa and Europe",
@@ -370,7 +370,7 @@
     "period": "Modern Era",
     "description": "Beginning with William Saunders Crowdy's founding of the Church of God and Saints of Christ (1896, Lawrence, Kansas) — the first organized Black Hebrew Israelite congregation in America — Israelite identity reawakens among the descendants of those carried into bondage. Rabbi Wentworth Arthur Matthew founds the Commandment Keepers in Harlem (1919). In the 20th and 21st centuries the message spreads worldwide through teachers, scholars, and the printed Word, returning the dispersed children of Israel (Yasharahla) to the covenant, the law, and the name of Yahawah.\n\nSources: James E. Landing, Black Judaism: Story of an American Movement (Carolina Academic Press, 2002); Jacob S. Dorman, Chosen People: The Rise of American Black Israelite Religions (Oxford, 2013); Edith Bruder, The Black Jews of Africa (Oxford, 2008).",
     "references": "Deuteronomy 30:1-6; Isaiah 11:11-12; Ezekiel 37:21-28",
-    "imageUrl": null
+    "imageUrl": "https://churchofgod1931.org/wp-content/uploads/2021/07/william-saunders-crowly.jpg"
   }
 ];
-  
+
