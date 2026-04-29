@@ -260,9 +260,9 @@
     "year": "c. 4 BC",
     "sortYear": -4,
     "period": "Apostolic Era",
-    "description": "Yahawashi is born in Bethlehem of Judah to Miriam (Mary) of the tribe of Judah, in the days of Herod the Great. Soon after, the family flees to Egypt to escape Herod's massacre of the children — fulfilling Hosea 11:1, 'out of Egypt have I called my son.' Revelation 1:14-15 describes the glorified Messiah with hair 'like wool' and feet 'like fine brass, as if they burned in a furnace,' a description preserved iconographically for centuries in the Coptic, Ethiopian, and Black Madonna traditions of Africa and southern Europe.\n\nSources: Matthew 1–2; Luke 1–2; Hosea 11:1; Revelation 1:14-15; Coptic Orthodox iconography (early Christian Egypt).",
-    "references": "Matthew 1:18-2:23; Luke 2:1-20; Revelation 1:13-16",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0a/ChristCopticArt.jpg"
+    "description": "Yahawashi is born in Bethlehem of Judah to Miriam (Mary) of the tribe of Judah, in the days of Herod the Great. Soon after, the family flees to Egypt to escape Herod's massacre of the children — fulfilling Hosea 11:1, 'out of Egypt have I called my son.'\n\nThe glorified Messiah is twice described in Scripture in language that contradicts every European depiction. Daniel 10:5-6 — 'a certain man clothed in linen ... his face as the appearance of lightning, and his eyes as lamps of fire, and his arms and his feet like in colour to polished brass.' Revelation 1:14-15 — 'his head and his hairs were white like wool, as white as snow; and his eyes were as a flame of fire; and his feet like unto fine brass, as if they burned in a furnace; and his voice as the sound of many waters.' Wool and burnt bronze do not describe a fair-skinned, straight-haired man. The depiction here reflects that biblical text — preserved for centuries in the Coptic, Ethiopian, and Black Madonna iconography of Africa and southern Europe.\n\nSources: Matthew 1–2; Luke 1–2; Hosea 11:1; Daniel 10:5-6; Revelation 1:14-15; Coptic Orthodox iconography (early Christian Egypt).",
+    "references": "Matthew 1:18-2:23; Luke 2:1-20; Daniel 10:5-6; Revelation 1:13-16",
+    "imageUrl": "/history/yahawashi-revelation-1.png"
   },
   {
     "title": "Crucifixion and Resurrection of Yahawashi",

@@ -18,20 +18,27 @@ export async function seedHistoryEntries() {
     return;
   }
 
-  // Sync image URLs from the canonical seed file so curated image updates
-  // flow through on each deploy. We deliberately do NOT touch description,
-  // references, year, period or sortYear so admin edits to those fields
-  // survive subsequent boots.
+  // The seed file is the canonical source of truth for curated history
+  // content. On every boot we re-sync the curated fields (image, narrative,
+  // references, year, period, sortYear) by title so content updates flow
+  // through on each deploy. Title is the natural key and is left alone.
   let synced = 0;
   for (const seed of HISTORY_ENTRIES) {
     const result = await db
       .update(historyEntries)
-      .set({ imageUrl: seed.imageUrl })
+      .set({
+        year: seed.year,
+        sortYear: seed.sortYear,
+        period: seed.period,
+        description: seed.description,
+        references: seed.references,
+        imageUrl: seed.imageUrl,
+      })
       .where(eq(historyEntries.title, seed.title))
       .returning({ id: historyEntries.id });
     if (result.length > 0) synced++;
   }
   console.log(
-    `[seed-history] Already have ${count} entries; synced image URLs for ${synced} entries from seed file.`,
+    `[seed-history] Already have ${count} entries; synced ${synced} entries from canonical seed file.`,
   );
 }
