@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { historyEntries } from "@shared/schema";
 import { HISTORY_ENTRIES } from "./history-entries-data";
-import { sql, eq } from "drizzle-orm";
+import { sql, eq, and, isNull } from "drizzle-orm";
 
 export async function seedHistoryEntries() {
   const existing = await db
@@ -34,7 +34,12 @@ export async function seedHistoryEntries() {
         references: seed.references,
         imageUrl: seed.imageUrl,
       })
-      .where(eq(historyEntries.title, seed.title))
+      .where(
+        and(
+          eq(historyEntries.title, seed.title),
+          isNull(historyEntries.addedByUserId),
+        ),
+      )
       .returning({ id: historyEntries.id });
     if (result.length > 0) synced++;
   }

@@ -228,6 +228,8 @@ export const historyEntries = pgTable("history_entries", {
   description: text("description").notNull(),
   references: text("references"),
   imageUrl: text("image_url"),
+  addedByUserId: text("added_by_user_id"),
+  source: text("source"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

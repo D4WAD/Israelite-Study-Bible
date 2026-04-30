@@ -1576,16 +1576,143 @@ Respond ONLY with valid JSON.`;
       const userId = getUserId(req);
       if (!userId) return res.status(401).json({ message: "Unauthorized" });
       const currentUser = await storage.getUser(userId);
-      if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
       const parsed = insertHistoryEntrySchema.safeParse(req.body);
       if (!parsed.success) {
         return res.status(400).json({ message: "Invalid history entry", errors: parsed.error.errors });
       }
-      const entry = await storage.createHistoryEntry(parsed.data);
+
+      // Admins can add curated entries as-is; everyone else gets their entry
+      // tagged so it's clear it was contributed and so the curated-content
+      // seeder leaves it alone on every boot. Source is server-controlled
+      // (user-supplied source is not trusted) and limited to a known set.
+      let payload = parsed.data;
+      if (!currentUser?.isAdmin) {
+        const requestedSource = String(parsed.data.source ?? "").toLowerCase();
+        const safeSource = requestedSource === "ai-research" ? "ai-research" : "user";
+        payload = {
+          ...parsed.data,
+          addedByUserId: userId,
+          source: safeSource,
+        };
+      }
+
+      // Dedupe: if a row already exists with the same (case-insensitive) title,
+      // return it instead of creating a duplicate. This protects against
+      // double-clicks and re-running an AI search that returns the same event.
+      const all = await storage.getHistoryEntries();
+      const existing = all.find(
+        (e) => e.title.trim().toLowerCase() === payload.title.trim().toLowerCase(),
+      );
+      if (existing) {
+        return res.json(existing);
+      }
+
+      const entry = await storage.createHistoryEntry(payload);
       res.json(entry);
     } catch (err: any) {
       console.error("[history] create error:", err?.message);
       res.status(500).json({ message: "Failed to create history entry" });
+    }
+  });
+
+  // Per-user cooldown for AI search to limit cost/abuse. Keyed by userId.
+  const aiSearchCooldown = new Map<string, number>();
+  const AI_SEARCH_COOLDOWN_MS = 8_000;
+
+  // AI-powered research: any authenticated user can ask for documented
+  // Israelite history events on a topic and choose which suggestions to
+  // add to the shared timeline.
+  app.post("/api/history/ai-search", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
+      const lastAt = aiSearchCooldown.get(userId) ?? 0;
+      const now = Date.now();
+      const sinceLast = now - lastAt;
+      if (sinceLast < AI_SEARCH_COOLDOWN_MS) {
+        const wait = Math.ceil((AI_SEARCH_COOLDOWN_MS - sinceLast) / 1000);
+        return res
+          .status(429)
+          .json({ message: `Please wait ${wait}s before running another AI search.` });
+      }
+      aiSearchCooldown.set(userId, now);
+
+      const { query } = req.body ?? {};
+      if (typeof query !== "string" || query.trim().length < 3) {
+        return res.status(400).json({ message: "Query must be at least 3 characters." });
+      }
+      if (query.length > 400) {
+        return res.status(400).json({ message: "Query is too long (max 400 characters)." });
+      }
+
+      const openai = new OpenAI({
+        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      });
+
+      const systemPrompt = `You are a research historian specializing in the global history of the Israelites — the descendants of Jacob (Yasharahla), understood as a Black / African-diaspora people whose twelve tribes were dispersed across Africa, the Middle East, the Mediterranean, Europe, the Americas, and beyond after the Assyrian (722 BC), Babylonian (586 BC), and Roman (70 AD / 135 AD) captivities.
+
+When the user asks about a region or era, return between 4 and 10 documented historical EVENTS that pertain to actual Israelite presence, communities, persecution, kingdoms, migrations, religious practice, or rediscovery in that context. Prioritize:
+- Primary sources (chronicles, inscriptions, royal correspondence, Cairo Geniza, etc.)
+- Documented academic scholarship (Ibn Khaldun, Maimonides letters, Bodleian manuscripts, Inquisition records, slave-ship logs, Library of Congress archives, JSTOR-cited papers)
+- Concrete dates, places, and named figures
+- Synagogue archaeology, genetic studies (Y-DNA Cohanim, Lemba), trans-Atlantic slave-trade documentation linking African groups to Hebrew identity
+- Black Hebrew Israelite movements in the Americas, Caribbean, and Africa from 1800 onward
+
+Avoid: vague generalities, undocumented oral tradition presented as fact, anti-Semitic tropes, or speculative claims. Each event must be something a serious historian could cite.
+
+Return STRICTLY a JSON object of the shape:
+{
+  "entries": [
+    {
+      "title": "Concise event title (max ~80 chars)",
+      "year": "Display year, e.g. '722 BC', 'c. 950 AD', '1492', '1896'",
+      "sortYear": -722,    // integer, BC = negative, AD = positive
+      "period": "Short era name, e.g. 'Iberian Diaspora', 'Byzantine Era', 'Trans-Atlantic Slave Trade', 'Modern Reawakening'",
+      "description": "3-6 sentence narrative of what happened, who was involved, and why it matters to Israelite history. End with a 'Sources:' line listing the academic citations / primary documents.",
+      "references": "Optional Bible verse references separated by ; (only if directly relevant). Leave empty string if none."
+    }
+  ]
+}
+
+Return ONLY the JSON object — no markdown, no commentary.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: query.trim() },
+        ],
+        max_tokens: 3000,
+        temperature: 0.3,
+      });
+
+      const content = completion.choices[0]?.message?.content || "{}";
+      let parsed: any = {};
+      try {
+        parsed = JSON.parse(content);
+      } catch {
+        return res.status(502).json({ message: "AI returned an unreadable response. Please try again." });
+      }
+
+      const rawEntries = Array.isArray(parsed?.entries) ? parsed.entries : [];
+      const cleaned = rawEntries
+        .map((e: any) => ({
+          title: String(e?.title ?? "").trim().slice(0, 200),
+          year: String(e?.year ?? "").trim().slice(0, 80),
+          sortYear: Number.isFinite(Number(e?.sortYear)) ? Math.trunc(Number(e.sortYear)) : NaN,
+          period: e?.period ? String(e.period).trim().slice(0, 120) : null,
+          description: String(e?.description ?? "").trim(),
+          references: e?.references ? String(e.references).trim().slice(0, 500) : null,
+        }))
+        .filter((e: any) => e.title && e.year && e.description && Number.isFinite(e.sortYear));
+
+      res.json({ query: query.trim(), entries: cleaned });
+    } catch (err: any) {
+      console.error("[history] ai-search error:", err?.message);
+      res.status(500).json({ message: "AI search failed. Please try again in a moment." });
     }
   });
 

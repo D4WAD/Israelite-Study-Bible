@@ -18,7 +18,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Hourglass, Plus, Pencil, Trash2, BookOpen, Search, Calendar, MapPin } from "lucide-react";
+import { Hourglass, Plus, Pencil, Trash2, BookOpen, Search, Calendar, MapPin, Sparkles, Loader2, Check, ChevronDown } from "lucide-react";
 import { ScriptureLink } from "@/components/scripture-link";
 import { cn } from "@/lib/utils";
 import type { HistoryEntry, InsertHistoryEntry } from "@shared/schema";
@@ -160,6 +160,16 @@ function HistoryEntryCard({
                 <Badge variant="outline" className="text-xs font-sans text-muted-foreground border-border/60">
                   <MapPin className="w-3 h-3 mr-1" />
                   {entry.period}
+                </Badge>
+              )}
+              {entry.addedByUserId && (
+                <Badge
+                  variant="outline"
+                  className="text-[10px] font-sans bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30"
+                  data-testid={`badge-contributed-${entry.id}`}
+                >
+                  <Sparkles className="w-3 h-3 mr-1" />
+                  {entry.source === "ai-research" ? "Community · AI" : "Community"}
                 </Badge>
               )}
             </div>
@@ -393,11 +403,313 @@ function HistoryEditDialog({
   );
 }
 
+type AiSuggestion = {
+  title: string;
+  year: string;
+  sortYear: number;
+  period: string | null;
+  description: string;
+  references: string | null;
+};
+
+function AiResearchPanel({
+  isAuthed,
+  existingTitles,
+  onAdded,
+}: {
+  isAuthed: boolean;
+  existingTitles: Set<string>;
+  onAdded: () => void;
+}) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<AiSuggestion[]>([]);
+  const [lastQuery, setLastQuery] = useState<string>("");
+  const [addedTitles, setAddedTitles] = useState<Set<string>>(new Set());
+
+  const searchMutation = useMutation({
+    mutationFn: async (q: string) => {
+      const res = await apiRequest("POST", "/api/history/ai-search", { query: q });
+      return (await res.json()) as { query: string; entries: AiSuggestion[] };
+    },
+    onSuccess: (data) => {
+      setResults(data.entries || []);
+      setLastQuery(data.query);
+      setAddedTitles(new Set());
+      if (!data.entries?.length) {
+        toast({
+          variant: "destructive",
+          description:
+            "No documented events came back for that query. Try being more specific (e.g. 'Israelite communities in Spain before 1492').",
+        });
+      }
+    },
+    onError: (err: any) => {
+      toast({
+        variant: "destructive",
+        description: err?.message || "AI research failed. Please try again.",
+      });
+    },
+  });
+
+  const addMutation = useMutation({
+    mutationFn: async (entry: AiSuggestion) => {
+      const payload: InsertHistoryEntry = {
+        title: entry.title,
+        year: entry.year,
+        sortYear: entry.sortYear,
+        period: entry.period,
+        description: entry.description,
+        references: entry.references,
+        imageUrl: null,
+        source: "ai-research",
+      };
+      const res = await apiRequest("POST", "/api/history", payload);
+      return (await res.json()) as HistoryEntry;
+    },
+    onSuccess: (entry) => {
+      setAddedTitles((prev) => new Set(prev).add(entry.title));
+      onAdded();
+      toast({ description: `Added to your timeline: ${entry.title}` });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Could not add to timeline." });
+    },
+  });
+
+  const submit = () => {
+    const q = query.trim();
+    if (q.length < 3) {
+      toast({ variant: "destructive", description: "Please enter at least 3 characters." });
+      return;
+    }
+    if (!isAuthed) {
+      toast({
+        variant: "destructive",
+        description: "Sign in to use AI research and add findings to the timeline.",
+      });
+      return;
+    }
+    searchMutation.mutate(q);
+  };
+
+  const examples = [
+    "Israelites in West Africa before the slave trade",
+    "Hebrew communities in Europe during the Dark Ages",
+    "Israelite presence in the Byzantine Empire",
+    "Black Hebrew Israelites in 19th-century America",
+    "Falasha (Beta Israel) kingdoms in Ethiopia",
+    "Sephardic Israelites under Islamic Iberia",
+  ];
+
+  return (
+    <Card
+      className="mb-6 border-2 border-amber-500/30 bg-gradient-to-br from-amber-50/60 to-background dark:from-amber-950/20 dark:to-background overflow-hidden"
+      data-testid="card-ai-research"
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="ai-research-panel-body"
+        className="w-full flex items-center justify-between gap-3 p-4 sm:p-5 text-left hover-elevate"
+        data-testid="button-toggle-ai-research"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+            <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="font-serif text-lg sm:text-xl font-semibold leading-tight">
+              AI Research Search
+            </h2>
+            <p className="font-sans text-xs sm:text-sm text-muted-foreground mt-0.5 line-clamp-2">
+              Hard-search documented Israelite history anywhere on earth — Africa, Europe, Asia, the Americas — and add findings straight to your timeline.
+            </p>
+          </div>
+        </div>
+        <ChevronDown
+          className={cn(
+            "w-5 h-5 text-muted-foreground flex-shrink-0 transition-transform",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+
+      {open && (
+        <div
+          id="ai-research-panel-body"
+          className="px-4 sm:px-5 pb-5 space-y-4 border-t border-amber-500/20 pt-4"
+        >
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") submit();
+              }}
+              placeholder="e.g. Israelites in the Byzantine Empire"
+              className="flex-1"
+              maxLength={400}
+              data-testid="input-ai-search"
+            />
+            <Button
+              onClick={submit}
+              disabled={searchMutation.isPending}
+              className="bg-amber-600 hover:bg-amber-700 text-white sm:w-auto w-full"
+              data-testid="button-ai-search"
+            >
+              {searchMutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Researching...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Research
+                </>
+              )}
+            </Button>
+          </div>
+
+          {!isAuthed && (
+            <p className="text-xs font-sans text-muted-foreground">
+              Sign in to use AI research and add findings to the timeline.
+            </p>
+          )}
+
+          {!searchMutation.isPending && results.length === 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-sans text-muted-foreground uppercase tracking-wider">
+                Try one of these:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {examples.map((ex) => (
+                  <button
+                    key={ex}
+                    type="button"
+                    onClick={() => setQuery(ex)}
+                    className="text-xs font-sans px-2.5 py-1.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30 transition-colors"
+                    data-testid={`button-example-${ex.slice(0, 20).replace(/\W/g, "-")}`}
+                  >
+                    {ex}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {searchMutation.isPending && (
+            <div className="space-y-3 py-2">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-5 w-2/3" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-4/5" />
+                </div>
+              ))}
+              <p className="text-xs text-center font-sans text-muted-foreground italic">
+                Searching primary sources, chronicles, and academic records…
+              </p>
+            </div>
+          )}
+
+          {!searchMutation.isPending && results.length > 0 && (
+            <div className="space-y-3" data-testid="list-ai-results">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-sans text-muted-foreground uppercase tracking-wider">
+                  {results.length} event{results.length === 1 ? "" : "s"} for "{lastQuery}"
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResults([]);
+                    setLastQuery("");
+                  }}
+                  className="text-xs font-sans text-muted-foreground hover:text-foreground transition-colors"
+                  data-testid="button-clear-ai-results"
+                >
+                  Clear
+                </button>
+              </div>
+              {results.map((entry, idx) => {
+                const alreadyOnTimeline = existingTitles.has(entry.title) || addedTitles.has(entry.title);
+                return (
+                  <Card
+                    key={`${entry.title}-${idx}`}
+                    className="p-4 border-l-4 border-l-amber-500/60 bg-background"
+                    data-testid={`card-ai-result-${idx}`}
+                  >
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <Badge variant="outline" className="text-[10px] font-sans">
+                        <Calendar className="w-3 h-3 mr-1" />
+                        {entry.year}
+                      </Badge>
+                      {entry.period && (
+                        <Badge variant="secondary" className="text-[10px] font-sans">
+                          <MapPin className="w-3 h-3 mr-1" />
+                          {entry.period}
+                        </Badge>
+                      )}
+                    </div>
+                    <h3
+                      className="font-serif text-base sm:text-lg font-semibold mb-2 leading-tight"
+                      data-testid={`text-ai-result-title-${idx}`}
+                    >
+                      {entry.title}
+                    </h3>
+                    <p className="font-sans text-sm text-muted-foreground whitespace-pre-line mb-3 leading-relaxed">
+                      {entry.description}
+                    </p>
+                    {entry.references && (
+                      <p className="font-sans text-xs text-muted-foreground/80 mb-3">
+                        <BookOpen className="inline w-3 h-3 mr-1 -mt-0.5" />
+                        {entry.references}
+                      </p>
+                    )}
+                    <Button
+                      size="sm"
+                      variant={alreadyOnTimeline ? "outline" : "default"}
+                      disabled={alreadyOnTimeline || addMutation.isPending}
+                      onClick={() => addMutation.mutate(entry)}
+                      data-testid={`button-add-ai-result-${idx}`}
+                    >
+                      {alreadyOnTimeline ? (
+                        <>
+                          <Check className="w-4 h-4 mr-1" />
+                          On Timeline
+                        </>
+                      ) : addMutation.isPending && addMutation.variables?.title === entry.title ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                          Adding...
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-4 h-4 mr-1" />
+                          Add to Timeline
+                        </>
+                      )}
+                    </Button>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function HistoryPage() {
   const { t } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
   const isAdmin = !!user?.isAdmin;
+  const isAuthed = !!user;
 
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -523,6 +835,17 @@ export default function HistoryPage() {
           )}
         </div>
       </div>
+
+      {/* AI Research */}
+      <AiResearchPanel
+        isAuthed={isAuthed}
+        existingTitles={
+          new Set((entries ?? []).map((e) => e.title))
+        }
+        onAdded={() =>
+          queryClient.invalidateQueries({ queryKey: ["/api/history"] })
+        }
+      />
 
       {/* Search */}
       <div className="relative mb-6">

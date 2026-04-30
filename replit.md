@@ -40,6 +40,7 @@ Key architectural decisions include:
 - **Section Headings**: Descriptive section headings with cross-references and sacred names are integrated into various books.
 - **Tappable Scripture References**: All scripture references throughout the app are tappable, navigating directly to the specified book, chapter, and verse in the Bible reader.
 - **1611 KJV Book Introductions**: Each of the 82 books (including Apocrypha) has an "Introduction" chapter (chapter 0) in the reader, styled after the American Bible Society KJV arguments. ISB version applies sacred name transliterations; KJV uses standard English names. Accessible via the chapter selector, prev/next navigation, and swipe gestures.
+- **Israelite History Timeline & AI Research Search**: A History page presents 40 curated, title-keyed events seeded each boot (admins can edit/delete; user-added rows are skipped by the seeder via `addedByUserId IS NULL`). An AI Research panel (POST `/api/history/ai-search`, gpt-4o, auth required, per-user 8s cooldown) returns a sanitized JSON list of documented Israelite events on any topic (e.g. Byzantine era, dark ages, slave trade). Authenticated users can add findings to the shared timeline via the loosened POST `/api/history` (server forces `addedByUserId` and a constrained `source` of `"user" | "ai-research"`, with case-insensitive title dedupe). Community-added cards display a "Community" / "Community · AI" badge.
 
 ## External Dependencies
 - **bolls.life API**: For various Bible versions (NLT, NIV, ESV, TS2009) and GNTD API.
