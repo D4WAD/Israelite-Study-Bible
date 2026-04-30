@@ -1575,7 +1575,8 @@ Respond ONLY with valid JSON.`;
     try {
       const userId = getUserId(req);
       if (!userId) return res.status(401).json({ message: "Unauthorized" });
-      const currentUser = await storage.getUser(userId);
+      const { authStorage } = await import("./replit_integrations/auth/storage");
+      const currentUser = await authStorage.getUser(userId);
       const parsed = insertHistoryEntrySchema.safeParse(req.body);
       if (!parsed.success) {
         return res.status(400).json({ message: "Invalid history entry", errors: parsed.error.errors });
@@ -1720,7 +1721,8 @@ Return ONLY the JSON object — no markdown, no commentary.`;
     try {
       const userId = getUserId(req);
       if (!userId) return res.status(401).json({ message: "Unauthorized" });
-      const currentUser = await storage.getUser(userId);
+      const { authStorage } = await import("./replit_integrations/auth/storage");
+      const currentUser = await authStorage.getUser(userId);
       if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
       const updateSchema = insertHistoryEntrySchema.partial();
       const parsed = updateSchema.safeParse(req.body);
@@ -1740,7 +1742,8 @@ Return ONLY the JSON object — no markdown, no commentary.`;
     try {
       const userId = getUserId(req);
       if (!userId) return res.status(401).json({ message: "Unauthorized" });
-      const currentUser = await storage.getUser(userId);
+      const { authStorage } = await import("./replit_integrations/auth/storage");
+      const currentUser = await authStorage.getUser(userId);
       if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
       await storage.deleteHistoryEntry(Number(req.params.id));
       res.json({ ok: true });
