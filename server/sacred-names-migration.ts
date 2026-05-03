@@ -150,6 +150,9 @@ async function cleanupCorruptedNames(client: any) {
     ['God (Ahla (Ahlahayam))', 'God (Ahla)'],
     ['Ahlahayam (God (Ahlahayam))', 'God (Ahlahayam)'],
     ['Ahlawah (God (Ahlawah))', 'God (Ahlawah)'],
+    ['God (God (Ahlahayam))', 'God (Ahlahayam)'],
+    ['God (God (Ahlawah))', 'God (Ahlawah)'],
+    ['God (God (Ahlahayam)) (Ahlahayam)', 'God (Ahlahayam)'],
   ];
   const compoundFixes: [RegExp, string, string][] = [
     [/Shem \(Sham\)[a-zA-Z]/, "Shem \\(Sham\\)([a-zA-Z])", "Shem\\1"],
