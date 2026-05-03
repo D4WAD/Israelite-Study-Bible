@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isb-v4-2026-05-03-redletter';
+const CACHE_NAME = 'isb-v5-2026-05-03-netfirst';
 const OFFLINE_URL = '/';
 
 self.addEventListener('install', (event) => {
@@ -96,16 +96,15 @@ self.addEventListener('fetch', (event) => {
 
   if (event.request.method === 'GET') {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((response) => {
+      fetch(event.request)
+        .then((response) => {
           if (response.ok) {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return response;
-        });
-      })
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || Response.error()))
     );
   }
 });
