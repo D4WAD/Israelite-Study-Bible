@@ -554,11 +554,46 @@ export class DatabaseStorage implements IStorage {
 
   async batchSearchStrongs(words: string[], testament: string): Promise<Record<string, { strongsNumber: string; originalWord: string; gloss: string }>> {
     if (words.length === 0) return {};
+    const { getSacredNameStrongsNumbers, pickStrongsForTestament, normalizeSacredName } =
+      await import("@shared/sacred-name-strongs");
+
     const cache = await this.buildStrongsWordCache();
     const map = (testament === "NT" || testament === "Apocrypha") ? cache.G : cache.H;
     const result: Record<string, { strongsNumber: string; originalWord: string; gloss: string }> = {};
+
+    // ── 1. Resolve sacred-name transliterations first via the canonical
+    //       shared map (Yahawah, Ahlahayam, Mashah, Yasharahla, etc.) so the
+    //       Lexicon view shows the same Strong's number the KJV equivalent
+    //       would resolve to.
+    const sacredAssignments: Array<{ word: string; strongsNumber: string }> = [];
     for (const word of words) {
       const lower = word.toLowerCase();
+      const nums = getSacredNameStrongsNumbers(normalizeSacredName(lower));
+      if (nums && nums.length > 0) {
+        sacredAssignments.push({
+          word: lower,
+          strongsNumber: pickStrongsForTestament(nums, testament),
+        });
+      }
+    }
+    if (sacredAssignments.length > 0) {
+      const uniqueNums = [...new Set(sacredAssignments.map((s) => s.strongsNumber))];
+      const sacredRows = await pool.query<{ strongsNumber: string; originalWord: string; gloss: string }>(
+        `SELECT strongs_number AS "strongsNumber", original_word AS "originalWord", COALESCE(gloss,'') AS gloss
+         FROM strongs WHERE strongs_number = ANY($1)`,
+        [uniqueNums],
+      );
+      const byNum = new Map(sacredRows.rows.map((r) => [r.strongsNumber, r]));
+      for (const { word, strongsNumber } of sacredAssignments) {
+        const entry = byNum.get(strongsNumber);
+        if (entry) result[word] = entry;
+      }
+    }
+
+    // ── 2. Fall back to the KJV-usage cache for any word not already mapped.
+    for (const word of words) {
+      const lower = word.toLowerCase();
+      if (result[lower]) continue;
       const entry = map.get(lower);
       if (entry) {
         result[lower] = entry;

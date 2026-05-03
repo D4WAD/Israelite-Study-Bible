@@ -329,23 +329,13 @@ export const PRONUNCIATION_GUIDES: Record<string, string> = {
   G2424: "Yah-How-ah-shy",
 };
 
-export const SACRED_NAME_TO_STRONGS: Record<string, string[]> = {
-  yah: ["H3050"],
-  yahawah: ["H3068", "H3069"],
-  ahlahayam: ["H430"],
-  ahlawah: ["H433"],
-  ahla: ["H410"],
-  ahdan: ["H113"],
-  ahdawan: ["H113", "H136"],
-  yaiqab: ["H3290"],
-  yahawashi: ["H3091", "G2424"],
-  hamashiach: ["G5547"],
-};
-
-export function getSacredNameStrongsNumbers(word: string): string[] | null {
-  const clean = word.replace(/[^a-zA-Z]/g, "").toLowerCase();
-  return SACRED_NAME_TO_STRONGS[clean] || null;
-}
+// Re-exported from shared/ so the server (Lexicon view) and client
+// (word-tap popup) use the exact same mapping.
+export {
+  SACRED_NAME_TO_STRONGS,
+  getSacredNameStrongsNumbers,
+  normalizeSacredName,
+} from "@shared/sacred-name-strongs";
 
 // ── PUBLIC API ────────────────────────────────────────────────────────────────
 

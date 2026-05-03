@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/i18n";
 import { useHighlights, useSetHighlight, useRemoveHighlight, useNotes, useAddNote, useUpdateNote, useDeleteNote } from "@/hooks/use-annotations";
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate, PRONUNCIATION_GUIDES, getSacredNameStrongsNumbers } from "@/lib/transliterate";
+import { pickStrongsForTestament } from "@shared/sacred-name-strongs";
 import {
   Select,
   SelectContent,
@@ -286,7 +287,9 @@ function WordPopup({
   const { displayBookName } = useVersion();
   const { t } = useLanguage();
   const sacredNums = getSacredNameStrongsNumbers(word);
-  const primarySacredNum = sacredNums?.[0] ?? undefined;
+  const primarySacredNum = sacredNums
+    ? pickStrongsForTestament(sacredNums, testament) || undefined
+    : undefined;
 
   const { data: sacredEntry, isLoading: sacredLoading } = useStrongs(primarySacredNum);
   const { data: rawResults, isLoading: searchLoading } = useSearchStrongs(sacredNums ? "" : word);
@@ -1038,7 +1041,9 @@ function StrongsPanel({
 }) {
   const { t } = useLanguage();
   const sacredNums = getSacredNameStrongsNumbers(word);
-  const primarySacredNum = sacredNums?.[0] ?? undefined;
+  const primarySacredNum = sacredNums
+    ? pickStrongsForTestament(sacredNums, testament) || undefined
+    : undefined;
 
   const { data: sacredEntry, isLoading: sacredLoading } = useStrongs(primarySacredNum);
   const { data: rawResults, isLoading: searchLoading } = useSearchStrongs(sacredNums ? "" : word);
