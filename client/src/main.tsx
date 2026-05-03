@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v6-2026-05-03-redletter-final";
+const EXPECTED_SW_CACHE = "isb-v7-2026-05-03-bookid-fix";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
