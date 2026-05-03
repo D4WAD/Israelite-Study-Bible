@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isb-v5-2026-05-03-netfirst';
+const CACHE_NAME = 'isb-v6-2026-05-03-redletter-final';
 const OFFLINE_URL = '/';
 
 self.addEventListener('install', (event) => {

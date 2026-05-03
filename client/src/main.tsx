@@ -4,6 +4,8 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
+const EXPECTED_SW_CACHE = "isb-v6-2026-05-03-redletter-final";
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
@@ -47,6 +49,16 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", (event) => {
       if (event.data && event.data.type === "SW_ACTIVATED") {
         console.log("[ISB] New service worker activated:", event.data.cache);
+        const seenKey = "isb-sw-cache-seen";
+        const seen = localStorage.getItem(seenKey);
+        if (seen !== event.data.cache && event.data.cache === EXPECTED_SW_CACHE) {
+          localStorage.setItem(seenKey, event.data.cache);
+          caches.keys().then((keys) =>
+            Promise.all(keys.filter((k) => k !== EXPECTED_SW_CACHE).map((k) => caches.delete(k)))
+          ).then(() => {
+            window.location.reload();
+          });
+        }
       }
     });
   });
