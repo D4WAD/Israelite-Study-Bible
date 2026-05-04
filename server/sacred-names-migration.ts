@@ -194,10 +194,18 @@ async function cleanupCorruptedNames(client: any) {
     `UPDATE verses SET text = regexp_replace(text, E'\\\\(Shalamah\\\\)([\\x01\\x02]?)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', E'(Shalamah)\\\\1', 'g') WHERE text ~ E'\\\\(Shalamah\\\\)[\\x01\\x02]?\\\\s*\\\\(Shal'`,
     `UPDATE verses SET text = regexp_replace(text, E'\\\\(Shalamah\\\\)([\\x01\\x02]?)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', E'(Shalamah)\\\\1', 'g') WHERE text ~ E'\\\\(Shalamah\\\\)[\\x01\\x02]?\\\\s*\\\\(Shal'`,
     `UPDATE verses SET text = regexp_replace(text, E'\\\\(Shalamah\\\\)([\\x01\\x02]?)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', E'(Shalamah)\\\\1', 'g') WHERE text ~ E'\\\\(Shalamah\\\\)[\\x01\\x02]?\\\\s*\\\\(Shal'`,
-    `UPDATE verses SET text = regexp_replace(text, E'\\\\(Yawasap\\\\)([\\x01\\x02]?)\\\\s*\\\\(Yawasap\\\\)', E'(Yawasap)\\\\1', 'g') WHERE text ~ E'\\\\(Yawasap\\\\)[\\x01\\x02]?\\\\s*\\\\(Yawasap\\\\)'`,
+    `UPDATE verses SET text = regexp_replace(text, E'\\\\(Yawasap\\\\)([\\x01\\x02]?)\\\\s*\\\\(Yaw[a-zA-Z]+\\\\)', E'(Yawasap)\\\\1', 'g') WHERE text ~ E'\\\\(Yawasap\\\\)[\\x01\\x02]?\\\\s*\\\\(Yaw'`,
+    `UPDATE verses SET text = regexp_replace(text, E'\\\\(Yawasap\\\\)([\\x01\\x02]?)\\\\s*\\\\(Yaw[a-zA-Z]+\\\\)', E'(Yawasap)\\\\1', 'g') WHERE text ~ E'\\\\(Yawasap\\\\)[\\x01\\x02]?\\\\s*\\\\(Yaw'`,
     `UPDATE book_introductions SET introduction = regexp_replace(introduction, E'\\\\(Shalamah\\\\)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', '(Shalamah)', 'g') WHERE introduction ~ E'\\\\(Shalamah\\\\)\\\\s*\\\\(Shal'`,
-    `UPDATE book_introductions SET introduction = regexp_replace(introduction, E'\\\\(Shalamah\\\\)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', '(Shalamah)', 'g') WHERE introduction ~ E'\\\\(Shalamah\\\\)\\\\s*\\\\(Shal'`,
-    `UPDATE book_introductions SET introduction = regexp_replace(introduction, E'\\\\(Yawasap\\\\)\\\\s*\\\\(Yawasap\\\\)', '(Yawasap)', 'g') WHERE introduction ~ E'\\\\(Yawasap\\\\)\\\\s*\\\\(Yawasap\\\\)'`,
+    `UPDATE book_introductions SET introduction = regexp_replace(introduction, E'\\\\(Yawasap\\\\)\\\\s*\\\\(Yaw[a-zA-Z]+\\\\)', '(Yawasap)', 'g') WHERE introduction ~ E'\\\\(Yawasap\\\\)\\\\s*\\\\(Yaw'`,
+    `UPDATE book_introductions SET introduction = regexp_replace(introduction, '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)', '\\1Solomon (Shalamah)\\2', 'g') WHERE introduction ~ '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)'`,
+    `UPDATE book_introductions SET introduction = regexp_replace(introduction, '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw|us\\M)([^a-zA-Z(]|$)', '\\1Joseph (Yawasap)\\2', 'g') WHERE introduction ~ '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw|us\\M)([^a-zA-Z(]|$)'`,
+    `UPDATE dictionary SET definition = regexp_replace(definition, '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)', '\\1Solomon (Shalamah)\\2', 'g') WHERE definition ~ '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)'`,
+    `UPDATE dictionary SET definition = regexp_replace(definition, '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw|us\\M)([^a-zA-Z(]|$)', '\\1Joseph (Yawasap)\\2', 'g') WHERE definition ~ '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw|us\\M)([^a-zA-Z(]|$)'`,
+    `UPDATE history_entries SET description = regexp_replace(description, '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)', '\\1Solomon (Shalamah)\\2', 'g') WHERE description ~ '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)'`,
+    `UPDATE history_entries SET description = regexp_replace(description, '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw|us\\M)([^a-zA-Z(]|$)', '\\1Joseph (Yawasap)\\2', 'g') WHERE description ~ '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw|us\\M)([^a-zA-Z(]|$)'`,
+    `UPDATE history_entries SET title = regexp_replace(title, '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)', '\\1Solomon (Shalamah)\\2', 'g') WHERE title ~ '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)'`,
+    `UPDATE history_entries SET title = regexp_replace(title, '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw|us\\M)([^a-zA-Z(]|$)', '\\1Joseph (Yawasap)\\2', 'g') WHERE title ~ '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw|us\\M)([^a-zA-Z(]|$)'`,
   ];
   for (const sql of solomonCleanups) {
     const r = await client.query(sql);

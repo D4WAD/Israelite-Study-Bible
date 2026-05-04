@@ -80,7 +80,7 @@
     "year": "c. 1876 BC",
     "sortYear": -1876,
     "period": "Sojourn in Egypt",
-    "description": "Joseph, sold into Egypt by his brothers, rises to second-in-command under Pharaoh and saves the region from a seven-year famine. Jacob and seventy souls of his household come down to Egypt and settle in Goshen. The Beni Hasan tomb mural (c. 1890 BC) — painted in the very era of the patriarchs — shows a clan of Semitic 'Aamu' arriving in Egypt with colorful coats, livestock, and wavy black hair, and is widely cited as a near-contemporary picture of what Hebrew migrants like Jacob's family would have looked like.\n\nSources: Genesis 41–47; Beni Hasan Tomb 3 of Khnumhotep II (Twelfth Dynasty); Janice Kamrin, 'The Aamu of Shu in the Tomb of Khnumhotep II at Beni Hassan' (Journal of Ancient Egyptian Interconnections, 2013).",
+    "description": "Joseph (Yawasap), sold into Egypt by his brothers, rises to second-in-command under Pharaoh and saves the region from a seven-year famine. Jacob and seventy souls of his household come down to Egypt and settle in Goshen. The Beni Hasan tomb mural (c. 1890 BC) — painted in the very era of the patriarchs — shows a clan of Semitic 'Aamu' arriving in Egypt with colorful coats, livestock, and wavy black hair, and is widely cited as a near-contemporary picture of what Hebrew migrants like Jacob's family would have looked like.\n\nSources: Genesis 41–47; Beni Hasan Tomb 3 of Khnumhotep II (Twelfth Dynasty); Janice Kamrin, 'The Aamu of Shu in the Tomb of Khnumhotep II at Beni Hassan' (Journal of Ancient Egyptian Interconnections, 2013).",
     "references": "Genesis 46:1-27; Genesis 47:1-12; Acts 7:9-15",
     "imageUrl": "https://i0.wp.com/uasvbible.org/wp-content/uploads/2025/10/The-Beni-Hasan-Tomb-Paintings-%E2%80%94-c.-1870%E2%80%931850-B.C.E.-02.jpg?fit=1400,798&ssl=1"
   },
@@ -148,7 +148,7 @@
     "imageUrl": "https://sdcason.com/content/images/size/w1200/2021/11/Screen-Shot-2021-11-19-at-8.54.36-AM.png"
   },
   {
-    "title": "Solomon Builds the First Temple",
+    "title": "Solomon (Shalamah) Builds the First Temple",
     "year": "c. 966 BC",
     "sortYear": -966,
     "period": "United Kingdom",
@@ -188,7 +188,7 @@
     "year": "586 BC",
     "sortYear": -586,
     "period": "Babylonian Exile",
-    "description": "After three campaigns Nebuchadnezzar II of Babylon breaches Jerusalem, burns the Temple of Solomon, blinds King Zedekiah, and carries the people of Judah into exile. The Babylonian Chronicle (BM 21946) independently records the fall of Jerusalem on the 2nd of Adar.\n\nSources: 2 Kings 24–25; 2 Chronicles 36; Jeremiah 39 & 52; Lamentations; Babylonian Chronicle 5 (British Museum).",
+    "description": "After three campaigns Nebuchadnezzar II of Babylon breaches Jerusalem, burns the Temple of Solomon (Shalamah), blinds King Zedekiah, and carries the people of Judah into exile. The Babylonian Chronicle (BM 21946) independently records the fall of Jerusalem on the 2nd of Adar.\n\nSources: 2 Kings 24–25; 2 Chronicles 36; Jeremiah 39 & 52; Lamentations; Babylonian Chronicle 5 (British Museum).",
     "references": "2 Kings 25:1-21; Jeremiah 52:1-30; Lamentations 1:1-22",
     "imageUrl": "https://cojs.org/wp-content/uploads/2025/04/Nebuchadnezzar-Chronicle-front.jpg"
   },
@@ -323,7 +323,7 @@
     "year": "c. 300–1500 AD",
     "sortYear": 300,
     "period": "Diaspora",
-    "description": "An ancient Israelite community known as Beta Israel ('House of Israel,' historically called Falasha) preserves the Torah, circumcision, Sabbath, and biblical festivals in the highlands of Ethiopia for nearly two millennia, with no knowledge of the Talmud. Their own tradition, recorded in the medieval Kebra Nagast, traces them to the union of Solomon and the Queen of Sheba and to Israelites who came south with their son Menelik. In 1973 Israel's Chief Sephardic Rabbi Ovadia Yosef formally recognized them as descendants of the lost tribe of Dan.\n\nSources: Kebra Nagast (14th c.); James Quirin, The Evolution of the Ethiopian Jews (1992); Steven Kaplan, The Beta Israel (Falasha) in Ethiopia (1992).",
+    "description": "An ancient Israelite community known as Beta Israel ('House of Israel,' historically called Falasha) preserves the Torah, circumcision, Sabbath, and biblical festivals in the highlands of Ethiopia for nearly two millennia, with no knowledge of the Talmud. Their own tradition, recorded in the medieval Kebra Nagast, traces them to the union of Solomon (Shalamah) and the Queen of Sheba and to Israelites who came south with their son Menelik. In 1973 Israel's Chief Sephardic Rabbi Ovadia Yosef formally recognized them as descendants of the lost tribe of Dan.\n\nSources: Kebra Nagast (14th c.); James Quirin, The Evolution of the Ethiopian Jews (1992); Steven Kaplan, The Beta Israel (Falasha) in Ethiopia (1992).",
     "references": "1 Kings 10:1-13; Acts 8:26-39; Zephaniah 3:10",
     "imageUrl": "https://images.jpost.com/image/upload/f_auto,fl_lossy/q_auto/c_fill,g_faces:center,h_720,w_1280/690702"
   },
@@ -333,7 +333,7 @@
     "sortYear": 500,
     "period": "Diaspora",
     "description": "Across the Christian world more than 450 ancient images of a dark-skinned Madonna and Child have been catalogued — including Our Lady of Częstochowa (Poland, traced to early Byzantine origin), Our Lady of Le Puy-en-Velay (France), Our Lady of Montserrat (Spain, 'La Moreneta'), Our Lady of Rocamadour (France), and Our Lady of Guadalupe (Mexico). Many of the oldest were brought into Europe from Egypt, Ethiopia, and the Holy Land by early Christians, Crusaders, and pilgrims, preserving the original African/Levantine complexion of Miriam (Mary) and the Messiah.\n\nSources: Ean Begg, The Cult of the Black Virgin (1985, rev. 2006); Leonard Moss & Stephen Cappannari, In Quest of the Black Virgin: She Is Black Because She Is Black (1953); various sanctuary archives in Częstochowa, Montserrat, and Le Puy.",
-    "references": "Song of Solomon 1:5-6; Lamentations 4:8",
+    "references": "Song of Solomon (Shalamah) 1:5-6; Lamentations 4:8",
     "imageUrl": "https://europeupclose.com/wp-content/uploads/2011/02/Vierge_noire_Puy-en-Velay-652x1024.jpg"
   },
   {
