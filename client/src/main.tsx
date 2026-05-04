@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v7-2026-05-03-bookid-fix";
+const EXPECTED_SW_CACHE = "isb-v8-2026-05-04-bookid-revert";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
