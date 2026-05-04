@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isb-v8-2026-05-04-bookid-revert';
+const CACHE_NAME = 'isb-v9-2026-05-04-shalamah';
 const OFFLINE_URL = '/';
 
 self.addEventListener('install', (event) => {

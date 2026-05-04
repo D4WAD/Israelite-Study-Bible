@@ -473,7 +473,13 @@ export async function applySacredNameReplacements() {
     );
 
     await client.query(
-      "UPDATE verses SET text = replace(text, 'Solomon', 'Solomon (Shalawmawn)') WHERE text LIKE '%Solomon%' AND text NOT LIKE '%Shalawmawn%'"
+      "UPDATE verses SET text = replace(text, 'Solomon (Shalamah) (Shalawmawn)', 'Solomon (Shalamah)') WHERE text LIKE '%Solomon (Shalamah) (Shalawmawn)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = replace(text, 'Solomon (Shalawmawn)', 'Solomon (Shalamah)') WHERE text LIKE '%Solomon (Shalawmawn)%'"
+    );
+    await client.query(
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Solomon([^a-zA-Z(]|$)', '\\1Solomon (Shalamah)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Solomon([^a-zA-Z(]|$)' AND text NOT LIKE '%Shalamah%'"
     );
     await client.query(
       "UPDATE verses SET text = regexp_replace(text, '\\mSaul\\M', 'Saul (Sha''awal)', 'g') WHERE text ~ '\\mSaul\\M' AND text NOT LIKE '%Sha''awal%'"

@@ -43,8 +43,8 @@ export const UNITED_KINGDOM: King[] = [
     notesEs: "Hombre conforme al corazón de Yahawah; estableció Jerusalén",
   },
   {
-    name: "Solomon (Shalawmawn)",
-    nameEs: "Salomón (Shalawmawn)",
+    name: "Solomon (Shalamah)",
+    nameEs: "Salomón (Shalamah)",
     kingdom: "United",
     reignYears: "c. 970–931 BC",
     reignLength: "40 years",
@@ -70,8 +70,8 @@ export const KINGS_OF_JUDAH: King[] = [
     prophets: ["Shemaiah (Shamayah)"],
     priests: ["Azariah (Azarayah), son of Zadok (Tsadawq)"],
     scriptures: ["1 Kings 12:1–24; 14:21–31", "2 Chronicles 10–12"],
-    notes: "Son of Solomon (Shalawmawn); kingdom split under his rule",
-    notesEs: "Hijo de Salomón (Shalawmawn); el reino se dividió bajo su gobierno",
+    notes: "Son of Solomon (Shalamah); kingdom split under his rule",
+    notesEs: "Hijo de Salomón (Shalamah); el reino se dividió bajo su gobierno",
   },
   {
     name: "Abijam/Abijah (Abayah)",

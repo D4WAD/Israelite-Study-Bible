@@ -49,7 +49,7 @@ export const GENEALOGY_MATTHEW: GenealogyPerson[] = [
   { name: "Obed (Awbad)", nameEs: "Obed (Awbad)" },
   { name: "Jesse (Yashay)", nameEs: "Isaí (Yashay)", note: "Father of David", noteEs: "Padre de David" },
   { name: "King David (Dawad)", nameEs: "Rey David (Dawad)", note: "The shepherd king", noteEs: "El rey pastor" },
-  { name: "Solomon (Shalawmawn)", nameEs: "Salomón (Shalawmawn)", note: "Son of David and Bathsheba", noteEs: "Hijo de David y Betsabé" },
+  { name: "Solomon (Shalamah)", nameEs: "Salomón (Shalamah)", note: "Son of David and Bathsheba", noteEs: "Hijo de David y Betsabé" },
   { name: "Rehoboam (Rachabam)", nameEs: "Roboam (Rachabam)" },
   { name: "Abijah (Abayah)", nameEs: "Abías (Abayah)" },
   { name: "Asa (Asa)", nameEs: "Asa (Asa)" },
