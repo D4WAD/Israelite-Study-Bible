@@ -190,6 +190,19 @@ async function cleanupCorruptedNames(client: any) {
     );
     if (r.rowCount > 0) totalFixed += r.rowCount;
   }
+  const solomonCleanups = [
+    `UPDATE verses SET text = regexp_replace(text, E'\\\\(Shalamah\\\\)([\\x01\\x02]?)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', E'(Shalamah)\\\\1', 'g') WHERE text ~ E'\\\\(Shalamah\\\\)[\\x01\\x02]?\\\\s*\\\\(Shal'`,
+    `UPDATE verses SET text = regexp_replace(text, E'\\\\(Shalamah\\\\)([\\x01\\x02]?)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', E'(Shalamah)\\\\1', 'g') WHERE text ~ E'\\\\(Shalamah\\\\)[\\x01\\x02]?\\\\s*\\\\(Shal'`,
+    `UPDATE verses SET text = regexp_replace(text, E'\\\\(Shalamah\\\\)([\\x01\\x02]?)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', E'(Shalamah)\\\\1', 'g') WHERE text ~ E'\\\\(Shalamah\\\\)[\\x01\\x02]?\\\\s*\\\\(Shal'`,
+    `UPDATE verses SET text = regexp_replace(text, E'\\\\(Yawasap\\\\)([\\x01\\x02]?)\\\\s*\\\\(Yawasap\\\\)', E'(Yawasap)\\\\1', 'g') WHERE text ~ E'\\\\(Yawasap\\\\)[\\x01\\x02]?\\\\s*\\\\(Yawasap\\\\)'`,
+    `UPDATE book_introductions SET introduction = regexp_replace(introduction, E'\\\\(Shalamah\\\\)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', '(Shalamah)', 'g') WHERE introduction ~ E'\\\\(Shalamah\\\\)\\\\s*\\\\(Shal'`,
+    `UPDATE book_introductions SET introduction = regexp_replace(introduction, E'\\\\(Shalamah\\\\)\\\\s*\\\\(Shal[a-zA-Z]+\\\\)', '(Shalamah)', 'g') WHERE introduction ~ E'\\\\(Shalamah\\\\)\\\\s*\\\\(Shal'`,
+    `UPDATE book_introductions SET introduction = regexp_replace(introduction, E'\\\\(Yawasap\\\\)\\\\s*\\\\(Yawasap\\\\)', '(Yawasap)', 'g') WHERE introduction ~ E'\\\\(Yawasap\\\\)\\\\s*\\\\(Yawasap\\\\)'`,
+  ];
+  for (const sql of solomonCleanups) {
+    const r = await client.query(sql);
+    if (r.rowCount > 0) totalFixed += r.rowCount;
+  }
   if (totalFixed > 0) {
     console.log(`[sacred-names] Cleaned up ${totalFixed} previously corrupted verses`);
   }
@@ -479,7 +492,7 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = replace(text, 'Solomon (Shalawmawn)', 'Solomon (Shalamah)') WHERE text LIKE '%Solomon (Shalawmawn)%'"
     );
     await client.query(
-      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Solomon([^a-zA-Z(]|$)', '\\1Solomon (Shalamah)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Solomon([^a-zA-Z(]|$)' AND text NOT LIKE '%Shalamah%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)', '\\1Solomon (Shalamah)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Solomon(?!\\s*\\(Shal)([^a-zA-Z(]|$)'"
     );
     await client.query(
       "UPDATE verses SET text = regexp_replace(text, '\\mSaul\\M', 'Saul (Sha''awal)', 'g') WHERE text ~ '\\mSaul\\M' AND text NOT LIKE '%Sha''awal%'"
@@ -545,7 +558,7 @@ export async function applySacredNameReplacements() {
       "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Aaron([^a-zA-Z(]|$)', '\\1Aaron (Aharawan)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Aaron([^a-zA-Z(]|$)' AND text NOT LIKE '%Aharawan%'"
     );
     await client.query(
-      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Joseph([^a-zA-Z(]|$)', '\\1Joseph (Yawasap)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Joseph([^a-zA-Z(]|$)' AND text NOT LIKE '%Yawasap%'"
+      "UPDATE verses SET text = regexp_replace(text, '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw)([^a-zA-Z(]|$)', '\\1Joseph (Yawasap)\\2', 'g') WHERE text ~ '(^|[^a-zA-Z])Joseph(?!\\s*\\(Yaw)([^a-zA-Z(]|$)'"
     );
     await client.query(
       "UPDATE verses SET text = replace(text, 'Benjamin', 'Benjamin (Banyaman)') WHERE text LIKE '%Benjamin%' AND text NOT LIKE '%Banyaman%'"
