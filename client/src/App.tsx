@@ -40,6 +40,7 @@ import FeastsPage from "@/pages/feasts";
 import LawsPage from "@/pages/laws";
 import LashawanQadashPage from "@/pages/lashawan-qadash";
 import NameTranslatorPage from "@/pages/name-translator";
+import OriginalTranslatorPage from "@/pages/original-translator";
 import YahawashiPage from "@/pages/yahawashi";
 import BibleAIPage from "@/pages/bible-ai";
 import CommunityPage from "@/pages/community";
@@ -70,6 +71,7 @@ function Router() {
       <Route path="/laws" component={LawsPage} />
       <Route path="/lashawan-qadash" component={LashawanQadashPage} />
       <Route path="/name-translator" component={NameTranslatorPage} />
+      <Route path="/translator" component={OriginalTranslatorPage} />
       <Route path="/yahawashi" component={YahawashiPage} />
       <Route path="/clean-check" component={CleanCheckPage} />
       <Route path="/disciples" component={DisciplesPage} />

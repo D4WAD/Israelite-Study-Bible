@@ -1,4 +1,4 @@
-const CACHE_NAME = 'isb-v11-2026-05-04-jos2';
+const CACHE_NAME = 'isb-v12-2026-05-04-translator';
 const OFFLINE_URL = '/';
 
 self.addEventListener('install', (event) => {

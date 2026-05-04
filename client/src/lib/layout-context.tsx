@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
-import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, Keyboard, Users, Bell, Bookmark, Sparkles, Bot, ScanLine, Radio, UsersRound, Feather, Hourglass } from "lucide-react";
+import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, Scale, Languages, Keyboard, Users, Bell, Bookmark, Sparkles, Bot, ScanLine, Radio, UsersRound, Feather, Hourglass, Type } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface PanelDef {
@@ -29,6 +29,7 @@ export const ALL_PANELS: PanelDef[] = [
   { id: "david", title: "King David (Dawad)", shortTitle: "King David", url: "/david", icon: Crown },
   { id: "history", title: "Israelite History", shortTitle: "History", url: "/history", icon: Hourglass },
   { id: "lashawan", title: "Learn Lashawan Qadash", shortTitle: "Lashawan", url: "/lashawan-qadash", icon: Languages },
+  { id: "original-translator", title: "Original-Text Translator", shortTitle: "Translator", url: "/translator", icon: Type },
   { id: "translator", title: "Study Keyboard", shortTitle: "Keyboard", url: "/name-translator", icon: Keyboard },
   { id: "bookmarks", title: "Notes & Bookmarks", shortTitle: "Notes", url: "/bookmarks", icon: Bookmark },
   { id: "clean-check", title: "Clean or Unclean?", shortTitle: "Clean?", url: "/clean-check", icon: ScanLine },
