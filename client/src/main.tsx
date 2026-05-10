@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v11-2026-05-04-jos2";
+const EXPECTED_SW_CACHE = "isb-v13-2026-05-10-offline";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -46,6 +46,10 @@ if ("serviceWorker" in navigator) {
 
     // The active SW also messages clients on activate so we can refresh
     // any cached image/HTML in this tab without waiting for a manual reload.
+    // The SW itself owns cache eviction (its own `activate` handler deletes
+    // any cache key that doesn't start with the current version), so we just
+    // record what we've seen and trigger a one-time soft reload to pick up
+    // the freshly activated bundle.
     navigator.serviceWorker.addEventListener("message", (event) => {
       if (event.data && event.data.type === "SW_ACTIVATED") {
         console.log("[ISB] New service worker activated:", event.data.cache);
@@ -53,11 +57,7 @@ if ("serviceWorker" in navigator) {
         const seen = localStorage.getItem(seenKey);
         if (seen !== event.data.cache && event.data.cache === EXPECTED_SW_CACHE) {
           localStorage.setItem(seenKey, event.data.cache);
-          caches.keys().then((keys) =>
-            Promise.all(keys.filter((k) => k !== EXPECTED_SW_CACHE).map((k) => caches.delete(k)))
-          ).then(() => {
-            window.location.reload();
-          });
+          window.location.reload();
         }
       }
     });
