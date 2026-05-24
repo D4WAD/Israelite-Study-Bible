@@ -367,6 +367,82 @@ const EXAMPLE_NAMES = [
   "Ruth", "Esther", "Ezra", "Nehemiah", "Sarah", "Joseph", "Job",
 ];
 
+interface PaleoLetter {
+  paleo: string;
+  modern: string;
+  sound: string;
+}
+
+const PALEO_LETTER_INFO: Record<string, PaleoLetter> = {
+  AL:   { paleo: "\u{10900}", modern: "\u05D0", sound: "Ah" },
+  Bat:  { paleo: "\u{10901}", modern: "\u05D1", sound: "Ba" },
+  Gam:  { paleo: "\u{10902}", modern: "\u05D2", sound: "Ga" },
+  Dal:  { paleo: "\u{10903}", modern: "\u05D3", sound: "Da" },
+  Hay:  { paleo: "\u{10904}", modern: "\u05D4", sound: "Ha" },
+  Waw:  { paleo: "\u{10905}", modern: "\u05D5", sound: "Wa" },
+  Zan:  { paleo: "\u{10906}", modern: "\u05D6", sound: "Za" },
+  Chat: { paleo: "\u{10907}", modern: "\u05D7", sound: "Cha" },
+  Tat:  { paleo: "\u{10908}", modern: "\u05D8", sound: "Ta" },
+  Yad:  { paleo: "\u{10909}", modern: "\u05D9", sound: "Ya" },
+  Kap:  { paleo: "\u{1090A}", modern: "\u05DB", sound: "Ka" },
+  Lam:  { paleo: "\u{1090B}", modern: "\u05DC", sound: "La" },
+  Mam:  { paleo: "\u{1090C}", modern: "\u05DE", sound: "Ma" },
+  Nan:  { paleo: "\u{1090D}", modern: "\u05E0", sound: "Na" },
+  Sam:  { paleo: "\u{1090E}", modern: "\u05E1", sound: "Sa" },
+  Ayin: { paleo: "\u{1090F}", modern: "\u05E2", sound: "I" },
+  Pay:  { paleo: "\u{10910}", modern: "\u05E4", sound: "Pa" },
+  Taz:  { paleo: "\u{10911}", modern: "\u05E6", sound: "Taza" },
+  Qwah: { paleo: "\u{10912}", modern: "\u05E7", sound: "Qa" },
+  Rash: { paleo: "\u{10913}", modern: "\u05E8", sound: "Ra" },
+  Shan: { paleo: "\u{10914}", modern: "\u05E9", sound: "Sha" },
+  Taw:  { paleo: "\u{10915}", modern: "\u05EA", sound: "Tha" },
+};
+
+interface CommonName {
+  english: string;
+  letters: (keyof typeof PALEO_LETTER_INFO)[];
+  meaning: string;
+  meaningEs: string;
+  note?: string;
+}
+
+const COMMON_ISRAELITE_NAMES: CommonName[] = [
+  { english: "Yahawah",     letters: ["Yad","Hay","Waw","Hay"],                  meaning: "The Most High, the Self-Existent One",        meaningEs: "El Altísimo, el Existente por Sí Mismo" },
+  { english: "Yahawashi",   letters: ["Yad","Hay","Waw","Shan","Ayin"],          meaning: "Yah is salvation (Joshua / Yeshua)",          meaningEs: "Yah es salvación (Josué / Yeshua)" },
+  { english: "Yasharahla",  letters: ["Yad","Shan","Rash","AL","Lam"],           meaning: "He will rule as AL (Israel)",                 meaningEs: "Él gobernará como AL (Israel)" },
+  { english: "Yahawadah",   letters: ["Yad","Hay","Waw","Dal","Hay"],            meaning: "Praised (Judah)",                              meaningEs: "Alabado (Judá)" },
+  { english: "Yashar",      letters: ["Yad","Shan","Rash"],                      meaning: "Upright, straight, just",                     meaningEs: "Recto, justo, íntegro" },
+  { english: "Yahbal",      letters: ["Yad","Bat","Lam"],                        meaning: "Stream, to bring forth (Jubal)",              meaningEs: "Corriente, traer (Jubal)" },
+  { english: "Zabach",      letters: ["Zan","Bat","Chat"],                       meaning: "To sacrifice, to slaughter an offering",      meaningEs: "Sacrificar, ofrendar" },
+  { english: "Shalawam",    letters: ["Shan","Lam","Waw","Mam"],                 meaning: "Peace, completeness, wholeness",              meaningEs: "Paz, plenitud, integridad" },
+  { english: "Banayah",     letters: ["Bat","Nan","Yad","Hay"],                  meaning: "Yah has built (Benaiah)",                     meaningEs: "Yah ha edificado (Benaías)" },
+  { english: "Marayam",     letters: ["Mam","Rash","Yad","Mam"],                 meaning: "Exalted, beloved (Miriam / Mary)",            meaningEs: "Exaltada, amada (Miriam / María)" },
+  { english: "Yashayah",    letters: ["Yad","Shan","Ayin","Yad","Hay","Waw"],    meaning: "Salvation of Yah (Isaiah)",                   meaningEs: "Salvación de Yah (Isaías)" },
+  { english: "Yawal",       letters: ["Yad","Waw","AL","Lam"],                   meaning: "Yah is AL (Joel)",                             meaningEs: "Yah es AL (Joel)" },
+  { english: "Yawram",      letters: ["Yad","Waw","Rash","Mam"],                 meaning: "Yah is exalted (Joram)",                      meaningEs: "Yah es exaltado (Joram)" },
+  { english: "Yaiqab",      letters: ["Yad","Ayin","Qwah","Bat"],                meaning: "Heel-catcher, supplanter (Jacob)",            meaningEs: "Talón, suplantador (Jacob)" },
+  { english: "Yadiyah",     letters: ["Yad","Dal","Yad","Hay"],                  meaning: "Beloved of Yah (Jedidah)",                    meaningEs: "Amada de Yah (Jedidá)" },
+  { english: "Chayam",      letters: ["Chat","Yad","Yad","Mam"],                 meaning: "Life, living",                                 meaningEs: "Vida, vivo" },
+  { english: "Nasayah",     letters: ["Nan","Sam","Yad","Hay"],                  meaning: "Banner / miracle of Yah",                     meaningEs: "Estandarte / milagro de Yah" },
+  { english: "Shamariyah",  letters: ["Shan","Mam","Rash","Yad","Hay"],          meaning: "Kept by Yah (Shemariah)",                     meaningEs: "Guardado por Yah (Semarías)" },
+  { english: "Maqabayam",   letters: ["Mam","Kap","Bat","Yad","Mam"],            meaning: "Hammer (Maccabees)",                           meaningEs: "Martillo (Macabeos)" },
+  { english: "Tawadah",     letters: ["Taw","Waw","Dal","Hay"],                  meaning: "Thanksgiving, praise",                         meaningEs: "Acción de gracias, alabanza" },
+  { english: "Rawach",      letters: ["Rash","Waw","Chat"],                      meaning: "Spirit, breath, wind",                         meaningEs: "Espíritu, aliento, viento" },
+  { english: "Ahbaraham",   letters: ["AL","Bat","Rash","Hay","Mam"],            meaning: "Father of a multitude (Abraham)",             meaningEs: "Padre de multitud (Abraham)" },
+  { english: "Mashayach",   letters: ["Mam","Shan","Yad","Chat"],                meaning: "Anointed One (Messiah)",                       meaningEs: "Ungido (Mesías)" },
+  { english: "Tawrah",      letters: ["Taw","Waw","Rash","Hay"],                 meaning: "Instruction, law (Torah)",                     meaningEs: "Instrucción, ley (Torá)" },
+];
+
+function getCommonNameSacred(n: CommonName): string {
+  return n.letters.map((l) => PALEO_LETTER_INFO[l].sound).join("");
+}
+function getCommonNamePaleo(n: CommonName): string {
+  return n.letters.map((l) => PALEO_LETTER_INFO[l].paleo).join("");
+}
+function getCommonNameModern(n: CommonName): string {
+  return n.letters.map((l) => PALEO_LETTER_INFO[l].modern).join("");
+}
+
 const TRANSLATE_EXAMPLES = ["Peace", "In the beginning", "Love", "Jerusalem"];
 
 type TranslateDirection = "english" | "hebrew";
@@ -789,9 +865,13 @@ function TranslatePanel() {
   );
 }
 
-function NameStudyPanel() {
+interface NameStudyPanelProps {
+  inputName: string;
+  setInputName: (n: string) => void;
+}
+
+function NameStudyPanel({ inputName, setInputName }: NameStudyPanelProps) {
   const { t } = useLanguage();
-  const [inputName, setInputName] = useState("");
   const [copied, setCopied] = useState(false);
 
   const strongsMatch = useMemo(() => {
@@ -960,9 +1040,121 @@ function NameStudyPanel() {
   );
 }
 
+interface CommonNamesPanelProps {
+  onStudy: (name: string) => void;
+}
+
+function CommonNamesPanel({ onStudy }: CommonNamesPanelProps) {
+  const { t, language } = useLanguage();
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return COMMON_ISRAELITE_NAMES;
+    return COMMON_ISRAELITE_NAMES.filter((n) => {
+      const sacred = getCommonNameSacred(n).toLowerCase();
+      const meaning = (language === "es" ? n.meaningEs : n.meaning).toLowerCase();
+      return n.english.toLowerCase().includes(q) || sacred.includes(q) || meaning.includes(q);
+    });
+  }, [query, language]);
+
+  return (
+    <div className="space-y-6">
+      <section className="bg-card rounded-xl border border-border p-6 shadow-md">
+        <div className="flex items-center gap-2 mb-2">
+          <BookOpen className="h-5 w-5 text-primary" />
+          <h2 className="font-serif text-xl font-bold text-foreground">
+            {t.keyboard.commonNamesTitle}
+          </h2>
+        </div>
+        <p className="text-sm text-muted-foreground font-sans mb-4">
+          {t.keyboard.commonNamesSubtitle}
+        </p>
+        <input
+          data-testid="input-common-names-search"
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t.keyboard.commonNamesSearch}
+          className="w-full px-4 py-2.5 text-sm font-sans rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors"
+        />
+      </section>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filtered.map((n) => {
+          const sacred = getCommonNameSacred(n);
+          const paleo = getCommonNamePaleo(n);
+          const modern = getCommonNameModern(n);
+          const meaning = language === "es" ? n.meaningEs : n.meaning;
+          const slug = n.english.toLowerCase();
+          return (
+            <button
+              key={n.english}
+              data-testid={`card-common-name-${slug}`}
+              onClick={() => onStudy(n.english)}
+              className="text-left bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md hover:border-primary/50 hover-elevate transition-all group"
+            >
+              <div className="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <div data-testid={`text-common-name-english-${slug}`} className="font-serif text-xl font-bold text-foreground">
+                    {n.english}
+                  </div>
+                  <div data-testid={`text-common-name-sacred-${slug}`} className="font-serif text-sm text-primary font-medium">
+                    {sacred}
+                  </div>
+                </div>
+                <Sparkles className="h-4 w-4 text-primary/60 group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
+              </div>
+
+              <div className="space-y-2 mb-3">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider w-12 flex-shrink-0">
+                    {t.keyboard.paleoHebrew}
+                  </span>
+                  <span
+                    data-testid={`text-common-name-paleo-${slug}`}
+                    className="text-2xl text-foreground leading-none"
+                    dir="rtl"
+                  >
+                    {paleo}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider w-12 flex-shrink-0">
+                    {t.keyboard.modernHebrew}
+                  </span>
+                  <span
+                    data-testid={`text-common-name-modern-${slug}`}
+                    className="text-xl text-foreground/90 leading-none"
+                    dir="rtl"
+                  >
+                    {modern}
+                  </span>
+                </div>
+              </div>
+
+              <p data-testid={`text-common-name-meaning-${slug}`} className="text-xs text-muted-foreground font-sans italic border-t border-border/50 pt-3">
+                "{meaning}"
+              </p>
+            </button>
+          );
+        })}
+      </div>
+
+      {filtered.length === 0 && (
+        <div data-testid="text-common-names-empty" className="text-center text-sm text-muted-foreground font-sans py-12">
+          {t.keyboard.commonNamesEmpty}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function NameTranslatorPage() {
   const { t } = useLanguage();
   const [spelling, setSpelling] = useState("");
+  const [inputName, setInputName] = useState("");
+  const [activeTab, setActiveTab] = useState("keyboard");
 
   return (
     <div className="min-h-screen bg-background">
@@ -979,8 +1171,8 @@ export default function NameTranslatorPage() {
           </p>
         </div>
 
-        <Tabs defaultValue="keyboard" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 max-w-md mx-auto">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 max-w-2xl mx-auto h-auto">
             <TabsTrigger data-testid="tab-keyboard" value="keyboard" className="text-xs sm:text-sm">
               <Keyboard className="h-4 w-4 mr-1.5" />
               {t.keyboard.keyboardTab}
@@ -993,6 +1185,10 @@ export default function NameTranslatorPage() {
               <BookOpen className="h-4 w-4 mr-1.5" />
               {t.keyboard.nameStudyTab}
             </TabsTrigger>
+            <TabsTrigger data-testid="tab-common-names" value="common" className="text-xs sm:text-sm">
+              <Sparkles className="h-4 w-4 mr-1.5" />
+              {t.keyboard.commonNamesTab}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="keyboard">
@@ -1004,7 +1200,16 @@ export default function NameTranslatorPage() {
           </TabsContent>
 
           <TabsContent value="names">
-            <NameStudyPanel />
+            <NameStudyPanel inputName={inputName} setInputName={setInputName} />
+          </TabsContent>
+
+          <TabsContent value="common">
+            <CommonNamesPanel
+              onStudy={(name) => {
+                setInputName(name);
+                setActiveTab("names");
+              }}
+            />
           </TabsContent>
         </Tabs>
       </div>
