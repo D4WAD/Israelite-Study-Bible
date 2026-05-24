@@ -201,6 +201,19 @@ app.use((req, res, next) => {
           if (solReplace.rowCount && solReplace.rowCount > 0) {
             console.log("[fix] Replaced Solomon -> Solomon (Shalamah) in", solReplace.rowCount, "verses");
           }
+          // Reclassify legacy broadcasts: prior to the privacy fix, admin
+          // broadcasts were stored with type='admin_message' (the same type
+          // used for private DMs). DMs always have title='Message from Admin',
+          // so anything else with that type was a broadcast and is moved to
+          // the new 'admin_broadcast' type so it no longer pollutes the
+          // private messages inbox.
+          const reclass = await pool.query(
+            `UPDATE notifications SET type = 'admin_broadcast'
+             WHERE type = 'admin_message' AND title <> 'Message from Admin'`
+          );
+          if (reclass.rowCount && reclass.rowCount > 0) {
+            console.log("[migrations] Reclassified", reclass.rowCount, "legacy broadcasts to admin_broadcast");
+          }
         } catch (err) {
           console.error("[migrations] Background migration error:", err);
         }

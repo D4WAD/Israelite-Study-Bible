@@ -1031,6 +1031,9 @@ export class DatabaseStorage implements IStorage {
          WHERE n.type IN ('message', 'admin_message')
            AND (n.user_id = $1 OR n.from_user_id = $1)
            AND CASE WHEN n.user_id = $1 THEN n.from_user_id ELSE n.user_id END IS NOT NULL
+           -- Defensively exclude legacy broadcasts that may still have the
+           -- admin_message type but were never personal DMs.
+           AND NOT (n.type = 'admin_message' AND n.title <> 'Message from Admin')
        ),
        ranked AS (
          SELECT m.*,
@@ -1081,6 +1084,7 @@ export class DatabaseStorage implements IStorage {
            (n.user_id = $1 AND n.from_user_id = $2)
            OR (n.user_id = $2 AND n.from_user_id = $1)
          )
+         AND NOT (n.type = 'admin_message' AND n.title <> 'Message from Admin')
        ORDER BY n.created_at ASC
        LIMIT 500`,
       [userId, otherUserId]

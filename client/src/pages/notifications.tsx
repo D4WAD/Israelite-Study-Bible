@@ -208,6 +208,7 @@ function SendMessageDialog({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications/conversations"] });
       toast({ title: t.notifications.messageSent });
       setToUserId("");
       setMessage("");
@@ -563,7 +564,13 @@ type ThreadMessage = {
   type: string;
 };
 
-function MessagesInbox({ currentUserIsAdmin }: { currentUserIsAdmin: boolean }) {
+function MessagesInbox({
+  currentUserIsAdmin,
+  onCompose,
+}: {
+  currentUserIsAdmin: boolean;
+  onCompose: () => void;
+}) {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
@@ -650,9 +657,19 @@ function MessagesInbox({ currentUserIsAdmin }: { currentUserIsAdmin: boolean }) 
           <h3 className="font-medium text-sm" data-testid="text-inbox-heading">
             {t.notifications.inboxTitle || "Inbox"}
           </h3>
-          <span className="ml-auto text-xs text-muted-foreground" data-testid="text-conversation-count">
+          <span className="text-xs text-muted-foreground" data-testid="text-conversation-count">
             {conversations.length}
           </span>
+          <Button
+            size="sm"
+            variant="default"
+            className="ml-auto h-7 gap-1 px-2 text-xs"
+            onClick={onCompose}
+            data-testid="button-compose-message"
+          >
+            <Send className="w-3 h-3" />
+            {t.notifications.compose || "New"}
+          </Button>
         </div>
         <ScrollArea className="flex-1 min-h-0">
           {convosLoading ? (
@@ -664,9 +681,13 @@ function MessagesInbox({ currentUserIsAdmin }: { currentUserIsAdmin: boolean }) 
           ) : conversations.length === 0 ? (
             <div className="p-8 text-center">
               <MessageSquare className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground" data-testid="text-no-conversations">
+              <p className="text-sm text-muted-foreground mb-3" data-testid="text-no-conversations">
                 {t.notifications.noConversations || "No messages yet."}
               </p>
+              <Button size="sm" variant="outline" onClick={onCompose} className="gap-1.5" data-testid="button-compose-empty">
+                <Send className="w-3.5 h-3.5" />
+                {t.notifications.startConversation || "Start a conversation"}
+              </Button>
             </div>
           ) : (
             <div className="divide-y divide-border/40">
@@ -1164,7 +1185,10 @@ export default function NotificationsPage() {
         </TabsContent>
 
         <TabsContent value="messages" className="mt-3">
-          <MessagesInbox currentUserIsAdmin={!!user.isAdmin} />
+          <MessagesInbox
+            currentUserIsAdmin={!!user.isAdmin}
+            onCompose={() => setShowSendMessage(true)}
+          />
         </TabsContent>
       </Tabs>
 
