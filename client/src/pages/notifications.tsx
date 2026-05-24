@@ -9,8 +9,10 @@ import { useState } from "react";
 import { useLanguage } from "@/lib/i18n";
 import {
   Bell, BellRing, CheckCheck, Trash2, Mail, Send, Share2, Star,
-  UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search, Smartphone, Megaphone, Globe, Loader2
+  UserPlus, MessageSquare, BookOpen, ChevronDown, X, Search, Smartphone, Megaphone, Globe, Loader2, ArrowLeft, Inbox,
 } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -541,6 +543,300 @@ function ShareNoteDialog({
   );
 }
 
+type Conversation = {
+  otherUserId: string;
+  otherUserName: string | null;
+  otherUserImage: string | null;
+  otherUserIsAdmin: boolean;
+  lastMessage: string;
+  lastMessageAt: string | null;
+  lastMessageFromMe: boolean;
+  unreadCount: number;
+};
+
+type ThreadMessage = {
+  id: number;
+  fromMe: boolean;
+  message: string;
+  createdAt: string | null;
+  read: boolean;
+  type: string;
+};
+
+function MessagesInbox({ currentUserIsAdmin }: { currentUserIsAdmin: boolean }) {
+  const { t } = useLanguage();
+  const { toast } = useToast();
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [reply, setReply] = useState("");
+
+  const { data: conversations = [], isLoading: convosLoading } = useQuery<Conversation[]>({
+    queryKey: ["/api/notifications/conversations"],
+  });
+
+  const selected = conversations.find((c) => c.otherUserId === selectedUserId);
+
+  const { data: thread = [], isLoading: threadLoading } = useQuery<ThreadMessage[]>({
+    queryKey: ["/api/notifications/thread", selectedUserId],
+    queryFn: async () => {
+      if (!selectedUserId) return [];
+      const res = await fetch(
+        `/api/notifications/thread/${encodeURIComponent(selectedUserId)}`,
+        { credentials: "include" },
+      );
+      if (!res.ok) throw new Error("Failed to load thread");
+      return res.json();
+    },
+    enabled: !!selectedUserId,
+  });
+
+  const markRead = useMutation({
+    mutationFn: (otherUserId: string) =>
+      apiRequest("POST", `/api/notifications/thread/${encodeURIComponent(otherUserId)}/read`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications/conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications/unread-count"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+    },
+  });
+
+  const openConversation = (id: string) => {
+    setSelectedUserId(id);
+    const convo = conversations.find((c) => c.otherUserId === id);
+    if (convo && convo.unreadCount > 0) markRead.mutate(id);
+  };
+
+  const sendReply = useMutation({
+    mutationFn: async () => {
+      if (!selectedUserId || !reply.trim()) throw new Error("Empty");
+      // Admins replying to a user always use the admin DM endpoint so the
+      // recipient sees the message clearly badged. Non-admins use the regular
+      // user-to-user message endpoint.
+      const endpoint = currentUserIsAdmin ? "/api/admin/notify-user" : "/api/notifications/message";
+      return apiRequest("POST", endpoint, { toUserId: selectedUserId, message: reply.trim() });
+    },
+    onSuccess: () => {
+      setReply("");
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications/conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications/thread", selectedUserId] });
+    },
+    onError: (err: any) => {
+      toast({
+        title: t.notifications.failedSendMessage || "Failed to send",
+        description: err?.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  function timeShort(date: string | null): string {
+    if (!date) return "";
+    const d = new Date(date);
+    const now = new Date();
+    const sameDay = d.toDateString() === now.toDateString();
+    if (sameDay) return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400_000);
+    if (diffDays < 7) return d.toLocaleDateString([], { weekday: "short" });
+    return d.toLocaleDateString();
+  }
+
+  // List-only view on mobile when nothing selected; thread-only view when a
+  // conversation is opened. On md+ both panes show side-by-side.
+  return (
+    <div className="grid md:grid-cols-[300px_1fr] gap-3 rounded-xl border border-border/60 bg-card overflow-hidden h-[calc(100vh-260px)] min-h-[480px]">
+      {/* Conversation list */}
+      <div className={`${selectedUserId ? "hidden md:flex" : "flex"} flex-col border-r border-border/60 bg-card/50`}>
+        <div className="p-3 border-b border-border/60 flex items-center gap-2">
+          <Inbox className="w-4 h-4 text-primary" />
+          <h3 className="font-medium text-sm" data-testid="text-inbox-heading">
+            {t.notifications.inboxTitle || "Inbox"}
+          </h3>
+          <span className="ml-auto text-xs text-muted-foreground" data-testid="text-conversation-count">
+            {conversations.length}
+          </span>
+        </div>
+        <ScrollArea className="flex-1">
+          {convosLoading ? (
+            <div className="p-3 space-y-2">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-14 rounded-md bg-muted animate-pulse" />
+              ))}
+            </div>
+          ) : conversations.length === 0 ? (
+            <div className="p-8 text-center">
+              <MessageSquare className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground" data-testid="text-no-conversations">
+                {t.notifications.noConversations || "No messages yet."}
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border/40">
+              {conversations.map((c) => {
+                const isActive = selectedUserId === c.otherUserId;
+                const initial = (c.otherUserName || "?")[0].toUpperCase();
+                return (
+                  <button
+                    key={c.otherUserId}
+                    type="button"
+                    onClick={() => openConversation(c.otherUserId)}
+                    data-testid={`button-conversation-${c.otherUserId}`}
+                    className={`w-full text-left px-3 py-2.5 flex items-start gap-2.5 transition-colors hover-elevate ${
+                      isActive ? "bg-primary/10" : c.unreadCount > 0 ? "bg-primary/5" : ""
+                    }`}
+                  >
+                    {c.otherUserImage ? (
+                      <img src={c.otherUserImage} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
+                    ) : (
+                      <div className="w-9 h-9 rounded-full bg-primary/15 flex items-center justify-center text-xs font-semibold text-primary shrink-0">
+                        {initial}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-medium truncate" data-testid={`text-conversation-name-${c.otherUserId}`}>
+                          {c.otherUserName || "Unknown"}
+                        </span>
+                        {c.otherUserIsAdmin && (
+                          <Star className="w-3 h-3 text-amber-500 fill-amber-500 shrink-0" />
+                        )}
+                        <span className="ml-auto text-[10px] text-muted-foreground shrink-0">
+                          {timeShort(c.lastMessageAt)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <p className={`text-xs truncate ${c.unreadCount > 0 && !c.lastMessageFromMe ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+                          {c.lastMessageFromMe ? "You: " : ""}
+                          {c.lastMessage}
+                        </p>
+                        {c.unreadCount > 0 && (
+                          <span
+                            className="ml-auto shrink-0 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold"
+                            data-testid={`badge-unread-${c.otherUserId}`}
+                          >
+                            {c.unreadCount}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </ScrollArea>
+      </div>
+
+      {/* Thread / reply pane */}
+      <div className={`${selectedUserId ? "flex" : "hidden md:flex"} flex-col bg-background`}>
+        {!selectedUserId ? (
+          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+            <Mail className="w-12 h-12 text-muted-foreground/30 mb-3" />
+            <p className="text-sm text-muted-foreground" data-testid="text-select-conversation">
+              {t.notifications.selectConversation || "Select a conversation to read messages."}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="px-3 py-2.5 border-b border-border/60 flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden h-8 w-8"
+                onClick={() => setSelectedUserId(null)}
+                data-testid="button-back-to-conversations"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </Button>
+              {selected?.otherUserImage ? (
+                <img src={selected.otherUserImage} alt="" className="w-8 h-8 rounded-full object-cover" />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center text-xs font-semibold text-primary">
+                  {(selected?.otherUserName || "?")[0].toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate" data-testid="text-thread-name">
+                  {selected?.otherUserName || "Unknown"}
+                </p>
+                {selected?.otherUserIsAdmin && (
+                  <p className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                    <Star className="w-2.5 h-2.5 fill-amber-500" /> Admin
+                  </p>
+                )}
+              </div>
+            </div>
+            <ScrollArea className="flex-1 p-3">
+              {threadLoading ? (
+                <div className="flex justify-center pt-6">
+                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                </div>
+              ) : thread.length === 0 ? (
+                <p className="text-center text-sm text-muted-foreground py-10">
+                  {t.notifications.noMessagesInThread || "No messages yet."}
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {thread.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`flex ${m.fromMe ? "justify-end" : "justify-start"}`}
+                      data-testid={`message-bubble-${m.id}`}
+                    >
+                      <div
+                        className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words ${
+                          m.fromMe
+                            ? "bg-primary text-primary-foreground rounded-br-sm"
+                            : m.type === "admin_message"
+                            ? "bg-amber-100 dark:bg-amber-900/30 text-foreground border border-amber-200 dark:border-amber-800/60 rounded-bl-sm"
+                            : "bg-muted text-foreground rounded-bl-sm"
+                        }`}
+                      >
+                        {!m.fromMe && m.type === "admin_message" && (
+                          <p className="flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-400 mb-0.5">
+                            <Star className="w-2.5 h-2.5 fill-amber-500" /> From Admin
+                          </p>
+                        )}
+                        <p>{m.message}</p>
+                        <p className={`text-[10px] mt-1 ${m.fromMe ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                          {timeShort(m.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </ScrollArea>
+            <div className="border-t border-border/60 p-2.5 flex items-end gap-2 bg-card/40">
+              <Textarea
+                value={reply}
+                onChange={(e) => setReply(e.target.value)}
+                placeholder={t.notifications.replyPlaceholder || "Type a reply…"}
+                rows={1}
+                className="resize-none min-h-9 max-h-32"
+                data-testid="input-reply"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (reply.trim() && !sendReply.isPending) sendReply.mutate();
+                  }
+                }}
+              />
+              <Button
+                size="icon"
+                onClick={() => sendReply.mutate()}
+                disabled={!reply.trim() || sendReply.isPending}
+                data-testid="button-send-reply"
+                className="shrink-0"
+              >
+                {sendReply.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function NotificationsPage() {
   const { user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
@@ -582,6 +878,11 @@ export default function NotificationsPage() {
     },
   });
 
+  const { data: broadcasts = [], isLoading: broadcastsLoading } = useQuery<NotificationWithUser[]>({
+    queryKey: ["/api/notifications/broadcasts"],
+    enabled: !authLoading && !user,
+  });
+
   if (authLoading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -589,11 +890,6 @@ export default function NotificationsPage() {
       </div>
     );
   }
-
-  const { data: broadcasts = [], isLoading: broadcastsLoading } = useQuery<NotificationWithUser[]>({
-    queryKey: ["/api/notifications/broadcasts"],
-    enabled: !user,
-  });
 
   if (!user) {
     return (
@@ -804,54 +1100,73 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {(["all", "unread", "messages", ...(user.isAdmin ? ["new_users" as const] : [])] as const).map((f) => (
-          <button
-            key={f}
-            data-testid={`button-filter-${f}`}
-            onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
-              filter === f
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:bg-accent"
-            }`}
-          >
-            {f === "all" ? t.notifications.all : f === "unread" ? t.notifications.unread : f === "messages" ? t.notifications.messages : t.notifications.newUsers}
-          </button>
-        ))}
-      </div>
+      <Tabs defaultValue="notifications" className="w-full">
+        <TabsList className="grid w-full grid-cols-2" data-testid="tabs-notifications">
+          <TabsTrigger value="notifications" data-testid="tab-notifications">
+            <Bell className="w-4 h-4 mr-1.5" />
+            {t.notifications.title || "Notifications"}
+          </TabsTrigger>
+          <TabsTrigger value="messages" data-testid="tab-messages">
+            <Inbox className="w-4 h-4 mr-1.5" />
+            {t.notifications.messages || "Messages"}
+          </TabsTrigger>
+        </TabsList>
 
-      {isLoading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-20 rounded-lg bg-muted animate-pulse" />
-          ))}
-        </div>
-      ) : filtered.length > 0 ? (
-        <div className="space-y-2">
-          {filtered.map((notif) => (
-            <NotificationCard
-              key={notif.id}
-              notif={notif}
-              onMarkRead={(id) => markRead.mutate(id)}
-              onDelete={(id) => deleteNotif.mutate(id)}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <MessageSquare className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-          <p className="font-sans text-muted-foreground" data-testid="text-no-notifications">
-            {filter === "all"
-              ? t.notifications.noNotifications
-              : filter === "unread"
-              ? t.notifications.noUnread
-              : filter === "messages"
-              ? t.notifications.noMessages
-              : t.notifications.noNewUsers}
-          </p>
-        </div>
-      )}
+        <TabsContent value="notifications" className="mt-3 space-y-3">
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {(["all", "unread", "messages", ...(user.isAdmin ? ["new_users" as const] : [])] as const).map((f) => (
+              <button
+                key={f}
+                data-testid={`button-filter-${f}`}
+                onClick={() => setFilter(f)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+                  filter === f
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover:bg-accent"
+                }`}
+              >
+                {f === "all" ? t.notifications.all : f === "unread" ? t.notifications.unread : f === "messages" ? t.notifications.messages : t.notifications.newUsers}
+              </button>
+            ))}
+          </div>
+
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-20 rounded-lg bg-muted animate-pulse" />
+              ))}
+            </div>
+          ) : filtered.length > 0 ? (
+            <div className="space-y-2">
+              {filtered.map((notif) => (
+                <NotificationCard
+                  key={notif.id}
+                  notif={notif}
+                  onMarkRead={(id) => markRead.mutate(id)}
+                  onDelete={(id) => deleteNotif.mutate(id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <MessageSquare className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
+              <p className="font-sans text-muted-foreground" data-testid="text-no-notifications">
+                {filter === "all"
+                  ? t.notifications.noNotifications
+                  : filter === "unread"
+                  ? t.notifications.noUnread
+                  : filter === "messages"
+                  ? t.notifications.noMessages
+                  : t.notifications.noNewUsers}
+              </p>
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="messages" className="mt-3">
+          <MessagesInbox currentUserIsAdmin={!!user.isAdmin} />
+        </TabsContent>
+      </Tabs>
 
       <SendMessageDialog
         open={showSendMessage}

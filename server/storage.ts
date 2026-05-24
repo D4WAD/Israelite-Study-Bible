@@ -987,18 +987,117 @@ export class DatabaseStorage implements IStorage {
     return row;
   }
 
-  async getRecentBroadcasts(): Promise<Notification[]> {
-    const rows = await db.select()
-      .from(notifications)
-      .where(eq(notifications.type, "admin_message"))
-      .orderBy(desc(notifications.createdAt))
-      .limit(20);
-    const seen = new Map<string, Notification>();
-    for (const row of rows) {
+  async getRecentBroadcasts(): Promise<Array<{ id: number; title: string; message: string; createdAt: Date | null; fromUserName: string }>> {
+    // Only return true admin broadcasts (sent to everyone) — never private
+    // admin DMs. This is a PUBLIC, unauthenticated endpoint, so we strip
+    // every recipient identifier and never expose any PII (no email, no
+    // first/last name, no user IDs). The sender label is a fixed, non-PII
+    // string suitable for an anonymous announcements feed.
+    const result = await pool.query(
+      `SELECT n.id, n.title, n.message, n.created_at AS "createdAt"
+       FROM notifications n
+       WHERE n.type = 'admin_broadcast'
+       ORDER BY n.created_at DESC
+       LIMIT 100`
+    );
+    const seen = new Map<string, any>();
+    for (const row of result.rows) {
       const key = `${row.title}|${row.message}`;
-      if (!seen.has(key)) seen.set(key, row);
+      if (!seen.has(key)) seen.set(key, { ...row, fromUserName: "ISB Team" });
+      if (seen.size >= 20) break;
     }
     return Array.from(seen.values());
+  }
+
+  async getMessageConversations(userId: string): Promise<Array<{
+    otherUserId: string;
+    otherUserName: string | null;
+    otherUserImage: string | null;
+    otherUserIsAdmin: boolean;
+    lastMessage: string;
+    lastMessageAt: Date | null;
+    lastMessageFromMe: boolean;
+    unreadCount: number;
+  }>> {
+    // A "conversation" = the set of message-type notifications between the
+    // current user and some other party (either side as sender or recipient).
+    // Returns the latest message per other-party plus the unread count.
+    const result = await pool.query(
+      `WITH msgs AS (
+         SELECT n.*,
+                CASE WHEN n.user_id = $1 THEN n.from_user_id ELSE n.user_id END AS other_id,
+                CASE WHEN n.from_user_id = $1 THEN true ELSE false END AS from_me
+         FROM notifications n
+         WHERE n.type IN ('message', 'admin_message')
+           AND (n.user_id = $1 OR n.from_user_id = $1)
+           AND CASE WHEN n.user_id = $1 THEN n.from_user_id ELSE n.user_id END IS NOT NULL
+       ),
+       ranked AS (
+         SELECT m.*,
+                ROW_NUMBER() OVER (PARTITION BY m.other_id ORDER BY m.created_at DESC) AS rn
+         FROM msgs m
+       )
+       SELECT r.other_id AS "otherUserId",
+              COALESCE(u.first_name || ' ' || u.last_name, u.email) AS "otherUserName",
+              u.profile_image_url AS "otherUserImage",
+              COALESCE(u.is_admin, false) AS "otherUserIsAdmin",
+              r.message AS "lastMessage",
+              r.created_at AS "lastMessageAt",
+              r.from_me AS "lastMessageFromMe",
+              (SELECT COUNT(*) FROM msgs m2
+                 WHERE m2.other_id = r.other_id
+                   AND m2.user_id = $1
+                   AND m2.read = false) AS "unreadCount"
+       FROM ranked r
+       LEFT JOIN users u ON u.id = r.other_id
+       WHERE r.rn = 1
+       ORDER BY r.created_at DESC`,
+      [userId]
+    );
+    return result.rows.map((r: any) => ({
+      ...r,
+      unreadCount: parseInt(r.unreadCount, 10) || 0,
+    }));
+  }
+
+  async getMessageThread(userId: string, otherUserId: string): Promise<Array<{
+    id: number;
+    fromMe: boolean;
+    message: string;
+    createdAt: Date | null;
+    read: boolean;
+    type: string;
+  }>> {
+    const result = await pool.query(
+      `SELECT n.id,
+              (n.from_user_id = $1) AS "fromMe",
+              n.message,
+              n.created_at AS "createdAt",
+              n.read,
+              n.type
+       FROM notifications n
+       WHERE n.type IN ('message', 'admin_message')
+         AND (
+           (n.user_id = $1 AND n.from_user_id = $2)
+           OR (n.user_id = $2 AND n.from_user_id = $1)
+         )
+       ORDER BY n.created_at ASC
+       LIMIT 500`,
+      [userId, otherUserId]
+    );
+    return result.rows;
+  }
+
+  async markThreadRead(userId: string, otherUserId: string): Promise<void> {
+    await pool.query(
+      `UPDATE notifications
+         SET read = true
+       WHERE user_id = $1
+         AND from_user_id = $2
+         AND type IN ('message', 'admin_message')
+         AND read = false`,
+      [userId, otherUserId]
+    );
   }
 
   async markNotificationRead(id: number, userId: string): Promise<void> {

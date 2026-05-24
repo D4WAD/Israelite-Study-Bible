@@ -1259,6 +1259,30 @@ Labels: ${p.labels || "None"}`;
     res.json(notifs);
   });
 
+  app.get("/api/notifications/conversations", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const convos = await storage.getMessageConversations(userId);
+    res.json(convos);
+  });
+
+  app.get("/api/notifications/thread/:otherUserId", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const otherUserId = String(req.params.otherUserId || "");
+    if (!otherUserId || otherUserId === userId) {
+      return res.status(400).json({ message: "Invalid other user id" });
+    }
+    const thread = await storage.getMessageThread(userId, otherUserId);
+    res.json(thread);
+  });
+
+  app.post("/api/notifications/thread/:otherUserId/read", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const otherUserId = String(req.params.otherUserId || "");
+    if (!otherUserId) return res.status(400).json({ message: "Invalid other user id" });
+    await storage.markThreadRead(userId, otherUserId);
+    res.json({ success: true });
+  });
+
   app.get("/api/notifications/unread-count", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
     const count = await storage.getUnreadNotificationCount(userId);
@@ -1370,7 +1394,7 @@ Labels: ${p.labels || "None"}`;
       await storage.createNotification({
         userId: user.id,
         fromUserId: userId,
-        type: "admin_message",
+        type: "admin_broadcast",
         title: safeTitle,
         message: safeMessage,
       });
