@@ -642,9 +642,9 @@ function MessagesInbox({ currentUserIsAdmin }: { currentUserIsAdmin: boolean }) 
   // List-only view on mobile when nothing selected; thread-only view when a
   // conversation is opened. On md+ both panes show side-by-side.
   return (
-    <div className="grid md:grid-cols-[300px_1fr] gap-3 rounded-xl border border-border/60 bg-card overflow-hidden h-[calc(100vh-260px)] min-h-[480px]">
+    <div className="grid md:grid-cols-[300px_1fr] gap-0 rounded-xl border border-border/60 bg-card overflow-hidden h-[70vh] min-h-[500px] max-h-[800px]">
       {/* Conversation list */}
-      <div className={`${selectedUserId ? "hidden md:flex" : "flex"} flex-col border-r border-border/60 bg-card/50`}>
+      <div className={`${selectedUserId ? "hidden md:flex" : "flex"} flex-col border-r border-border/60 bg-card/50 min-h-0 overflow-hidden`}>
         <div className="p-3 border-b border-border/60 flex items-center gap-2">
           <Inbox className="w-4 h-4 text-primary" />
           <h3 className="font-medium text-sm" data-testid="text-inbox-heading">
@@ -654,7 +654,7 @@ function MessagesInbox({ currentUserIsAdmin }: { currentUserIsAdmin: boolean }) 
             {conversations.length}
           </span>
         </div>
-        <ScrollArea className="flex-1">
+        <ScrollArea className="flex-1 min-h-0">
           {convosLoading ? (
             <div className="p-3 space-y-2">
               {[1, 2, 3].map((i) => (
@@ -726,7 +726,7 @@ function MessagesInbox({ currentUserIsAdmin }: { currentUserIsAdmin: boolean }) 
       </div>
 
       {/* Thread / reply pane */}
-      <div className={`${selectedUserId ? "flex" : "hidden md:flex"} flex-col bg-background`}>
+      <div className={`${selectedUserId ? "flex" : "hidden md:flex"} flex-col bg-background min-h-0 overflow-hidden`}>
         {!selectedUserId ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
             <Mail className="w-12 h-12 text-muted-foreground/30 mb-3" />
@@ -764,7 +764,7 @@ function MessagesInbox({ currentUserIsAdmin }: { currentUserIsAdmin: boolean }) 
                 )}
               </div>
             </div>
-            <ScrollArea className="flex-1 p-3">
+            <ScrollArea className="flex-1 min-h-0 p-3">
               {threadLoading ? (
                 <div className="flex justify-center pt-6">
                   <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
