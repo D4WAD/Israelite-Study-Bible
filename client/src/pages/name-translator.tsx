@@ -443,6 +443,240 @@ function getCommonNameModern(n: CommonName): string {
   return n.letters.map((l) => PALEO_LETTER_INFO[l].modern).join("");
 }
 
+interface HebrewNameData {
+  english: string;
+  meaning: string;
+  meaningEs: string;
+}
+
+const HEBREW_NAMES_DATA: HebrewNameData[] = [
+  { english: "Aaron",     meaning: "Mountain of strength, enlightened",   meaningEs: "Montaña de fuerza, iluminado" },
+  { english: "Abel",      meaning: "Breath, vapor",                       meaningEs: "Aliento, vapor" },
+  { english: "Abigail",   meaning: "My father is joy",                    meaningEs: "Mi padre es alegría" },
+  { english: "Abijah",    meaning: "My father is Yah",                    meaningEs: "Mi padre es Yah" },
+  { english: "Abner",     meaning: "Father of light",                     meaningEs: "Padre de luz" },
+  { english: "Abraham",   meaning: "Father of a multitude",              meaningEs: "Padre de multitud" },
+  { english: "Absalom",   meaning: "Father of peace",                     meaningEs: "Padre de paz" },
+  { english: "Adam",      meaning: "Man, mankind, ruddy",                 meaningEs: "Hombre, humanidad, rojizo" },
+  { english: "Adina",     meaning: "Gentle, delicate",                    meaningEs: "Delicada, tierna" },
+  { english: "Ahab",      meaning: "Father's brother",                    meaningEs: "Hermano del padre" },
+  { english: "Ahaz",      meaning: "He holds, possessor",                 meaningEs: "Él sostiene, poseedor" },
+  { english: "Ahijah",    meaning: "Brother of Yah",                      meaningEs: "Hermano de Yah" },
+  { english: "Amos",      meaning: "Borne, carried by Yah",              meaningEs: "Llevado por Yah" },
+  { english: "Amram",     meaning: "Exalted people",                      meaningEs: "Pueblo exaltado" },
+  { english: "Ariel",     meaning: "Lion of AL",                          meaningEs: "León de AL" },
+  { english: "Asa",       meaning: "Healer, physician",                   meaningEs: "Sanador, médico" },
+  { english: "Asaph",     meaning: "Gatherer, collector",                 meaningEs: "Recolector" },
+  { english: "Asher",     meaning: "Happy, blessed",                      meaningEs: "Feliz, bendecido" },
+  { english: "Aviv",      meaning: "Spring, new growth",                  meaningEs: "Primavera, brote nuevo" },
+  { english: "Ayala",     meaning: "Doe, gazelle",                        meaningEs: "Gacela, cierva" },
+  { english: "Azariah",   meaning: "Yah has helped",                      meaningEs: "Yah ha ayudado" },
+  { english: "Baruch",    meaning: "Blessed",                             meaningEs: "Bendecido" },
+  { english: "Bathsheba", meaning: "Daughter of the oath",               meaningEs: "Hija del juramento" },
+  { english: "Benjamin",  meaning: "Son of the right hand",              meaningEs: "Hijo de la mano derecha" },
+  { english: "Bezalel",   meaning: "In the shadow of AL",                 meaningEs: "A la sombra de AL" },
+  { english: "Boaz",      meaning: "Strength, swiftness",                 meaningEs: "Fuerza, rapidez" },
+  { english: "Caleb",     meaning: "Whole-hearted, faithful",            meaningEs: "De todo corazón, fiel" },
+  { english: "Carmel",    meaning: "Garden, orchard",                     meaningEs: "Jardín, huerto" },
+  { english: "Chaim",     meaning: "Life",                                meaningEs: "Vida" },
+  { english: "Chana",     meaning: "Grace, favor (Hannah)",              meaningEs: "Gracia, favor (Ana)" },
+  { english: "Chava",     meaning: "Life-giver (Eve)",                    meaningEs: "Dadora de vida (Eva)" },
+  { english: "Dan",       meaning: "Judge",                               meaningEs: "Juez" },
+  { english: "Daniel",    meaning: "AL is my judge",                      meaningEs: "AL es mi juez" },
+  { english: "David",     meaning: "Beloved",                             meaningEs: "Amado" },
+  { english: "Deborah",   meaning: "Bee",                                 meaningEs: "Abeja" },
+  { english: "Delilah",   meaning: "Delicate, languishing",              meaningEs: "Delicada, lánguida" },
+  { english: "Dinah",     meaning: "Judged, vindicated",                  meaningEs: "Juzgada, vindicada" },
+  { english: "Dov",       meaning: "Bear",                                meaningEs: "Oso" },
+  { english: "Eden",      meaning: "Delight, paradise",                   meaningEs: "Deleite, paraíso" },
+  { english: "Eleazar",   meaning: "AL has helped",                       meaningEs: "AL ha ayudado" },
+  { english: "Eli",       meaning: "Ascended, my AL",                     meaningEs: "Ascendido, mi AL" },
+  { english: "Eliezer",   meaning: "AL is my help",                       meaningEs: "AL es mi ayuda" },
+  { english: "Elijah",    meaning: "My AL is Yah",                        meaningEs: "Mi AL es Yah" },
+  { english: "Elisha",    meaning: "AL is salvation",                     meaningEs: "AL es salvación" },
+  { english: "Elkanah",   meaning: "AL has possessed",                    meaningEs: "AL ha poseído" },
+  { english: "Ephraim",   meaning: "Fruitful, doubly fruitful",          meaningEs: "Fructífero, doblemente fértil" },
+  { english: "Esau",      meaning: "Hairy",                               meaningEs: "Velludo" },
+  { english: "Esther",    meaning: "Star",                                meaningEs: "Estrella" },
+  { english: "Eve",       meaning: "Life-giver, living",                  meaningEs: "Dadora de vida, viviente" },
+  { english: "Ezekiel",   meaning: "AL will strengthen",                  meaningEs: "AL fortalecerá" },
+  { english: "Ezra",      meaning: "Help",                                meaningEs: "Ayuda" },
+  { english: "Gabriel",   meaning: "AL is my strength",                   meaningEs: "AL es mi fuerza" },
+  { english: "Gad",       meaning: "Fortune, troop",                      meaningEs: "Fortuna, tropa" },
+  { english: "Gamaliel",  meaning: "Reward of AL",                        meaningEs: "Recompensa de AL" },
+  { english: "Gedaliah",  meaning: "Yah is great",                        meaningEs: "Yah es grande" },
+  { english: "Gershom",   meaning: "A stranger there",                    meaningEs: "Extranjero allí" },
+  { english: "Gideon",    meaning: "Mighty warrior, feller",             meaningEs: "Guerrero poderoso" },
+  { english: "Gilad",     meaning: "Mound of testimony",                  meaningEs: "Monte del testimonio" },
+  { english: "Hadassah",  meaning: "Myrtle tree",                         meaningEs: "Árbol de mirto" },
+  { english: "Hagar",     meaning: "Flight, stranger",                    meaningEs: "Huida, extranjera" },
+  { english: "Haggai",    meaning: "Festive, born on a feast",           meaningEs: "Festivo, nacido en fiesta" },
+  { english: "Hannah",    meaning: "Grace, favor",                        meaningEs: "Gracia, favor" },
+  { english: "Hezekiah",  meaning: "Yah strengthens",                     meaningEs: "Yah fortalece" },
+  { english: "Hosea",     meaning: "Salvation",                           meaningEs: "Salvación" },
+  { english: "Huldah",    meaning: "Weasel, swift",                       meaningEs: "Comadreja, veloz" },
+  { english: "Immanuel",  meaning: "AL with us",                          meaningEs: "AL con nosotros" },
+  { english: "Isaac",     meaning: "He will laugh",                       meaningEs: "Él reirá" },
+  { english: "Isaiah",    meaning: "Salvation of Yah",                    meaningEs: "Salvación de Yah" },
+  { english: "Ishmael",   meaning: "AL will hear",                        meaningEs: "AL oirá" },
+  { english: "Israel",    meaning: "He will rule as AL",                  meaningEs: "Él gobernará como AL" },
+  { english: "Issachar",  meaning: "Reward, recompense",                  meaningEs: "Recompensa" },
+  { english: "Ithamar",   meaning: "Coast of palms",                      meaningEs: "Costa de palmeras" },
+  { english: "Jabez",     meaning: "He makes sorrowful",                  meaningEs: "Él causa dolor" },
+  { english: "Jacob",     meaning: "Supplanter, heel-catcher",           meaningEs: "Suplantador, talón" },
+  { english: "Jael",      meaning: "Mountain goat",                       meaningEs: "Cabra montés" },
+  { english: "Japheth",   meaning: "Enlarged, expansion",                meaningEs: "Ensanchado, expansión" },
+  { english: "Jared",     meaning: "Descent",                             meaningEs: "Descenso" },
+  { english: "Jedidah",   meaning: "Beloved of Yah",                      meaningEs: "Amada de Yah" },
+  { english: "Jeremiah",  meaning: "Yah will exalt",                      meaningEs: "Yah exaltará" },
+  { english: "Jesse",     meaning: "Yah exists, gift",                    meaningEs: "Yah existe, regalo" },
+  { english: "Jethro",    meaning: "Abundance, excellence",              meaningEs: "Abundancia, excelencia" },
+  { english: "Joab",      meaning: "Yah is father",                       meaningEs: "Yah es padre" },
+  { english: "Job",       meaning: "Persecuted, hated",                   meaningEs: "Perseguido, odiado" },
+  { english: "Joel",      meaning: "Yah is AL",                           meaningEs: "Yah es AL" },
+  { english: "Jonah",     meaning: "Dove",                                meaningEs: "Paloma" },
+  { english: "Jonathan",  meaning: "Yah has given",                       meaningEs: "Yah ha dado" },
+  { english: "Joseph",    meaning: "He will add",                         meaningEs: "Él añadirá" },
+  { english: "Joshua",    meaning: "Yah is salvation",                    meaningEs: "Yah es salvación" },
+  { english: "Josiah",    meaning: "Yah supports, heals",                meaningEs: "Yah sostiene, sana" },
+  { english: "Judah",     meaning: "Praised",                             meaningEs: "Alabado" },
+  { english: "Judith",    meaning: "Woman of Judah",                      meaningEs: "Mujer de Judá" },
+  { english: "Kenan",     meaning: "Possession, acquired",               meaningEs: "Posesión, adquirido" },
+  { english: "Keturah",   meaning: "Incense, fragrance",                  meaningEs: "Incienso, fragancia" },
+  { english: "Kohath",    meaning: "Assembly, congregation",             meaningEs: "Asamblea, congregación" },
+  { english: "Laban",     meaning: "White",                               meaningEs: "Blanco" },
+  { english: "Lemuel",    meaning: "Belonging to AL",                     meaningEs: "Perteneciente a AL" },
+  { english: "Levi",      meaning: "Joined, attached",                    meaningEs: "Unido, ligado" },
+  { english: "Lot",       meaning: "Veil, covering",                      meaningEs: "Velo, cubierta" },
+  { english: "Malachi",   meaning: "My messenger",                        meaningEs: "Mi mensajero" },
+  { english: "Manasseh",  meaning: "Causing to forget",                  meaningEs: "Que hace olvidar" },
+  { english: "Mattithiah",meaning: "Gift of Yah",                         meaningEs: "Don de Yah" },
+  { english: "Menachem",  meaning: "Comforter",                           meaningEs: "Consolador" },
+  { english: "Methuselah",meaning: "Man of the dart",                     meaningEs: "Hombre del dardo" },
+  { english: "Micah",     meaning: "Who is like Yah?",                    meaningEs: "¿Quién como Yah?" },
+  { english: "Michael",   meaning: "Who is like AL?",                     meaningEs: "¿Quién como AL?" },
+  { english: "Miriam",    meaning: "Beloved, exalted",                    meaningEs: "Amada, exaltada" },
+  { english: "Mordecai",  meaning: "Warrior, servant",                    meaningEs: "Guerrero, siervo" },
+  { english: "Moses",     meaning: "Drawing out",                         meaningEs: "Sacado de las aguas" },
+  { english: "Naaman",    meaning: "Pleasant, agreeable",                meaningEs: "Agradable" },
+  { english: "Nadab",     meaning: "Generous, willing",                   meaningEs: "Generoso, dispuesto" },
+  { english: "Nahum",     meaning: "Comfort, consolation",               meaningEs: "Consuelo, consolación" },
+  { english: "Naomi",     meaning: "Pleasant, sweet",                     meaningEs: "Agradable, dulce" },
+  { english: "Naphtali",  meaning: "My wrestling, struggle",             meaningEs: "Mi lucha" },
+  { english: "Nathan",    meaning: "He gave",                             meaningEs: "Él dio" },
+  { english: "Nathanael", meaning: "Gift of AL",                          meaningEs: "Don de AL" },
+  { english: "Nehemiah",  meaning: "Comfort of Yah",                      meaningEs: "Consuelo de Yah" },
+  { english: "Nimrod",    meaning: "Rebel, we shall rebel",              meaningEs: "Rebelde" },
+  { english: "Noah",      meaning: "Rest, comfort",                       meaningEs: "Descanso, consuelo" },
+  { english: "Noam",      meaning: "Pleasantness",                        meaningEs: "Agrado" },
+  { english: "Obadiah",   meaning: "Servant of Yah",                      meaningEs: "Siervo de Yah" },
+  { english: "Obed",      meaning: "Servant, worshiper",                  meaningEs: "Siervo, adorador" },
+  { english: "Oded",      meaning: "Restorer",                            meaningEs: "Restaurador" },
+  { english: "Othniel",   meaning: "Force of AL",                         meaningEs: "Fuerza de AL" },
+  { english: "Oz",        meaning: "Strength, courage",                   meaningEs: "Fuerza, valor" },
+  { english: "Peleg",     meaning: "Division",                            meaningEs: "División" },
+  { english: "Peninnah",  meaning: "Pearl, coral",                        meaningEs: "Perla, coral" },
+  { english: "Phinehas",  meaning: "Oracle, mouth of brass",             meaningEs: "Oráculo" },
+  { english: "Puah",      meaning: "Splendid, gleam",                     meaningEs: "Esplendor" },
+  { english: "Rachel",    meaning: "Ewe, female sheep",                   meaningEs: "Oveja" },
+  { english: "Raphael",   meaning: "AL has healed",                       meaningEs: "AL ha sanado" },
+  { english: "Rebecca",   meaning: "Captivating, to bind",               meaningEs: "Cautivadora, atar" },
+  { english: "Reuben",    meaning: "Behold, a son",                       meaningEs: "He aquí, un hijo" },
+  { english: "Reuel",     meaning: "Friend of AL",                        meaningEs: "Amigo de AL" },
+  { english: "Ruth",      meaning: "Friend, companion",                   meaningEs: "Amiga, compañera" },
+  { english: "Samson",    meaning: "Sun, like the sun",                   meaningEs: "Sol, como el sol" },
+  { english: "Samuel",    meaning: "Heard of AL",                         meaningEs: "Oído por AL" },
+  { english: "Sarah",     meaning: "Princess, noblewoman",               meaningEs: "Princesa, noble" },
+  { english: "Saul",      meaning: "Asked for, prayed for",              meaningEs: "Pedido, solicitado" },
+  { english: "Seth",      meaning: "Appointed, placed",                   meaningEs: "Designado, puesto" },
+  { english: "Shem",      meaning: "Name, renown",                        meaningEs: "Nombre, renombre" },
+  { english: "Shemaiah",  meaning: "Yah has heard",                       meaningEs: "Yah ha oído" },
+  { english: "Shiloh",    meaning: "Tranquil, peace-bringer",            meaningEs: "Tranquilo, pacificador" },
+  { english: "Simeon",    meaning: "He has heard",                        meaningEs: "Él ha oído" },
+  { english: "Solomon",   meaning: "Peaceable",                           meaningEs: "Pacífico" },
+  { english: "Tamar",     meaning: "Palm tree, date palm",               meaningEs: "Palmera" },
+  { english: "Terah",     meaning: "Wanderer, station",                   meaningEs: "Errante, estación" },
+  { english: "Tikvah",    meaning: "Hope",                                meaningEs: "Esperanza" },
+  { english: "Tobiah",    meaning: "Yah is good",                         meaningEs: "Yah es bueno" },
+  { english: "Tola",      meaning: "Scarlet worm, crimson",              meaningEs: "Gusano escarlata" },
+  { english: "Uriah",     meaning: "Yah is my light",                     meaningEs: "Yah es mi luz" },
+  { english: "Uriel",     meaning: "AL is my light",                      meaningEs: "AL es mi luz" },
+  { english: "Uzziah",    meaning: "Yah is my strength",                  meaningEs: "Yah es mi fuerza" },
+  { english: "Uzziel",    meaning: "AL is my strength",                   meaningEs: "AL es mi fuerza" },
+  { english: "Zachariah", meaning: "Yah remembers",                       meaningEs: "Yah recuerda" },
+  { english: "Zadok",     meaning: "Righteous, just",                     meaningEs: "Justo, recto" },
+  { english: "Zebulun",   meaning: "Dwelling, honor",                     meaningEs: "Morada, honor" },
+  { english: "Zedekiah",  meaning: "Yah is righteousness",               meaningEs: "Yah es justicia" },
+  { english: "Zephaniah", meaning: "Yah has hidden, treasured",          meaningEs: "Yah ha guardado" },
+  { english: "Zerubbabel",meaning: "Born in Babylon",                     meaningEs: "Nacido en Babilonia" },
+  { english: "Zilpah",    meaning: "Frailty, drooping",                   meaningEs: "Fragilidad" },
+  { english: "Zipporah",  meaning: "Bird, sparrow",                       meaningEs: "Pájaro, gorrión" },
+];
+
+function getNameForms(english: string): { sacred: string; paleo: string; modern: string } {
+  const key = english.trim().toLowerCase();
+  const s = STRONGS_NAMES[key];
+  if (s) {
+    return {
+      sacred: s.lashawan,
+      paleo: s.letterBreakdown.map((b) => b.ancient).join(""),
+      modern: s.letterBreakdown.map((b) => b.modern).join(""),
+    };
+  }
+  const b = transliterateName(english.trim());
+  return {
+    sacred: b.map((x) => (x.isSpace ? " " : x.sound)).join(""),
+    paleo: b.filter((x) => !x.isSpace).map((x) => x.ancient).join(""),
+    modern: b.filter((x) => !x.isSpace).map((x) => x.modern).join(""),
+  };
+}
+
+interface DirectoryEntry {
+  english: string;
+  sacred: string;
+  paleo: string;
+  modern: string;
+  meaning: string;
+  meaningEs: string;
+  community: boolean;
+}
+
+const HEBREW_NAME_DIRECTORY: DirectoryEntry[] = (() => {
+  const entries: DirectoryEntry[] = [];
+  for (const n of COMMON_ISRAELITE_NAMES) {
+    entries.push({
+      english: n.english,
+      sacred: getCommonNameSacred(n),
+      paleo: getCommonNamePaleo(n),
+      modern: getCommonNameModern(n),
+      meaning: n.meaning,
+      meaningEs: n.meaningEs,
+      community: true,
+    });
+  }
+  for (const n of HEBREW_NAMES_DATA) {
+    const f = getNameForms(n.english);
+    entries.push({
+      english: n.english,
+      sacred: f.sacred,
+      paleo: f.paleo,
+      modern: f.modern,
+      meaning: n.meaning,
+      meaningEs: n.meaningEs,
+      community: false,
+    });
+  }
+  const seen = new Set<string>();
+  const deduped = entries.filter((e) => {
+    const k = e.english.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  deduped.sort((a, b) => a.english.localeCompare(b.english));
+  return deduped;
+})();
+
 const TRANSLATE_EXAMPLES = ["Peace", "In the beginning", "Love", "Jerusalem"];
 
 type TranslateDirection = "english" | "hebrew";
@@ -1040,23 +1274,45 @@ function NameStudyPanel({ inputName, setInputName }: NameStudyPanelProps) {
   );
 }
 
-interface CommonNamesPanelProps {
+interface HebrewNameDirectoryProps {
   onStudy: (name: string) => void;
+  activeName: string;
 }
 
-function CommonNamesPanel({ onStudy }: CommonNamesPanelProps) {
+function HebrewNameDirectory({ onStudy, activeName }: HebrewNameDirectoryProps) {
   const { t, language } = useLanguage();
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return COMMON_ISRAELITE_NAMES;
-    return COMMON_ISRAELITE_NAMES.filter((n) => {
-      const sacred = getCommonNameSacred(n).toLowerCase();
+    if (!q) return HEBREW_NAME_DIRECTORY;
+    return HEBREW_NAME_DIRECTORY.filter((n) => {
       const meaning = (language === "es" ? n.meaningEs : n.meaning).toLowerCase();
-      return n.english.toLowerCase().includes(q) || sacred.includes(q) || meaning.includes(q);
+      return (
+        n.english.toLowerCase().includes(q) ||
+        n.sacred.toLowerCase().includes(q) ||
+        meaning.includes(q)
+      );
     });
   }, [query, language]);
+
+  const groups = useMemo(() => {
+    const map = new Map<string, DirectoryEntry[]>();
+    for (const e of filtered) {
+      const letter = e.english[0].toUpperCase();
+      if (!map.has(letter)) map.set(letter, []);
+      map.get(letter)!.push(e);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [filtered]);
+
+  const availableLetters = useMemo(() => new Set(groups.map((g) => g[0])), [groups]);
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+  const jumpToLetter = (letter: string) => {
+    const el = document.getElementById(`letter-group-${letter}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="space-y-6">
@@ -1064,88 +1320,158 @@ function CommonNamesPanel({ onStudy }: CommonNamesPanelProps) {
         <div className="flex items-center gap-2 mb-2">
           <BookOpen className="h-5 w-5 text-primary" />
           <h2 className="font-serif text-xl font-bold text-foreground">
-            {t.keyboard.commonNamesTitle}
+            {t.keyboard.directoryTitle}
           </h2>
+          <span
+            data-testid="text-directory-count"
+            className="ml-auto text-xs font-sans text-muted-foreground"
+          >
+            {t.keyboard.directoryCount.replace("{count}", String(filtered.length))}
+          </span>
         </div>
         <p className="text-sm text-muted-foreground font-sans mb-4">
-          {t.keyboard.commonNamesSubtitle}
+          {t.keyboard.directorySubtitle}
         </p>
+        <label htmlFor="directory-search" className="sr-only">
+          {t.keyboard.commonNamesSearch}
+        </label>
         <input
-          data-testid="input-common-names-search"
+          id="directory-search"
+          data-testid="input-directory-search"
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.keyboard.commonNamesSearch}
           className="w-full px-4 py-2.5 text-sm font-sans rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-colors"
         />
+        <div className="flex flex-wrap gap-1 mt-4">
+          {alphabet.map((letter) => {
+            const enabled = availableLetters.has(letter);
+            return (
+              <button
+                key={letter}
+                data-testid={`button-jump-${letter}`}
+                disabled={!enabled}
+                onClick={() => jumpToLetter(letter)}
+                className={`w-7 h-7 text-xs font-sans font-semibold rounded transition-colors ${
+                  enabled
+                    ? "text-primary hover:bg-primary/10 border border-transparent hover:border-primary/40"
+                    : "text-muted-foreground/30 cursor-default"
+                }`}
+              >
+                {letter}
+              </button>
+            );
+          })}
+        </div>
       </section>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map((n) => {
-          const sacred = getCommonNameSacred(n);
-          const paleo = getCommonNamePaleo(n);
-          const modern = getCommonNameModern(n);
-          const meaning = language === "es" ? n.meaningEs : n.meaning;
-          const slug = n.english.toLowerCase();
-          return (
-            <button
-              key={n.english}
-              data-testid={`card-common-name-${slug}`}
-              onClick={() => onStudy(n.english)}
-              className="text-left bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md hover:border-primary/50 hover-elevate transition-all group"
+      {groups.map(([letter, names]) => (
+        <div key={letter} id={`letter-group-${letter}`} className="scroll-mt-24">
+          <div className="flex items-center gap-3 mb-3">
+            <span
+              data-testid={`heading-letter-${letter}`}
+              className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary font-serif text-lg font-bold"
             >
-              <div className="flex items-start justify-between gap-2 mb-3">
-                <div>
-                  <div data-testid={`text-common-name-english-${slug}`} className="font-serif text-xl font-bold text-foreground">
-                    {n.english}
+              {letter}
+            </span>
+            <div className="flex-1 h-px bg-border" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {names.map((n) => {
+              const meaning = language === "es" ? n.meaningEs : n.meaning;
+              const slug = n.english.toLowerCase();
+              const isActive = activeName.trim().toLowerCase() === n.english.toLowerCase();
+              return (
+                <button
+                  key={n.english}
+                  data-testid={`card-name-${slug}`}
+                  onClick={() => onStudy(n.english)}
+                  className={`text-left bg-card rounded-xl border p-5 shadow-sm hover:shadow-md hover:border-primary/50 hover-elevate transition-all group ${
+                    isActive ? "border-primary ring-1 ring-primary/40" : "border-border"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                      <div data-testid={`text-name-english-${slug}`} className="font-serif text-xl font-bold text-foreground">
+                        {n.english}
+                      </div>
+                      <div data-testid={`text-name-sacred-${slug}`} className="font-serif text-sm text-primary font-medium">
+                        {n.sacred}
+                      </div>
+                    </div>
+                    {n.community ? (
+                      <span
+                        data-testid={`badge-community-${slug}`}
+                        className="flex-shrink-0 px-2 py-0.5 text-[10px] font-sans font-semibold rounded-full bg-primary/10 text-primary border border-primary/20"
+                      >
+                        {t.keyboard.communityBadge}
+                      </span>
+                    ) : (
+                      <Sparkles className="h-4 w-4 text-primary/60 group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
+                    )}
                   </div>
-                  <div data-testid={`text-common-name-sacred-${slug}`} className="font-serif text-sm text-primary font-medium">
-                    {sacred}
+
+                  <div className="space-y-2 mb-3">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider w-12 flex-shrink-0">
+                        {t.keyboard.paleoHebrew}
+                      </span>
+                      <span
+                        data-testid={`text-name-paleo-${slug}`}
+                        className="text-2xl text-foreground leading-none"
+                        dir="rtl"
+                      >
+                        {n.paleo}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider w-12 flex-shrink-0">
+                        {t.keyboard.modernHebrew}
+                      </span>
+                      <span
+                        data-testid={`text-name-modern-${slug}`}
+                        className="text-xl text-foreground/90 leading-none"
+                        dir="rtl"
+                      >
+                        {n.modern}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <Sparkles className="h-4 w-4 text-primary/60 group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
-              </div>
 
-              <div className="space-y-2 mb-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider w-12 flex-shrink-0">
-                    {t.keyboard.paleoHebrew}
-                  </span>
-                  <span
-                    data-testid={`text-common-name-paleo-${slug}`}
-                    className="text-2xl text-foreground leading-none"
-                    dir="rtl"
-                  >
-                    {paleo}
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[10px] font-sans font-semibold text-muted-foreground uppercase tracking-wider w-12 flex-shrink-0">
-                    {t.keyboard.modernHebrew}
-                  </span>
-                  <span
-                    data-testid={`text-common-name-modern-${slug}`}
-                    className="text-xl text-foreground/90 leading-none"
-                    dir="rtl"
-                  >
-                    {modern}
-                  </span>
-                </div>
-              </div>
-
-              <p data-testid={`text-common-name-meaning-${slug}`} className="text-xs text-muted-foreground font-sans italic border-t border-border/50 pt-3">
-                "{meaning}"
-              </p>
-            </button>
-          );
-        })}
-      </div>
+                  <p data-testid={`text-name-meaning-${slug}`} className="text-xs text-muted-foreground font-sans italic border-t border-border/50 pt-3">
+                    "{meaning}"
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
 
       {filtered.length === 0 && (
-        <div data-testid="text-common-names-empty" className="text-center text-sm text-muted-foreground font-sans py-12">
+        <div data-testid="text-directory-empty" className="text-center text-sm text-muted-foreground font-sans py-12">
           {t.keyboard.commonNamesEmpty}
         </div>
       )}
+    </div>
+  );
+}
+
+function HebrewNamesPanel({ inputName, setInputName }: NameStudyPanelProps) {
+  const topRef = useRef<HTMLDivElement>(null);
+
+  const handleStudy = (name: string) => {
+    setInputName(name);
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <div className="space-y-10">
+      <div ref={topRef} className="scroll-mt-24">
+        <NameStudyPanel inputName={inputName} setInputName={setInputName} />
+      </div>
+      <HebrewNameDirectory onStudy={handleStudy} activeName={inputName} />
     </div>
   );
 }
@@ -1172,7 +1498,7 @@ export default function NameTranslatorPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 max-w-2xl mx-auto h-auto">
+          <TabsList className="grid w-full grid-cols-3 max-w-2xl mx-auto h-auto">
             <TabsTrigger data-testid="tab-keyboard" value="keyboard" className="text-xs sm:text-sm">
               <Keyboard className="h-4 w-4 mr-1.5" />
               {t.keyboard.keyboardTab}
@@ -1181,13 +1507,9 @@ export default function NameTranslatorPage() {
               <Languages className="h-4 w-4 mr-1.5" />
               {t.keyboard.translateTab}
             </TabsTrigger>
-            <TabsTrigger data-testid="tab-name-study" value="names" className="text-xs sm:text-sm">
+            <TabsTrigger data-testid="tab-hebrew-names" value="names" className="text-xs sm:text-sm">
               <BookOpen className="h-4 w-4 mr-1.5" />
-              {t.keyboard.nameStudyTab}
-            </TabsTrigger>
-            <TabsTrigger data-testid="tab-common-names" value="common" className="text-xs sm:text-sm">
-              <Sparkles className="h-4 w-4 mr-1.5" />
-              {t.keyboard.commonNamesTab}
+              {t.keyboard.hebrewNamesTab}
             </TabsTrigger>
           </TabsList>
 
@@ -1200,16 +1522,7 @@ export default function NameTranslatorPage() {
           </TabsContent>
 
           <TabsContent value="names">
-            <NameStudyPanel inputName={inputName} setInputName={setInputName} />
-          </TabsContent>
-
-          <TabsContent value="common">
-            <CommonNamesPanel
-              onStudy={(name) => {
-                setInputName(name);
-                setActiveTab("names");
-              }}
-            />
+            <HebrewNamesPanel inputName={inputName} setInputName={setInputName} />
           </TabsContent>
         </Tabs>
       </div>
