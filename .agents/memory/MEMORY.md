@@ -1,0 +1,1 @@
+- [SW cache versioning & canon-index freshness](sw-cache-and-canon-index.md) — bump CACHE_VERSION (sw.js) + EXPECTED_SW_CACHE (main.tsx) together; use network-first for /api/books so newly added books appear in installed PWAs.

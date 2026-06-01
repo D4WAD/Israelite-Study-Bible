@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v13-2026-05-10-offline';
+const CACHE_VERSION = 'isb-v14-2026-06-01-offline';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const ALL_CACHES = [STATIC_CACHE, API_CACHE];
@@ -124,6 +124,44 @@ function isCacheableApi(pathname) {
   return false;
 }
 
+// Small "index" endpoints where freshness matters (e.g. the canon book list,
+// so newly added books appear immediately). Served network-first: always try
+// the network when online, fall back to cache only when offline.
+const NETWORK_FIRST_API_EXACT = new Set([
+  '/api/books',
+]);
+
+function isNetworkFirstApi(pathname) {
+  return NETWORK_FIRST_API_EXACT.has(pathname);
+}
+
+// Network-first: try the network and update the cache; fall back to the cached
+// copy only when the network is unavailable (offline).
+function networkFirst(request, cacheName) {
+  return caches.open(cacheName).then((cache) =>
+    fetch(request)
+      .then((response) => {
+        if (response && response.ok && response.type !== 'opaque') {
+          cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      })
+      .catch(() =>
+        cache.match(request).then(
+          (cached) =>
+            cached ||
+            new Response(
+              JSON.stringify({
+                offline: true,
+                message: 'You are offline and this content has not been cached yet.',
+              }),
+              { status: 503, headers: { 'Content-Type': 'application/json' } }
+            )
+        )
+      )
+  );
+}
+
 // Stale-while-revalidate: return cache immediately if present, refresh in the
 // background. Falls back to network on cold cache. Falls back to cache-only
 // when offline.
@@ -187,9 +225,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cacheable Bible / study API: stale-while-revalidate.
+  // Cacheable Bible / study API.
   if (url.pathname.startsWith('/api/')) {
-    if (isCacheableApi(url.pathname)) {
+    if (isNetworkFirstApi(url.pathname)) {
+      // Freshness-sensitive index endpoints: always prefer the network so new
+      // content (e.g. newly added books) shows up immediately when online.
+      event.respondWith(networkFirst(request, API_CACHE));
+    } else if (isCacheableApi(url.pathname)) {
       event.respondWith(staleWhileRevalidate(request, API_CACHE));
     }
     // else: let the request go to the network normally.
