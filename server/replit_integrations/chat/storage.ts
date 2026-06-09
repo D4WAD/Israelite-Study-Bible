@@ -9,7 +9,7 @@ export interface IChatStorage {
   deleteConversation(id: number, userId?: string | null): Promise<void>;
   getMessagesByConversation(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
   createMessage(conversationId: number, role: string, content: string): Promise<typeof messages.$inferSelect>;
-  getUserHistory(userId: string, excludeConversationId: number, limit?: number): Promise<{ content: string }[]>;
+  getUserHistory(userId: string, excludeConversationId: number, limit?: number): Promise<{ role: string; content: string }[]>;
 }
 
 export const chatStorage: IChatStorage = {
@@ -49,15 +49,14 @@ export const chatStorage: IChatStorage = {
     return message;
   },
 
-  async getUserHistory(userId: string, excludeConversationId: number, limit = 40) {
+  async getUserHistory(userId: string, excludeConversationId: number, limit = 60) {
     const rows = await db
-      .select({ content: messages.content })
+      .select({ role: messages.role, content: messages.content })
       .from(messages)
       .innerJoin(conversations, eq(messages.conversationId, conversations.id))
       .where(
         and(
           eq(conversations.userId, userId),
-          eq(messages.role, "user"),
           ne(messages.conversationId, excludeConversationId),
         ),
       )

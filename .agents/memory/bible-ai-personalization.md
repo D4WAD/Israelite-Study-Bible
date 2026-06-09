@@ -7,9 +7,12 @@ description: How the Bible AI "learns from your history" and the ownership rule 
 
 Per-user "training" of the Bible AI is NOT fine-tuning. It is **retrieval +
 system-prompt injection**: before each completion, the route pulls the
-authenticated user's own past *user-role* questions from their OTHER conversations
-and appends them as a bulleted block to the system prompt so the model recalls
-prior topics and tailors depth.
+authenticated user's own past exchanges — BOTH their questions and the AI's prior
+answers — from their OTHER conversations and appends them as a chronological Q:/A:
+transcript in the system prompt, so the model recalls prior topics, stays
+consistent with answers it already gave, and lets users build continuity across
+separate conversations. Roles other than user/assistant are skipped to avoid
+mislabeling.
 
 **Why:** OpenAI fine-tuning per user is impractical/costly; context injection gives
 the same "remembers what I've studied" effect cheaply and immediately.

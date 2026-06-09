@@ -91,20 +91,26 @@ export function registerChatRoutes(app: Express): void {
 
       let systemPrompt = BIBLE_SYSTEM_PROMPT;
       if (userId) {
-        const history = await chatStorage.getUserHistory(userId, conversationId, 40);
+        const history = await chatStorage.getUserHistory(userId, conversationId, 60);
         if (history.length > 0) {
-          const MAX_HISTORY_CHARS = 4000;
-          const bullets: string[] = [];
+          const MAX_HISTORY_CHARS = 6000;
+          const lines: string[] = [];
           let used = 0;
           for (const h of history) {
-            const snippet = `- ${h.content.replace(/\s+/g, " ").trim().slice(0, 200)}`;
-            if (used + snippet.length > MAX_HISTORY_CHARS) break;
-            bullets.push(snippet);
-            used += snippet.length + 1;
+            if (h.role !== "user" && h.role !== "assistant") continue;
+            const isUser = h.role === "user";
+            const label = isUser ? "Q" : "A";
+            const cap = isUser ? 200 : 350;
+            const text = h.content.replace(/\s+/g, " ").trim().slice(0, cap);
+            if (!text) continue;
+            const line = `${label}: ${text}`;
+            if (used + line.length > MAX_HISTORY_CHARS) break;
+            lines.push(line);
+            used += line.length + 1;
           }
-          if (bullets.length > 0) {
-            const pastQuestions = bullets.reverse().join("\n");
-            systemPrompt += `\n\nThis person's previous Bible study questions (across earlier sessions, oldest to newest) are listed below. Use them to personalize your answers: recall topics they have explored, build on prior context, tailor depth to their familiarity, and proactively connect new answers to what they have studied before. Do not fabricate beyond what is shown, and never claim certainty about their beliefs.\n${pastQuestions}`;
+          if (lines.length > 0) {
+            const pastExchanges = lines.reverse().join("\n");
+            systemPrompt += `\n\nBelow is a transcript of this person's earlier Bible study exchanges with you (across previous sessions, oldest to newest). "Q:" lines are their questions; "A:" lines are your prior answers. Use this to personalize and maintain continuity: recall topics they have explored, remember the answers and conclusions you previously gave, build on that prior context so they can develop ideas across conversations, and tailor depth to their familiarity. Stay consistent with your earlier answers unless scripture warrants a correction. Do not fabricate beyond what is shown.\n${pastExchanges}`;
           }
         }
       }

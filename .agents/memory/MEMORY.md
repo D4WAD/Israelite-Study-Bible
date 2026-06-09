@@ -1,2 +1,2 @@
 - [SW cache versioning & canon-index freshness](sw-cache-and-canon-index.md) — bump CACHE_VERSION (sw.js) + EXPECTED_SW_CACHE (main.tsx) together; use network-first for /api/books so newly added books appear in installed PWAs.
-- [Bible AI personalization & conversation access control](bible-ai-personalization.md) — AI "history training" = retrieval + system-prompt injection of the user's own past questions (not fine-tuning); messages route must verify conversation ownership by userId.
+- [Bible AI personalization & conversation access control](bible-ai-personalization.md) — AI "history training" = retrieval + system-prompt injection of the user's own past Q&A exchanges (not fine-tuning); messages route must verify conversation ownership by userId.
