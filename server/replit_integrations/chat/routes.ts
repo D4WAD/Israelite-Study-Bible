@@ -80,12 +80,38 @@ export function registerChatRoutes(app: Express): void {
     try {
       const conversationId = parseInt(req.params.id);
       const { content } = req.body;
+      const userId = getUserId(req);
+
+      const conversation = await chatStorage.getConversation(conversationId, userId);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
 
       await chatStorage.createMessage(conversationId, "user", content);
 
+      let systemPrompt = BIBLE_SYSTEM_PROMPT;
+      if (userId) {
+        const history = await chatStorage.getUserHistory(userId, conversationId, 40);
+        if (history.length > 0) {
+          const MAX_HISTORY_CHARS = 4000;
+          const bullets: string[] = [];
+          let used = 0;
+          for (const h of history) {
+            const snippet = `- ${h.content.replace(/\s+/g, " ").trim().slice(0, 200)}`;
+            if (used + snippet.length > MAX_HISTORY_CHARS) break;
+            bullets.push(snippet);
+            used += snippet.length + 1;
+          }
+          if (bullets.length > 0) {
+            const pastQuestions = bullets.reverse().join("\n");
+            systemPrompt += `\n\nThis person's previous Bible study questions (across earlier sessions, oldest to newest) are listed below. Use them to personalize your answers: recall topics they have explored, build on prior context, tailor depth to their familiarity, and proactively connect new answers to what they have studied before. Do not fabricate beyond what is shown, and never claim certainty about their beliefs.\n${pastQuestions}`;
+          }
+        }
+      }
+
       const messages = await chatStorage.getMessagesByConversation(conversationId);
       const chatMessages: { role: "system" | "user" | "assistant"; content: string }[] = [
-        { role: "system", content: BIBLE_SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt },
         ...messages.map((m) => ({
           role: m.role as "user" | "assistant",
           content: m.content,

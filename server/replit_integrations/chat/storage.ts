@@ -1,6 +1,6 @@
 import { db } from "../../db";
 import { conversations, messages } from "@shared/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, ne } from "drizzle-orm";
 
 export interface IChatStorage {
   getConversation(id: number, userId?: string | null): Promise<typeof conversations.$inferSelect | undefined>;
@@ -9,6 +9,7 @@ export interface IChatStorage {
   deleteConversation(id: number, userId?: string | null): Promise<void>;
   getMessagesByConversation(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
   createMessage(conversationId: number, role: string, content: string): Promise<typeof messages.$inferSelect>;
+  getUserHistory(userId: string, excludeConversationId: number, limit?: number): Promise<{ content: string }[]>;
 }
 
 export const chatStorage: IChatStorage = {
@@ -46,6 +47,23 @@ export const chatStorage: IChatStorage = {
   async createMessage(conversationId: number, role: string, content: string) {
     const [message] = await db.insert(messages).values({ conversationId, role, content }).returning();
     return message;
+  },
+
+  async getUserHistory(userId: string, excludeConversationId: number, limit = 40) {
+    const rows = await db
+      .select({ content: messages.content })
+      .from(messages)
+      .innerJoin(conversations, eq(messages.conversationId, conversations.id))
+      .where(
+        and(
+          eq(conversations.userId, userId),
+          eq(messages.role, "user"),
+          ne(messages.conversationId, excludeConversationId),
+        ),
+      )
+      .orderBy(desc(messages.createdAt))
+      .limit(limit);
+    return rows;
   },
 };
 
