@@ -129,10 +129,11 @@ export function registerChatRoutes(app: Express): void {
       res.setHeader("Connection", "keep-alive");
 
       const stream = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-5",
         messages: chatMessages,
         stream: true,
         max_completion_tokens: 8192,
+        reasoning_effort: "minimal",
       });
 
       let fullResponse = "";

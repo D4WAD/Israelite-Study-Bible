@@ -1,2 +1,3 @@
 - [SW cache versioning & canon-index freshness](sw-cache-and-canon-index.md) — bump CACHE_VERSION (sw.js) + EXPECTED_SW_CACHE (main.tsx) together; use network-first for /api/books so newly added books appear in installed PWAs.
+- [OpenAI gpt-5 migration constraints](openai-gpt5-migration.md) — gpt-5 rejects max_tokens (use max_completion_tokens) & non-default temperature; replace temp with reasoning_effort:"minimal" to avoid token starvation.
 - [Bible AI personalization & conversation access control](bible-ai-personalization.md) — AI "history training" = retrieval + system-prompt injection of the user's own past Q&A exchanges (not fine-tuning); messages route must verify conversation ownership by userId.

@@ -363,7 +363,7 @@ export async function registerRoutes(
 
           try {
             const completion = await openai.chat.completions.create({
-              model: "gpt-4o-mini",
+              model: "gpt-5-mini",
               messages: [
                 {
                   role: "system",
@@ -379,8 +379,8 @@ Return ONLY valid JSON, no markdown.`,
                 },
                 { role: "user", content: versesText },
               ],
-              max_tokens: 2000,
-              temperature: 0.2,
+              max_completion_tokens: 2000,
+              reasoning_effort: "minimal",
             });
 
             const content = completion.choices[0]?.message?.content || "{}";
@@ -434,7 +434,7 @@ Return ONLY valid JSON, no markdown.`,
       });
 
       const completion = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         messages: [
           {
             role: "system",
@@ -453,8 +453,8 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
             content: `${bookName} ${chapter}:${verse} - "${verseText}"`,
           },
         ],
-        max_tokens: 500,
-        temperature: 0.2,
+        max_completion_tokens: 500,
+        reasoning_effort: "minimal",
       });
 
       const content = completion.choices[0]?.message?.content || "[]";
@@ -568,7 +568,7 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
       const etymologyText = entry.etymology || derivation || '';
 
       const response = await geseniusOpenai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         messages: [
           {
             role: "system",
@@ -598,8 +598,8 @@ Pronunciation: ${entry.pronunciation || ''}
 Please produce the Gesenius' Hebrew-Chaldee Lexicon entry for this word.`
           }
         ],
-        temperature: 0.3,
-        max_tokens: 800,
+        reasoning_effort: "minimal",
+        max_completion_tokens: 800,
       });
 
       const geseniusDef = response.choices[0]?.message?.content?.trim() || "";
@@ -637,7 +637,7 @@ Please produce the Gesenius' Hebrew-Chaldee Lexicon entry for this word.`
       const etymologyText = entry.etymology || derivation || '';
 
       const response = await greekOpenai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         messages: [
           {
             role: "system",
@@ -667,8 +667,8 @@ Pronunciation: ${entry.pronunciation || ''}
 Please produce the Thayer's Greek-English Lexicon entry for this word.`
           }
         ],
-        temperature: 0.3,
-        max_tokens: 800,
+        reasoning_effort: "minimal",
+        max_completion_tokens: 800,
       });
 
       const greekDef = response.choices[0]?.message?.content?.trim() || "";
@@ -706,7 +706,7 @@ Please produce the Thayer's Greek-English Lexicon entry for this word.`
       if (etymology) parts.push(`ETYMOLOGY: ${etymology}`);
 
       const completion = await translateOpenai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         messages: [
           {
             role: "system",
@@ -714,8 +714,8 @@ Please produce the Thayer's Greek-English Lexicon entry for this word.`
           },
           { role: "user", content: parts.join("\n\n") },
         ],
-        max_tokens: 2000,
-        temperature: 0.3,
+        max_completion_tokens: 2000,
+        reasoning_effort: "minimal",
       });
 
       const translated = completion.choices[0]?.message?.content || "";
@@ -809,7 +809,7 @@ Provide the most likely original text from the standard critical text (Masoretic
       });
 
       const completion = await translateOpenai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         response_format: { type: "json_object" },
         messages: [
           {
@@ -838,8 +838,8 @@ Rules:
           },
           { role: "user", content: userContent },
         ],
-        max_tokens: 2500,
-        temperature: 0.2,
+        max_completion_tokens: 2500,
+        reasoning_effort: "minimal",
       });
 
       const raw = completion.choices[0]?.message?.content || "{}";
@@ -1186,13 +1186,13 @@ Labels: ${p.labels || "None"}`;
       const passoverInstruction = passoverMode ? PASSOVER_PROMPT_EXTENSION : "";
 
       const completion = await cleanCheckOpenai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-5",
         messages: [
           { role: "system", content: CLEAN_CHECK_SYSTEM_PROMPT + passoverInstruction + langInstruction },
           { role: "user", content: userContent }
         ],
-        max_tokens: 1000,
-        temperature: 0.3,
+        max_completion_tokens: 1000,
+        reasoning_effort: "minimal",
       });
 
       const content = completion.choices[0]?.message?.content || "";
@@ -1445,7 +1445,7 @@ Labels: ${p.labels || "None"}`;
       });
       const textToTranslate = title ? `Title: ${title}\n\nContent: ${content}` : content;
       const completion = await translateOpenai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         messages: [
           {
             role: "system",
@@ -1453,8 +1453,8 @@ Labels: ${p.labels || "None"}`;
           },
           { role: "user", content: textToTranslate },
         ],
-        max_tokens: 2000,
-        temperature: 0.3,
+        max_completion_tokens: 2000,
+        reasoning_effort: "minimal",
       });
       const translated = completion.choices[0]?.message?.content || "";
       let translatedTitle = "";
@@ -1513,13 +1513,13 @@ Respond with a JSON object containing:
 Respond ONLY with valid JSON.`;
 
       const completion = await translateOpenai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: text },
         ],
-        max_tokens: 1000,
-        temperature: 0.3,
+        max_completion_tokens: 1000,
+        reasoning_effort: "minimal",
       });
 
       const raw = completion.choices[0]?.message?.content || "{}";
@@ -1854,14 +1854,14 @@ Return STRICTLY a JSON object of the shape:
 Return ONLY the JSON object — no markdown, no commentary.`;
 
       const completion = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-5",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: query.trim() },
         ],
-        max_tokens: 3000,
-        temperature: 0.3,
+        max_completion_tokens: 3000,
+        reasoning_effort: "minimal",
       });
 
       const content = completion.choices[0]?.message?.content || "{}";
@@ -2018,7 +2018,7 @@ Return ONLY the JSON object — no markdown, no commentary.`;
       });
 
       const response = await feastOpenai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-5",
         messages: [
           {
             role: "system",
@@ -2046,7 +2046,8 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
             ]
           }
         ],
-        max_tokens: 1000,
+        max_completion_tokens: 1000,
+        reasoning_effort: "minimal",
       });
 
       const content = response.choices[0]?.message?.content || "{}";

@@ -44,7 +44,7 @@ async function translateVersesToSpanish(englishVerses: Verse[], bookId: number, 
       const numberedText = batch.map(v => `[${v.verse}] ${v.text.replace(/^#\s*/, "")}`).join("\n");
 
       const completion = await translateOpenai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         messages: [
           {
             role: "system",
@@ -52,8 +52,8 @@ async function translateVersesToSpanish(englishVerses: Verse[], bookId: number, 
           },
           { role: "user", content: numberedText },
         ],
-        max_tokens: 4000,
-        temperature: 0.3,
+        max_completion_tokens: 4000,
+        reasoning_effort: "minimal",
       });
 
       const translated = completion.choices[0]?.message?.content || "";
