@@ -594,6 +594,15 @@ export const TEACHINGS: Teaching[] = [
     categoryEs: "Parábola",
   },
   {
+    title: "Parable of the Wicked Husbandmen",
+    titleEs: "Parábola de los Labradores Malvados",
+    scripture: "Matthew 21:33-43",
+    summary: "A householder lets out his vineyard to husbandmen who beat his servants and kill his son, the heir. The owner will destroy them and give the vineyard to a nation bringing forth fruit — the rejected stone becomes the head of the corner.",
+    summaryEs: "Un padre de familia arrienda su viña a labradores que golpean a sus siervos y matan a su hijo, el heredero. El dueño los destruirá y dará la viña a una nación que produzca fruto — la piedra rechazada se convierte en cabeza del ángulo.",
+    category: "Parable",
+    categoryEs: "Parábola",
+  },
+  {
     title: "The Olivet Discourse",
     titleEs: "El Discurso del Monte de los Olivos",
     scripture: "Matthew 24:1-51",
