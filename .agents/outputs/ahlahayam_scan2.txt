@@ -1,0 +1,55 @@
+=== count: '(Ahlahayam) my' (name then my) ===
+c
+4
+
+
+=== samples: '(Ahlahayam) my' ===
+book_id,chapter,verse,snippet
+73,51,1,"I will thank thee, O Lord (Ahdawan) and King, and praise thee, O God (Ahlahayam) my Saviour: I do give praise unto thy name:"
+12,5,3,"And she said unto her mistress, Would God (Ahlahayam) my lord (Ahdan) [were] with the prophet that [is] in Samaria! for he would recover him of his leprosy."
+19,42,9,"I will say unto God (Ahlahayam) my rock, Why hast thou forgotten me? why go I mourning because of the oppression of the enemy?"
+41,1,47,And my spirit hath rejoiced in God (Ahlahayam) my Saviour.
+
+
+=== count: 'my God (Ahlahayam)' (already correct) ===
+c
+138
+
+
+=== count: verses with Ahlahayam but no 'God/Dios (Ahlahayam)' ===
+c
+0
+
+
+=== samples bare ===
+book_id,chapter,verse,snippet
+
+
+=== public tables with text columns ===
+table_name
+app_settings
+book_introductions
+bookmarks
+books
+conversations
+crudens
+custom_feasts
+dictionary
+flags
+highlights
+history_entries
+messages
+name_pronunciations
+name_replacements
+notes
+notifications
+page_content
+page_views
+post_comments
+post_likes
+push_subscriptions
+sessions
+shared_posts
+strongs
+users
+verses

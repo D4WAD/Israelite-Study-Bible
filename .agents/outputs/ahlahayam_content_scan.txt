@@ -1,0 +1,68 @@
+
+##### TABLE page_content text cols #####
+column_name
+page_id
+section_id
+content
+user_id
+
+
+##### TABLE book_introductions text cols #####
+column_name
+introduction
+
+
+##### TABLE dictionary text cols #####
+column_name
+word
+definition
+
+
+##### TABLE crudens text cols #####
+column_name
+word
+references
+
+
+##### TABLE strongs text cols #####
+column_name
+strongs_number
+original_word
+definition
+gloss
+part_of_speech
+pronunciation
+etymology
+gesenius_definition
+greek_lexicon_definition
+
+
+##### TABLE history_entries text cols #####
+column_name
+title
+year
+period
+description
+references
+image_url
+added_by_user_id
+source
+
+
+[page_content.content] count Ahlahayam = c 0 
+ | name-near-my = c 0 
+
+[book_introductions.content] count Ahlahayam = Error in river service (agentToolPostgreSQL - executeSqlCommand), code: EXECUTE_SQL_COMMAND_ERROR, message: Encountered an error executing SQL command: exitCode=1 exitReason=exit stderr=ERROR:  column "content" does not exist LINE 1: ...ELECT count(*) AS c FROM book_introductions WHERE content ~ ...                                                              ^ 
+ | name-near-my = Error in river service (agentToolPostgreSQL - executeSqlCommand), code: EXECUTE_SQL_COMMAND_ERROR, message: Encountered an error executing SQL command: exitCode=1 exitReason=exit stderr=ERROR:  column "content" does not exist LINE 1: ...ELECT count(*) AS c FROM book_introductions WHERE content ~ ...                                                              ^ 
+
+[dictionary.definition] count Ahlahayam = c 0 
+ | name-near-my = c 0 
+
+[crudens.content] count Ahlahayam = Error in river service (agentToolPostgreSQL - executeSqlCommand), code: EXECUTE_SQL_COMMAND_ERROR, message: Encountered an error executing SQL command: exitCode=1 exitReason=exit stderr=ERROR:  column "content" does not exist LINE 1: SELECT count(*) AS c FROM crudens WHERE content ~ 'Ahlahayam...                                                 ^ 
+ | name-near-my = Error in river service (agentToolPostgreSQL - executeSqlCommand), code: EXECUTE_SQL_COMMAND_ERROR, message: Encountered an error executing SQL command: exitCode=1 exitReason=exit stderr=ERROR:  column "content" does not exist LINE 1: SELECT count(*) AS c FROM crudens WHERE content ~ 'Ahlahayam...                                                 ^ 
+
+[strongs.definition] count Ahlahayam = c 0 
+ | name-near-my = c 0 
+
+[history_entries.description] count Ahlahayam = c 0 
+ | name-near-my = c 0 

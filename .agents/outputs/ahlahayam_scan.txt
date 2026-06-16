@@ -1,0 +1,64 @@
+=== verses columns ===
+column_name,data_type
+id,integer
+book_id,integer
+chapter,integer
+verse,integer
+text,text
+original_text,text
+
+
+=== verses containing Ahlahayam ===
+c
+3944
+
+
+=== verses with both 'my' and Ahlahayam ===
+c
+496
+
+
+=== with 'my' but NOT 'my God (Ahlahayam)' ===
+c
+358
+
+
+=== SAMPLE candidates (my present, not 'my God (Ahlahayam)') ===
+book_id,chapter,verse,snippet
+19,88,1,"O Yahawah God (Ahlahayam) of my salvation, I have cried day [and] night before thee:"
+11,8,15,"And he said, Blessed [be] Yahawah God (Ahlahayam) of Yasharahla, which spake with his mouth unto David (Dawad) my father, and hath with his hand fulfilled [it], saying,"
+28,2,26,"And ye shall eat in plenty, and be satisfied, and praise the name of Yahawah your God (Ahlahayam), that hath dealt wondrously with you: and my people shall never be ashamed."
+11,5,3,"Thou knowest how that David (Dawad) my father could not build an house unto the name of Yahawah his God (Ahlahayam) for the wars which were about him on every side, until Yahawah put them under the soles of his feet."
+13,28,9,"# And thou, Solomon (Shalamah) my son, know thou God (Ahlahayam) of thy father, and serve him with a perfect heart and with a willing mind: for Yahawah searcheth all hearts, and understandeth all the imaginations of the thoughts: if thou se"
+7,1,7,"And Adoni-bezek said, Threescore and ten kings, having their thumbs and their great toes cut off, gathered [their meat] under my table: as I have done, so God (Ahlahayam) hath requited me. And they brought him to Jerusalem (Yarawasalam), an"
+7,9,13,"And the vine said unto them, Should I leave my wine, which cheereth God (Ahlahayam) and man, and go to be promoted over the trees?"
+9,20,2,"And he said unto him, God (Ahlahayam) forbid; thou shalt not die: behold, my father will do nothing either great or small, but that he will shew it me: and why should my father hide this thing from me? it [is] not [so]."
+10,14,16,"For the king will hear, to deliver his handmaid out of the hand of the man [that would] destroy me and my son together out of the inheritance of God (Ahlahayam)."
+10,19,13,"And say ye to Amasa, [Art] thou not of my bone, and of my flesh? God (Ahlahayam) do so to me, and more also, if thou be not captain of the host before me continually in the room of Joab."
+3,26,12,"And I will walk among you, and will be your God (Ahlahayam), and ye shall be my people."
+1,24,3,"And I will make thee swear by Yahawah, God (Ahlahayam) of heaven, and God (Ahlahayam) of the earth, that thou shalt not take a wife unto my son of the daughters of the Canaanites, among whom I dwell:"
+23,39,16,"Go and speak to Ebed-melech the Ethiopian, saying, Thus saith Yahawah of hosts, God (Ahlahayam) of Yasharahla; Behold, I will bring my words upon this city for evil, and not for good; and they shall be [accomplished] in that day before thee"
+23,42,18,"For thus saith Yahawah of hosts, God (Ahlahayam) of Yasharahla; As mine anger and my fury hath been poured forth upon the inhabitants of Jerusalem (Yarawasalam); so shall my fury be poured forth upon you, when ye shall enter into Egypt: and"
+71,14,19,"O thou mighty God (Ahlahayam) above all, hear the voice of the forlorn and deliver us out of the hands of the mischievous, and deliver me out of my fear. "
+4,15,40,"That ye may remember, and do all my commandments, and be holy unto your God (Ahlahayam)."
+35,2,9,"Therefore [as] I live, saith Yahawah of hosts, God (Ahlahayam) of Yasharahla, Surely Moab shall be as Sodom, and the children of Ammon as Gomorrah, [even] the breeding of nettles, and saltpits, and a perpetual desolation: the residue of my "
+19,69,1,"Save me, O God (Ahlahayam); for the waters are come in unto [my] soul."
+1,24,42,"And I came this day unto the well, and said, O Yahawah God (Ahlahayam) of my master Abaraham, if now thou do prosper my way which I go:"
+7,6,10,"And I said unto you, I [am] Yahawah your God (Ahlahayam); fear not the gods of the Amorites, in whose land ye dwell: but ye have not obeyed my voice."
+19,108,1,"O God (Ahlahayam), my heart is fixed; I will sing and give praise, even with my glory."
+19,139,23,"Search me, O God (Ahlahayam), and know my heart: try me, and know my thoughts:"
+4,11,29,"And Moses (Mashah) said unto him, Enviest thou for my sake? would God (Ahlahayam) that all Yahawah'S people were prophets, [and] that Yahawah would put his spirit upon them!"
+22,14,13,"For thou hast said in thine heart, I will ascend into heaven, I will exalt my throne above the stars of God (Ahlahayam): I will sit also upon the mount of the congregation, in the sides of the north:"
+23,29,21,"Thus saith Yahawah of hosts, God (Ahlahayam) of Yasharahla, of Ahab (Achab) the son of Kolaiah, and of Zedekiah (Tsadaqayah) the son of Maaseiah, which prophesy a lie unto you in my name; Behold, I will deliver them into the hand of Nebucha"
+
+
+=== SAMPLE 'my God (Ahlahayam)' (already correct order) ===
+book_id,chapter,verse,snippet
+22,25,1,"O Yahawah, thou [art] my God (Ahlahayam); I will exalt thee, I will praise thy name; for thou hast done wonderful [things; thy] counsels of old [are] faithfulness [and] truth."
+5,4,5,"Behold, I have taught you statutes and judgments, even as Yahawah my God (Ahlahayam) commanded me, that ye should do so in the land whither ye go to possess it."
+19,40,8,"I delight to do thy will, O my God (Ahlahayam): yea, thy law [is] within my heart."
+4,22,18,"And Balaam answered and said unto the servants of Balak, If Balak would give me his house full of silver and gold, I cannot go beyond the word of Yahawah my God (Ahlahayam), to do less or more."
+6,9,23,"Now therefore ye [are] cursed, and there shall none of you be freed from being bondmen, and hewers of wood and drawers of water for the house of my God (Ahlahayam)."
+19,30,12,"To the end that [my] glory may sing praise to thee, and not be silent. O Yahawah my God (Ahlahayam), I will give thanks unto thee for ever."
+11,17,21,"And he stretched himself upon the child three times, and cried unto Yahawah, and said, O Yahawah my God (Ahlahayam), I pray thee, let this child's soul come into him again."
+26,9,18,"O my God (Ahlahayam), incline thine ear, and hear; open thine eyes, and behold our desolations, and the city which is called by thy name: for we do not present our supplications before thee for our ri"
