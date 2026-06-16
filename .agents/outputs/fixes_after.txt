@@ -1,0 +1,4 @@
+b,c,v,t
+1,48,15,"# And he blessed Joseph (Yawasap), and said, God (Ahlahayam), before whom my fathers Abaraham and Isaac (Yatazachaq) did walk, God (Ahlahayam) which fed me all my life long unto this day,"
+19,38,15,"For in thee, O Yahawah, do I hope: thou wilt hear, O Lord (Ahdawan) my God (Ahlahayam)."
+19,86,12,"I will praise thee, O Lord (Ahdawan) my God (Ahlahayam), with all my heart: and I will glorify thy name for evermore."
