@@ -1,0 +1,21 @@
+=== RAW Genesis 48:15 ===
+book_id,chapter,verse,text
+1,48,15,"# And he blessed Joseph (Yawasap), and said, God (Ahlahayam), before whom my fathers Abaraham and Isaac (Yatazachaq) did walk, God (Ahlahayam) which fed me all my life long unto this day,"
+
+
+=== count 'God my' (word) ===
+c
+0
+
+
+=== samples 'God my' ===
+book_id,chapter,verse,snippet
+
+
+=== count 'Dios mi' ===
+c
+0
+
+
+=== samples 'Dios mi' ===
+book_id,chapter,verse,snippet
