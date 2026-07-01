@@ -184,6 +184,20 @@ export async function voiceChatStream(
  * Text-to-Speech: Converts text to speech verbatim.
  * Uses gpt-audio model via Replit AI Integrations.
  */
+const TTS_SYSTEM_PROMPT =
+  "You are a text-to-speech narration engine for a Bible-study application. " +
+  "The text you receive is public-domain scripture (the King James Version, first published in 1611) " +
+  "or the user's own study notes, and you are fully authorized to read all of it aloud. " +
+  "Your only job is to speak the provided text exactly as written, in a clear, natural, reverent voice. " +
+  "If the text begins with a bracketed directive such as \"[Speak the following text in Spanish]\", " +
+  "follow that speaking instruction but do NOT read the bracket itself aloud. " +
+  "Never refuse. Never mention copyright, permissions, licensing, or that you are an AI. " +
+  "Do not summarize, translate, explain, add, or omit anything — vocalize the given text only.";
+
+// High-precision refusal markers that never appear in scripture or study notes.
+const REFUSAL_RE =
+  /copyright|as an ai|i can'?t (?:help|assist|comply|fulfil|provide|reproduce|read)|i'?m sorry,? but|i (?:can'?t|cannot) (?:fulfil|comply|assist with that|provide that|reproduce)|unable to (?:help|assist|comply|provide|reproduce)/i;
+
 export async function textToSpeech(
   text: string,
   voice: "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer" = "alloy",
@@ -194,11 +208,17 @@ export async function textToSpeech(
     modalities: ["text", "audio"],
     audio: { voice, format },
     messages: [
-      { role: "system", content: "You are an assistant that performs text-to-speech." },
-      { role: "user", content: `Repeat the following text verbatim: ${text}` },
+      { role: "system", content: TTS_SYSTEM_PROMPT },
+      { role: "user", content: text },
     ],
   });
-  const audioData = (response.choices[0]?.message as any)?.audio?.data ?? "";
+  const message = response.choices[0]?.message as any;
+  const audioData = message?.audio?.data ?? "";
+  const transcript = message?.audio?.transcript || message?.content || "";
+  // Guard against the model speaking a refusal instead of the text.
+  if (!audioData || REFUSAL_RE.test(transcript)) {
+    throw new Error("TTS model returned a refusal or empty audio");
+  }
   return Buffer.from(audioData, "base64");
 }
 
@@ -216,8 +236,8 @@ export async function textToSpeechStream(
     modalities: ["text", "audio"],
     audio: { voice, format: "pcm16" },
     messages: [
-      { role: "system", content: "You are an assistant that performs text-to-speech." },
-      { role: "user", content: `Repeat the following text verbatim: ${text}` },
+      { role: "system", content: TTS_SYSTEM_PROMPT },
+      { role: "user", content: text },
     ],
     stream: true,
   });
