@@ -14,13 +14,23 @@ text-to-speech", user "Repeat the following text verbatim: {text}" — triggers 
 refusals on recognizable scripture, and because `modalities` includes `audio`, the model
 **speaks the refusal aloud** instead of returning a hard error.
 
-**Fix:** reframe the prompt to assert provenance/authorization (public-domain KJV 1611 / user's
-own notes), forbid refusals and copyright mentions, and pass the text as plain user content
-(no "repeat verbatim"). Plus a high-precision guard: if audio is empty or the transcript matches
-refusal markers (`copyright`, `as an AI`, `I'm sorry, but`, `unable to comply/provide/reproduce`),
-throw so `/api/tts`'s existing 3x-retry + 500 path engages rather than playing a refusal.
-Keep the refusal regex high-precision — those phrases don't occur in scripture, so no false
-positives on verse text.
+**Fix (two iterations — both needed):**
+1. Assert provenance/authorization in the system prompt (public-domain KJV 1611 / user's own
+   notes), forbid refusals and copyright mentions, drop the "repeat verbatim" framing. Plus a
+   high-precision guard: if audio is empty or the transcript matches refusal markers (`copyright`,
+   `as an AI`, `I'm sorry, but`, `unable to comply/provide/reproduce`), throw so `/api/tts`'s
+   existing 3x-retry + 500 path engages rather than playing a refusal. Keep the refusal regex
+   high-precision — those phrases don't occur in scripture, so no false positives.
+2. Removing "verbatim" made the chat model act conversationally — it spoke a preamble
+   ("understood, I will read that aloud now"), added commentary ("that's the opening line of the
+   Bible..."), or continued to the NEXT verse. The reliable fix is to **delimit the text**: wrap
+   the input as `<<<TEXT>>>\n{text}\n<<<END>>>` and instruct the model to speak only what's between
+   the delimiters and then stop, with no greeting/acknowledgment/commentary/continuation, and not
+   to read the delimiters aloud. Verified 8/8 exact reads across multiple verses.
+
+**Why:** gpt-audio is a conversational chat model, not a real TTS engine — it either refuses
+(too-strict framing) or chit-chats/continues (too-loose framing). Explicit delimiters + "read
+only this, then stop" is the stable middle ground.
 
 **Why gpt-audio at all (constraints, verified 2026-07):**
 - OpenAI's dedicated `POST /audio/speech` endpoint is **NOT** supported by Replit's modelfarm

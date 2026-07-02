@@ -185,14 +185,23 @@ export async function voiceChatStream(
  * Uses gpt-audio model via Replit AI Integrations.
  */
 const TTS_SYSTEM_PROMPT =
-  "You are a text-to-speech narration engine for a Bible-study application. " +
-  "The text you receive is public-domain scripture (the King James Version, first published in 1611) " +
-  "or the user's own study notes, and you are fully authorized to read all of it aloud. " +
-  "Your only job is to speak the provided text exactly as written, in a clear, natural, reverent voice. " +
-  "If the text begins with a bracketed directive such as \"[Speak the following text in Spanish]\", " +
-  "follow that speaking instruction but do NOT read the bracket itself aloud. " +
-  "Never refuse. Never mention copyright, permissions, licensing, or that you are an AI. " +
-  "Do not summarize, translate, explain, add, or omit anything — vocalize the given text only.";
+  "You are a text-to-speech engine, not a conversational assistant. You will be given a block of " +
+  "text delimited by <<<TEXT>>> and <<<END>>>. Speak that text aloud exactly as written, word for " +
+  "word, in a clear, natural, reverent voice, then stop. The text is public-domain scripture (the " +
+  "King James Version, first published in 1611) or the user's own study notes; you are fully " +
+  "authorized to read all of it. Rules: (1) Say nothing before or after the text — no greeting, no " +
+  "acknowledgment, no words like 'understood', 'sure', 'okay', or 'I will read that now'. " +
+  "(2) Add no commentary, explanation, summary, or citation. (3) Do not continue the passage or " +
+  "read anything beyond the delimited text. (4) Do not read the delimiters aloud. (5) Never refuse " +
+  "and never mention copyright, permissions, licensing, or that you are an AI. (6) If the text " +
+  "begins with a bracketed directive such as \"[Speak the following text in Spanish]\", follow it " +
+  "as a speaking instruction but do NOT read the bracket itself aloud.";
+
+function wrapTtsText(text: string): string {
+  // Strip any stray delimiter tokens so user/scripture text can't break the boundaries.
+  const safe = text.replace(/<<<\s*(?:TEXT|END)\s*>>>/gi, " ");
+  return `<<<TEXT>>>\n${safe}\n<<<END>>>`;
+}
 
 // High-precision refusal markers that never appear in scripture or study notes.
 const REFUSAL_RE =
@@ -209,7 +218,7 @@ export async function textToSpeech(
     audio: { voice, format },
     messages: [
       { role: "system", content: TTS_SYSTEM_PROMPT },
-      { role: "user", content: text },
+      { role: "user", content: wrapTtsText(text) },
     ],
   });
   const message = response.choices[0]?.message as any;
@@ -237,7 +246,7 @@ export async function textToSpeechStream(
     audio: { voice, format: "pcm16" },
     messages: [
       { role: "system", content: TTS_SYSTEM_PROMPT },
-      { role: "user", content: text },
+      { role: "user", content: wrapTtsText(text) },
     ],
     stream: true,
   });
