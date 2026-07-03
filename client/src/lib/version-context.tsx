@@ -16,6 +16,7 @@ interface VersionContextType {
   setVersion: (v: BibleVersion) => void;
   label: string;
   displayBookName: (name: string) => string;
+  spokenBookName: (name: string) => string;
   isSpanish: boolean;
   sacredNameStyle: SacredNameStyle;
   setSacredNameStyle: (s: SacredNameStyle) => void;
@@ -137,6 +138,7 @@ const VersionContext = createContext<VersionContextType>({
   setVersion: () => {},
   label: "ISB Edition",
   displayBookName: (n) => n,
+  spokenBookName: (n) => n,
   isSpanish: false,
   sacredNameStyle: "yahawah",
   setSacredNameStyle: () => {},
@@ -216,8 +218,27 @@ export function VersionProvider({ children }: { children: ReactNode }) {
     return name;
   }, [version, isSpanish]);
 
+  const spokenBookName = useCallback((name: string) => {
+    const baseName = stripTransliteration(name);
+    const isbFamily = version === "isb" || version === "lexicon" || version === "isb-es";
+    if (isbFamily) {
+      const transMatch = name.match(/\(([^)]+)\)\s*$/);
+      if (transMatch) {
+        const ordinalMatch = baseName.match(/^(\d+)\s/);
+        return `${ordinalMatch ? ordinalMatch[1] + " " : ""}${transMatch[1].trim()}`;
+      }
+      // No transliteration (e.g. NT/Apocrypha): Spanish ISB speaks the Spanish name.
+      if (version === "isb-es") return SPANISH_BOOK_NAMES[baseName] || baseName;
+      return baseName;
+    }
+    if (isSpanish) {
+      return SPANISH_BOOK_NAMES[baseName] || baseName;
+    }
+    return baseName;
+  }, [version, isSpanish]);
+
   return (
-    <VersionContext.Provider value={{ version, setVersion, label, displayBookName, isSpanish, sacredNameStyle, setSacredNameStyle, customSacredNames, setCustomSacredNames }}>
+    <VersionContext.Provider value={{ version, setVersion, label, displayBookName, spokenBookName, isSpanish, sacredNameStyle, setSacredNameStyle, customSacredNames, setCustomSacredNames }}>
       {children}
     </VersionContext.Provider>
   );

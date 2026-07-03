@@ -1556,7 +1556,7 @@ function CrossRefPopup({
 }
 
 export default function ReadPage() {
-  const { version, displayBookName, isSpanish } = useVersion();
+  const { version, displayBookName, spokenBookName, isSpanish } = useVersion();
   const { t } = useLanguage();
   const { data: books, isLoading: booksLoading } = useBooks();
   const searchString = useSearch();
@@ -2169,7 +2169,7 @@ export default function ReadPage() {
     onChapterComplete: () => handleNextChapterRef.current(),
     onNextTrack: () => handleNextChapterRef.current(),
     onPrevTrack: () => handlePrevChapterRef.current(),
-    bookName: selectedBook?.name,
+    bookName: spokenBookName(selectedBook?.name ?? ""),
     chapter: selectedChapter,
     isSpanish,
   });
