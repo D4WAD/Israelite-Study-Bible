@@ -7,7 +7,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
+import { useAuth } from "@/hooks/use-auth";
+import { Users } from "lucide-react";
 import type { Conversation, Message } from "@shared/schema";
+
+type AdminConversation = Conversation & {
+  userEmail: string | null;
+  userFirstName: string | null;
+  userLastName: string | null;
+};
 
 function formatMarkdown(text: string) {
   const lines = text.split("\n");
@@ -133,15 +141,19 @@ const TAB_KEY = "isb_bible_ai_tab";
 
 export default function BibleAIPage() {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const isAdmin = !!user?.isAdmin;
   const [activeConversationId, setActiveConversationId] = useState<number | null>(() => {
     const saved = sessionStorage.getItem(CONV_KEY);
     return saved ? parseInt(saved) : null;
   });
+  const [adminConversationId, setAdminConversationId] = useState<number | null>(null);
   const [input, setInput] = useState(() => sessionStorage.getItem(INPUT_KEY) || "");
   const [streamingText, setStreamingText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [activeTab, setActiveTab] = useState<"chat" | "history">(() => {
-    return (sessionStorage.getItem(TAB_KEY) as "chat" | "history") || "chat";
+  const [activeTab, setActiveTab] = useState<"chat" | "history" | "admin">(() => {
+    const saved = sessionStorage.getItem(TAB_KEY) as "chat" | "history" | "admin" | null;
+    return saved || "chat";
   });
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -169,6 +181,16 @@ export default function BibleAIPage() {
   const { data: activeConversation } = useQuery<{ id: number; title: string; messages: Message[] }>({
     queryKey: ["/api/conversations", activeConversationId],
     enabled: !!activeConversationId,
+  });
+
+  const { data: adminConversations = [] } = useQuery<AdminConversation[]>({
+    queryKey: ["/api/admin/conversations"],
+    enabled: isAdmin && activeTab === "admin",
+  });
+
+  const { data: adminConversation } = useQuery<{ id: number; title: string; messages: Message[] }>({
+    queryKey: ["/api/admin/conversations", adminConversationId],
+    enabled: isAdmin && !!adminConversationId,
   });
 
   const createConversation = useMutation({
@@ -320,6 +342,22 @@ export default function BibleAIPage() {
               </span>
             </div>
           )}
+          {activeTab === "admin" && adminConversationId && (
+            <div className="flex items-center gap-2 mb-3">
+              <Button
+                data-testid="button-back-to-admin"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 shrink-0"
+                onClick={() => setAdminConversationId(null)}
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <span className="font-serif font-bold text-sm text-foreground truncate">
+                {adminConversation?.title || t.common.loading}
+              </span>
+            </div>
+          )}
           <div className="flex gap-2">
             <Textarea
               ref={textareaRef}
@@ -376,6 +414,26 @@ export default function BibleAIPage() {
             </span>
           )}
         </button>
+        {isAdmin && (
+          <button
+            data-testid="tab-admin"
+            className={cn(
+              "flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium transition-colors relative",
+              activeTab === "admin"
+                ? "text-primary border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+            onClick={() => setActiveTab("admin")}
+          >
+            <Users className="h-3.5 w-3.5" />
+            {t.bibleAI.allUsers}
+            {adminConversations.length > 0 && (
+              <span className="ml-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
+                {adminConversations.length}
+              </span>
+            )}
+          </button>
+        )}
       </div>
 
       {activeTab === "chat" ? (
@@ -457,7 +515,7 @@ export default function BibleAIPage() {
             </ScrollArea>
           )}
         </>
-      ) : (
+      ) : activeTab === "history" ? (
         <ScrollArea className="flex-1">
           {activeConversationId && activeConversation ? (
             <div className="max-w-3xl mx-auto w-full p-4 space-y-4">
@@ -537,6 +595,82 @@ export default function BibleAIPage() {
                       </Button>
                     </div>
                   ))}
+                </div>
+              )}
+            </div>
+          )}
+        </ScrollArea>
+      ) : (
+        <ScrollArea className="flex-1">
+          {adminConversationId && adminConversation ? (
+            <div className="max-w-3xl mx-auto w-full p-4 space-y-4">
+              {(adminConversation.messages || []).map((msg) => (
+                <div
+                  key={msg.id}
+                  data-testid={`admin-message-${msg.role}-${msg.id}`}
+                  className={cn(
+                    "flex gap-3",
+                    msg.role === "user" ? "justify-end" : "justify-start"
+                  )}
+                >
+                  {msg.role === "assistant" && (
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-1">
+                      <Bot className="h-4 w-4 text-primary" />
+                    </div>
+                  )}
+                  <div
+                    className={cn(
+                      "rounded-2xl px-4 py-3 max-w-[85%] text-sm leading-relaxed",
+                      msg.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-card border border-border"
+                    )}
+                  >
+                    {msg.role === "assistant" ? (
+                      <div className="prose prose-sm dark:prose-invert max-w-none">{formatMarkdown(msg.content)}</div>
+                    ) : (
+                      msg.content
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="max-w-3xl mx-auto w-full p-4">
+              {adminConversations.length === 0 ? (
+                <div className="text-center py-12">
+                  <Users className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">{t.bibleAI.allUsersEmpty}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-1">{t.bibleAI.allUsersHint}</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {adminConversations.map((conv) => {
+                    const name = [conv.userFirstName, conv.userLastName].filter(Boolean).join(" ").trim();
+                    const label = name || conv.userEmail || t.bibleAI.anonymous;
+                    return (
+                      <div
+                        key={conv.id}
+                        data-testid={`admin-history-item-${conv.id}`}
+                        className="group flex items-center gap-3 p-3 rounded-xl border border-border bg-card hover:bg-accent cursor-pointer transition-colors"
+                        onClick={() => setAdminConversationId(conv.id)}
+                      >
+                        <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                          <MessageSquare className="h-4 w-4 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate" data-testid={`text-admin-title-${conv.id}`}>
+                            {conv.title}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            <span className="font-medium text-foreground/70" data-testid={`text-admin-user-${conv.id}`}>{label}</span>
+                            {" · "}
+                            <TimeAgo date={conv.createdAt!} t={t} />
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import OpenAI from "openai";
 import { chatStorage } from "./storage";
+import { authStorage, isAuthenticated } from "../auth";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -25,7 +26,7 @@ function getUserId(req: Request): string | undefined {
 }
 
 export function registerChatRoutes(app: Express): void {
-  app.get("/api/conversations", async (req: Request, res: Response) => {
+  app.get("/api/conversations", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const userId = getUserId(req);
       const conversations = await chatStorage.getAllConversations(userId);
@@ -36,10 +37,44 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/conversations/:id", async (req: Request, res: Response) => {
+  // Admin-only: view all users' conversations (kept private from regular users).
+  app.get("/api/admin/conversations", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const currentUser = userId ? await authStorage.getUser(userId) : undefined;
+      if (!currentUser?.isAdmin) return res.status(403).json({ error: "Admin only" });
+      const conversations = await chatStorage.getAllConversationsForAdmin();
+      res.json(conversations);
+    } catch (error) {
+      console.error("Error fetching admin conversations:", error);
+      res.status(500).json({ error: "Failed to fetch conversations" });
+    }
+  });
+
+  // Admin-only: view any user's conversation with its messages.
+  app.get("/api/admin/conversations/:id", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      const currentUser = userId ? await authStorage.getUser(userId) : undefined;
+      if (!currentUser?.isAdmin) return res.status(403).json({ error: "Admin only" });
+      const id = parseInt(req.params.id);
+      const conversation = await chatStorage.getConversation(id);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+      const messages = await chatStorage.getMessagesByConversation(id);
+      res.json({ ...conversation, messages });
+    } catch (error) {
+      console.error("Error fetching admin conversation:", error);
+      res.status(500).json({ error: "Failed to fetch conversation" });
+    }
+  });
+
+  app.get("/api/conversations/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const conversation = await chatStorage.getConversation(id, userId);
       if (!conversation) {
         return res.status(404).json({ error: "Conversation not found" });
@@ -52,10 +87,11 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/conversations", async (req: Request, res: Response) => {
+  app.post("/api/conversations", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { title } = req.body;
       const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const conversation = await chatStorage.createConversation(title || "New Chat", userId);
       res.status(201).json(conversation);
     } catch (error) {
@@ -64,10 +100,11 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/conversations/:id", async (req: Request, res: Response) => {
+  app.delete("/api/conversations/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       await chatStorage.deleteConversation(id, userId);
       res.status(204).send();
     } catch (error) {
@@ -76,11 +113,12 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/conversations/:id/messages", async (req: Request, res: Response) => {
+  app.post("/api/conversations/:id/messages", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const conversationId = parseInt(req.params.id);
       const { content } = req.body;
       const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
       const conversation = await chatStorage.getConversation(conversationId, userId);
       if (!conversation) {

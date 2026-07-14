@@ -1,10 +1,17 @@
 import { db } from "../../db";
-import { conversations, messages } from "@shared/schema";
+import { conversations, messages, users } from "@shared/schema";
 import { eq, desc, and, ne } from "drizzle-orm";
+
+export type AdminConversation = typeof conversations.$inferSelect & {
+  userEmail: string | null;
+  userFirstName: string | null;
+  userLastName: string | null;
+};
 
 export interface IChatStorage {
   getConversation(id: number, userId?: string | null): Promise<typeof conversations.$inferSelect | undefined>;
   getAllConversations(userId?: string | null): Promise<(typeof conversations.$inferSelect)[]>;
+  getAllConversationsForAdmin(): Promise<AdminConversation[]>;
   createConversation(title: string, userId?: string | null): Promise<typeof conversations.$inferSelect>;
   deleteConversation(id: number, userId?: string | null): Promise<void>;
   getMessagesByConversation(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
@@ -22,8 +29,28 @@ export const chatStorage: IChatStorage = {
   },
 
   async getAllConversations(userId?: string | null) {
-    const conditions = userId ? eq(conversations.userId, userId) : undefined;
-    return db.select().from(conversations).where(conditions).orderBy(desc(conversations.createdAt));
+    if (!userId) return [];
+    return db
+      .select()
+      .from(conversations)
+      .where(eq(conversations.userId, userId))
+      .orderBy(desc(conversations.createdAt));
+  },
+
+  async getAllConversationsForAdmin() {
+    return db
+      .select({
+        id: conversations.id,
+        userId: conversations.userId,
+        title: conversations.title,
+        createdAt: conversations.createdAt,
+        userEmail: users.email,
+        userFirstName: users.firstName,
+        userLastName: users.lastName,
+      })
+      .from(conversations)
+      .leftJoin(users, eq(conversations.userId, users.id))
+      .orderBy(desc(conversations.createdAt));
   },
 
   async createConversation(title: string, userId?: string | null) {
