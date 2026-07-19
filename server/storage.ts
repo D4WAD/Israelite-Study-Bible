@@ -187,6 +187,24 @@ function applySpanishSacredNames(text: string, bookId?: number, chapter?: number
   return t;
 }
 
+// Translation-faithful text for verses a source API omits, keyed by
+// `${translationCode}:${bookId}:${chapter}` -> { verseNumber: text }.
+// GNTD omits Sirach 26:19-27 (expanded Greek "GII" text); this is the GNT's
+// own wording for those verses.
+const TRANSLATION_SUPPLEMENTAL_VERSES = new Map<string, Record<number, string>>([
+  ["GNTD:73:26", {
+    19: "My child, stay healthy while you are young, and don't give your strength to strangers.",
+    20: "Search the whole land for a fertile field, and plant it with your own seed, trusting your own good stock.",
+    21: "Then your children will survive and grow up confident of their good family.",
+    22: "A prostitute is like spit; a married woman who has affairs brings death to her lovers.",
+    23: "A lawless man will get a godless wife, as he deserves, but a man who honors the Lord will have a devout wife.",
+    24: "A shameless wife enjoys making a disgrace of herself, but a modest wife will act modestly even alone with her husband.",
+    25: "A self-willed woman is a bitch, but a woman with a sense of decency honors the Lord.",
+    26: "A wife who honors her husband will seem wise to everyone; but if she dishonors him by her overbearing attitude, everyone will know that she is ungodly. Fortunate is the husband of a good wife, because he will live twice as long.",
+    27: "A loud-mouthed, talkative woman is like a trumpet sounding the signal for attack, and any man who has such a wife will spend his life at war.",
+  }],
+]);
+
 const DB_BOOK_TO_GNT_API = new Map<number, number>([
   [1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,9],[10,10],
   [11,11],[12,12],[13,13],[14,14],[15,15],[16,16],[17,17],[18,18],[19,19],[20,20],
@@ -420,7 +438,9 @@ export class DatabaseStorage implements IStorage {
 
   // Some external translations omit verses in the Apocrypha (e.g. GNT skips
   // Sirach 26:19-27). Fill gaps from the locally stored English text so the
-  // full 82-book canon is always readable.
+  // full 82-book canon is always readable. Where the translation's own wording
+  // exists for the omitted verses (see TRANSLATION_SUPPLEMENTAL_VERSES), that
+  // text is used instead to preserve translation integrity.
   private async fillMissingApocryphaVerses(rows: Verse[], bookId: number, chapter: number, translationCode: string): Promise<Verse[]> {
     const ENGLISH_CODES = new Set(["GNTD", "NLT", "NIV", "ESV", "TS2009"]);
     if (!ENGLISH_CODES.has(translationCode)) return rows;
@@ -431,11 +451,12 @@ export class DatabaseStorage implements IStorage {
         .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
         .orderBy(verses.verse);
       const present = new Set(rows.map(r => r.verse));
+      const overrides = TRANSLATION_SUPPLEMENTAL_VERSES.get(`${translationCode}:${bookId}:${chapter}`);
       const fillers = localRows
         .filter(lv => !present.has(lv.verse))
         .map(lv => ({
           ...lv,
-          text: lv.originalText ?? reverseSacredNames(lv.text),
+          text: overrides?.[lv.verse] ?? lv.originalText ?? reverseSacredNames(lv.text),
           originalText: null,
         } as Verse));
       if (fillers.length === 0) return rows;
