@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v14-2026-06-01-offline';
+const CACHE_VERSION = 'isb-v15-2026-07-19-sirach-fill';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const ALL_CACHES = [STATIC_CACHE, API_CACHE];

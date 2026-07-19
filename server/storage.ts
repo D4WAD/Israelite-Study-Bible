@@ -404,15 +404,45 @@ export class DatabaseStorage implements IStorage {
       if (!resp.ok) return [];
       const data = await resp.json();
       if (!Array.isArray(data) || data.length === 0) return [];
-      return data.map((item: any, idx: number) => ({
+      let rows: Verse[] = data.map((item: any, idx: number) => ({
         id: idx + 1,
         bookId,
         chapter,
         verse: item.verse,
         text: cleanApiVerseText(item.text || ""),
-      }));
+      } as Verse));
+      rows = await this.fillMissingApocryphaVerses(rows, bookId, chapter, translationCode);
+      return rows;
     } catch {
       return [];
+    }
+  }
+
+  // Some external translations omit verses in the Apocrypha (e.g. GNT skips
+  // Sirach 26:19-27). Fill gaps from the locally stored English text so the
+  // full 82-book canon is always readable.
+  private async fillMissingApocryphaVerses(rows: Verse[], bookId: number, chapter: number, translationCode: string): Promise<Verse[]> {
+    const ENGLISH_CODES = new Set(["GNTD", "NLT", "NIV", "ESV", "TS2009"]);
+    if (!ENGLISH_CODES.has(translationCode)) return rows;
+    try {
+      const [book] = await db.select().from(books).where(eq(books.id, bookId));
+      if (book?.testament !== "Apocrypha") return rows;
+      const localRows = await db.select().from(verses)
+        .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
+        .orderBy(verses.verse);
+      const present = new Set(rows.map(r => r.verse));
+      const fillers = localRows
+        .filter(lv => !present.has(lv.verse))
+        .map(lv => ({
+          ...lv,
+          text: lv.originalText ?? reverseSacredNames(lv.text),
+          originalText: null,
+        } as Verse));
+      if (fillers.length === 0) return rows;
+      const merged = [...rows, ...fillers].sort((a, b) => a.verse - b.verse);
+      return merged.map((r, idx) => ({ ...r, id: idx + 1 }));
+    } catch {
+      return rows;
     }
   }
 
