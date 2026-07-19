@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { applySacredNameReplacements } from "./sacred-names-migration";
+import verseMyFixes from "./verse-my-fixes.json";
 import { applyDiscipleNameReplacements } from "./disciples-names-migration";
 import { fixApocryphaTestament } from "./apocrypha-migration";
 import { populateOriginalText } from "./populate-original-text";
@@ -200,6 +201,40 @@ app.use((req, res, next) => {
           );
           if (solReplace.rowCount && solReplace.rowCount > 0) {
             console.log("[fix] Replaced Solomon -> Solomon (Shalamah) in", solReplace.rowCount, "verses");
+          }
+          // One-time repair: a bad global find-and-replace left a stray "my"
+          // after sacred names (e.g. "God (Ahlahayam) my created") in ~4000
+          // verses. verse-my-fixes.json maps verse id -> {bad, good}; each
+          // update only applies when the row still exactly matches the
+          // corrupted text, so later admin edits are never overwritten.
+          try {
+            const corruptionCond = `text LIKE '%(Ahlahayam) my%' OR text LIKE '%my (Yahawah)%' OR text LIKE '%my (God (Ahlahayam))%' OR text LIKE '%my (Ahlahayam)%'`;
+            const probe = await pool.query(
+              `SELECT 1 FROM verses WHERE ${corruptionCond} LIMIT 1`
+            );
+            if (probe.rowCount && probe.rowCount > 0) {
+              const myFixes = verseMyFixes as { id: number; bad: string; good: string }[];
+              let fixed = 0;
+              for (let i = 0; i < myFixes.length; i += 500) {
+                const batch = myFixes.slice(i, i + 500);
+                const res = await pool.query(
+                  `UPDATE verses AS v SET text = f.good
+                   FROM unnest($1::int[], $2::text[], $3::text[]) AS f(id, bad, good)
+                   WHERE v.id = f.id AND v.text = f.bad`,
+                  [batch.map(b => b.id), batch.map(b => b.bad), batch.map(b => b.good)]
+                );
+                fixed += res.rowCount ?? 0;
+              }
+              const remaining = await pool.query(
+                `SELECT COUNT(*)::int AS n FROM verses WHERE ${corruptionCond}`
+              );
+              console.log(
+                "[fix] Removed stray 'my' after sacred names in", fixed,
+                "verses;", remaining.rows[0]?.n ?? "?", "rows still match corruption patterns"
+              );
+            }
+          } catch (err) {
+            console.error("[fix] stray-my repair error:", err);
           }
           // Reclassify legacy broadcasts: prior to the privacy fix, admin
           // broadcasts were stored with type='admin_message' (the same type

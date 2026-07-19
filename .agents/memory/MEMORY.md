@@ -1,4 +1,5 @@
 - [SW cache versioning & canon-index freshness](sw-cache-and-canon-index.md) — bump CACHE_VERSION (sw.js) + EXPECTED_SW_CACHE (main.tsx) together; use network-first for /api/books so newly added books appear in installed PWAs.
+- [Prod verse data repairs](prod-verse-data-repairs.md) — prod-only text corruption happens (admin find/replace); fix via bundled JSON fix list + exact-match guarded boot UPDATE, never runtime fs paths in CJS bundle.
 - [bash/rg output obfuscation](tooling-output-obfuscation.md) — grep/bash tool output garbles identifiers (isAdmin→"n"); trust the read tool for exact symbol names/values.
 - [TTS audiobook copyright refusals](tts-audiobook-refusals.md) — gpt-audio chat model speaks refusals aloud on scripture; fix via provenance prompt + refusal guard. OpenAI /audio/speech unsupported by proxy; FISH_AUDIO_API_KEY invalid.
 - [ISB verse text & sacred-name rendering](isb-verse-name-rendering.md) — name stored inline as "God (Ahlahayam)"; no "my" auto-insertion; possessive edits are per-verse/interpretive, never bulk. grep masks the literal name.
