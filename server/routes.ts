@@ -13,6 +13,7 @@ import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integra
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import { registerImageRoutes } from "./replit_integrations/image/routes";
 import OpenAI from "openai";
+import { z } from "zod";
 import xss from "xss";
 import { checkContent } from "./content-filter";
 
@@ -2144,6 +2145,126 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     } catch (error: any) {
       console.error("Get user location error:", error);
       res.status(500).json({ message: "Failed to get location" });
+    }
+  });
+
+  // ===== Clip Studio (premium/admin only) =====
+  const isPremiumOrAdmin = async (req: any, res: any, next: any) => {
+    const userId = getUserId(req);
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const user = await authStorage.getUser(userId);
+    if (!user?.isAdmin && !user?.isPremium) {
+      return res.status(403).json({ message: "Premium access required" });
+    }
+    next();
+  };
+
+  app.get("/api/clips", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+    try {
+      const clips = await storage.getVideoClipsByUser(getUserId(req)!);
+      res.json(clips);
+    } catch (error) {
+      console.error("Get clips error:", error);
+      res.status(500).json({ message: "Failed to load clips" });
+    }
+  });
+
+  app.post("/api/clips", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+    try {
+      const userId = getUserId(req)!;
+      const { isValidVideoUrl, processManualClip, processAiHighlights, tryAcquireJobSlot, releaseJobSlot } = await import("./clip-studio");
+      const body = z.object({
+        sourceUrl: z.string().trim().max(2000),
+        mode: z.enum(["manual", "ai"]),
+        title: z.string().trim().max(120).optional().default(""),
+        startSec: z.number().int().min(0).optional(),
+        endSec: z.number().int().min(1).optional(),
+        count: z.number().int().min(1).max(5).optional().default(3),
+      }).parse(req.body);
+
+      if (!isValidVideoUrl(body.sourceUrl)) {
+        return res.status(400).json({ message: "Please enter a valid video URL (YouTube link or direct video file)." });
+      }
+
+      if (body.mode === "manual") {
+        if (body.startSec === undefined || body.endSec === undefined || body.endSec <= body.startSec) {
+          return res.status(400).json({ message: "Please provide a valid start and end time." });
+        }
+        if (body.endSec - body.startSec > 180) {
+          return res.status(400).json({ message: "Clips can be at most 3 minutes long." });
+        }
+        if (!tryAcquireJobSlot(userId)) {
+          return res.status(429).json({ message: "A clip is already being processed. Please wait for it to finish." });
+        }
+        const clip = await storage.createVideoClip({
+          userId, sourceUrl: body.sourceUrl, title: body.title,
+          startSec: body.startSec, endSec: body.endSec, mode: "manual",
+        });
+        processManualClip(clip)
+          .catch(err => console.error("Clip processing error:", err))
+          .finally(() => releaseJobSlot(userId));
+        return res.json(clip);
+      }
+
+      // AI highlights: create a job row, process in background
+      if (!tryAcquireJobSlot(userId)) {
+        return res.status(429).json({ message: "A clip is already being processed. Please wait for it to finish." });
+      }
+      const job = await storage.createVideoClip({
+        userId, sourceUrl: body.sourceUrl, title: body.title,
+        startSec: 0, endSec: 0, mode: "ai",
+      });
+      processAiHighlights(job, body.count)
+        .catch(err => console.error("AI highlights error:", err))
+        .finally(() => releaseJobSlot(userId));
+      res.json(job);
+    } catch (error: any) {
+      if (error?.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid request" });
+      }
+      console.error("Create clip error:", error);
+      res.status(500).json({ message: "Failed to create clip" });
+    }
+  });
+
+  app.get("/api/clips/:id/file", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+    try {
+      const clip = await storage.getVideoClip(parseInt(String(req.params.id)));
+      if (!clip || clip.userId !== getUserId(req)) return res.status(404).json({ message: "Clip not found" });
+      if (clip.status !== "ready" || !clip.filePath) return res.status(409).json({ message: "Clip is not ready" });
+      const { clipFilePath } = await import("./clip-studio");
+      const fs = await import("fs");
+      const filePath = clipFilePath(clip.filePath);
+      if (!fs.existsSync(filePath)) return res.status(410).json({ message: "This clip file has expired. Please regenerate it." });
+      res.setHeader("Content-Type", "video/mp4");
+      if (req.query.download === "1") {
+        const safeName = (clip.title || `clip-${clip.id}`).replace(/[^a-zA-Z0-9 _-]/g, "").slice(0, 60) || `clip-${clip.id}`;
+        res.setHeader("Content-Disposition", `attachment; filename="${safeName}.mp4"`);
+      }
+      res.sendFile(filePath);
+    } catch (error) {
+      console.error("Serve clip error:", error);
+      res.status(500).json({ message: "Failed to serve clip" });
+    }
+  });
+
+  app.delete("/api/clips/:id", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+    try {
+      const clip = await storage.getVideoClip(parseInt(String(req.params.id)));
+      if (!clip || clip.userId !== getUserId(req)) return res.status(404).json({ message: "Clip not found" });
+      if (clip.filePath) {
+        try {
+          const { clipFilePath } = await import("./clip-studio");
+          const fs = await import("fs");
+          fs.unlinkSync(clipFilePath(clip.filePath));
+        } catch {}
+      }
+      await storage.deleteVideoClip(clip.id);
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Delete clip error:", error);
+      res.status(500).json({ message: "Failed to delete clip" });
     }
   });
 

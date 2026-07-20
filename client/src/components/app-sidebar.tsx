@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useLayout } from "@/lib/layout-context";
 import { useLanguage } from "@/lib/i18n";
-import { BookOpen, ScrollText, Shield, Settings2 } from "lucide-react";
+import { BookOpen, ScrollText, Shield, Settings2, Film } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -112,6 +112,23 @@ export function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              {(user?.isAdmin || user?.isPremium) && (
+                <SidebarMenuItem onClick={handleLinkClick}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === "/clip-studio"}
+                    className={`
+                      font-sans transition-all duration-200
+                      ${location === "/clip-studio" ? 'bg-sidebar-primary text-sidebar-primary-foreground font-medium' : 'hover:bg-sidebar-accent'}
+                    `}
+                  >
+                    <Link href="/clip-studio" className="flex items-center gap-3 py-2" data-testid="link-clip-studio">
+                      <Film className="w-4 h-4" />
+                      <span>{(t.nav as Record<string, string>).clipStudio || "Clip Studio"}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
               {user?.isAdmin && (
                 <SidebarMenuItem onClick={handleLinkClick}>
                   <SidebarMenuButton

@@ -343,3 +343,27 @@ export type VerseWithBook = {
   verse: Verse;
   book: Book;
 };
+
+export const videoClips = pgTable("video_clips", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  title: text("title").notNull().default(""),
+  startSec: integer("start_sec").notNull(),
+  endSec: integer("end_sec").notNull(),
+  mode: text("mode").notNull(), // 'manual' | 'ai'
+  status: text("status").notNull().default("pending"), // pending | processing | ready | error
+  error: text("error"),
+  filePath: text("file_path"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertVideoClipSchema = createInsertSchema(videoClips).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+  error: true,
+  filePath: true,
+});
+export type InsertVideoClip = z.infer<typeof insertVideoClipSchema>;
+export type VideoClip = typeof videoClips.$inferSelect;

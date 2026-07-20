@@ -1,7 +1,7 @@
 import { db, pool } from "./db";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
-  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations, crossReferences, bookIntroductions, historyEntries,
+  books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations, crossReferences, bookIntroductions, historyEntries, videoClips,
   type Book, type BookIntroduction, type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook, type CrossReference, type CrossRef,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
@@ -14,6 +14,7 @@ import {
   type PushSubscription, type InsertPushSubscription,
   type NameReplacement,
   type NamePronunciation,
+  type VideoClip, type InsertVideoClip,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 import OpenAI from "openai";
@@ -297,6 +298,10 @@ export interface IStorage {
   saveCrossReferences(bookId: number, chapter: number, verse: number, refs: CrossRef[]): Promise<CrossReference>;
   addCrossReference(bookId: number, chapter: number, verse: number, ref: CrossRef): Promise<CrossReference>;
   removeCrossReference(bookId: number, chapter: number, verse: number, refIndex: number): Promise<CrossReference | null>;
+  createVideoClip(clip: InsertVideoClip): Promise<VideoClip>;
+  getVideoClipsByUser(userId: string): Promise<VideoClip[]>;
+  getVideoClip(id: number): Promise<VideoClip | undefined>;
+  deleteVideoClip(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1617,6 +1622,26 @@ export class DatabaseStorage implements IStorage {
         set: { pronunciation: existing.pronunciation },
       });
     return true;
+  }
+
+  async createVideoClip(clip: InsertVideoClip): Promise<VideoClip> {
+    const [row] = await db.insert(videoClips).values(clip).returning();
+    return row;
+  }
+
+  async getVideoClipsByUser(userId: string): Promise<VideoClip[]> {
+    return db.select().from(videoClips)
+      .where(eq(videoClips.userId, userId))
+      .orderBy(desc(videoClips.id));
+  }
+
+  async getVideoClip(id: number): Promise<VideoClip | undefined> {
+    const [row] = await db.select().from(videoClips).where(eq(videoClips.id, id));
+    return row;
+  }
+
+  async deleteVideoClip(id: number): Promise<void> {
+    await db.delete(videoClips).where(eq(videoClips.id, id));
   }
 }
 

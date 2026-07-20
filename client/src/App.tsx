@@ -54,6 +54,7 @@ import PaulPage from "@/pages/paul";
 import DavidPage from "@/pages/david";
 import HistoryPage from "@/pages/history";
 import AdminPage from "@/pages/admin";
+import ClipStudioPage from "@/pages/clip-studio";
 
 function Router() {
   return (
@@ -84,6 +85,7 @@ function Router() {
       <Route path="/notifications" component={NotificationsPage} />
       <Route path="/customize" component={CustomizePage} />
       <Route path="/admin" component={AdminPage} />
+      <Route path="/clip-studio" component={ClipStudioPage} />
       <Route component={NotFound} />
     </Switch>
   );

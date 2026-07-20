@@ -29,6 +29,7 @@ const en = {
     community: "Community",
     notifications: "Notifications",
     history: "Israelite History",
+    clipStudio: "Clip Studio",
   },
   navShort: {
     readBible: "Read",

@@ -31,6 +31,7 @@ const es: TranslationKeys = {
     community: "Comunidad",
     notifications: "Notificaciones",
     history: "Historia Israelita",
+    clipStudio: "Estudio de Clips",
   },
   navShort: {
     readBible: "Leer",
