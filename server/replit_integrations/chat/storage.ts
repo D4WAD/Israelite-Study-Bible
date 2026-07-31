@@ -1,6 +1,6 @@
 import { db } from "../../db";
 import { conversations, messages, users } from "@shared/schema";
-import { eq, desc, and, ne } from "drizzle-orm";
+import { eq, desc, and, ne, inArray } from "drizzle-orm";
 
 export type AdminConversation = typeof conversations.$inferSelect & {
   userEmail: string | null;
@@ -14,6 +14,7 @@ export interface IChatStorage {
   getAllConversationsForAdmin(): Promise<AdminConversation[]>;
   createConversation(title: string, userId?: string | null): Promise<typeof conversations.$inferSelect>;
   deleteConversation(id: number, userId?: string | null): Promise<void>;
+  deleteAllConversations(userId: string): Promise<void>;
   getMessagesByConversation(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
   createMessage(conversationId: number, role: string, content: string): Promise<typeof messages.$inferSelect>;
   getUserHistory(userId: string, excludeConversationId: number, limit?: number): Promise<{ role: string; content: string }[]>;
@@ -65,6 +66,17 @@ export const chatStorage: IChatStorage = {
     if (conv.length === 0) return;
     await db.delete(messages).where(eq(messages.conversationId, id));
     await db.delete(conversations).where(eq(conversations.id, id));
+  },
+
+  async deleteAllConversations(userId: string) {
+    const convs = await db
+      .select({ id: conversations.id })
+      .from(conversations)
+      .where(eq(conversations.userId, userId));
+    if (convs.length === 0) return;
+    const ids = convs.map((c) => c.id);
+    await db.delete(messages).where(inArray(messages.conversationId, ids));
+    await db.delete(conversations).where(inArray(conversations.id, ids));
   },
 
   async getMessagesByConversation(conversationId: number) {

@@ -100,6 +100,18 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
+  app.delete("/api/conversations", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      await chatStorage.deleteAllConversations(userId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error clearing conversations:", error);
+      res.status(500).json({ error: "Failed to clear history" });
+    }
+  });
+
   app.delete("/api/conversations/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);

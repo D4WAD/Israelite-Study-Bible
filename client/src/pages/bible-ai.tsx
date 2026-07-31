@@ -2,6 +2,17 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Bot, Send, Plus, Trash2, MessageSquare, Loader2, Sparkles, History, ArrowLeft } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -201,6 +212,16 @@ export default function BibleAIPage() {
     onSuccess: (data: Conversation) => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
       setActiveConversationId(data.id);
+    },
+  });
+
+  const clearAllConversations = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", "/api/conversations");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      setActiveConversationId(null);
     },
   });
 
@@ -560,6 +581,38 @@ export default function BibleAIPage() {
                 </div>
               ) : (
                 <div className="space-y-2">
+                  <div className="flex justify-end">
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          data-testid="button-clear-all-history"
+                          variant="ghost"
+                          size="sm"
+                          className="text-muted-foreground hover:text-destructive"
+                          disabled={clearAllConversations.isPending}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                          {t.bibleAI.clearAll}
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>{t.bibleAI.clearAllTitle}</AlertDialogTitle>
+                          <AlertDialogDescription>{t.bibleAI.clearAllDescription}</AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
+                          <AlertDialogAction
+                            data-testid="button-confirm-clear-all"
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => clearAllConversations.mutate()}
+                          >
+                            {t.common.delete}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
                   {conversations.map((conv) => (
                     <div
                       key={conv.id}
