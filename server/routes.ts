@@ -2268,5 +2268,133 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
   });
 
+  // ===== Media Studio (premium/admin only): AI images & videos =====
+  const { MEDIA_UPLOADS_DIR, ensureMediaDirs, isImageUpload, isVideoUpload, sniffUploadKind } = await import("./media-studio");
+  ensureMediaDirs();
+  const multer = (await import("multer")).default;
+  const mediaUpload = multer({
+    storage: multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, MEDIA_UPLOADS_DIR),
+      filename: (_req, file, cb) => {
+        const ext = (file.originalname.match(/\.[a-zA-Z0-9]+$/)?.[0] || "").toLowerCase();
+        cb(null, `up-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
+      },
+    }),
+    limits: { fileSize: 100 * 1024 * 1024, files: 4 },
+    fileFilter: (_req, file, cb) => {
+      const ok = /^(image\/(png|jpe?g|webp)|video\/(mp4|quicktime|webm|x-m4v))$/.test(file.mimetype);
+      cb(null, ok);
+    },
+  });
+
+  app.get("/api/media", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+    try {
+      res.json(await storage.getMediaCreations(getUserId(req)!));
+    } catch (error) {
+      console.error("Get media error:", error);
+      res.status(500).json({ message: "Failed to load creations" });
+    }
+  });
+
+  app.post("/api/media", isAuthenticated, isPremiumOrAdmin, mediaUpload.array("files", 4), async (req, res) => {
+    const uploaded = (req.files as Express.Multer.File[] | undefined) || [];
+    const fsMod = await import("fs");
+    const cleanupNow = () => { for (const f of uploaded) { try { fsMod.unlinkSync(f.path); } catch {} } };
+    try {
+      const userId = getUserId(req)!;
+      const { processImageCreation, processVideoCreation } = await import("./media-studio");
+      const { tryAcquireJobSlot, releaseJobSlot } = await import("./clip-studio");
+      const body = z.object({
+        kind: z.enum(["image", "video"]),
+        prompt: z.string().trim().min(3).max(2000),
+        title: z.string().trim().max(120).optional().default(""),
+        sceneCount: z.coerce.number().int().min(1).max(6).optional().default(4),
+      }).parse(req.body);
+
+      const fileNames = uploaded.map(f => f.filename);
+      // Images accept only picture inputs
+      if (body.kind === "image" && fileNames.some(isVideoUpload)) {
+        cleanupNow();
+        return res.status(400).json({ message: "Only pictures can be used as input for image creation." });
+      }
+      if (fileNames.some(f => !isImageUpload(f) && !isVideoUpload(f))) {
+        cleanupNow();
+        return res.status(400).json({ message: "Unsupported file type. Use PNG/JPG/WebP images or MP4/MOV/WebM videos." });
+      }
+      // Verify real content matches the claimed type (magic bytes) and cap image sizes.
+      for (const f of uploaded) {
+        const claimed = isImageUpload(f.filename) ? "image" : "video";
+        if (sniffUploadKind(f.path) !== claimed) {
+          cleanupNow();
+          return res.status(400).json({ message: "A file's content does not match its type. Please upload valid pictures or videos." });
+        }
+        if (claimed === "image" && f.size > 20 * 1024 * 1024) {
+          cleanupNow();
+          return res.status(400).json({ message: "Pictures must be under 20MB." });
+        }
+      }
+      if (!tryAcquireJobSlot(userId)) {
+        cleanupNow();
+        return res.status(429).json({ message: "A creation is already being processed. Please wait for it to finish." });
+      }
+      const creation = await storage.createMediaCreation({
+        userId, kind: body.kind, prompt: body.prompt, title: body.title, inputFiles: fileNames,
+      });
+      const job = body.kind === "image"
+        ? processImageCreation(creation)
+        : processVideoCreation(creation, body.sceneCount);
+      job.catch(err => console.error("Media processing error:", err))
+        .finally(() => releaseJobSlot(userId));
+      res.json(creation);
+    } catch (error: any) {
+      cleanupNow();
+      if (error?.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid request" });
+      }
+      console.error("Create media error:", error);
+      res.status(500).json({ message: "Failed to start creation" });
+    }
+  });
+
+  app.get("/api/media/:id/file", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+    try {
+      const item = await storage.getMediaCreation(parseInt(String(req.params.id)));
+      if (!item || item.userId !== getUserId(req)) return res.status(404).json({ message: "Not found" });
+      if (item.status !== "ready" || !item.filePath) return res.status(409).json({ message: "Not ready" });
+      const { mediaFilePath } = await import("./media-studio");
+      const fs = await import("fs");
+      const filePath = mediaFilePath(item.filePath);
+      if (!fs.existsSync(filePath)) return res.status(410).json({ message: "This file has expired. Please regenerate it." });
+      res.setHeader("Content-Type", item.kind === "video" ? "video/mp4" : "image/png");
+      if (req.query.download === "1") {
+        const safeName = (item.title || `creation-${item.id}`).replace(/[^a-zA-Z0-9 _-]/g, "").slice(0, 60) || `creation-${item.id}`;
+        res.setHeader("Content-Disposition", `attachment; filename="${safeName}.${item.kind === "video" ? "mp4" : "png"}"`);
+      }
+      res.sendFile(filePath);
+    } catch (error) {
+      console.error("Serve media error:", error);
+      res.status(500).json({ message: "Failed to serve file" });
+    }
+  });
+
+  app.delete("/api/media/:id", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+    try {
+      const item = await storage.getMediaCreation(parseInt(String(req.params.id)));
+      if (!item || item.userId !== getUserId(req)) return res.status(404).json({ message: "Not found" });
+      if (item.filePath) {
+        try {
+          const { mediaFilePath } = await import("./media-studio");
+          const fs = await import("fs");
+          fs.unlinkSync(mediaFilePath(item.filePath));
+        } catch {}
+      }
+      await storage.deleteMediaCreation(item.id);
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Delete media error:", error);
+      res.status(500).json({ message: "Failed to delete creation" });
+    }
+  });
+
   return httpServer;
 }

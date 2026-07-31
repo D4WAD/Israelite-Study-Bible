@@ -4,5 +4,6 @@
 - [bash/rg output obfuscation](tooling-output-obfuscation.md) — grep/bash tool output garbles identifiers (isAdmin→"n"); trust the read tool for exact symbol names/values.
 - [TTS audiobook copyright refusals](tts-audiobook-refusals.md) — gpt-audio chat model speaks refusals aloud on scripture; fix via provenance prompt + refusal guard. OpenAI /audio/speech unsupported by proxy; FISH_AUDIO_API_KEY invalid.
 - [ISB verse text & sacred-name rendering](isb-verse-name-rendering.md) — name stored inline as "God (Ahlahayam)"; no "my" auto-insertion; possessive edits are per-verse/interpretive, never bulk. grep masks the literal name.
+- [AI gateway media endpoint support](ai-gateway-media-support.md) — gateway supports gpt-image-1 generations/edits (b64) but no /videos (Sora) or /audio/speech; compose runtime videos with ffmpeg from images.
 - [OpenAI gpt-5 migration constraints](openai-gpt5-migration.md) — gpt-5 rejects max_tokens (use max_completion_tokens) & non-default temperature; replace temp with reasoning_effort:"minimal" to avoid token starvation.
 - [Bible AI personalization & conversation access control](bible-ai-personalization.md) — AI "history training" = retrieval + system-prompt injection of the user's own past Q&A exchanges (not fine-tuning); messages route must verify conversation ownership by userId.

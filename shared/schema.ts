@@ -367,3 +367,26 @@ export const insertVideoClipSchema = createInsertSchema(videoClips).omit({
 });
 export type InsertVideoClip = z.infer<typeof insertVideoClipSchema>;
 export type VideoClip = typeof videoClips.$inferSelect;
+
+export const mediaCreations = pgTable("media_creations", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  kind: text("kind").notNull(), // 'image' | 'video'
+  prompt: text("prompt").notNull(),
+  title: text("title").notNull().default(""),
+  inputFiles: jsonb("input_files").$type<string[]>().default([]), // uploaded source file names
+  status: text("status").notNull().default("pending"), // pending | processing | ready | error
+  error: text("error"),
+  filePath: text("file_path"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertMediaCreationSchema = createInsertSchema(mediaCreations).omit({
+  id: true,
+  createdAt: true,
+  status: true,
+  error: true,
+  filePath: true,
+});
+export type InsertMediaCreation = z.infer<typeof insertMediaCreationSchema>;
+export type MediaCreation = typeof mediaCreations.$inferSelect;

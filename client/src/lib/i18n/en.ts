@@ -30,6 +30,7 @@ const en = {
     notifications: "Notifications",
     history: "Israelite History",
     clipStudio: "Clip Studio",
+    mediaStudio: "Media Studio",
   },
   navShort: {
     readBible: "Read",

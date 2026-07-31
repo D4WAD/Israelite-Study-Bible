@@ -15,6 +15,7 @@ import {
   type NameReplacement,
   type NamePronunciation,
   type VideoClip, type InsertVideoClip,
+  mediaCreations, type MediaCreation, type InsertMediaCreation,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 import OpenAI from "openai";
@@ -302,6 +303,10 @@ export interface IStorage {
   getVideoClipsByUser(userId: string): Promise<VideoClip[]>;
   getVideoClip(id: number): Promise<VideoClip | undefined>;
   deleteVideoClip(id: number): Promise<void>;
+  createMediaCreation(item: InsertMediaCreation): Promise<MediaCreation>;
+  getMediaCreations(userId: string): Promise<MediaCreation[]>;
+  getMediaCreation(id: number): Promise<MediaCreation | undefined>;
+  deleteMediaCreation(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1642,6 +1647,26 @@ export class DatabaseStorage implements IStorage {
 
   async deleteVideoClip(id: number): Promise<void> {
     await db.delete(videoClips).where(eq(videoClips.id, id));
+  }
+
+  async createMediaCreation(item: InsertMediaCreation): Promise<MediaCreation> {
+    const [row] = await db.insert(mediaCreations).values(item).returning();
+    return row;
+  }
+
+  async getMediaCreations(userId: string): Promise<MediaCreation[]> {
+    return db.select().from(mediaCreations)
+      .where(eq(mediaCreations.userId, userId))
+      .orderBy(desc(mediaCreations.id));
+  }
+
+  async getMediaCreation(id: number): Promise<MediaCreation | undefined> {
+    const [row] = await db.select().from(mediaCreations).where(eq(mediaCreations.id, id));
+    return row;
+  }
+
+  async deleteMediaCreation(id: number): Promise<void> {
+    await db.delete(mediaCreations).where(eq(mediaCreations.id, id));
   }
 }
 
