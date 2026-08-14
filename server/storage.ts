@@ -354,6 +354,10 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  private stripParagraphMarker(text: string): string {
+    return text.replace(/^#\s*/, "");
+  }
+
   async getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]> {
     if (version && SPANISH_VERSIONS.has(version) && APOCRYPHA_BOOK_IDS.has(bookId)) {
       const englishRows = await db.select().from(verses)
@@ -399,9 +403,10 @@ export class DatabaseStorage implements IStorage {
       }));
     }
     if (version === "lexicon") {
-      return await db.select().from(verses)
+      const rows = await db.select().from(verses)
         .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
         .orderBy(verses.verse);
+      return rows.map(r => ({ ...r, text: this.stripParagraphMarker(r.text) }));
     }
     if (version === "kjv") {
       const rows = await db.select().from(verses)
@@ -409,13 +414,14 @@ export class DatabaseStorage implements IStorage {
         .orderBy(verses.verse);
       return rows.map(r => ({
         ...r,
-        text: r.originalText ?? reverseSacredNames(r.text),
+        text: this.stripParagraphMarker(r.originalText ?? reverseSacredNames(r.text)),
         originalText: null,
       }));
     }
-    return await db.select().from(verses)
+    const rows = await db.select().from(verses)
       .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
       .orderBy(verses.verse);
+    return rows.map(r => ({ ...r, text: this.stripParagraphMarker(r.text) }));
   }
 
   async getGntChapter(bookId: number, chapter: number): Promise<Verse[]> {
@@ -489,7 +495,7 @@ export class DatabaseStorage implements IStorage {
       [`%${query}%`]
     );
     return result.rows.map((r: any) => ({
-      verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: r.text },
+      verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: this.stripParagraphMarker(r.text), originalText: null },
       book: { id: r.bid, name: r.name, testament: r.testament },
     }));
   }
@@ -722,7 +728,7 @@ export class DatabaseStorage implements IStorage {
     );
 
     return result.rows.map((r: any) => ({
-      verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: r.text },
+      verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: this.stripParagraphMarker(r.text), originalText: null },
       book: { id: r.bid, name: r.name, testament: r.testament },
     }));
   }
