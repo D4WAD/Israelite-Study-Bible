@@ -5,6 +5,7 @@ import OpenAI from "openai";
 import { db } from "./db";
 import { mediaCreations, type MediaCreation } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import { uploadToObjectStore, MEDIA_PREFIX } from "./object-store";
 
 const MEDIA_DIR = path.resolve(process.cwd(), "generated_media");
 export const MEDIA_UPLOADS_DIR = path.join(MEDIA_DIR, "uploads");
@@ -231,6 +232,7 @@ export async function processImageCreation(creation: MediaCreation): Promise<voi
     const buf = await generateDoctrineImage(creation.prompt, inputs);
     const fileName = `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`;
     fs.writeFileSync(mediaFilePath(fileName), buf);
+    await uploadToObjectStore(MEDIA_PREFIX + fileName, mediaFilePath(fileName));
     await updateStatus(creation.id, { status: "ready", filePath: fileName });
   } catch (err: any) {
     console.error("[media-studio] Image job failed:", err);
@@ -292,6 +294,7 @@ export async function processVideoCreation(creation: MediaCreation, aiSceneCount
 
     const fileName = `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.mp4`;
     await concatSegments(segments, mediaFilePath(fileName));
+    await uploadToObjectStore(MEDIA_PREFIX + fileName, mediaFilePath(fileName));
     await updateStatus(creation.id, { status: "ready", filePath: fileName });
   } catch (err: any) {
     console.error("[media-studio] Video job failed:", err);

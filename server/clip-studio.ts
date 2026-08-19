@@ -7,6 +7,7 @@ import OpenAI from "openai";
 import { db } from "./db";
 import { videoClips, type VideoClip } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import { uploadToObjectStore, CLIPS_PREFIX } from "./object-store";
 
 const CLIPS_DIR = path.resolve(process.cwd(), "generated_clips");
 const MAX_CLIP_SECONDS = 180;
@@ -244,6 +245,7 @@ async function cutClip(sourceFile: string, startSec: number, endSec: number): Pr
   if (res.code !== 0 || !fs.existsSync(outFile)) {
     throw new Error("Failed to cut the clip.");
   }
+  await uploadToObjectStore(CLIPS_PREFIX + fileName, outFile);
   return fileName;
 }
 

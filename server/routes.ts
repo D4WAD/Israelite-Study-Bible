@@ -2222,9 +2222,14 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
       if (!clip || clip.userId !== getUserId(req)) return res.status(404).json({ message: "Clip not found" });
       if (clip.status !== "ready" || !clip.filePath) return res.status(409).json({ message: "Clip is not ready" });
       const { clipFilePath } = await import("./clip-studio");
+      const { restoreFromObjectStore, CLIPS_PREFIX } = await import("./object-store");
       const fs = await import("fs");
       const filePath = clipFilePath(clip.filePath);
-      if (!fs.existsSync(filePath)) return res.status(410).json({ message: "This clip file has expired. Please regenerate it." });
+      if (!fs.existsSync(filePath)) {
+        // Local copy gone (e.g. after a redeploy) — restore from durable storage.
+        const restored = await restoreFromObjectStore(CLIPS_PREFIX + clip.filePath, filePath);
+        if (!restored) return res.status(410).json({ message: "This clip file has expired. Please regenerate it." });
+      }
       res.setHeader("Content-Type", "video/mp4");
       if (req.query.download === "1") {
         const safeName = (clip.title || `clip-${clip.id}`).replace(/[^a-zA-Z0-9 _-]/g, "").slice(0, 60) || `clip-${clip.id}`;
@@ -2247,6 +2252,8 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
           const fs = await import("fs");
           fs.unlinkSync(clipFilePath(clip.filePath));
         } catch {}
+        const { deleteFromObjectStore, CLIPS_PREFIX } = await import("./object-store");
+        await deleteFromObjectStore(CLIPS_PREFIX + clip.filePath);
       }
       await storage.deleteVideoClip(clip.id);
       res.json({ ok: true });
@@ -2259,6 +2266,14 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
   // ===== Media Studio (premium/admin only): AI images & videos =====
   const { MEDIA_UPLOADS_DIR, ensureMediaDirs, isImageUpload, isVideoUpload, sniffUploadKind } = await import("./media-studio");
   ensureMediaDirs();
+  // Log at boot whether durable storage is active (media/clips survive redeploys).
+  import("./object-store").then(({ objectStoreAvailable }) =>
+    objectStoreAvailable().then(ok =>
+      console.log(ok
+        ? "[object-store] Durable App Storage is active for Media & Clip Studio files."
+        : "[object-store] Durable App Storage NOT configured — generated files will be lost on redeploy."),
+    ),
+  ).catch(() => {});
   const multer = (await import("multer")).default;
   const mediaUpload = multer({
     storage: multer.diskStorage({
@@ -2350,9 +2365,14 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
       if (!item || item.userId !== getUserId(req)) return res.status(404).json({ message: "Not found" });
       if (item.status !== "ready" || !item.filePath) return res.status(409).json({ message: "Not ready" });
       const { mediaFilePath } = await import("./media-studio");
+      const { restoreFromObjectStore, MEDIA_PREFIX } = await import("./object-store");
       const fs = await import("fs");
       const filePath = mediaFilePath(item.filePath);
-      if (!fs.existsSync(filePath)) return res.status(410).json({ message: "This file has expired. Please regenerate it." });
+      if (!fs.existsSync(filePath)) {
+        // Local copy gone (e.g. after a redeploy) — restore from durable storage.
+        const restored = await restoreFromObjectStore(MEDIA_PREFIX + item.filePath, filePath);
+        if (!restored) return res.status(410).json({ message: "This file has expired. Please regenerate it." });
+      }
       res.setHeader("Content-Type", item.kind === "video" ? "video/mp4" : "image/png");
       if (req.query.download === "1") {
         const safeName = (item.title || `creation-${item.id}`).replace(/[^a-zA-Z0-9 _-]/g, "").slice(0, 60) || `creation-${item.id}`;
@@ -2375,6 +2395,8 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
           const fs = await import("fs");
           fs.unlinkSync(mediaFilePath(item.filePath));
         } catch {}
+        const { deleteFromObjectStore, MEDIA_PREFIX } = await import("./object-store");
+        await deleteFromObjectStore(MEDIA_PREFIX + item.filePath);
       }
       await storage.deleteMediaCreation(item.id);
       res.json({ ok: true });
