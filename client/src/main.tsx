@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v16-2026-07-19-my-repair";
+const EXPECTED_SW_CACHE = "isb-v17-2026-08-19-strongs";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

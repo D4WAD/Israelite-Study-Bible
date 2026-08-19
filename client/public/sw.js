@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v16-2026-07-19-my-repair';
+const CACHE_VERSION = 'isb-v17-2026-08-19-strongs';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const ALL_CACHES = [STATIC_CACHE, API_CACHE];
@@ -129,6 +129,8 @@ function isCacheableApi(pathname) {
 // the network when online, fall back to cache only when offline.
 const NETWORK_FIRST_API_EXACT = new Set([
   '/api/books',
+  '/api/strongs/chapter',
+  '/api/strongs/source',
 ]);
 
 function isNetworkFirstApi(pathname) {
