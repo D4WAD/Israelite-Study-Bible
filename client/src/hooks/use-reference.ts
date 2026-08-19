@@ -14,6 +14,7 @@ export type ScholarlyReferenceResponse = {
   license: string;
   licenseUrl: string;
   verification: "verified-transcription" | "ocr-draft";
+  matchKind: "entry-heading" | "verified-scan-page" | "headword-occurrence" | null;
   warning: string | null;
 };
 

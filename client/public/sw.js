@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v18-2026-08-19-scholarly-references';
+const CACHE_VERSION = 'isb-v19-2026-08-19-gesenius-occurrences';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const ALL_CACHES = [STATIC_CACHE, API_CACHE];

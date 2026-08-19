@@ -23,12 +23,15 @@ separate sources. It does not generate text for any of these reference works.
 - Display status: OCR draft
 
 Internet Archive's indexed-book service supplies the OCR paragraph and scan
-leaf number. The app accepts only exact normalized Hebrew tokens that appear as
-an entry heading. A small page-anchor list covers headings whose first Hebrew
-letter was damaged by OCR; those leaves were checked against the scan image.
-It does not estimate pages from Strong's numbers. Every result links to the
-selected scan page. OCR is visibly warned as unverified because Hebrew, Greek,
-and typography can be recognized incorrectly.
+leaf number. Entry headings require an exact normalized Hebrew token. A small
+page-anchor list covers headings whose first Hebrew letter was damaged by OCR;
+those leaves were checked against the scan image. When Gesenius lists a word
+only as a derivative or cross-reference rather than a standalone article, the
+app may show that exact Hebrew occurrence with a separate warning that it is
+not a standalone heading. It never substitutes an English-word match or
+estimates pages from Strong's numbers. Every result links to the selected scan
+page. OCR is visibly warned as unverified because Hebrew, Greek, and typography
+can be recognized incorrectly.
 
 ## Hatch–Redpath Septuagint Concordance
 

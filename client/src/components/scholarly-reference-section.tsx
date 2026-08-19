@@ -82,6 +82,11 @@ function ReferenceCard({
           </p>
         ) : (
           <div className="space-y-3">
+            {reference.matchKind === "headword-occurrence" && (
+              <div className="inline-flex rounded-full border border-amber-300/60 dark:border-amber-700/60 bg-amber-100/70 dark:bg-amber-950/50 px-2 py-1 font-sans text-[10px] font-semibold uppercase tracking-wide text-amber-900 dark:text-amber-200">
+                Exact headword occurrence
+              </div>
+            )}
             {reference.warning && (
               <div className={`flex gap-2 rounded-md border border-amber-300/60 dark:border-amber-700/60 bg-amber-100/70 dark:bg-amber-950/50 p-2 font-sans ${textSize} text-amber-900 dark:text-amber-200`}>
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />

@@ -94,6 +94,7 @@ export type ScholarlyReference = {
   license: string;
   licenseUrl: string;
   verification: "verified-transcription" | "ocr-draft";
+  matchKind: "entry-heading" | "verified-scan-page" | "headword-occurrence" | null;
   warning: string | null;
 };
 
@@ -162,6 +163,7 @@ export async function getThayerReference(strongsNumber: string): Promise<Scholar
     license: "CC0 1.0",
     licenseUrl: THAYER_LICENSE_URL,
     verification: "verified-transcription",
+    matchKind: null,
     warning: null,
   };
   if (!range) return unavailable;
@@ -174,6 +176,7 @@ export async function getThayerReference(strongsNumber: string): Promise<Scholar
     status: "available",
     content: entry.content,
     headword: entry.headword,
+    matchKind: "entry-heading",
   };
 }
 
@@ -252,8 +255,16 @@ function choosePage(
   matches: ArchiveMatch[],
   query: string,
   script: "hebrew" | "greek",
-  options: { preferredPage?: number; allowMatchedTokenNearStart?: boolean } = {},
-): { page: number; content: string } | null {
+  options: {
+    preferredPage?: number;
+    allowMatchedTokenNearStart?: boolean;
+    allowAnyExactOccurrence?: boolean;
+  } = {},
+): {
+  page: number;
+  content: string;
+  matchKind: "entry-heading" | "verified-scan-page" | "headword-occurrence";
+} | null {
   const candidates = matches.flatMap((match) => {
     const page = match.par?.find((paragraph) => Number.isInteger(paragraph.page))?.page;
     const sourceText = match.text || "";
@@ -275,9 +286,22 @@ function choosePage(
       options.allowMatchedTokenNearStart
       && exactTokenMatches.some((tokenMatch) => (tokenMatch.index || 0) < 80),
     );
+    const isDerivativeReference = /^deriv(?:ative)?\.?\s/i.test(text);
     const isVerifiedPage = page === options.preferredPage;
-    if (!startsWithHeadword && !matchedTokenNearStart && !isVerifiedPage) return [];
-    return [{ page, text, startsWithHeadword, matchedTokenNearStart, isVerifiedPage }];
+    if (
+      !startsWithHeadword
+      && !matchedTokenNearStart
+      && !isVerifiedPage
+      && !options.allowAnyExactOccurrence
+    ) return [];
+    return [{
+      page,
+      text,
+      startsWithHeadword,
+      matchedTokenNearStart,
+      isDerivativeReference,
+      isVerifiedPage,
+    }];
   });
   if (candidates.length === 0) return null;
 
@@ -285,6 +309,7 @@ function choosePage(
     totalLength: number;
     startsWithHeadword: boolean;
     matchedTokenNearStart: boolean;
+    isDerivativeReference: boolean;
     isVerifiedPage: boolean;
   }>();
   for (const candidate of candidates) {
@@ -292,11 +317,13 @@ function choosePage(
       totalLength: 0,
       startsWithHeadword: false,
       matchedTokenNearStart: false,
+      isDerivativeReference: false,
       isVerifiedPage: false,
     };
     page.totalLength += candidate.text.length;
     page.startsWithHeadword ||= candidate.startsWithHeadword;
     page.matchedTokenNearStart ||= candidate.matchedTokenNearStart;
+    page.isDerivativeReference ||= candidate.isDerivativeReference;
     page.isVerifiedPage ||= candidate.isVerifiedPage;
     pages.set(candidate.page, page);
   }
@@ -305,8 +332,9 @@ function choosePage(
     score:
       (summary.isVerifiedPage ? -2_000_000 : 0)
       + (summary.startsWithHeadword ? -1_000_000 : 0)
+      + (summary.isDerivativeReference ? -750_000 : 0)
       + (summary.matchedTokenNearStart ? -500_000 : 0)
-      - summary.totalLength,
+      - Math.min(summary.totalLength, 10_000),
   }));
   rankedPages.sort((a, b) => a.score - b.score || a.page - b.page);
   const selectedPage = rankedPages[0].page;
@@ -316,7 +344,13 @@ function choosePage(
     .map((candidate) => candidate.text)
     .filter((text, index, all) => all.indexOf(text) === index)
     .slice(0, 4);
-  return { page: selectedPage, content: paragraphs.join("\n\n") };
+  const selectedSummary = pages.get(selectedPage)!;
+  const matchKind = selectedSummary.isVerifiedPage
+    ? "verified-scan-page"
+    : selectedSummary.startsWithHeadword
+      ? "entry-heading"
+      : "headword-occurrence";
+  return { page: selectedPage, content: paragraphs.join("\n\n"), matchKind };
 }
 
 function ocrUnavailable(sourceId: "gesenius" | "hatch-redpath", source: ArchiveSource, headword: string): ScholarlyReference {
@@ -333,6 +367,7 @@ function ocrUnavailable(sourceId: "gesenius" | "hatch-redpath", source: ArchiveS
     license: source.license,
     licenseUrl: source.licenseUrl,
     verification: "ocr-draft",
+    matchKind: null,
     warning: "The source scan is public domain, but no reliable OCR match was found for this headword.",
   };
 }
@@ -350,6 +385,8 @@ export async function getGeseniusReference(
   const matches = await searchArchive(GESENIUS_SOURCE, headword);
   const selected = choosePage(matches, headword, "hebrew", {
     preferredPage: VERIFIED_GESENIUS_SCAN_PAGES[strongsNumber],
+    allowMatchedTokenNearStart: true,
+    allowAnyExactOccurrence: true,
   });
   if (!selected) return ocrUnavailable("gesenius", GESENIUS_SOURCE, originalWord);
 
@@ -366,7 +403,10 @@ export async function getGeseniusReference(
     license: GESENIUS_SOURCE.license,
     licenseUrl: GESENIUS_SOURCE.licenseUrl,
     verification: "ocr-draft",
-    warning: "OCR excerpt from the original public-domain scan. Hebrew and Greek characters may contain recognition errors, and the entry may continue on adjacent pages; verify wording on the linked scan page.",
+    matchKind: selected.matchKind,
+    warning: selected.matchKind === "headword-occurrence"
+      ? "Internet Archive OCR found this exact Hebrew headword on the linked scan page, but not as a standalone article heading. Gesenius may list it as a derivative or cross-reference; verify the surrounding entry on the scan."
+      : "OCR excerpt from the original public-domain scan. Hebrew and Greek characters may contain recognition errors, and the entry may continue on adjacent pages; verify wording on the linked scan page.",
   };
 }
 
@@ -414,6 +454,7 @@ export async function getHatchRedpathReference(
     license: source.license,
     licenseUrl: source.licenseUrl,
     verification: "ocr-draft",
+    matchKind: selected.matchKind,
     warning: "OCR excerpt from the original public-domain concordance. This is an LXX occurrence record, not a dictionary definition, and it may continue on adjacent pages; verify references on the linked scan page.",
   };
 }

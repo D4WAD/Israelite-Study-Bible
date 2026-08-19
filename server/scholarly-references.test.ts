@@ -77,6 +77,38 @@ test("Gesenius OCR selection favors the exact headword heading and returns its s
       "https://archive.org/details/hebrewenglishlex00gese/page/n400/mode/1up",
     );
     assert.equal(result.verification, "ocr-draft");
+    assert.equal(result.matchKind, "verified-scan-page");
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test("Gesenius returns an exact derivative occurrence when no standalone heading exists", async () => {
+  const originalFetch = global.fetch;
+  global.fetch = async () => new Response(JSON.stringify({
+    matches: [
+      {
+        text: "Here too may be referred Job 34, 36 <IA_FTS_MATCH>איוב</IA_FTS_MATCH>, let Job be tried.",
+        par: [{ page: 18 }],
+      },
+      {
+        text: "Deriv. <IA_FTS_MATCH>איוב</IA_FTS_MATCH>, and",
+        par: [{ page: 56 }],
+      },
+      {
+        text: "Job 31, 40 <IA_FTS_MATCH>איוב</IA_FTS_MATCH> and another citation.",
+        par: [{ page: 1156 }],
+      },
+    ],
+  }), { status: 200, headers: { "content-type": "application/json" } });
+
+  try {
+    const result = await getGeseniusReference("H347", "אִיּוֹב");
+    assert.equal(result.status, "available");
+    assert.equal(result.pageIndex, 56);
+    assert.equal(result.matchKind, "headword-occurrence");
+    assert.match(result.content || "", /Deriv\. איוב/);
+    assert.match(result.warning || "", /derivative or cross-reference/);
   } finally {
     global.fetch = originalFetch;
   }
