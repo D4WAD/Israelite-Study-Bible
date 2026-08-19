@@ -21,6 +21,11 @@ import {
   PREMIUM_PANEL_IDS,
   type PremiumPanelId,
 } from "@shared/premium-panels";
+import {
+  getGeseniusReference,
+  getHatchRedpathReference,
+  getThayerReference,
+} from "./scholarly-references";
 
 const translatorRateBucket: Map<string, { count: number; resetAt: number }> = new Map();
 
@@ -602,11 +607,7 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
       }
       const entry = await storage.getStrongsEntry(strongsNumber);
       if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
-
-      res.json({
-        geseniusDefinition: entry.geseniusDefinition || null,
-        source: entry.geseniusDefinition ? "Gesenius Hebrew-Chaldee Lexicon" : null,
-      });
+      res.json(await getGeseniusReference(strongsNumber, entry.originalWord));
     } catch (err: any) {
       console.error("[gesenius] Error reading definition:", err?.message);
       res.status(500).json({ message: "Failed to read Gesenius definition" });
@@ -621,14 +622,25 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
       }
       const entry = await storage.getStrongsEntry(strongsNumber);
       if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
-
-      res.json({
-        greekLexiconDefinition: entry.greekLexiconDefinition || null,
-        source: entry.greekLexiconDefinition ? "Thayer's Greek-English Lexicon" : null,
-      });
+      res.json(await getThayerReference(strongsNumber));
     } catch (err: any) {
       console.error("[greek-lexicon] Error reading definition:", err?.message);
       res.status(500).json({ message: "Failed to read Greek lexicon definition" });
+    }
+  });
+
+  app.get("/api/strongs/:strongsNumber/hatch-redpath", async (req, res) => {
+    try {
+      const { strongsNumber } = req.params;
+      if (!strongsNumber || !strongsNumber.startsWith("G")) {
+        return res.status(400).json({ message: "Hatch–Redpath lookup requires a Greek entry (G number)" });
+      }
+      const entry = await storage.getStrongsEntry(strongsNumber);
+      if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
+      res.json(await getHatchRedpathReference(strongsNumber, entry.originalWord));
+    } catch (err: any) {
+      console.error("[hatch-redpath] Error reading source:", err?.message);
+      res.status(500).json({ message: "Failed to read Hatch–Redpath source" });
     }
   });
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
-import { useStrongsVerses, useGeseniusDefinition, useGreekLexiconDefinition } from "@/hooks/use-reference";
+import { useStrongsVerses } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
 import { applyIntroSacredNames } from "@/lib/sacred-name-intro";
 import { useLanguage } from "@/lib/i18n";
@@ -50,6 +50,7 @@ import { useSwipe } from "@/hooks/use-swipe";
 import { isRedLetterVerse } from "@/lib/red-letter-verses";
 import { getHeadingForVerse } from "@/lib/section-headings";
 import { ScriptureText } from "@/components/scripture-link";
+import { ScholarlyReferenceSection } from "@/components/scholarly-reference-section";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -319,8 +320,8 @@ function WordPopup({
   const results = exactEntries.data;
   const popupRef = useRef<HTMLDivElement>(null);
 
-  const POPUP_W = 290;
-  const POPUP_H = 230;
+  const POPUP_W = Math.min(360, window.innerWidth - 16);
+  const POPUP_H = Math.min(650, window.innerHeight - 16);
   const baseLeft = Math.max(8, Math.min(position.x - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
   const baseTop = position.y > window.innerHeight / 2
     ? Math.max(8, position.y - POPUP_H - 16)
@@ -360,7 +361,7 @@ function WordPopup({
       ref={popupRef}
       data-testid="word-popup"
       style={{ position: "fixed", left, top, width: POPUP_W, zIndex: 9999 }}
-      className="bg-card border border-border shadow-2xl rounded-2xl p-3 animate-in fade-in zoom-in-95 duration-150"
+      className="bg-card border border-border shadow-2xl rounded-2xl p-3 max-h-[calc(100vh-1rem)] overflow-y-auto animate-in fade-in zoom-in-95 duration-150"
     >
       <div
         {...wordDragProps}
@@ -429,6 +430,9 @@ function WordPopup({
               </p>
             </div>
           )}
+          <div className="mt-2">
+            <ScholarlyReferenceSection strongsNumber={firstEntry.strongsNumber} compact />
+          </div>
         </div>
       )}
       {!!effectiveNumbers?.length && (
@@ -982,71 +986,6 @@ function StrongsVerseList({ strongsNumber, gloss, onNavigate }: { strongsNumber:
   );
 }
 
-function LexiconSection({ strongsNumber }: { strongsNumber: string }) {
-  const { t } = useLanguage();
-  const isHebrew = strongsNumber.startsWith("H");
-  const isGreek = strongsNumber.startsWith("G");
-  const [expanded, setExpanded] = useState(true);
-  const gesenius = useGeseniusDefinition(isHebrew && expanded ? strongsNumber : undefined);
-  const greek = useGreekLexiconDefinition(isGreek && expanded ? strongsNumber : undefined);
-  const { data: lexiconDef, isLoading, isError } = isHebrew ? gesenius : greek;
-
-  if (!isHebrew && !isGreek) return null;
-
-  const titleLabel = isHebrew ? t.strongs.geseniusDefinition : t.strongs.thayerDefinition;
-  const loadingLabel = isHebrew ? t.strongs.geseniusLoading : t.strongs.thayerLoading;
-  const unavailableLabel = isHebrew ? t.strongs.geseniusUnavailable : t.strongs.thayerUnavailable;
-
-  if (!expanded) {
-    return (
-      <button
-        onClick={() => setExpanded(true)}
-        data-testid={`button-lexicon-${strongsNumber}`}
-        className="w-full flex items-center gap-2 rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/60 dark:bg-amber-950/30 px-3 py-2.5 text-left hover:bg-amber-100/80 dark:hover:bg-amber-900/40 transition-colors group"
-      >
-        <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span className="font-sans text-xs font-semibold text-amber-800 dark:text-amber-300 group-hover:underline">
-          {titleLabel}
-        </span>
-        <ChevronDown className="w-3 h-3 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
-      </button>
-    );
-  }
-
-  return (
-    <div className="rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/50 dark:bg-amber-950/20 overflow-hidden">
-      <button
-        onClick={() => setExpanded(false)}
-        className="w-full flex items-center gap-2 px-3 py-2 border-b border-amber-200/40 dark:border-amber-700/30 hover:bg-amber-100/60 dark:hover:bg-amber-900/30 transition-colors"
-      >
-        <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span className="font-sans text-xs font-semibold text-amber-800 dark:text-amber-300">
-          {titleLabel}
-        </span>
-        <ChevronUp className="w-3 h-3 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
-      </button>
-      <div className="px-3 py-2.5">
-        {isLoading ? (
-          <div className="flex items-center gap-2 py-2">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600 dark:text-amber-400" />
-            <span className="font-sans text-xs text-amber-700 dark:text-amber-300">
-              {loadingLabel}
-            </span>
-          </div>
-        ) : isError || !lexiconDef ? (
-          <p className="font-sans text-xs text-muted-foreground italic py-1">
-            {unavailableLabel}
-          </p>
-        ) : (
-          <p className="font-serif text-xs text-foreground/85 leading-relaxed whitespace-pre-line" data-testid={`text-lexicon-${strongsNumber}`}>
-            {lexiconDef}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function StrongsPanel({
   word,
   strongsNumbers,
@@ -1187,7 +1126,7 @@ function StrongsPanel({
                         {entry.etymology || derivation}
                       </p>
                     )}
-                    <LexiconSection strongsNumber={entry.strongsNumber} />
+              <ScholarlyReferenceSection strongsNumber={entry.strongsNumber} compact />
                     <p className="text-[9px] font-sans text-muted-foreground/40 italic">
                       {t.strongs.source}: {entry.definitionSource || "Strong's Exhaustive Concordance"}
                       {entry.definitionSourceVersion ? ` · ${entry.definitionSourceVersion}` : ""}

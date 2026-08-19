@@ -9,6 +9,7 @@
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
     "test:strongs": "tsx --test server/strongs-migration.test.ts && node scripts/validate-strongs.mjs",
+    "test:scholarly": "tsx --test server/scholarly-references.test.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

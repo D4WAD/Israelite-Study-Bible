@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useStrongs, useSearchStrongs, useStrongsVerses, useGeseniusDefinition, useGreekLexiconDefinition } from "@/hooks/use-reference";
+import { useStrongs, useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate, PRONUNCIATION_GUIDES } from "@/lib/transliterate";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import { ScholarlyReferenceSection } from "@/components/scholarly-reference-section";
 
 function isStrongsNumber(val: string) {
   return /^[HhGg]\d+$/.test(val.trim());
@@ -76,71 +77,6 @@ function VerseList({ strongsNumber, word, limit = 8 }: { strongsNumber: string; 
           )}
         </button>
       )}
-    </div>
-  );
-}
-
-function LexiconSection({ strongsNumber }: { strongsNumber: string }) {
-  const { t } = useLanguage();
-  const isHebrew = strongsNumber.startsWith("H");
-  const isGreek = strongsNumber.startsWith("G");
-  const [expanded, setExpanded] = useState(true);
-  const gesenius = useGeseniusDefinition(isHebrew && expanded ? strongsNumber : undefined);
-  const greek = useGreekLexiconDefinition(isGreek && expanded ? strongsNumber : undefined);
-  const { data: lexiconDef, isLoading, isError } = isHebrew ? gesenius : greek;
-
-  if (!isHebrew && !isGreek) return null;
-
-  const titleLabel = isHebrew ? t.strongs.geseniusDefinition : t.strongs.thayerDefinition;
-  const loadingLabel = isHebrew ? t.strongs.geseniusLoading : t.strongs.thayerLoading;
-  const unavailableLabel = isHebrew ? t.strongs.geseniusUnavailable : t.strongs.thayerUnavailable;
-
-  if (!expanded) {
-    return (
-      <button
-        onClick={() => setExpanded(true)}
-        data-testid={`button-lexicon-${strongsNumber}`}
-        className="w-full flex items-center gap-2 rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/60 dark:bg-amber-950/30 px-4 py-3 text-left hover:bg-amber-100/80 dark:hover:bg-amber-900/40 transition-colors group"
-      >
-        <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span className="font-sans text-sm font-semibold text-amber-800 dark:text-amber-300 group-hover:underline">
-          {titleLabel}
-        </span>
-        <ChevronDown className="w-3.5 h-3.5 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
-      </button>
-    );
-  }
-
-  return (
-    <div className="rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/50 dark:bg-amber-950/20 overflow-hidden">
-      <button
-        onClick={() => setExpanded(false)}
-        className="w-full flex items-center gap-2 px-4 py-3 border-b border-amber-200/40 dark:border-amber-700/30 hover:bg-amber-100/60 dark:hover:bg-amber-900/30 transition-colors"
-      >
-        <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span className="font-sans text-sm font-semibold text-amber-800 dark:text-amber-300">
-          {titleLabel}
-        </span>
-        <ChevronUp className="w-3.5 h-3.5 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
-      </button>
-      <div className="px-4 py-3">
-        {isLoading ? (
-          <div className="flex items-center gap-2 py-3">
-            <Loader2 className="w-4 h-4 animate-spin text-amber-600 dark:text-amber-400" />
-            <span className="font-sans text-sm text-amber-700 dark:text-amber-300">
-              {loadingLabel}
-            </span>
-          </div>
-        ) : isError || !lexiconDef ? (
-          <p className="font-sans text-sm text-muted-foreground italic py-2">
-            {unavailableLabel}
-          </p>
-        ) : (
-          <p className="font-serif text-sm text-foreground/85 leading-relaxed whitespace-pre-line" data-testid={`text-lexicon-${strongsNumber}`}>
-            {lexiconDef}
-          </p>
-        )}
-      </div>
     </div>
   );
 }
@@ -280,7 +216,7 @@ function StrongsCard({ entry }: {
           </div>
         )}
 
-        <LexiconSection strongsNumber={entry.strongsNumber} />
+      <ScholarlyReferenceSection strongsNumber={entry.strongsNumber} />
 
         <div className="flex items-center gap-1.5 pt-1">
           <span className="text-[10px] font-sans text-muted-foreground/50 italic">

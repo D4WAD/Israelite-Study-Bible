@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v17-2026-08-19-strongs';
+const CACHE_VERSION = 'isb-v18-2026-08-19-scholarly-references';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const ALL_CACHES = [STATIC_CACHE, API_CACHE];
