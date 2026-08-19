@@ -42,3 +42,34 @@ test("sacred-name additions use explicit mappings rather than word guessing", ()
   assert.deepEqual(aligned.get(0)?.strongsNumbers, ["H430"]);
   assert.deepEqual(aligned.get(1)?.strongsNumbers, ["H430"]);
 });
+
+test("KJV display alignment preserves Strong's IDs when an article shifts word positions", () => {
+  const tokens: VerseStrongsSourceToken[] = [
+    {
+      surface: "Behold",
+      strongsNumbers: ["H2009"],
+      originalWords: ["הֵן"],
+      morphology: [],
+    },
+    {
+      surface: "the LORD'S",
+      strongsNumbers: ["H3068"],
+      originalWords: ["יְהֹוָה"],
+      morphology: [],
+    },
+    {
+      surface: "hand",
+      strongsNumbers: ["H3027"],
+      originalWords: ["יָד"],
+      morphology: [],
+    },
+  ];
+
+  const aligned = alignVerseStrongs(
+    "Behold, the LORD'S hand is not shortened",
+    tokens,
+    "OT",
+  );
+
+  assert.deepEqual(aligned.get(3)?.strongsNumbers, ["H3027"]);
+});

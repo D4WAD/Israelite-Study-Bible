@@ -526,7 +526,35 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
     if (!Number.isInteger(bookId) || bookId <= 0 || !Number.isInteger(chapter) || chapter <= 0) {
       return res.status(400).json({ message: "Valid bookId and chapter are required" });
     }
-    const result = await storage.getChapterStrongs(bookId, chapter);
+    const version = (req.query.version as string) || "isb";
+    if (!["isb", "kjv", "lexicon"].includes(version)) {
+      return res.status(400).json({
+        message: "Contextual Strong's lookup is available for ISB, KJV, and Lexicon modes",
+      });
+    }
+
+    const nameStyle = (req.query.nameStyle as string) || "yahawah";
+    let displayVerses = await storage.getChapter(bookId, chapter, version);
+    if ((version === "isb" || version === "lexicon") && nameStyle !== "yahawah") {
+      if (nameStyle === "yahuah") {
+        displayVerses = displayVerses.map((verse) => ({
+          ...verse,
+          text: convertToYahuahStyle(verse.text),
+        }));
+      } else if (nameStyle === "custom") {
+        const cGod = (req.query.cGod as string) || "";
+        const cMessiah = (req.query.cMessiah as string) || "";
+        const cElohim = (req.query.cElohim as string) || "";
+        const cIsrael = (req.query.cIsrael as string) || "";
+        displayVerses = displayVerses.map((verse) => ({
+          ...verse,
+          text: convertToCustomStyle(verse.text, cGod, cMessiah, cElohim, cIsrael),
+        }));
+      }
+    }
+
+    const displayTexts = new Map(displayVerses.map((verse) => [verse.verse, verse.text]));
+    const result = await storage.getChapterStrongs(bookId, chapter, displayTexts);
     res.json(result);
   });
 

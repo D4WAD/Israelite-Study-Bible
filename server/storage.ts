@@ -307,7 +307,11 @@ export interface IStorage {
   getGntChapter(bookId: number, chapter: number): Promise<Verse[]>;
   getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined>;
   searchStrongs(query: string): Promise<StrongsEntry[]>;
-  getChapterStrongs(bookId: number, chapter: number): Promise<ChapterStrongsResponse>;
+  getChapterStrongs(
+    bookId: number,
+    chapter: number,
+    displayTexts?: ReadonlyMap<number, string>,
+  ): Promise<ChapterStrongsResponse>;
   getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]>;
   updateGeseniusDefinition(strongsNumber: string, definition: string): Promise<void>;
   updateGreekLexiconDefinition(strongsNumber: string, definition: string): Promise<void>;
@@ -669,7 +673,11 @@ export class DatabaseStorage implements IStorage {
     return result.rows;
   }
 
-  async getChapterStrongs(bookId: number, chapter: number): Promise<ChapterStrongsResponse> {
+  async getChapterStrongs(
+    bookId: number,
+    chapter: number,
+    displayTexts?: ReadonlyMap<number, string>,
+  ): Promise<ChapterStrongsResponse> {
     const sourceRows = await pool.query<{
       verse: number;
       testament: string;
@@ -702,7 +710,8 @@ export class DatabaseStorage implements IStorage {
     const allNumbers = new Set<string>();
 
     for (const row of sourceRows.rows) {
-      const aligned = alignVerseStrongs(row.text, row.tokens, row.testament);
+      const displayText = displayTexts?.get(row.verse) ?? row.text;
+      const aligned = alignVerseStrongs(displayText, row.tokens, row.testament);
       alignedByVerse.set(row.verse, aligned);
       aligned.forEach((item) => {
         item.strongsNumbers.forEach((number) => allNumbers.add(number));
@@ -732,7 +741,7 @@ export class DatabaseStorage implements IStorage {
       const aligned = alignedByVerse.get(row.verse);
       if (!aligned) continue;
       const verseResult: ChapterStrongsMap[number] = {};
-      const displayWords = row.text.split(/\s+/);
+      const displayWords = (displayTexts?.get(row.verse) ?? row.text).split(/\s+/);
       aligned.forEach((item, wordIndex) => {
         const entries = item.strongsNumbers
           .map((number) => entriesByNumber.get(number))

@@ -1573,7 +1573,14 @@ function CrossRefPopup({
 }
 
 export default function ReadPage() {
-  const { version, displayBookName, spokenBookName, isSpanish } = useVersion();
+  const {
+    version,
+    displayBookName,
+    spokenBookName,
+    isSpanish,
+    sacredNameStyle,
+    customSacredNames,
+  } = useVersion();
   const { t } = useLanguage();
   const { data: books, isLoading: booksLoading } = useBooks();
   const searchString = useSearch();
@@ -2155,20 +2162,41 @@ export default function ReadPage() {
   }, [selectedRange, verses, selectedBook, selectedChapter, displayBookName]);
 
   const isLexicon = version === "lexicon";
+  const supportsContextualStrongs = version === "isb" || version === "kjv" || isLexicon;
   const [lexiconDisplayMode, setLexiconDisplayMode] = useState<LexiconDisplayMode>("english");
+  const customSacredNamesKey = sacredNameStyle === "custom"
+    ? JSON.stringify(customSacredNames)
+    : "";
   const { data: lexiconData } = useTanQuery<ChapterStrongsResponse>({
-    queryKey: ["/api/strongs/chapter", selectedBookId, selectedChapter],
+    queryKey: [
+      "/api/strongs/chapter",
+      selectedBookId,
+      selectedChapter,
+      version,
+      sacredNameStyle,
+      customSacredNamesKey,
+    ],
     queryFn: async () => {
       if (!selectedBookId) return { source: null, verses: {} };
       const params = new URLSearchParams({
         bookId: String(selectedBookId),
         chapter: String(selectedChapter),
+        version,
       });
+      if (sacredNameStyle !== "yahawah") {
+        params.set("nameStyle", sacredNameStyle);
+      }
+      if (sacredNameStyle === "custom") {
+        if (customSacredNames.god) params.set("cGod", customSacredNames.god);
+        if (customSacredNames.messiah) params.set("cMessiah", customSacredNames.messiah);
+        if (customSacredNames.elohim) params.set("cElohim", customSacredNames.elohim);
+        if (customSacredNames.israel) params.set("cIsrael", customSacredNames.israel);
+      }
       const res = await fetch(`/api/strongs/chapter?${params}`);
       if (!res.ok) return { source: null, verses: {} };
       return res.json();
     },
-    enabled: isLexicon && !!selectedBookId,
+    enabled: supportsContextualStrongs && !!selectedBookId,
     staleTime: 1000 * 60 * 10,
   });
 
