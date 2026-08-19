@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v20-2026-08-19-lexicon-workspace";
+const EXPECTED_SW_CACHE = "isb-v21-2026-08-19-lexicon-console";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

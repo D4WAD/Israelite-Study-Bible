@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v20-2026-08-19-lexicon-workspace';
+const CACHE_VERSION = 'isb-v21-2026-08-19-lexicon-console';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const ALL_CACHES = [STATIC_CACHE, API_CACHE];
