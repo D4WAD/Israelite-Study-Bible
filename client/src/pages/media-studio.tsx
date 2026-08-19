@@ -17,6 +17,7 @@ import {
   AlertCircle, Lock, Upload, X,
 } from "lucide-react";
 import type { MediaCreation } from "@shared/schema";
+import { usePremiumPanels } from "@/hooks/use-premium-panels";
 
 const REFRESH_WHILE_PROCESSING = (data: MediaCreation[] | undefined) =>
   data?.some(c => c.status === "pending" || c.status === "processing") ? 5000 : false;
@@ -29,6 +30,7 @@ export default function MediaStudioPage() {
   const { language } = useLanguage();
   const { toast } = useToast();
   const es = language === "es";
+  const { canAccessPanel } = usePremiumPanels();
 
   const [kind, setKind] = useState<"image" | "video">("image");
   const [prompt, setPrompt] = useState("");
@@ -37,7 +39,7 @@ export default function MediaStudioPage() {
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const canAccess = !!user && (user.isAdmin || user.isPremium);
+  const canAccess = !!user && canAccessPanel("media-studio");
 
   const { data: creations, isLoading } = useQuery<MediaCreation[]>({
     queryKey: ["/api/media"],

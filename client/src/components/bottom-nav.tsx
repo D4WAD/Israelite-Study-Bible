@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { ChevronsRight } from "lucide-react";
 import { useLayout } from "@/lib/layout-context";
 import { useLanguage } from "@/lib/i18n";
+import { usePremiumPanels } from "@/hooks/use-premium-panels";
 
 const SHORT_TITLE_KEYS: Record<string, string> = {
   read: "readBible",
@@ -31,6 +32,7 @@ export function BottomNav() {
   const [location] = useLocation();
   const { panels } = useLayout();
   const { t } = useLanguage();
+  const { canAccessPanel } = usePremiumPanels();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(true);
   const [expanded, setExpanded] = useState(false);
@@ -86,7 +88,7 @@ export function BottomNav() {
         )}
         style={{ WebkitOverflowScrolling: "touch" }}
       >
-        {panels.map((item) => {
+        {panels.filter((item) => canAccessPanel(item.id)).map((item) => {
           const isActive =
             location === item.url ||
             (item.url !== "/" && location.startsWith(item.url));

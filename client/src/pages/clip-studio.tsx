@@ -15,6 +15,7 @@ import {
   Film, Scissors, Sparkles, Download, Trash2, Loader2, AlertCircle, Lock,
 } from "lucide-react";
 import type { VideoClip } from "@shared/schema";
+import { usePremiumPanels } from "@/hooks/use-premium-panels";
 
 function parseTimeToSeconds(input: string): number | null {
   const trimmed = input.trim();
@@ -44,6 +45,7 @@ export default function ClipStudioPage() {
   const { language } = useLanguage();
   const { toast } = useToast();
   const es = language === "es";
+  const { canAccessPanel } = usePremiumPanels();
 
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
@@ -52,7 +54,7 @@ export default function ClipStudioPage() {
   const [mode, setMode] = useState<"manual" | "ai">("manual");
   const [aiCount, setAiCount] = useState("3");
 
-  const canAccess = !!user && (user.isAdmin || user.isPremium);
+  const canAccess = !!user && canAccessPanel("clip-studio");
 
   const { data: clips, isLoading: clipsLoading } = useQuery<VideoClip[]>({
     queryKey: ["/api/clips"],

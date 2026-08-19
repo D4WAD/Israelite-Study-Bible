@@ -16,6 +16,11 @@ import OpenAI from "openai";
 import { z } from "zod";
 import xss from "xss";
 import { checkContent } from "./content-filter";
+import {
+  DEFAULT_PREMIUM_PANEL_IDS,
+  PREMIUM_PANEL_IDS,
+  type PremiumPanelId,
+} from "@shared/premium-panels";
 
 const translatorRateBucket: Map<string, { count: number; resetAt: number }> = new Map();
 
@@ -1683,6 +1688,42 @@ Respond ONLY with valid JSON.`;
     }
   });
 
+  const getPremiumPanelIds = async (): Promise<PremiumPanelId[]> => {
+    const value = await storage.getAppSetting("premium_panels");
+    if (!value) return DEFAULT_PREMIUM_PANEL_IDS;
+    try {
+      const parsed = JSON.parse(value);
+      if (!Array.isArray(parsed)) return DEFAULT_PREMIUM_PANEL_IDS;
+      return parsed.filter(
+        (id): id is PremiumPanelId => typeof id === "string" && PREMIUM_PANEL_IDS.has(id),
+      );
+    } catch {
+      return DEFAULT_PREMIUM_PANEL_IDS;
+    }
+  };
+
+  app.get("/api/premium-panels", async (_req, res) => {
+    res.json({ panelIds: await getPremiumPanelIds() });
+  });
+
+  app.put("/api/admin/premium-panels", isAuthenticated, async (req, res) => {
+    const userId = getUserId(req)!;
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(userId);
+    if (!currentUser?.isAdmin) return res.status(403).json({ message: "Admin only" });
+
+    const result = z.object({ panelIds: z.array(z.string()) }).safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ message: "panelIds array required" });
+    }
+    const uniquePanelIds = Array.from(new Set(result.data.panelIds));
+    if (uniquePanelIds.some((id) => !PREMIUM_PANEL_IDS.has(id))) {
+      return res.status(400).json({ message: "Unknown panel ID" });
+    }
+    await storage.setAppSetting("premium_panels", JSON.stringify(uniquePanelIds));
+    res.json({ panelIds: uniquePanelIds });
+  });
+
   app.get("/api/page-content/:pageId", async (req, res) => {
     try {
       const userId = getUserId(req);
@@ -2148,8 +2189,10 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
   });
 
-  // ===== Clip Studio (premium/admin only) =====
-  const isPremiumOrAdmin = async (req: any, res: any, next: any) => {
+  // ===== Configurable panel access =====
+  const requirePanelAccess = (panelId: PremiumPanelId) => async (req: any, res: any, next: any) => {
+    const premiumPanelIds = await getPremiumPanelIds();
+    if (!premiumPanelIds.includes(panelId)) return next();
     const userId = getUserId(req);
     if (!userId) return res.status(401).json({ message: "Unauthorized" });
     const { authStorage } = await import("./replit_integrations/auth/storage");
@@ -2159,8 +2202,10 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
     next();
   };
+  const clipStudioAccess = requirePanelAccess("clip-studio");
+  const mediaStudioAccess = requirePanelAccess("media-studio");
 
-  app.get("/api/clips", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+  app.get("/api/clips", isAuthenticated, clipStudioAccess, async (req, res) => {
     try {
       const clips = await storage.getVideoClipsByUser(getUserId(req)!);
       res.json(clips);
@@ -2170,7 +2215,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
   });
 
-  app.post("/api/clips", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+  app.post("/api/clips", isAuthenticated, clipStudioAccess, async (req, res) => {
     try {
       const userId = getUserId(req)!;
       const { isValidVideoUrl, processManualClip, processAiHighlights, tryAcquireJobSlot, releaseJobSlot } = await import("./clip-studio");
@@ -2228,7 +2273,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
   });
 
-  app.get("/api/clips/:id/file", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+  app.get("/api/clips/:id/file", isAuthenticated, clipStudioAccess, async (req, res) => {
     try {
       const clip = await storage.getVideoClip(parseInt(String(req.params.id)));
       if (!clip || clip.userId !== getUserId(req)) return res.status(404).json({ message: "Clip not found" });
@@ -2249,7 +2294,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
   });
 
-  app.delete("/api/clips/:id", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+  app.delete("/api/clips/:id", isAuthenticated, clipStudioAccess, async (req, res) => {
     try {
       const clip = await storage.getVideoClip(parseInt(String(req.params.id)));
       if (!clip || clip.userId !== getUserId(req)) return res.status(404).json({ message: "Clip not found" });
@@ -2287,7 +2332,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     },
   });
 
-  app.get("/api/media", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+  app.get("/api/media", isAuthenticated, mediaStudioAccess, async (req, res) => {
     try {
       res.json(await storage.getMediaCreations(getUserId(req)!));
     } catch (error) {
@@ -2296,7 +2341,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
   });
 
-  app.post("/api/media", isAuthenticated, isPremiumOrAdmin, mediaUpload.array("files", 4), async (req, res) => {
+  app.post("/api/media", isAuthenticated, mediaStudioAccess, mediaUpload.array("files", 4), async (req, res) => {
     const uploaded = (req.files as Express.Multer.File[] | undefined) || [];
     const fsMod = await import("fs");
     const cleanupNow = () => { for (const f of uploaded) { try { fsMod.unlinkSync(f.path); } catch {} } };
@@ -2356,7 +2401,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
   });
 
-  app.get("/api/media/:id/file", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+  app.get("/api/media/:id/file", isAuthenticated, mediaStudioAccess, async (req, res) => {
     try {
       const item = await storage.getMediaCreation(parseInt(String(req.params.id)));
       if (!item || item.userId !== getUserId(req)) return res.status(404).json({ message: "Not found" });
@@ -2377,7 +2422,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     }
   });
 
-  app.delete("/api/media/:id", isAuthenticated, isPremiumOrAdmin, async (req, res) => {
+  app.delete("/api/media/:id", isAuthenticated, mediaStudioAccess, async (req, res) => {
     try {
       const item = await storage.getMediaCreation(parseInt(String(req.params.id)));
       if (!item || item.userId !== getUserId(req)) return res.status(404).json({ message: "Not found" });

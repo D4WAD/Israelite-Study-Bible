@@ -4,13 +4,24 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import type { User } from "@shared/models/auth";
 import type { FlagWithDetails } from "@shared/schema";
-import { Shield, Crown, UserX, Star, Search, BarChart3, Users, Globe, MapPin, Eye, TrendingUp, Activity, Flag, CheckCircle, XCircle, Trash2, AlertTriangle } from "lucide-react";
+import { Shield, Crown, UserX, Star, Search, BarChart3, Users, Globe, MapPin, Eye, TrendingUp, Activity, Flag, CheckCircle, XCircle, Trash2, AlertTriangle, LockKeyhole, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
+import {
+  PREMIUM_PANEL_OPTIONS,
+  type PremiumPanelId,
+} from "@shared/premium-panels";
 
 interface AnalyticsData {
   panelStats: { panel_id: string; views: number }[];
@@ -222,7 +233,15 @@ function AnalyticsDashboard() {
   );
 }
 
-function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
+function UserRow({
+  u,
+  currentUserId,
+  onOpenProfile,
+}: {
+  u: User;
+  currentUserId: string;
+  onOpenProfile: (user: User) => void;
+}) {
   const { toast } = useToast();
   const { t } = useLanguage();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -266,7 +285,13 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
       data-testid={`row-user-${u.id}`}
       className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border/50 bg-card"
     >
-      <div className="flex items-center gap-3 min-w-0">
+      <button
+        type="button"
+        onClick={() => onOpenProfile(u)}
+        className="flex items-center gap-3 min-w-0 text-left rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-label={`Open ${displayName}'s profile`}
+        data-testid={`button-open-profile-${u.id}`}
+      >
         {u.profileImageUrl ? (
           <img
             src={u.profileImageUrl}
@@ -301,7 +326,7 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
             {u.isPremium ? ` · ${t.admin.premium}` : ""}
           </p>
         </div>
-      </div>
+      </button>
 
       {!isCurrentUser && !u.isAdmin && (
         <div className="flex items-center gap-2 shrink-0">
@@ -364,8 +389,55 @@ function UserRow({ u, currentUserId }: { u: User; currentUserId: string }) {
   );
 }
 
+function UserProfileDialog({
+  user,
+  open,
+  onOpenChange,
+}: {
+  user: User | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { t } = useLanguage();
+  if (!user) return null;
+  const displayName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email || t.admin.unknownUser;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle data-testid="text-user-profile-name">{displayName}</DialogTitle>
+          <DialogDescription>{user.email || t.admin.noEmail}</DialogDescription>
+        </DialogHeader>
+        <div className="rounded-xl border border-border/50 bg-muted/30 p-3">
+          {user.profileImageUrl ? (
+            <img
+              src={user.profileImageUrl}
+              alt={`${displayName}'s profile`}
+              className="mx-auto max-h-[62vh] w-full rounded-lg object-contain"
+              data-testid="img-user-profile-full"
+            />
+          ) : (
+            <div
+              className="mx-auto flex aspect-square max-h-72 max-w-72 items-center justify-center rounded-full bg-primary/10 text-7xl font-bold text-primary"
+              data-testid="img-user-profile-placeholder"
+            >
+              {displayName[0]?.toUpperCase() || "?"}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs">
+          {user.isAdmin && <span className="rounded-full bg-amber-500/10 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-400">{t.admin.administrators}</span>}
+          {user.isPremium && <span className="rounded-full bg-primary/10 px-2.5 py-1 font-medium text-primary">{t.admin.premium}</span>}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function UsersPanel({ user }: { user: User }) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const { t } = useLanguage();
 
   const { data: users = [], isLoading: usersLoading } = useQuery<User[]>({
@@ -385,6 +457,7 @@ function UsersPanel({ user }: { user: User }) {
   const adminUsers = filtered.filter((u) => u.isAdmin);
 
   return (
+    <>
     <div className="space-y-5">
       <div className="flex items-center gap-4 text-sm font-sans">
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary">
@@ -425,7 +498,7 @@ function UsersPanel({ user }: { user: User }) {
               </h2>
               <div className="space-y-2">
                 {adminUsers.map((u) => (
-                  <UserRow key={u.id} u={u} currentUserId={user.id} />
+                  <UserRow key={u.id} u={u} currentUserId={user.id} onOpenProfile={setSelectedUser} />
                 ))}
               </div>
             </div>
@@ -439,7 +512,7 @@ function UsersPanel({ user }: { user: User }) {
               </h2>
               <div className="space-y-2">
                 {premiumUsers.map((u) => (
-                  <UserRow key={u.id} u={u} currentUserId={user.id} />
+                  <UserRow key={u.id} u={u} currentUserId={user.id} onOpenProfile={setSelectedUser} />
                 ))}
               </div>
             </div>
@@ -452,7 +525,7 @@ function UsersPanel({ user }: { user: User }) {
               </h2>
               <div className="space-y-2">
                 {regularUsers.map((u) => (
-                  <UserRow key={u.id} u={u} currentUserId={user.id} />
+                  <UserRow key={u.id} u={u} currentUserId={user.id} onOpenProfile={setSelectedUser} />
                 ))}
               </div>
             </div>
@@ -468,6 +541,14 @@ function UsersPanel({ user }: { user: User }) {
         </div>
       )}
     </div>
+    <UserProfileDialog
+      user={selectedUser}
+      open={!!selectedUser}
+      onOpenChange={(open) => {
+        if (!open) setSelectedUser(null);
+      }}
+    />
+    </>
   );
 }
 
@@ -626,8 +707,119 @@ function FlagsPanel() {
   );
 }
 
-function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: "users" | "analytics" | "flags") => void }) {
-  const { t } = useLanguage();
+function PremiumPanelsPanel() {
+  const { language } = useLanguage();
+  const { toast } = useToast();
+  const es = language === "es";
+  const { data, isLoading } = useQuery<{ panelIds: PremiumPanelId[] }>({
+    queryKey: ["/api/premium-panels"],
+  });
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (data) setSelected(new Set(data.panelIds));
+  }, [data]);
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("PUT", "/api/admin/premium-panels", {
+        panelIds: Array.from(selected),
+      });
+      return response.json();
+    },
+    onSuccess: (result) => {
+      queryClient.setQueryData(["/api/premium-panels"], result);
+      toast({
+        title: es ? "Acceso guardado" : "Access saved",
+        description: es
+          ? "Los permisos de los paneles se actualizaron."
+          : "Panel access permissions have been updated.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: es ? "No se pudo guardar" : "Could not save",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const toggle = (panelId: string) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(panelId)) next.delete(panelId);
+      else next.add(panelId);
+      return next;
+    });
+  };
+
+  if (isLoading) {
+    return <div className="h-48 rounded-xl bg-muted animate-pulse" />;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-border/50 bg-card p-4">
+        <div className="flex items-start gap-3 mb-4">
+          <LockKeyhole className="w-5 h-5 text-primary mt-0.5" />
+          <div>
+            <h2 className="font-semibold">
+              {es ? "Paneles exclusivos Premium" : "Premium-only panels"}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {es
+                ? "Marca los paneles que solo podrán abrir los miembros premium y los administradores."
+                : "Select the panels that only premium members and administrators may open."}
+            </p>
+          </div>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {PREMIUM_PANEL_OPTIONS.map((panel) => {
+            const checked = selected.has(panel.id);
+            return (
+              <label
+                key={panel.id}
+                className={cn(
+                  "flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors",
+                  checked ? "border-primary bg-primary/5" : "border-border/50 hover:bg-muted/50",
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggle(panel.id)}
+                  className="h-4 w-4 accent-primary"
+                  data-testid={`checkbox-premium-panel-${panel.id}`}
+                />
+                <span className="text-sm font-medium">
+                  {es ? panel.titleEs : panel.title}
+                </span>
+                {checked && <Crown className="ml-auto h-4 w-4 text-primary" />}
+              </label>
+            );
+          })}
+        </div>
+      </div>
+      <Button
+        onClick={() => saveMutation.mutate()}
+        disabled={saveMutation.isPending}
+        className="w-full gap-2"
+        data-testid="button-save-premium-panels"
+      >
+        <Save className="h-4 w-4" />
+        {saveMutation.isPending
+          ? (es ? "Guardando..." : "Saving...")
+          : (es ? "Guardar acceso a paneles" : "Save panel access")}
+      </Button>
+    </div>
+  );
+}
+
+type AdminTab = "users" | "analytics" | "flags" | "premium-panels";
+
+function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: AdminTab) => void }) {
+  const { t, language } = useLanguage();
   const { data: flagData } = useQuery<{ count: number }>({
     queryKey: ["/api/admin/flags/count"],
     queryFn: async () => {
@@ -641,6 +833,17 @@ function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: "users" | "an
 
   return (
     <div className="flex gap-1 p-1 bg-muted/50 rounded-lg">
+      <button
+        data-testid="button-tab-premium-panels"
+        onClick={() => setTab("premium-panels")}
+        className={cn(
+          "flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors",
+          tab === "premium-panels" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        )}
+      >
+        <LockKeyhole className="w-4 h-4" />
+        <span className="hidden sm:inline">{language === "es" ? "Premium" : "Premium"}</span>
+      </button>
       <button
         data-testid="button-tab-analytics"
         onClick={() => setTab("analytics")}
@@ -686,7 +889,7 @@ function FlagCountTabs({ tab, setTab }: { tab: string; setTab: (t: "users" | "an
 export default function AdminPage() {
   const { user, isLoading: authLoading } = useAuth();
   const [, navigate] = useLocation();
-  const [tab, setTab] = useState<"users" | "analytics" | "flags">("analytics");
+  const [tab, setTab] = useState<AdminTab>("analytics");
   const { t } = useLanguage();
 
   if (authLoading) {
@@ -730,7 +933,15 @@ export default function AdminPage() {
 
       <FlagCountTabs tab={tab} setTab={setTab} />
 
-      {tab === "analytics" ? <AnalyticsDashboard /> : tab === "users" ? <UsersPanel user={user} /> : <FlagsPanel />}
+      {tab === "analytics" ? (
+        <AnalyticsDashboard />
+      ) : tab === "users" ? (
+        <UsersPanel user={user} />
+      ) : tab === "premium-panels" ? (
+        <PremiumPanelsPanel />
+      ) : (
+        <FlagsPanel />
+      )}
     </div>
   );
 }

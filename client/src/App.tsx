@@ -56,38 +56,76 @@ import HistoryPage from "@/pages/history";
 import AdminPage from "@/pages/admin";
 import ClipStudioPage from "@/pages/clip-studio";
 import MediaStudioPage from "@/pages/media-studio";
+import { PremiumPanelGate } from "@/components/premium-panel-gate";
+
+function withPanelAccess(panelId: string, Page: React.ComponentType) {
+  return function PanelAccessRoute() {
+    return (
+      <PremiumPanelGate panelId={panelId}>
+        <Page />
+      </PremiumPanelGate>
+    );
+  };
+}
+
+const ReadPanel = withPanelAccess("read", ReadPage);
+const BibleAIPanel = withPanelAccess("bible-ai", BibleAIPage);
+const SearchPanel = withPanelAccess("search", SearchPage);
+const StrongsPanel = withPanelAccess("strongs", StrongsPage);
+const DictionaryPanel = withPanelAccess("dictionary", DictionaryPage);
+const CrudensPanel = withPanelAccess("crudens", CrudensPage);
+const KingsPanel = withPanelAccess("kings", KingsPage);
+const ProphetsPanel = withPanelAccess("prophets", ProphetsPage);
+const MapsPanel = withPanelAccess("maps", MapsPage);
+const FeastsPanel = withPanelAccess("feasts", FeastsPage);
+const LawsPanel = withPanelAccess("laws", LawsPage);
+const LashawanPanel = withPanelAccess("lashawan", LashawanQadashPage);
+const NameTranslatorPanel = withPanelAccess("translator", NameTranslatorPage);
+const OriginalTranslatorPanel = withPanelAccess("original-translator", OriginalTranslatorPage);
+const YahawashiPanel = withPanelAccess("yahawashi", YahawashiPage);
+const CleanCheckPanel = withPanelAccess("clean-check", CleanCheckPage);
+const DisciplesPanel = withPanelAccess("disciples", DisciplesPage);
+const PaulPanel = withPanelAccess("paul", PaulPage);
+const DavidPanel = withPanelAccess("david", DavidPage);
+const HistoryPanel = withPanelAccess("history", HistoryPage);
+const MusicPanel = withPanelAccess("music", MusicPage);
+const CommunityPanel = withPanelAccess("community", CommunityPage);
+const BookmarksPanel = withPanelAccess("bookmarks", BookmarksPage);
+const NotificationsPanel = withPanelAccess("notifications", NotificationsPage);
+const ClipStudioPanel = withPanelAccess("clip-studio", ClipStudioPage);
+const MediaStudioPanel = withPanelAccess("media-studio", MediaStudioPage);
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={ReadPage} />
-      <Route path="/bible-ai" component={BibleAIPage} />
-      <Route path="/search" component={SearchPage} />
-      <Route path="/strongs" component={StrongsPage} />
-      <Route path="/dictionary" component={DictionaryPage} />
-      <Route path="/crudens" component={CrudensPage} />
-      <Route path="/kings" component={KingsPage} />
-      <Route path="/prophets" component={ProphetsPage} />
-      <Route path="/maps" component={MapsPage} />
-      <Route path="/feasts" component={FeastsPage} />
-      <Route path="/laws" component={LawsPage} />
-      <Route path="/lashawan-qadash" component={LashawanQadashPage} />
-      <Route path="/name-translator" component={NameTranslatorPage} />
-      <Route path="/translator" component={OriginalTranslatorPage} />
-      <Route path="/yahawashi" component={YahawashiPage} />
-      <Route path="/clean-check" component={CleanCheckPage} />
-      <Route path="/disciples" component={DisciplesPage} />
-      <Route path="/paul" component={PaulPage} />
-      <Route path="/david" component={DavidPage} />
-      <Route path="/history" component={HistoryPage} />
-      <Route path="/music" component={MusicPage} />
-      <Route path="/community" component={CommunityPage} />
-      <Route path="/bookmarks" component={BookmarksPage} />
-      <Route path="/notifications" component={NotificationsPage} />
+      <Route path="/" component={ReadPanel} />
+      <Route path="/bible-ai" component={BibleAIPanel} />
+      <Route path="/search" component={SearchPanel} />
+      <Route path="/strongs" component={StrongsPanel} />
+      <Route path="/dictionary" component={DictionaryPanel} />
+      <Route path="/crudens" component={CrudensPanel} />
+      <Route path="/kings" component={KingsPanel} />
+      <Route path="/prophets" component={ProphetsPanel} />
+      <Route path="/maps" component={MapsPanel} />
+      <Route path="/feasts" component={FeastsPanel} />
+      <Route path="/laws" component={LawsPanel} />
+      <Route path="/lashawan-qadash" component={LashawanPanel} />
+      <Route path="/name-translator" component={NameTranslatorPanel} />
+      <Route path="/translator" component={OriginalTranslatorPanel} />
+      <Route path="/yahawashi" component={YahawashiPanel} />
+      <Route path="/clean-check" component={CleanCheckPanel} />
+      <Route path="/disciples" component={DisciplesPanel} />
+      <Route path="/paul" component={PaulPanel} />
+      <Route path="/david" component={DavidPanel} />
+      <Route path="/history" component={HistoryPanel} />
+      <Route path="/music" component={MusicPanel} />
+      <Route path="/community" component={CommunityPanel} />
+      <Route path="/bookmarks" component={BookmarksPanel} />
+      <Route path="/notifications" component={NotificationsPanel} />
       <Route path="/customize" component={CustomizePage} />
       <Route path="/admin" component={AdminPage} />
-      <Route path="/clip-studio" component={ClipStudioPage} />
-      <Route path="/media-studio" component={MediaStudioPage} />
+      <Route path="/clip-studio" component={ClipStudioPanel} />
+      <Route path="/media-studio" component={MediaStudioPanel} />
       <Route component={NotFound} />
     </Switch>
   );

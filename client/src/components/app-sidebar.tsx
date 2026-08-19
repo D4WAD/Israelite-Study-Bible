@@ -17,6 +17,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useCallback } from "react";
+import { usePremiumPanels } from "@/hooks/use-premium-panels";
 
 const PANEL_TITLE_KEYS: Record<string, string> = {
   read: "readBible",
@@ -50,6 +51,7 @@ export function AppSidebar() {
   const { panels } = useLayout();
   const { setOpenMobile } = useSidebar();
   const { t } = useLanguage();
+  const { canAccessPanel } = usePremiumPanels();
 
   const handleLinkClick = useCallback(() => {
     setOpenMobile(false);
@@ -77,7 +79,7 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {panels.map((item) => {
+              {panels.filter((item) => canAccessPanel(item.id)).map((item) => {
                 const isActive = location === item.url || (item.url !== "/" && location.startsWith(item.url));
                 return (
                   <SidebarMenuItem key={item.id} onClick={handleLinkClick}>
@@ -112,7 +114,7 @@ export function AppSidebar() {
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {(user?.isAdmin || user?.isPremium) && (
+              {canAccessPanel("clip-studio") && (
                 <SidebarMenuItem onClick={handleLinkClick}>
                   <SidebarMenuButton
                     asChild
@@ -129,7 +131,7 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
-              {(user?.isAdmin || user?.isPremium) && (
+              {canAccessPanel("media-studio") && (
                 <SidebarMenuItem onClick={handleLinkClick}>
                   <SidebarMenuButton
                     asChild
