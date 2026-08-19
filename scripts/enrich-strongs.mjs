@@ -1,9 +1,9 @@
 /**
  * enrich-strongs.mjs
  *
- * Downloads the OpenScriptures Hebrew Lexicon (Gesenius-derived) and the
- * morphgnt Strong's Greek Dictionary, parses them, and enriches the strongs
- * table with: gloss, part_of_speech, pronunciation, etymology.
+ * Downloads pinned Strong's dictionary sources from OpenScriptures (Hebrew
+ * and Aramaic) and morphgnt (Greek), then enriches the local Strong's table.
+ * These sources are Strong's dictionaries, not full Gesenius or Thayer text.
  *
  * Run:  node scripts/enrich-strongs.mjs
  */
@@ -11,9 +11,9 @@
 import pg from "pg";
 
 const HEBREW_URL =
-  "https://raw.githubusercontent.com/openscriptures/HebrewLexicon/master/HebrewStrong.xml";
+  "https://raw.githubusercontent.com/openscriptures/HebrewLexicon/21c9add13bc727d3a951361778e97e3ff7afd1ce/HebrewStrong.xml";
 const GREEK_URL =
-  "https://raw.githubusercontent.com/morphgnt/strongs-dictionary-xml/master/strongsgreek.xml";
+  "https://raw.githubusercontent.com/morphgnt/strongs-dictionary-xml/dd6758b82f46b620804a8ea677d715844679eea1/strongsgreek.xml";
 
 const { Pool } = pg;
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -76,7 +76,7 @@ function expandPos(code) {
   return map[code] ?? code;
 }
 
-// ── Hebrew (OpenScriptures / Gesenius) ────────────────────────────────────
+// ── Hebrew/Aramaic Strong's (OpenScriptures) ──────────────────────────────
 
 async function enrichHebrew() {
   const xml = await fetchText(HEBREW_URL);
@@ -116,7 +116,15 @@ async function enrichHebrew() {
           SET gloss          = COALESCE($2, gloss),
               part_of_speech = COALESCE($3, part_of_speech),
               pronunciation  = COALESCE($4, pronunciation),
-              etymology      = COALESCE($5, etymology)
+               etymology      = COALESCE($5, etymology),
+               language       = CASE
+                 WHEN definition ILIKE '%(Aramaic)%' OR definition ILIKE '%(Chaldee)%'
+                   THEN 'Aramaic'
+                 ELSE 'Hebrew'
+               END,
+               definition_source = 'Strong''s Hebrew Dictionary (OpenScriptures HebrewLexicon)',
+               definition_source_version = '21c9add13bc727d3a951361778e97e3ff7afd1ce',
+               definition_source_url = 'https://github.com/openscriptures/HebrewLexicon'
         WHERE strongs_number = $1`,
       [id, gloss || null, pos || null, pron || null, etymology || null]
     );
@@ -165,7 +173,11 @@ async function enrichGreek() {
       `UPDATE strongs
           SET gloss         = COALESCE($2, gloss),
               pronunciation = COALESCE($3, pronunciation),
-              etymology     = COALESCE($4, etymology)
+               etymology     = COALESCE($4, etymology),
+               language      = 'Greek',
+               definition_source = 'Strong''s Greek Dictionary (morphgnt XML)',
+               definition_source_version = 'dd6758b82f46b620804a8ea677d715844679eea1',
+               definition_source_url = 'https://github.com/morphgnt/strongs-dictionary-xml'
         WHERE strongs_number = $1`,
       [id, gloss || null, pron || null, etymology || null]
     );

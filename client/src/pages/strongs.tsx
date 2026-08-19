@@ -154,19 +154,18 @@ function StrongsCard({ entry }: {
     partOfSpeech?: string | null;
     pronunciation?: string | null;
     etymology?: string | null;
+    language?: string | null;
+    definitionSource?: string | null;
+    definitionSourceVersion?: string | null;
   };
 }) {
   const { t, language } = useLanguage();
-  const lang = getLanguage(entry.strongsNumber, entry.definition);
+  const lang = getLanguage(entry.strongsNumber, entry.definition, entry.language);
   const style = LANG_STYLES[lang];
   const { englishUsage, derivation } = parseDefinition(entry.definition);
   const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
   const translit = transliterate(entry.originalWord, entry.strongsNumber);
   const isRTL = lang === "Hebrew" || lang === "Aramaic";
-  const isHebrew = lang === "Hebrew" || lang === "Aramaic";
-  const lexiconSource = isHebrew
-    ? t.strongs.geseniusLexicon
-    : t.strongs.thayerLexicon;
 
   const [translated, setTranslated] = useState<{ definition: string; gloss: string; etymology: string } | null>(null);
   const [translating, setTranslating] = useState(false);
@@ -285,7 +284,8 @@ function StrongsCard({ entry }: {
 
         <div className="flex items-center gap-1.5 pt-1">
           <span className="text-[10px] font-sans text-muted-foreground/50 italic">
-            {t.strongs.source}: {lexiconSource}
+            {t.strongs.source}: {entry.definitionSource || "Strong's Exhaustive Concordance"}
+            {entry.definitionSourceVersion ? ` · ${entry.definitionSourceVersion}` : ""}
           </span>
         </div>
 

@@ -5,23 +5,44 @@ export interface ParsedDefinition {
 }
 
 export function parseDefinition(definition: string): ParsedDefinition {
-  const usageMatch = definition.match(/KJV:\s*([^\n]+)/);
-  const derivMatch = definition.match(/Derivation:\s*([\s\S]+?)(?:\n[A-Z]|$)/);
-  const usageStart = definition.indexOf("\nKJV:");
-  const gloss = (usageStart >= 0 ? definition.slice(0, usageStart) : definition)
-    .replace(/Derivation:[\s\S]*/i, "")
-    .trim();
+  const markerPattern = /(?:^|\n)(KJV|Derivation):\s*/gi;
+  const markers = Array.from(definition.matchAll(markerPattern)).map((match) => ({
+    name: match[1].toLowerCase(),
+    markerStart: match.index ?? 0,
+    contentStart: (match.index ?? 0) + match[0].length,
+  }));
+  const readSection = (name: string): string | null => {
+    const markerIndex = markers.findIndex((marker) => marker.name === name);
+    if (markerIndex < 0) return null;
+    const marker = markers[markerIndex];
+    const nextMarker = markers.slice(markerIndex + 1)
+      .find((candidate) => candidate.markerStart > marker.markerStart);
+    const value = definition.slice(marker.contentStart, nextMarker?.markerStart).trim();
+    return value || null;
+  };
+  const firstMarker = markers.reduce(
+    (earliest, marker) => Math.min(earliest, marker.markerStart),
+    definition.length,
+  );
+  const gloss = definition.slice(0, firstMarker).trim();
 
   return {
     gloss,
-    englishUsage: usageMatch ? usageMatch[1].trim() : null,
-    derivation: derivMatch ? derivMatch[1].trim() : null,
+    englishUsage: readSection("kjv"),
+    derivation: readSection("derivation"),
   };
 }
 
 export type OriginalLanguage = "Hebrew" | "Aramaic" | "Greek";
 
-export function getLanguage(strongsNumber: string, definition: string): OriginalLanguage {
+export function getLanguage(
+  strongsNumber: string,
+  definition: string,
+  language?: string | null,
+): OriginalLanguage {
+  if (language === "Hebrew" || language === "Aramaic" || language === "Greek") {
+    return language;
+  }
   if (strongsNumber.startsWith("G")) return "Greek";
   if (definition.includes("(Aramaic)")) return "Aramaic";
   return "Hebrew";

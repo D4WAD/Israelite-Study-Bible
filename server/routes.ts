@@ -520,6 +520,28 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
     }
   });
 
+  app.get("/api/strongs/chapter", async (req, res) => {
+    const bookId = Number(req.query.bookId);
+    const chapter = Number(req.query.chapter);
+    if (!Number.isInteger(bookId) || bookId <= 0 || !Number.isInteger(chapter) || chapter <= 0) {
+      return res.status(400).json({ message: "Valid bookId and chapter are required" });
+    }
+    const result = await storage.getChapterStrongs(bookId, chapter);
+    res.json(result);
+  });
+
+  app.get("/api/strongs/source", (_req, res) => {
+    res.json({
+      name: "CrossWire KJV 1769 with Strong's Numbers and Morphology",
+      version: "git-d490be7e34762deb2c76cb2c1306d4808e27890d",
+      sourceUrl: "https://gitlab.com/crosswire-bible-society/kjv/-/tree/d490be7e34762deb2c76cb2c1306d4808e27890d",
+      importedFile: "kjv.osis.xml",
+      distributionLicense: "GPL",
+      licenseTextUrl: "https://www.gnu.org/licenses/gpl-2.0.txt",
+      notice: "Keep this source revision, license notice, and source URL with redistributed verse-tag data.",
+    });
+  });
+
   app.get(api.strongs.get.path, async (req, res) => {
     const entry = await storage.getStrongsEntry(req.params.strongsNumber);
     if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
@@ -539,16 +561,9 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
   });
 
   app.post("/api/strongs/batch", async (req, res) => {
-    try {
-      const { words, testament } = req.body;
-      if (!Array.isArray(words) || !testament) {
-        return res.status(400).json({ message: "Missing words array or testament" });
-      }
-      const result = await storage.batchSearchStrongs(words, testament);
-      res.json(result);
-    } catch (err) {
-      res.status(500).json({ message: "Batch lookup failed" });
-    }
+    res.status(410).json({
+      message: "Global English-word Strong's guessing has been retired. Use /api/strongs/chapter for authoritative verse-level tags.",
+    });
   });
 
   app.get("/api/strongs/:strongsNumber/gesenius", async (req, res) => {
@@ -560,63 +575,13 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
       const entry = await storage.getStrongsEntry(strongsNumber);
       if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
 
-      if (entry.geseniusDefinition) {
-        return res.json({ geseniusDefinition: entry.geseniusDefinition });
-      }
-
-      const geseniusOpenai = new OpenAI({
-        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      res.json({
+        geseniusDefinition: entry.geseniusDefinition || null,
+        source: entry.geseniusDefinition ? "Gesenius Hebrew-Chaldee Lexicon" : null,
       });
-
-      const { englishUsage, derivation } = parseStrongsDefinition(entry.definition);
-      const primaryGloss = entry.gloss || '';
-      const etymologyText = entry.etymology || derivation || '';
-
-      const response = await geseniusOpenai.chat.completions.create({
-        model: "gpt-5-mini",
-        messages: [
-          {
-            role: "system",
-            content: `You are a biblical Hebrew lexicographer reproducing entries from Gesenius' Hebrew-Chaldee Lexicon (translated by Samuel Prideaux Tregelles). Given a Strong's concordance entry, produce the corresponding Gesenius lexicon entry in a scholarly but readable format.
-
-Format rules:
-- Start with the Hebrew word in transliteration, followed by the root/stem information
-- Include the primary meaning with numbered sub-definitions if applicable
-- Include biblical usage examples with book references (e.g. Gen. 1:1, Isa. 40:3)
-- Include cognate language notes (Aramaic, Arabic, etc.) where relevant
-- Include figurative and extended meanings
-- Keep the tone scholarly and concise, matching Gesenius' style
-- Do NOT include the Hebrew characters (they are shown separately in the UI)
-- Keep the entry between 150-400 words
-- Use standard biblical abbreviations (Gen., Ex., Lev., Num., Deut., Josh., Judg., etc.)`
-          },
-          {
-            role: "user",
-            content: `Strong's Number: ${strongsNumber}
-Hebrew Word: ${entry.originalWord}
-Strong's Definition: ${entry.definition}
-Gloss: ${primaryGloss}
-Part of Speech: ${entry.partOfSpeech || 'unknown'}
-Etymology: ${etymologyText}
-Pronunciation: ${entry.pronunciation || ''}
-
-Please produce the Gesenius' Hebrew-Chaldee Lexicon entry for this word.`
-          }
-        ],
-        reasoning_effort: "minimal",
-        max_completion_tokens: 800,
-      });
-
-      const geseniusDef = response.choices[0]?.message?.content?.trim() || "";
-      if (geseniusDef) {
-        await storage.updateGeseniusDefinition(strongsNumber, geseniusDef);
-      }
-
-      res.json({ geseniusDefinition: geseniusDef });
     } catch (err: any) {
-      console.error("[gesenius] Error generating definition:", err?.message);
-      res.status(500).json({ message: "Failed to generate Gesenius definition" });
+      console.error("[gesenius] Error reading definition:", err?.message);
+      res.status(500).json({ message: "Failed to read Gesenius definition" });
     }
   });
 
@@ -629,63 +594,13 @@ Please produce the Gesenius' Hebrew-Chaldee Lexicon entry for this word.`
       const entry = await storage.getStrongsEntry(strongsNumber);
       if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
 
-      if (entry.greekLexiconDefinition) {
-        return res.json({ greekLexiconDefinition: entry.greekLexiconDefinition });
-      }
-
-      const greekOpenai = new OpenAI({
-        apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-        baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      res.json({
+        greekLexiconDefinition: entry.greekLexiconDefinition || null,
+        source: entry.greekLexiconDefinition ? "Thayer's Greek-English Lexicon" : null,
       });
-
-      const { englishUsage, derivation } = parseStrongsDefinition(entry.definition);
-      const primaryGloss = entry.gloss || '';
-      const etymologyText = entry.etymology || derivation || '';
-
-      const response = await greekOpenai.chat.completions.create({
-        model: "gpt-5-mini",
-        messages: [
-          {
-            role: "system",
-            content: `You are a biblical Greek lexicographer reproducing entries from Thayer's Greek-English Lexicon of the New Testament. Given a Strong's concordance entry, produce the corresponding Thayer lexicon entry in a scholarly but readable format.
-
-Format rules:
-- Start with the Greek word in transliteration, followed by the root/stem and morphological information
-- Include the primary meaning with numbered sub-definitions if applicable
-- Include New Testament usage examples with book references (e.g. Matt. 5:3, John 1:1, Rom. 3:23)
-- Include cognate or classical Greek background where relevant
-- Include figurative and extended meanings
-- Keep the tone scholarly and concise, matching Thayer's style
-- Do NOT include the Greek characters (they are shown separately in the UI)
-- Keep the entry between 150-400 words
-- Use standard biblical abbreviations (Matt., Mk., Lk., Jn., Acts, Rom., 1 Cor., etc.)`
-          },
-          {
-            role: "user",
-            content: `Strong's Number: ${strongsNumber}
-Greek Word: ${entry.originalWord}
-Strong's Definition: ${entry.definition}
-Gloss: ${primaryGloss}
-Part of Speech: ${entry.partOfSpeech || 'unknown'}
-Etymology: ${etymologyText}
-Pronunciation: ${entry.pronunciation || ''}
-
-Please produce the Thayer's Greek-English Lexicon entry for this word.`
-          }
-        ],
-        reasoning_effort: "minimal",
-        max_completion_tokens: 800,
-      });
-
-      const greekDef = response.choices[0]?.message?.content?.trim() || "";
-      if (greekDef) {
-        await storage.updateGreekLexiconDefinition(strongsNumber, greekDef);
-      }
-
-      res.json({ greekLexiconDefinition: greekDef });
     } catch (err: any) {
-      console.error("[greek-lexicon] Error generating definition:", err?.message);
-      res.status(500).json({ message: "Failed to generate Greek lexicon definition" });
+      console.error("[greek-lexicon] Error reading definition:", err?.message);
+      res.status(500).json({ message: "Failed to read Greek lexicon definition" });
     }
   });
 

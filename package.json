@@ -8,6 +8,7 @@
     "build": "tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
+    "test:strongs": "tsx --test server/strongs-migration.test.ts && node scripts/validate-strongs.mjs",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

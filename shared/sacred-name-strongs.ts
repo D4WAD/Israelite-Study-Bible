@@ -175,7 +175,7 @@ export function getSacredNameStrongsNumbers(word: string): string[] | null {
 }
 
 // Pick the best Strong's number for a given testament context.
-// Used server-side by batchSearchStrongs so the Lexicon view picks the
+// Used by contextual verse alignment so multi-language names resolve to the
 // Hebrew entry in OT books and the Greek entry in NT/Apocrypha books.
 export function pickStrongsForTestament(
   numbers: string[],

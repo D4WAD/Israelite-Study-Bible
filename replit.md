@@ -35,7 +35,7 @@ Key architectural decisions include:
 - **Triple-Tap Pronunciation**: Users can triple-tap a word in the Bible reader to add or edit custom pronunciation guides, which are stored and used by the TTS system.
 - **Admin Verse Editing**: Admins can inline-edit verse text in the Bible reader, with a system for global find-and-replace that includes Strong's validation and pronunciation management.
 - **Admin Book Name Editing**: Admins can rename Bible books via an inline editor (pencil icon next to chapter title). Changes are persisted and reflected throughout the app.
-- **Gesenius' Hebrew-Chaldee Lexicon**: Hebrew Strong's entries include expandable Gesenius lexicon definitions, generated via AI and cached.
+- **Source-Verified Strong's Data**: The reader uses ordered verse-level Strong's tags from a pinned CrossWire KJV OSIS source. Greek, Hebrew, and Aramaic language metadata and dictionary provenance are stored explicitly. Full Thayer/Gesenius panels display an unavailable state until a verified redistribution-safe source is imported; AI-generated substitutes are prohibited.
 - **Cross References & Marginal Notes**: KJV-style cross references and marginal notes appear as tappable icons, providing navigation to linked verses. These are AI-generated and cached.
 - **Section Headings**: Descriptive section headings with cross-references and sacred names are integrated into various books.
 - **Tappable Scripture References**: All scripture references throughout the app are tappable, navigating directly to the specified book, chapter, and verse in the Bible reader.
@@ -52,5 +52,6 @@ Key architectural decisions include:
 - **html5-qrcode**: For barcode scanning.
 - **Open Food Facts API**: For product information with barcode scanning.
 - **TruthMuzic.com (FastCast4u)**: For live streaming radio.
-- **openscriptures GitHub repository**: For Strong's concordance data and Hebrew lexicon.
-- **morphgnt/strongs-dictionary-xml**: For Greek lexicon data.
+- **CrossWire KJV OSIS (pinned commit)**: Ordered per-verse Strong's tags and morphology for the 66-book KJV corpus.
+- **OpenScriptures HebrewLexicon (pinned commit)**: Strong's Hebrew/Aramaic dictionary enrichment; it is not presented as full Gesenius text.
+- **morphgnt/strongs-dictionary-xml (pinned commit)**: Strong's Greek dictionary enrichment; it is not presented as Thayer text.

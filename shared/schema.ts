@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, varchar, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, varchar, boolean, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -30,7 +30,61 @@ export const strongs = pgTable("strongs", {
   etymology: text("etymology"),
   geseniusDefinition: text("gesenius_definition"),
   greekLexiconDefinition: text("greek_lexicon_definition"),
+  language: text("language").notNull().default("Hebrew"),
+  definitionSource: text("definition_source").notNull().default("Strong's Exhaustive Concordance"),
+  definitionSourceVersion: text("definition_source_version").notNull().default("bundled-v1"),
+  definitionSourceUrl: text("definition_source_url"),
 });
+
+export type VerseStrongsSourceToken = {
+  surface: string;
+  strongsNumbers: string[];
+  originalWords: string[];
+  morphology: string[];
+};
+
+export type VerseStrongsEntrySummary = {
+  strongsNumber: string;
+  originalWord: string;
+  gloss: string;
+  language: "Hebrew" | "Aramaic" | "Greek";
+};
+
+export type VerseStrongsWord = {
+  wordIndex: number;
+  surface: string;
+  sourceSurface: string;
+  strongsNumbers: string[];
+  entries: VerseStrongsEntrySummary[];
+};
+
+export type ChapterStrongsMap = Record<number, Record<number, VerseStrongsWord>>;
+
+export type ChapterStrongsResponse = {
+  source: {
+    name: string;
+    version: string;
+    url: string;
+    noticeUrl: string;
+  } | null;
+  verses: ChapterStrongsMap;
+};
+
+export const verseStrongs = pgTable("verse_strongs", {
+  id: serial("id").primaryKey(),
+  bookId: integer("book_id").notNull(),
+  chapter: integer("chapter").notNull(),
+  verse: integer("verse").notNull(),
+  sourceText: text("source_text").notNull(),
+  tokens: jsonb("tokens").$type<VerseStrongsSourceToken[]>().notNull(),
+  strongsNumbers: text("strongs_numbers").array().notNull().default([]),
+  sourceName: text("source_name").notNull(),
+  sourceVersion: text("source_version").notNull(),
+  sourceUrl: text("source_url").notNull(),
+}, (table) => ({
+  verseUnique: uniqueIndex("verse_strongs_reference_unique").on(table.bookId, table.chapter, table.verse),
+  chapterIndex: index("verse_strongs_chapter_idx").on(table.bookId, table.chapter),
+}));
 
 export const dictionary = pgTable("dictionary", {
   id: serial("id").primaryKey(),

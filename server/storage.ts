@@ -15,10 +15,15 @@ import {
   type NameReplacement,
   type NamePronunciation,
   type VideoClip, type InsertVideoClip,
+  type ChapterStrongsMap, type ChapterStrongsResponse, type VerseStrongsSourceToken,
   mediaCreations, type MediaCreation, type InsertMediaCreation,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 import OpenAI from "openai";
+import {
+  getSacredNameStrongsNumbers,
+  pickStrongsForTestament,
+} from "@shared/sacred-name-strongs";
 
 const APOCRYPHA_BOOK_IDS = new Set([67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82]);
 const SPANISH_VERSIONS = new Set(["isb-es", "rv1960", "nvi-es", "lbla"]);
@@ -219,6 +224,79 @@ const DB_BOOK_TO_GNT_API = new Map<number, number>([
   [75,82],[76,78],[77,79],[78,83],[79,74],[80,75],
 ]);
 
+function normaliseAlignmentWord(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, "")
+    .toLowerCase();
+}
+
+export function alignVerseStrongs(
+  displayText: string,
+  sourceTokens: VerseStrongsSourceToken[],
+  testament: string,
+): Map<number, { sourceSurface: string; strongsNumbers: string[] }> {
+  const displayWords = displayText.split(/\s+/).map((surface, wordIndex) => ({
+    surface,
+    wordIndex,
+    normalised: normaliseAlignmentWord(surface),
+  })).filter((word) => word.normalised);
+  const sourceWords = sourceTokens.flatMap((token) =>
+    token.surface.split(/\s+/).map((surface) => ({
+      normalised: normaliseAlignmentWord(surface),
+      token,
+    })).filter((word) => word.normalised),
+  );
+
+  const sourceCount = sourceWords.length;
+  const displayCount = displayWords.length;
+  const lcs = Array.from(
+    { length: sourceCount + 1 },
+    () => new Uint16Array(displayCount + 1),
+  );
+  for (let sourceIndex = sourceCount - 1; sourceIndex >= 0; sourceIndex--) {
+    for (let displayIndex = displayCount - 1; displayIndex >= 0; displayIndex--) {
+      lcs[sourceIndex][displayIndex] =
+        sourceWords[sourceIndex].normalised === displayWords[displayIndex].normalised
+          ? lcs[sourceIndex + 1][displayIndex + 1] + 1
+          : Math.max(lcs[sourceIndex + 1][displayIndex], lcs[sourceIndex][displayIndex + 1]);
+    }
+  }
+
+  const result = new Map<number, { sourceSurface: string; strongsNumbers: string[] }>();
+  let sourceIndex = 0;
+  let displayIndex = 0;
+  while (sourceIndex < sourceCount && displayIndex < displayCount) {
+    if (sourceWords[sourceIndex].normalised === displayWords[displayIndex].normalised) {
+      const token = sourceWords[sourceIndex].token;
+      result.set(displayWords[displayIndex].wordIndex, {
+        sourceSurface: token.surface,
+        strongsNumbers: token.strongsNumbers,
+      });
+      sourceIndex++;
+      displayIndex++;
+    } else if (lcs[sourceIndex + 1][displayIndex] >= lcs[sourceIndex][displayIndex + 1]) {
+      sourceIndex++;
+    } else {
+      displayIndex++;
+    }
+  }
+
+  for (const word of displayWords) {
+    if (result.has(word.wordIndex)) continue;
+    const sacredNumbers = getSacredNameStrongsNumbers(word.surface);
+    if (!sacredNumbers?.length) continue;
+    const strongsNumber = pickStrongsForTestament(sacredNumbers, testament);
+    if (!strongsNumber) continue;
+    result.set(word.wordIndex, {
+      sourceSurface: "Explicit sacred-name mapping",
+      strongsNumbers: [strongsNumber],
+    });
+  }
+  return result;
+}
+
 export interface IStorage {
   getBooks(): Promise<BookWithChapterCount[]>;
   updateBookName(bookId: number, name: string): Promise<Book>;
@@ -229,7 +307,7 @@ export interface IStorage {
   getGntChapter(bookId: number, chapter: number): Promise<Verse[]>;
   getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined>;
   searchStrongs(query: string): Promise<StrongsEntry[]>;
-  batchSearchStrongs(words: string[], testament: string): Promise<Record<string, { strongsNumber: string; originalWord: string; gloss: string }>>;
+  getChapterStrongs(bookId: number, chapter: number): Promise<ChapterStrongsResponse>;
   getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]>;
   updateGeseniusDefinition(strongsNumber: string, definition: string): Promise<void>;
   updateGreekLexiconDefinition(strongsNumber: string, definition: string): Promise<void>;
@@ -544,7 +622,13 @@ export class DatabaseStorage implements IStorage {
     const result = await pool.query<StrongsEntry>(
       `SELECT id, strongs_number AS "strongsNumber", original_word AS "originalWord",
               definition, gloss, part_of_speech AS "partOfSpeech",
-              pronunciation, etymology
+               pronunciation, etymology,
+               gesenius_definition AS "geseniusDefinition",
+               greek_lexicon_definition AS "greekLexiconDefinition",
+               language,
+               definition_source AS "definitionSource",
+               definition_source_version AS "definitionSourceVersion",
+               definition_source_url AS "definitionSourceUrl"
        FROM strongs
        WHERE  strongs_number ILIKE $1
            OR original_word  ILIKE $1
@@ -585,146 +669,112 @@ export class DatabaseStorage implements IStorage {
     return result.rows;
   }
 
-  private strongsWordCache: { H: Map<string, { strongsNumber: string; originalWord: string; gloss: string }>; G: Map<string, { strongsNumber: string; originalWord: string; gloss: string }> } | null = null;
-
-  private async buildStrongsWordCache() {
-    if (this.strongsWordCache) return this.strongsWordCache;
-    const hMap = new Map<string, { strongsNumber: string; originalWord: string; gloss: string }>();
-    const gMap = new Map<string, { strongsNumber: string; originalWord: string; gloss: string }>();
-
-    const rows = await pool.query<{ strongsNumber: string; originalWord: string; gloss: string; definition: string; partOfSpeech: string | null }>(
-      `SELECT strongs_number AS "strongsNumber", original_word AS "originalWord", COALESCE(gloss,'') AS gloss, definition, part_of_speech AS "partOfSpeech" FROM strongs ORDER BY strongs_number`
+  async getChapterStrongs(bookId: number, chapter: number): Promise<ChapterStrongsResponse> {
+    const sourceRows = await pool.query<{
+      verse: number;
+      testament: string;
+      text: string;
+      tokens: VerseStrongsSourceToken[];
+      sourceName: string;
+      sourceVersion: string;
+      sourceUrl: string;
+    }>(
+      `SELECT vs.verse, b.testament, v.text, vs.tokens,
+              vs.source_name AS "sourceName",
+              vs.source_version AS "sourceVersion",
+              vs.source_url AS "sourceUrl"
+         FROM verse_strongs vs
+         JOIN books b ON b.id = vs.book_id
+         JOIN verses v
+           ON v.book_id = vs.book_id
+          AND v.chapter = vs.chapter
+          AND v.verse = vs.verse
+        WHERE vs.book_id = $1 AND vs.chapter = $2
+        ORDER BY vs.verse`,
+      [bookId, chapter],
     );
+    if (sourceRows.rows.length === 0) return { source: null, verses: {} };
 
-    for (const row of rows.rows) {
-      const map = row.strongsNumber.startsWith("G") ? gMap : hMap;
-      const isPronoun = ['p','dp','np','pronoun'].includes(row.partOfSpeech || '');
-      const usageMatch = row.definition.match(/KJV:\s*([^\n]+)/i);
-      if (!usageMatch) continue;
-      const usageLine = usageMatch[1];
-      const kvjWords = usageLine.split(/[,;]+/).flatMap(part => {
-        const cleaned = part.replace(/\(.*?\)/g, '').replace(/\[.*?\]/g, '').trim().toLowerCase();
-        return cleaned.split(/\s+/).filter(w => w.length > 1 && !/^\d+$/.test(w) && !/^x\d/.test(w));
+    const alignedByVerse = new Map<number, Map<number, {
+      sourceSurface: string;
+      strongsNumbers: string[];
+    }>>();
+    const allNumbers = new Set<string>();
+
+    for (const row of sourceRows.rows) {
+      const aligned = alignVerseStrongs(row.text, row.tokens, row.testament);
+      alignedByVerse.set(row.verse, aligned);
+      aligned.forEach((item) => {
+        item.strongsNumbers.forEach((number) => allNumbers.add(number));
       });
-      const uniqueKjvWords = [...new Set(kvjWords)];
-      for (const word of uniqueKjvWords) {
-        if (!map.has(word) || isPronoun === false) {
-          if (!map.has(word) || !isPronoun) {
-            map.set(word, { strongsNumber: row.strongsNumber, originalWord: row.originalWord, gloss: row.gloss });
-          }
-        }
-      }
-    }
-    this.strongsWordCache = { H: hMap, G: gMap };
-    return this.strongsWordCache;
-  }
-
-  async batchSearchStrongs(words: string[], testament: string): Promise<Record<string, { strongsNumber: string; originalWord: string; gloss: string }>> {
-    if (words.length === 0) return {};
-    const { getSacredNameStrongsNumbers, pickStrongsForTestament, normalizeSacredName } =
-      await import("@shared/sacred-name-strongs");
-
-    const cache = await this.buildStrongsWordCache();
-    const map = (testament === "NT" || testament === "Apocrypha") ? cache.G : cache.H;
-    const result: Record<string, { strongsNumber: string; originalWord: string; gloss: string }> = {};
-
-    // ── 1. Resolve sacred-name transliterations first via the canonical
-    //       shared map (Yahawah, Ahlahayam, Mashah, Yasharahla, etc.) so the
-    //       Lexicon view shows the same Strong's number the KJV equivalent
-    //       would resolve to.
-    const sacredAssignments: Array<{ word: string; strongsNumber: string }> = [];
-    for (const word of words) {
-      const lower = word.toLowerCase();
-      const nums = getSacredNameStrongsNumbers(normalizeSacredName(lower));
-      if (nums && nums.length > 0) {
-        sacredAssignments.push({
-          word: lower,
-          strongsNumber: pickStrongsForTestament(nums, testament),
-        });
-      }
-    }
-    if (sacredAssignments.length > 0) {
-      const uniqueNums = [...new Set(sacredAssignments.map((s) => s.strongsNumber))];
-      const sacredRows = await pool.query<{ strongsNumber: string; originalWord: string; gloss: string }>(
-        `SELECT strongs_number AS "strongsNumber", original_word AS "originalWord", COALESCE(gloss,'') AS gloss
-         FROM strongs WHERE strongs_number = ANY($1)`,
-        [uniqueNums],
-      );
-      const byNum = new Map(sacredRows.rows.map((r) => [r.strongsNumber, r]));
-      for (const { word, strongsNumber } of sacredAssignments) {
-        const entry = byNum.get(strongsNumber);
-        if (entry) result[word] = entry;
-      }
     }
 
-    // ── 2. Fall back to the KJV-usage cache for any word not already mapped.
-    for (const word of words) {
-      const lower = word.toLowerCase();
-      if (result[lower]) continue;
-      const entry = map.get(lower);
-      if (entry) {
-        result[lower] = entry;
-      }
+    const entryRows = allNumbers.size > 0
+      ? await pool.query<{
+          strongsNumber: string;
+          originalWord: string;
+          gloss: string;
+          language: "Hebrew" | "Aramaic" | "Greek";
+        }>(
+          `SELECT strongs_number AS "strongsNumber",
+                  original_word AS "originalWord",
+                  COALESCE(gloss, split_part(definition, E'\\n', 1)) AS gloss,
+                  language
+             FROM strongs
+            WHERE strongs_number = ANY($1)`,
+          [Array.from(allNumbers)],
+        )
+      : { rows: [] };
+    const entriesByNumber = new Map(entryRows.rows.map((entry) => [entry.strongsNumber, entry]));
+
+    const result: ChapterStrongsMap = {};
+    for (const row of sourceRows.rows) {
+      const aligned = alignedByVerse.get(row.verse);
+      if (!aligned) continue;
+      const verseResult: ChapterStrongsMap[number] = {};
+      const displayWords = row.text.split(/\s+/);
+      aligned.forEach((item, wordIndex) => {
+        const entries = item.strongsNumbers
+          .map((number) => entriesByNumber.get(number))
+          .filter((entry): entry is NonNullable<typeof entry> => !!entry);
+        if (entries.length === 0) return;
+        verseResult[wordIndex] = {
+          wordIndex,
+          surface: displayWords[wordIndex] || "",
+          sourceSurface: item.sourceSurface,
+          strongsNumbers: entries.map((entry) => entry.strongsNumber),
+          entries,
+        };
+      });
+      result[row.verse] = verseResult;
     }
-    return result;
+    const first = sourceRows.rows[0];
+    return {
+      source: {
+        name: first.sourceName,
+        version: first.sourceVersion,
+        url: first.sourceUrl,
+        noticeUrl: "/api/strongs/source",
+      },
+      verses: result,
+    };
   }
 
   async getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]> {
-    const [entry] = await db.select().from(strongs)
-      .where(eq(strongs.strongsNumber, strongsNumber));
-    if (!entry) return [];
-
-    const usageMatch = entry.definition.match(/KJV:\s*([^\n]+)/i);
-    if (!usageMatch) return [];
-
-    const usageLine = usageMatch[1];
-    const words = usageLine
-      .replace(/\([^)]*\)/g, " ")
-      .replace(/\[[^\]]*\]/g, " ")
-      .split(/[,;.]+/)
-      .map(s => s.trim())
-      .filter(s => s.length > 0)
-      .flatMap(phrase => {
-        const parts = phrase.split(/\s+/).filter(w => /^[a-zA-Z'-]+$/.test(w) && w.length > 1);
-        return parts;
-      });
-
-    const uniqueWords = [...new Set(words.map(w => w.toLowerCase()))];
-    if (uniqueWords.length === 0) return [];
-
-    const skipWords = new Set([
-      "the", "of", "to", "in", "for", "and", "or", "be", "is", "it",
-      "an", "as", "at", "by", "on", "up", "so", "if", "no", "do",
-      "own", "one", "but", "not", "all", "may", "can", "has", "had",
-      "was", "are", "did", "his", "her", "its", "our", "thy", "my",
-      "who", "how", "any", "out", "yet", "too", "nor", "per", "let",
-      "also", "been", "each", "from", "have", "into", "more", "most",
-      "much", "only", "over", "some", "such", "than", "that", "them",
-      "then", "they", "this", "very", "well", "what", "when", "will",
-      "with", "your", "self", "make", "like"
-    ]);
-
-    const meaningfulWords = uniqueWords.filter(w => !skipWords.has(w));
-    const searchWords = meaningfulWords.length > 0 ? meaningfulWords : uniqueWords.slice(0, 3);
-
-    if (searchWords.length === 0) return [];
-
-    const isOT = strongsNumber.startsWith("H");
-    const testamentCondition = isOT ? "b.testament IN ('OT','Apocrypha')" : "b.testament = 'NT'";
-
-    const wordConditions = searchWords.map((_, i) => `v.text ~* $${i + 1}`).join(" OR ");
-    const params = searchWords.map(w => `\\m${w.replace(/[\\^$.|?*+(){}[\]]/g, "\\$&")}\\M`);
-
     const result = await pool.query(
       `SELECT v.id, v.book_id AS "bookId", v.chapter, v.verse, v.text,
               b.id AS "bid", b.name, b.testament
-       FROM verses v
+       FROM verse_strongs vs
+       JOIN verses v
+         ON v.book_id = vs.book_id
+        AND v.chapter = vs.chapter
+        AND v.verse = vs.verse
        JOIN books b ON b.id = v.book_id
-       WHERE ${testamentCondition}
-         AND (${wordConditions})
+       WHERE vs.strongs_numbers @> ARRAY[$1]::text[]
+       GROUP BY v.id, v.book_id, v.chapter, v.verse, v.text, b.id, b.name, b.testament
        ORDER BY v.book_id, v.chapter, v.verse
        LIMIT 200`,
-      params
+      [strongsNumber],
     );
 
     return result.rows.map((r: any) => ({

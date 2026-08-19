@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
-import { useSearchStrongs, useStrongs, useStrongsVerses, useGeseniusDefinition, useGreekLexiconDefinition } from "@/hooks/use-reference";
+import { useStrongsVerses, useGeseniusDefinition, useGreekLexiconDefinition } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
 import { applyIntroSacredNames } from "@/lib/sacred-name-intro";
 import { useLanguage } from "@/lib/i18n";
@@ -8,6 +8,7 @@ import { useHighlights, useSetHighlight, useRemoveHighlight, useNotes, useAddNot
 import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate, PRONUNCIATION_GUIDES, getSacredNameStrongsNumbers } from "@/lib/transliterate";
 import { pickStrongsForTestament } from "@shared/sacred-name-strongs";
+import type { ChapterStrongsResponse, StrongsEntry, VerseStrongsWord } from "@shared/schema";
 import {
   Select,
   SelectContent,
@@ -268,9 +269,26 @@ function VerseContext({ text, highlight }: { text: string; highlight: string }) 
   );
 }
 
+function useExactStrongsEntries(strongsNumbers?: string[]) {
+  return useTanQuery<StrongsEntry[]>({
+    queryKey: ["/api/strongs/contextual", strongsNumbers || []],
+    queryFn: async () => {
+      if (!strongsNumbers?.length) return [];
+      const entries = await Promise.all(strongsNumbers.map(async (strongsNumber) => {
+        const response = await fetch(`/api/strongs/${encodeURIComponent(strongsNumber)}`);
+        return response.ok ? response.json() : null;
+      }));
+      return entries.filter((entry): entry is StrongsEntry => !!entry);
+    },
+    enabled: !!strongsNumbers?.length,
+    staleTime: Infinity,
+  });
+}
+
 // Small floating popup showing the original Hebrew/Greek word on single tap
 function WordPopup({
   word,
+  strongsNumbers,
   position,
   testament,
   verseRef,
@@ -278,6 +296,7 @@ function WordPopup({
   onClose,
 }: {
   word: string;
+  strongsNumbers?: string[];
   position: { x: number; y: number };
   testament?: string;
   verseRef?: VerseRef | null;
@@ -290,19 +309,14 @@ function WordPopup({
   const primarySacredNum = sacredNums
     ? pickStrongsForTestament(sacredNums, testament) || undefined
     : undefined;
-
-  const { data: sacredEntry, isLoading: sacredLoading } = useStrongs(primarySacredNum);
-  const { data: rawResults, isLoading: searchLoading } = useSearchStrongs(sacredNums ? "" : word);
-
-  const isLoading = sacredNums ? sacredLoading : searchLoading;
-
-  const results = sacredNums
-    ? (sacredEntry ? [sacredEntry] : [])
-    : rawResults?.filter((e) => {
-        if (testament === "OT") return e.strongsNumber.startsWith("H");
-        if (testament === "NT" || testament === "Apocrypha") return e.strongsNumber.startsWith("G");
-        return true;
-      });
+  const effectiveNumbers = strongsNumbers?.length
+    ? strongsNumbers
+    : primarySacredNum
+      ? [primarySacredNum]
+      : undefined;
+  const exactEntries = useExactStrongsEntries(effectiveNumbers);
+  const isLoading = exactEntries.isLoading;
+  const results = exactEntries.data;
   const popupRef = useRef<HTMLDivElement>(null);
 
   const POPUP_W = 290;
@@ -333,7 +347,7 @@ function WordPopup({
   }, [onClose]);
 
   const firstEntry = results?.[0];
-  const lang = firstEntry ? getLanguage(firstEntry.strongsNumber, firstEntry.definition) : null;
+  const lang = firstEntry ? getLanguage(firstEntry.strongsNumber, firstEntry.definition, firstEntry.language) : null;
   const langStyle = lang ? LANG_STYLES[lang] : null;
   const isRTL = lang === "Hebrew" || lang === "Aramaic";
   const displayGloss = firstEntry?.gloss || (firstEntry ? parseDefinition(firstEntry.definition).gloss : "");
@@ -417,14 +431,16 @@ function WordPopup({
           )}
         </div>
       )}
-      <button
-        data-testid="popup-open-concordance"
-        onClick={onOpenConcordance}
-        className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium text-primary hover:text-primary/80 transition-colors border-t border-border/50 pt-2"
-      >
-        <BookOpen className="h-3 w-3" />
-        {t.read.openFullConcordance}
-      </button>
+      {!!effectiveNumbers?.length && (
+        <button
+          data-testid="popup-open-concordance"
+          onClick={onOpenConcordance}
+          className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium text-primary hover:text-primary/80 transition-colors border-t border-border/50 pt-2"
+        >
+          <BookOpen className="h-3 w-3" />
+          {t.read.openFullConcordance}
+        </button>
+      )}
     </div>
   );
 }
@@ -704,14 +720,16 @@ function VerseAnnotationMenu({
 
 function WordToken({
   word,
+  strongsNumbers,
   onTap,
   onLongPress,
   isRedLetter,
   highlightWord,
 }: {
   word: string;
-  onTap: (w: string, x: number, y: number) => void;
-  onLongPress: (w: string) => void;
+  strongsNumbers?: string[];
+  onTap: (w: string, x: number, y: number, strongsNumbers?: string[]) => void;
+  onLongPress: (w: string, strongsNumbers?: string[]) => void;
   isRedLetter?: boolean;
   highlightWord?: string | null;
 }) {
@@ -736,7 +754,7 @@ function WordToken({
     timerRef.current = setTimeout(() => {
       if (!didScroll.current) {
         didLongPress.current = true;
-        onLongPress(clean);
+        onLongPress(clean, strongsNumbers);
       }
     }, 450);
   };
@@ -753,7 +771,7 @@ function WordToken({
   const handleTapEnd = (clientX: number, clientY: number) => {
     cancelPress();
     if (didLongPress.current) return;
-    onTap(clean, clientX, clientY);
+    onTap(clean, clientX, clientY, strongsNumbers);
   };
 
   const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
@@ -809,10 +827,10 @@ function InterlinearWord({
   highlightWord,
 }: {
   word: string;
-  entry?: { strongsNumber: string; originalWord: string; gloss: string };
+  entry?: VerseStrongsWord;
   isRedLetter?: boolean;
-  onTap: (w: string, x: number, y: number) => void;
-  onLongPress: (w: string) => void;
+  onTap: (w: string, x: number, y: number, strongsNumbers?: string[]) => void;
+  onLongPress: (w: string, strongsNumbers?: string[]) => void;
   displayMode?: LexiconDisplayMode;
   highlightWord?: string | null;
 }) {
@@ -834,7 +852,7 @@ function InterlinearWord({
     didScroll.current = false;
     startPos.current = { x, y };
     timerRef.current = setTimeout(() => {
-      if (!didScroll.current) { didLongPress.current = true; onLongPress(clean); }
+      if (!didScroll.current) { didLongPress.current = true; onLongPress(clean, entry?.strongsNumbers); }
     }, 450);
   };
   const cancelPress = () => { if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; } };
@@ -842,18 +860,19 @@ function InterlinearWord({
   const handleTapEnd = (clientX: number, clientY: number) => {
     cancelPress();
     if (didLongPress.current) return;
-    onTap(clean, clientX, clientY);
+    onTap(clean, clientX, clientY, entry?.strongsNumbers);
   };
 
-  const isHebrew = entry?.strongsNumber.startsWith("H");
+  const isHebrew = entry?.strongsNumbers[0]?.startsWith("H");
   const redClass = isRedLetter ? "text-red-600 dark:text-red-500" : "";
   const isHighlighted = highlightWord && matchHighlightWord(clean, highlightWord);
 
   const showOriginalPrimary = displayMode === "hebrew" || displayMode === "greek";
-  const primaryText = showOriginalPrimary && entry ? entry.originalWord : displayWord;
+  const originalWords = entry?.entries.map((item) => item.originalWord).join(" · ");
+  const primaryText = showOriginalPrimary && entry ? originalWords : displayWord;
   const primaryDir = showOriginalPrimary && entry && isHebrew ? "rtl" : "ltr";
   const primarySize = showOriginalPrimary ? "text-lg sm:text-xl" : "text-base sm:text-lg";
-  const secondaryText = showOriginalPrimary ? displayWord : entry?.originalWord;
+  const secondaryText = showOriginalPrimary ? displayWord : originalWords;
   const secondaryDir = showOriginalPrimary ? "ltr" : (isHebrew ? "rtl" : "ltr");
 
   return (
@@ -887,7 +906,7 @@ function InterlinearWord({
               {secondaryText}
             </span>
             <span className={`text-[8px] sm:text-[9px] font-mono leading-none ${isHebrew ? "text-amber-600/70 dark:text-amber-500/70" : "text-blue-600/70 dark:text-blue-500/70"}`}>
-              {entry.strongsNumber}
+              {entry.strongsNumbers.join(" · ")}
             </span>
           </>
         ) : (
@@ -1030,11 +1049,13 @@ function LexiconSection({ strongsNumber }: { strongsNumber: string }) {
 
 function StrongsPanel({
   word,
+  strongsNumbers,
   testament,
   onClose,
   onVerseNavigate,
 }: {
   word: string;
+  strongsNumbers?: string[];
   testament?: string;
   onClose: () => void;
   onVerseNavigate?: (bookId: number, chapter: number, verse: number, highlightHint?: string) => void;
@@ -1044,19 +1065,14 @@ function StrongsPanel({
   const primarySacredNum = sacredNums
     ? pickStrongsForTestament(sacredNums, testament) || undefined
     : undefined;
-
-  const { data: sacredEntry, isLoading: sacredLoading } = useStrongs(primarySacredNum);
-  const { data: rawResults, isLoading: searchLoading } = useSearchStrongs(sacredNums ? "" : word);
-
-  const isLoading = sacredNums ? sacredLoading : searchLoading;
-
-  const results = sacredNums
-    ? (sacredEntry ? [sacredEntry] : [])
-    : rawResults?.filter((e) => {
-        if (testament === "OT") return e.strongsNumber.startsWith("H");
-        if (testament === "NT" || testament === "Apocrypha") return e.strongsNumber.startsWith("G");
-        return true;
-      });
+  const effectiveNumbers = strongsNumbers?.length
+    ? strongsNumbers
+    : primarySacredNum
+      ? [primarySacredNum]
+      : undefined;
+  const contextual = useExactStrongsEntries(effectiveNumbers);
+  const isLoading = contextual.isLoading;
+  const results = contextual.data;
 
   return (
     <div className="flex flex-col h-full">
@@ -1096,7 +1112,7 @@ function StrongsPanel({
             results.map((entry) => {
               const { englishUsage, derivation } = parseDefinition(entry.definition);
               const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
-              const lang = getLanguage(entry.strongsNumber, entry.definition);
+              const lang = getLanguage(entry.strongsNumber, entry.definition, entry.language);
               const langStyle = LANG_STYLES[lang];
               const isRTL = lang === "Hebrew" || lang === "Aramaic";
               const translit = transliterate(entry.originalWord, entry.strongsNumber);
@@ -1173,7 +1189,8 @@ function StrongsPanel({
                     )}
                     <LexiconSection strongsNumber={entry.strongsNumber} />
                     <p className="text-[9px] font-sans text-muted-foreground/40 italic">
-                      {t.strongs.source}: {isHebrew ? t.strongs.geseniusLexicon : t.strongs.thayerLexicon}
+                      {t.strongs.source}: {entry.definitionSource || "Strong's Exhaustive Concordance"}
+                      {entry.definitionSourceVersion ? ` · ${entry.definitionSourceVersion}` : ""}
                     </p>
                     <div className="border-t border-border/40 pt-3 mt-3">
                       <StrongsVerseList strongsNumber={entry.strongsNumber} gloss={[word, englishUsage, primaryGloss].filter(Boolean).join(", ")} onNavigate={onVerseNavigate} />
@@ -1571,9 +1588,11 @@ export default function ReadPage() {
   });
   const [initialNavDone, setInitialNavDone] = useState(false);
   const [clickedWord, setClickedWord] = useState<string | null>(null);
+  const [clickedStrongsNumbers, setClickedStrongsNumbers] = useState<string[] | undefined>(undefined);
   const [panelOpen, setPanelOpen] = useState(false);
   const [highlightStrongsWord, setHighlightStrongsWord] = useState<string | null>(null);
   const [popupWord, setPopupWord] = useState<string | null>(null);
+  const [popupStrongsNumbers, setPopupStrongsNumbers] = useState<string[] | undefined>(undefined);
   const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [popupVerseRef, setPopupVerseRef] = useState<VerseRef | null>(null);
   const [crossRefVerse, setCrossRefVerse] = useState<number | null>(null);
@@ -2137,31 +2156,19 @@ export default function ReadPage() {
 
   const isLexicon = version === "lexicon";
   const [lexiconDisplayMode, setLexiconDisplayMode] = useState<LexiconDisplayMode>("english");
-  const lexiconWords = useMemo(() => {
-    if (!isLexicon || !verses) return [];
-    const words = new Set<string>();
-    for (const v of verses) {
-      for (const w of v.text.split(" ")) {
-        const clean = w.replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, "").toLowerCase();
-        if (clean.length > 1) words.add(clean);
-      }
-    }
-    return [...words];
-  }, [isLexicon, verses]);
-
-  const { data: lexiconData } = useTanQuery<Record<string, { strongsNumber: string; originalWord: string; gloss: string }>>({
-    queryKey: ["/api/strongs/batch", selectedBookId, selectedChapter, selectedBook?.testament],
+  const { data: lexiconData } = useTanQuery<ChapterStrongsResponse>({
+    queryKey: ["/api/strongs/chapter", selectedBookId, selectedChapter],
     queryFn: async () => {
-      if (lexiconWords.length === 0) return {};
-      const res = await fetch("/api/strongs/batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ words: lexiconWords, testament: selectedBook?.testament || "OT" }),
+      if (!selectedBookId) return { source: null, verses: {} };
+      const params = new URLSearchParams({
+        bookId: String(selectedBookId),
+        chapter: String(selectedChapter),
       });
-      if (!res.ok) return {};
+      const res = await fetch(`/api/strongs/chapter?${params}`);
+      if (!res.ok) return { source: null, verses: {} };
       return res.json();
     },
-    enabled: isLexicon && lexiconWords.length > 0 && !!selectedBook,
+    enabled: isLexicon && !!selectedBookId,
     staleTime: 1000 * 60 * 10,
   });
 
@@ -2225,8 +2232,9 @@ export default function ReadPage() {
   const chapters = [0, ...Array.from({ length: chapterCount }, (_, i) => i + 1)];
 
   const handleWordTap = useCallback(
-    (word: string, x: number, y: number, vRef?: VerseRef) => {
+    (word: string, x: number, y: number, vRef?: VerseRef, strongsNumbers?: string[]) => {
       setPopupWord(word);
+      setPopupStrongsNumbers(strongsNumbers);
       setPopupPos({ x, y });
       setPopupVerseRef(vRef ?? null);
       setPanelOpen(false);
@@ -2263,9 +2271,10 @@ export default function ReadPage() {
     }
   }, [user?.isAdmin]);
 
-  const handleWordLongPress = useCallback((word: string) => {
+  const handleWordLongPress = useCallback((word: string, strongsNumbers?: string[]) => {
     setPopupWord(null);
     setClickedWord(word);
+    setClickedStrongsNumbers(strongsNumbers);
     setPanelOpen(true);
   }, []);
 
@@ -2928,7 +2937,7 @@ export default function ReadPage() {
                           </span>
                           {verse.text.split(" ").map((word, wi) => {
                             const cleanW = normaliseWord(word);
-                            const entry = cleanW ? lexiconData?.[cleanW] : undefined;
+                            const entry = cleanW ? lexiconData?.verses[verse.verse]?.[wi] : undefined;
                             return (
                               <InterlinearWord
                                 key={wi}
@@ -2937,7 +2946,7 @@ export default function ReadPage() {
                                 isRedLetter={redLetter}
                                 displayMode={lexiconDisplayMode}
                                 highlightWord={highlightStrongsWord}
-                                onTap={(w, x, y) => {
+                                onTap={(w, x, y, strongsNumbers) => {
                                   const tapResult = handleMultiTap(w, verse.id);
                                   if (tapResult === "single") {
                                     singleTapTimerRef.current = setTimeout(() => {
@@ -2946,7 +2955,7 @@ export default function ReadPage() {
                                         chapter: selectedChapter,
                                         verseNum: verse.verse,
                                         text: verse.text,
-                                      });
+                                      }, strongsNumbers);
                                     }, DOUBLE_TAP_DELAY);
                                   }
                                 }}
@@ -3044,9 +3053,10 @@ export default function ReadPage() {
                               <WordToken
                                 key={wi}
                                 word={word}
+                                strongsNumbers={lexiconData?.verses[verse.verse]?.[wi]?.strongsNumbers}
                                 isRedLetter={redLetter}
                                 highlightWord={highlightStrongsWord}
-                                onTap={(w, x, y) => {
+                                onTap={(w, x, y, strongsNumbers) => {
                                   const tapResult = handleMultiTap(w, verse.id);
                                   if (tapResult === "single") {
                                     singleTapTimerRef.current = setTimeout(() => {
@@ -3055,7 +3065,7 @@ export default function ReadPage() {
                                         chapter: selectedChapter,
                                         verseNum: verse.verse,
                                         text: verse.text,
-                                      });
+                                      }, strongsNumbers);
                                     }, DOUBLE_TAP_DELAY);
                                   }
                                 }}
@@ -3230,11 +3240,13 @@ export default function ReadPage() {
       {popupWord && !panelOpen && (
         <WordPopup
           word={popupWord}
+          strongsNumbers={popupStrongsNumbers}
           position={popupPos}
           testament={selectedBook?.testament}
           verseRef={popupVerseRef}
           onOpenConcordance={() => {
             setClickedWord(popupWord);
+            setClickedStrongsNumbers(popupStrongsNumbers);
             setPopupWord(null);
             setPanelOpen(true);
           }}
@@ -3246,7 +3258,7 @@ export default function ReadPage() {
       <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
         <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col" hideClose>
           {clickedWord && (
-            <StrongsPanel word={clickedWord} testament={selectedBook?.testament} onClose={() => setPanelOpen(false)} onVerseNavigate={handleVerseNavigate} />
+            <StrongsPanel word={clickedWord} strongsNumbers={clickedStrongsNumbers} testament={selectedBook?.testament} onClose={() => setPanelOpen(false)} onVerseNavigate={handleVerseNavigate} />
           )}
         </SheetContent>
       </Sheet>
