@@ -1,0 +1,72 @@
+/* ── strongs-workspace-current/_group.css ────────────────────────────────────
+   Scoped global tokens + fonts extracted from client/src/index.css and
+   client/index.html. Import this file in every component in this group so the
+   app's design tokens resolve correctly inside the mockup sandbox.
+   Do NOT edit artifacts/mockup-sandbox/src/index.css.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+
+/* ── CSS custom properties ── copied from client/src/index.css :root block ── */
+:root {
+  --font-sans: 'DM Sans', sans-serif;
+  --font-serif: 'Lora', serif;
+
+  /* SEPIA LIGHT MODE */
+  --background: 40 33% 96%;
+  --foreground: 24 20% 25%;
+
+  --card: 40 33% 98%;
+  --card-foreground: 24 20% 25%;
+
+  --popover: 40 33% 98%;
+  --popover-foreground: 24 20% 25%;
+
+  --primary: 24 35% 45%;
+  --primary-foreground: 40 33% 96%;
+
+  --secondary: 35 25% 90%;
+  --secondary-foreground: 24 20% 25%;
+
+  --muted: 35 20% 90%;
+  --muted-foreground: 24 15% 45%;
+
+  --accent: 35 25% 90%;
+  --accent-foreground: 24 20% 25%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 40 33% 96%;
+
+  --border: 35 20% 85%;
+  --input: 35 20% 85%;
+  --ring: 24 35% 45%;
+
+  --radius: 0.5rem;
+
+  --sidebar-background: 40 33% 94%;
+  --sidebar-foreground: 24 20% 30%;
+  --sidebar-primary: 24 35% 45%;
+  --sidebar-primary-foreground: 40 33% 96%;
+  --sidebar-accent: 35 20% 88%;
+  --sidebar-accent-foreground: 24 20% 25%;
+  --sidebar-border: 35 20% 85%;
+  --sidebar-ring: 24 35% 45%;
+
+  --shadow-sm: 0 1px 2px 0 rgb(36 28 24 / 0.05);
+  --shadow: 0 1px 3px 0 rgb(36 28 24 / 0.1), 0 1px 2px -1px rgb(36 28 24 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(36 28 24 / 0.1), 0 2px 4px -2px rgb(36 28 24 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(36 28 24 / 0.1), 0 4px 6px -4px rgb(36 28 24 / 0.1);
+}
+
+/* ── Base resets matching the app's @layer base ── */
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
