@@ -59,3 +59,15 @@ AI request. Creating a previously uncached summary requires a signed-in user,
 is limited per account per day, and is protected by a cross-instance generation
 concurrency cap. Transient source or model failures use only a short negative
 cache so later requests can recover.
+
+Each available reference also includes an **Outline of biblical usage**. Its
+items are generated only from distinctions stated in the selected OCR passage.
+The separate tagged-occurrence overview comes from this app's CrossWire-derived
+Strong's tagging rather than from the historical lexicon. Its total and
+per-book rankings are computed over every tagged verse; only the displayed
+example-reference list is bounded.
+
+KJV translation counts are likewise calculated from every matching
+CrossWire-tagged KJV token. The display retains the source token's wording, so
+it can distinguish renderings such as a bare word, a possessive phrase, or a
+prepositional phrase rather than silently combining them.

@@ -589,6 +589,11 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
     res.json(results);
   });
 
+  app.get(api.strongs.usage.path, async (req, res) => {
+    const results = await storage.getStrongsUsage(req.params.strongsNumber);
+    res.json(results);
+  });
+
   app.post("/api/strongs/batch", async (req, res) => {
     res.status(410).json({
       message: "Global English-word Strong's guessing has been retired. Use /api/strongs/chapter for authoritative verse-level tags.",

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseKjvStrongsOsis } from "./strongs-migration";
-import { alignVerseStrongs } from "./storage";
-import { findSourceCandidates } from "./lexicon-study";
+import { alignVerseStrongs, storage } from "./storage";
+import { findSourceCandidates, parseModelJson } from "./lexicon-study";
+import { resolveStrongsPhrase } from "../client/src/lib/strongs-phrases";
 import type { VerseStrongsSourceToken } from "@shared/schema";
 
 const luke231Xml = `<?xml version="1.0"?>
@@ -30,6 +31,31 @@ test("one English phrase can retain multiple ordered Strong's numbers", () => {
   const [verse] = parseKjvStrongsOsis(luke231Xml);
   const people = verse.tokens.find((token) => token.surface === "people");
   assert.deepEqual(people?.strongsNumbers, ["G3588", "G2992"]);
+});
+
+test("phrase selection groups only display words from the same source token", () => {
+  const sharedEntry = {
+    surface: "",
+    sourceSurface: "of all",
+    strongsNumbers: ["G3956"],
+    entries: [],
+  };
+  const verseWords = {
+    0: { ...sharedEntry, wordIndex: 0, sourceTokenIndex: 4 },
+    1: { ...sharedEntry, wordIndex: 1, sourceTokenIndex: 4 },
+    2: { ...sharedEntry, wordIndex: 2, sourceTokenIndex: 9 },
+    3: { ...sharedEntry, wordIndex: 3, sourceTokenIndex: 9 },
+  };
+
+  const phrase = resolveStrongsPhrase(
+    verseWords,
+    0,
+    ["of", "all", "of", "all"],
+  );
+
+  assert.equal(phrase?.text, "of all");
+  assert.deepEqual(phrase?.wordIndices, [0, 1]);
+  assert.deepEqual(phrase?.strongsNumbers, ["G3956"]);
 });
 
 test("sacred-name additions use explicit mappings rather than word guessing", () => {
@@ -140,4 +166,40 @@ affection, good-will, love, benevolence.
 
   assert.match(candidate.excerpt, /ayarn/);
   assert.ok(candidate.score >= 300);
+});
+
+test("lexicon model output requires a structured biblical usage outline", () => {
+  const parsed = parseModelJson(JSON.stringify({
+    available: true,
+    evidenceIndex: 0,
+    summary: "A source-grounded lexical summary.",
+    biblicalUsageOutline: [
+      " Literal use supported by the selected entry. ",
+      "Figurative use supported by the selected entry.",
+    ],
+    confidence: "high",
+  }));
+
+  assert.deepEqual(parsed?.biblicalUsageOutline, [
+    "Literal use supported by the selected entry.",
+    "Figurative use supported by the selected entry.",
+  ]);
+});
+
+test("Strong's usage totals and book rankings include occurrences beyond the 200-verse list cap", async () => {
+  const usage = await storage.getStrongsUsage("H3068");
+
+  assert.ok(usage.totalVerseCount > 200);
+  assert.equal(
+    usage.totalVerseCount,
+    usage.books.reduce((total, book) => total + book.verseCount, 0),
+  );
+  assert.ok(usage.examples.length <= 4);
+  for (let index = 1; index < usage.books.length; index += 1) {
+    assert.ok(usage.books[index - 1].verseCount >= usage.books[index].verseCount);
+  }
+  assert.ok(usage.translations.length > 0);
+  for (let index = 1; index < usage.translations.length; index += 1) {
+    assert.ok(usage.translations[index - 1].count >= usage.translations[index].count);
+  }
 });

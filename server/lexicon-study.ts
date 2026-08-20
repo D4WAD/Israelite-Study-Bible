@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import { pool } from "./db";
 
 const STUDY_MODEL = "gpt-5-mini";
-const PROMPT_VERSION = "sourced-lexicon-v2";
+const PROMPT_VERSION = "sourced-lexicon-v3-usage-outline";
 const SOURCE_FETCH_TIMEOUT_MS = 60_000;
 const MAX_SOURCE_BYTES = 16 * 1024 * 1024;
 const MAX_CANDIDATES = 8;
@@ -67,6 +67,7 @@ export type LexiconStudyReference = {
   rights: string;
   status: "available" | "unavailable";
   aiSummary: string | null;
+  biblicalUsageOutline: string[] | null;
   sourceExcerpt: string | null;
   sourcePart: string | null;
   sourceLineStart: number | null;
@@ -525,11 +526,14 @@ async function ensureCacheTable(): Promise<void> {
           source_line_start INTEGER NOT NULL,
           source_line_end INTEGER NOT NULL,
           ai_summary TEXT NOT NULL,
+          biblical_usage_outline JSONB NOT NULL DEFAULT '[]'::jsonb,
           confidence TEXT NOT NULL,
           model TEXT NOT NULL,
           generated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           UNIQUE (strongs_number, reference_work, source_version, prompt_version)
         );
+        ALTER TABLE lexicon_study_summaries
+          ADD COLUMN IF NOT EXISTS biblical_usage_outline JSONB NOT NULL DEFAULT '[]'::jsonb;
         CREATE TABLE IF NOT EXISTS lexicon_study_rate_limits (
           requester_key TEXT PRIMARY KEY,
           window_start TIMESTAMPTZ NOT NULL,
@@ -622,6 +626,7 @@ function unavailableReference(
     rights: work.rights,
     status: "unavailable",
     aiSummary: null,
+    biblicalUsageOutline: null,
     sourceExcerpt: null,
     sourcePart: null,
     sourceLineStart: null,
@@ -647,12 +652,14 @@ async function readCachedReference(
     source_line_start: number;
     source_line_end: number;
     ai_summary: string;
+    biblical_usage_outline: unknown;
     confidence: "high" | "medium" | "low";
     model: string;
     generated_at: Date;
   }>(
     `SELECT source_url, source_part, source_excerpt, source_line_start,
-            source_line_end, ai_summary, confidence, model, generated_at
+            source_line_end, ai_summary, biblical_usage_outline,
+            confidence, model, generated_at
        FROM lexicon_study_summaries
       WHERE strongs_number = $1
         AND reference_work = $2
@@ -674,6 +681,11 @@ async function readCachedReference(
     rights: work.rights,
     status: "available",
     aiSummary: cached.ai_summary,
+    biblicalUsageOutline: Array.isArray(cached.biblical_usage_outline)
+      ? cached.biblical_usage_outline.filter(
+          (item): item is string => typeof item === "string" && item.trim().length > 0,
+        )
+      : [],
     sourceExcerpt: cached.source_excerpt,
     sourcePart: cached.source_part,
     sourceLineStart: cached.source_line_start,
@@ -687,10 +699,11 @@ async function readCachedReference(
   };
 }
 
-function parseModelJson(raw: string): {
+export function parseModelJson(raw: string): {
   available: boolean;
   evidenceIndex: number | null;
   summary: string;
+  biblicalUsageOutline: string[];
   confidence: "high" | "medium" | "low";
 } | null {
   const match = raw.match(/\{[\s\S]*\}/);
@@ -700,12 +713,20 @@ function parseModelJson(raw: string): {
     const confidence = ["high", "medium", "low"].includes(parsed.confidence)
       ? parsed.confidence
       : "low";
+    const biblicalUsageOutline = Array.isArray(parsed.biblicalUsageOutline)
+      ? parsed.biblicalUsageOutline
+          .filter((item: unknown): item is string => typeof item === "string")
+          .map((item: string) => item.trim())
+          .filter(Boolean)
+          .slice(0, 6)
+      : [];
     return {
       available: parsed.available === true,
       evidenceIndex: Number.isInteger(parsed.evidenceIndex)
         ? parsed.evidenceIndex
         : null,
       summary: typeof parsed.summary === "string" ? parsed.summary.trim() : "",
+      biblicalUsageOutline,
       confidence,
     };
   } catch {
@@ -718,6 +739,7 @@ async function writeCachedReference(
   work: ReferenceWork,
   candidate: SourceCandidate,
   summary: string,
+  biblicalUsageOutline: string[],
   confidence: "high" | "medium" | "low",
 ): Promise<LexiconStudyReference> {
   await ensureCacheTable();
@@ -726,8 +748,9 @@ async function writeCachedReference(
     `INSERT INTO lexicon_study_summaries (
        strongs_number, reference_work, source_version, prompt_version,
        source_url, source_part, source_excerpt, source_line_start,
-       source_line_end, ai_summary, confidence, model, generated_at
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+       source_line_end, ai_summary, biblical_usage_outline,
+       confidence, model, generated_at
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
      ON CONFLICT (strongs_number, reference_work, source_version, prompt_version)
      DO UPDATE SET
        source_url = EXCLUDED.source_url,
@@ -736,6 +759,7 @@ async function writeCachedReference(
        source_line_start = EXCLUDED.source_line_start,
        source_line_end = EXCLUDED.source_line_end,
        ai_summary = EXCLUDED.ai_summary,
+       biblical_usage_outline = EXCLUDED.biblical_usage_outline,
        confidence = EXCLUDED.confidence,
        model = EXCLUDED.model,
        generated_at = EXCLUDED.generated_at`,
@@ -750,6 +774,7 @@ async function writeCachedReference(
       candidate.lineStart,
       candidate.lineEnd,
       summary,
+      JSON.stringify(biblicalUsageOutline),
       confidence,
       STUDY_MODEL,
       generatedAt,
@@ -766,6 +791,7 @@ async function writeCachedReference(
     rights: work.rights,
     status: "available",
     aiSummary: summary,
+    biblicalUsageOutline,
     sourceExcerpt: candidate.excerpt,
     sourcePart: candidate.sourcePart.label,
     sourceLineStart: candidate.lineStart,
@@ -850,7 +876,7 @@ ${candidate.excerpt}`,
           content: `You verify OCR passages from public-domain biblical reference works and produce grounded study summaries.
 
 Return only JSON with this exact shape:
-{"available":boolean,"evidenceIndex":number|null,"summary":string,"confidence":"high"|"medium"|"low"}
+{"available":boolean,"evidenceIndex":number|null,"summary":string,"biblicalUsageOutline":string[],"confidence":"high"|"medium"|"low"}
 
 Rules:
 - Select evidence only if it is clearly the entry for the requested original-language headword, allowing obvious OCR corruption.
@@ -859,9 +885,12 @@ Rules:
 - The supplied Strong's fields are matching aids only. Do not import details from them into the summary unless the selected source passage independently states those details.
 - Never claim that the AI summary is the source's verbatim text.
 - ${sourceBehavior}
-- If no evidence is clearly the matching entry, return available=false, evidenceIndex=null, and an empty summary.
+- For an available entry, provide 2–5 concise biblicalUsageOutline items that distinguish the principal literal, figurative, grammatical, or contextual uses stated in the selected source passage.
+- Do not put a Bible reference in the outline unless that reference is visible in the selected source passage.
+- Do not infer a use from the supplied Strong's fields alone. Omit distinctions that are not supported by the selected source passage.
+- If no evidence is clearly the matching entry, return available=false, evidenceIndex=null, an empty summary, and an empty biblicalUsageOutline.
 - Write an available summary directly, without mentioning an evidence number, candidate, selection process, prompt, or these instructions.
-- Keep an available summary between 100 and 180 words and make material OCR uncertainty explicit when relevant.`,
+- Keep an available summary between 80 and 150 words and make material OCR uncertainty explicit when relevant.`,
         },
         {
           role: "user",
@@ -889,6 +918,7 @@ ${evidenceText}`,
       !decision?.available ||
       decision.evidenceIndex === null ||
       !decision.summary ||
+      decision.biblicalUsageOutline.length === 0 ||
       !candidates[decision.evidenceIndex]
     ) {
       return unavailableReference(
@@ -902,6 +932,7 @@ ${evidenceText}`,
       work,
       candidates[decision.evidenceIndex],
       decision.summary,
+      decision.biblicalUsageOutline,
       decision.confidence,
     );
   } catch (error: any) {

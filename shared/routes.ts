@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { books, verses, strongs, dictionary, crudens, highlights, notes, type VerseWithBook, type BookWithChapterCount, type Highlight, type Note, type ChapterStrongsResponse } from './schema';
+import { books, verses, strongs, dictionary, crudens, highlights, notes, type VerseWithBook, type BookWithChapterCount, type Highlight, type Note, type ChapterStrongsResponse, type StrongsUsageResponse } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -78,6 +78,13 @@ export const api = {
       path: '/api/strongs/:strongsNumber/verses' as const,
       responses: {
         200: z.array(z.custom<VerseWithBook>()),
+      }
+    },
+    usage: {
+      method: 'GET' as const,
+      path: '/api/strongs/:strongsNumber/usage' as const,
+      responses: {
+        200: z.custom<StrongsUsageResponse>(),
       }
     }
   },

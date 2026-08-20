@@ -48,6 +48,7 @@ export const lexiconStudySummaries = pgTable("lexicon_study_summaries", {
   sourceLineStart: integer("source_line_start").notNull(),
   sourceLineEnd: integer("source_line_end").notNull(),
   aiSummary: text("ai_summary").notNull(),
+  biblicalUsageOutline: jsonb("biblical_usage_outline").$type<string[]>().notNull().default([]),
   confidence: text("confidence").notNull(),
   model: text("model").notNull(),
   generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull(),
@@ -84,6 +85,7 @@ export type VerseStrongsWord = {
   wordIndex: number;
   surface: string;
   sourceSurface: string;
+  sourceTokenIndex: number | null;
   strongsNumbers: string[];
   entries: VerseStrongsEntrySummary[];
 };
@@ -426,6 +428,21 @@ export type CrossReference = typeof crossReferences.$inferSelect;
 export type VerseWithBook = {
   verse: Verse;
   book: Book;
+};
+
+export type StrongsUsageResponse = {
+  totalVerseCount: number;
+  books: Array<{
+    id: number;
+    name: string;
+    testament: string;
+    verseCount: number;
+  }>;
+  translations: Array<{
+    text: string;
+    count: number;
+  }>;
+  examples: VerseWithBook[];
 };
 
 export const videoClips = pgTable("video_clips", {

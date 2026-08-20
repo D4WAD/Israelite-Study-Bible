@@ -6,12 +6,16 @@ import {
   ChevronUp,
   ExternalLink,
   FileText,
+  ListTree,
   Loader2,
   Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/lib/i18n";
-import { useLexiconStudySummaries } from "@/hooks/use-reference";
+import {
+  useLexiconStudySummaries,
+  useStrongsUsage,
+} from "@/hooks/use-reference";
 
 export function LexiconStudySection({
   strongsNumber,
@@ -23,6 +27,9 @@ export function LexiconStudySection({
   const { language } = useLanguage();
   const [expanded, setExpanded] = useState(true);
   const { data, isLoading, isError } = useLexiconStudySummaries(
+    expanded ? strongsNumber : undefined,
+  );
+  const { data: usage } = useStrongsUsage(
     expanded ? strongsNumber : undefined,
   );
   const isHebrew = strongsNumber.startsWith("H");
@@ -45,6 +52,15 @@ export function LexiconStudySection({
           ocrWarning:
             "La digitalización OCR puede contener errores tipográficos. Verifique la imagen de la fuente para estudio académico.",
           lines: "líneas OCR",
+          usageTitle: "Panorama de apariciones etiquetadas",
+          sourceUsageTitle: "Esquema de uso bíblico",
+          usageCount: (verseCount: number, bookCount: number) =>
+            `Aparece en ${verseCount} versículo${verseCount === 1 ? "" : "s"} etiquetado${verseCount === 1 ? "" : "s"} de ${bookCount} libro${bookCount === 1 ? "" : "s"}.`,
+          mostFrequent: "Más frecuente",
+          translations: "Principales conteos de traducción KJV",
+          examples: "Referencias de ejemplo",
+          usageNotice:
+            "Los conteos KJV se basan en las traducciones etiquetadas por Strong en esta edición bíblica.",
         }
       : {
           title: isHebrew
@@ -62,6 +78,15 @@ export function LexiconStudySection({
           ocrWarning:
             "Scan-generated OCR can contain typographical errors. Verify the source image for academic study.",
           lines: "OCR lines",
+          usageTitle: "Tagged occurrence overview",
+          sourceUsageTitle: "Outline of biblical usage",
+          usageCount: (verseCount: number, bookCount: number) =>
+            `Appears in ${verseCount} tagged verse${verseCount === 1 ? "" : "s"} across ${bookCount} book${bookCount === 1 ? "" : "s"}.`,
+          mostFrequent: "Most frequent",
+          translations: "Top KJV translation counts",
+          examples: "Example references",
+          usageNotice:
+            "KJV counts are based on Strong's-tagged KJV renderings in this Bible edition.",
         };
 
   if (!/^[HG]\d+$/i.test(strongsNumber)) return null;
@@ -128,6 +153,48 @@ export function LexiconStudySection({
           </div>
         ) : (
           <div className="space-y-3">
+            {usage && usage.totalVerseCount > 0 && (
+              <aside
+                className="rounded-lg border border-sky-200/70 dark:border-sky-800/50 bg-sky-50/60 dark:bg-sky-950/20 p-3"
+                data-testid={`lexicon-usage-outline-${strongsNumber}`}
+              >
+                <h4 className="flex items-center gap-1.5 font-sans text-xs font-semibold text-sky-900 dark:text-sky-200">
+                  <ListTree className="w-3.5 h-3.5" />
+                  {copy.usageTitle}
+                </h4>
+                <p className="font-sans text-xs leading-relaxed text-sky-900/80 dark:text-sky-100/80 mt-1.5">
+                  {copy.usageCount(usage.totalVerseCount, usage.books.length)}
+                </p>
+                {usage.books.length > 0 && (
+                  <p className="font-sans text-xs leading-relaxed text-sky-900/80 dark:text-sky-100/80 mt-1">
+                    <span className="font-semibold">{copy.mostFrequent}:</span>{" "}
+                    {usage.books
+                      .slice(0, 4)
+                      .map((book) => `${book.name} (${book.verseCount})`)
+                      .join(" · ")}
+                  </p>
+                )}
+                {usage.translations.length > 0 && (
+                  <p className="font-sans text-xs leading-relaxed text-sky-900/80 dark:text-sky-100/80 mt-1">
+                    <span className="font-semibold">{copy.translations}:</span>{" "}
+                    {usage.translations
+                      .map((translation) => `${translation.text} (${translation.count})`)
+                      .join(" · ")}
+                  </p>
+                )}
+                {usage.examples.length > 0 && (
+                  <p className="font-sans text-xs leading-relaxed text-sky-900/80 dark:text-sky-100/80 mt-1">
+                    <span className="font-semibold">{copy.examples}:</span>{" "}
+                    {usage.examples
+                      .map(({ book, verse }) => `${book.name} ${verse.chapter}:${verse.verse}`)
+                      .join("; ")}
+                  </p>
+                )}
+                <p className="font-sans text-[10px] leading-relaxed text-sky-900/60 dark:text-sky-100/60 mt-2">
+                  {copy.usageNotice}
+                </p>
+              </aside>
+            )}
             {data.references.map((reference) => (
               <article
                 key={reference.work}
@@ -168,6 +235,29 @@ export function LexiconStudySection({
                     >
                       {reference.aiSummary}
                     </p>
+                    {reference.biblicalUsageOutline &&
+                      reference.biblicalUsageOutline.length > 0 && (
+                        <div
+                          className="mt-3 rounded-md border border-violet-200/70 dark:border-violet-800/50 bg-violet-50/50 dark:bg-violet-950/20 px-3 py-2.5"
+                          data-testid={`lexicon-biblical-usage-${strongsNumber}-${reference.work}`}
+                        >
+                          <h5 className="font-sans text-xs font-semibold text-violet-900 dark:text-violet-200">
+                            {copy.sourceUsageTitle}
+                          </h5>
+                          <ol className="mt-1.5 space-y-1 list-decimal pl-4">
+                            {reference.biblicalUsageOutline.map((usage, index) => (
+                              <li
+                                key={`${reference.work}-usage-${index}`}
+                                className={`font-serif leading-relaxed text-foreground/85 ${
+                                  compact ? "text-xs" : "text-sm"
+                                }`}
+                              >
+                                {usage}
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
                     <p className="font-sans text-[11px] leading-relaxed text-muted-foreground mt-2">
                       {copy.sourceNotice}
                     </p>

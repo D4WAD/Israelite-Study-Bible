@@ -8,3 +8,4 @@
 - [OpenAI gpt-5 migration constraints](openai-gpt5-migration.md) — gpt-5 rejects max_tokens (use max_completion_tokens) & non-default temperature; replace temp with reasoning_effort:"minimal" to avoid token starvation.
 - [Bible AI personalization & conversation access control](bible-ai-personalization.md) — AI "history training" = retrieval + system-prompt injection of the user's own past Q&A exchanges (not fine-tuning); messages route must verify conversation ownership by userId.
 - [Public-domain lexicon OCR retrieval](lexicon-ocr-retrieval.md) — rank true headword headings above page headers/English hits; Greek OCR shape variants and multi-column interleaving require conservative evidence selection.
+- [Strong’s phrase boundaries](strongs-phrase-boundaries.md) — group reader phrase taps by source-token identity, never matching English text or Strong’s IDs alone.

@@ -44,6 +44,21 @@ export function useStrongsVerses(strongsNumber?: string) {
   });
 }
 
+export function useStrongsUsage(strongsNumber?: string) {
+  return useQuery({
+    queryKey: [api.strongs.usage.path, strongsNumber],
+    queryFn: async () => {
+      if (!strongsNumber) return null;
+      const url = buildUrl(api.strongs.usage.path, { strongsNumber });
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch Strong's usage");
+      return api.strongs.usage.responses[200].parse(await res.json());
+    },
+    enabled: !!strongsNumber,
+    staleTime: Infinity,
+  });
+}
+
 export type LexiconStudyReference = {
   work: "gesenius" | "thayer" | "hatch-redpath";
   title: string;
@@ -54,6 +69,7 @@ export type LexiconStudyReference = {
   rights: string;
   status: "available" | "unavailable";
   aiSummary: string | null;
+  biblicalUsageOutline: string[] | null;
   sourceExcerpt: string | null;
   sourcePart: string | null;
   sourceLineStart: number | null;

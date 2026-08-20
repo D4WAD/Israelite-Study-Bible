@@ -51,6 +51,10 @@ import { useSwipe } from "@/hooks/use-swipe";
 import { isRedLetterVerse } from "@/lib/red-letter-verses";
 import { getHeadingForVerse } from "@/lib/section-headings";
 import { ScriptureText } from "@/components/scripture-link";
+import {
+  resolveStrongsPhrase,
+  type StrongsPhraseSelection,
+} from "@/lib/strongs-phrases";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -72,6 +76,7 @@ function matchHighlightWord(verseWord: string, highlightWord: string): boolean {
 }
 
 type VerseRef = { bookName: string; chapter: number; verseNum: number; text: string };
+type ActiveStrongsPhrase = StrongsPhraseSelection & { verseNum: number };
 
 function PronunciationDialog({
   word,
@@ -319,15 +324,31 @@ function WordPopup({
   const isLoading = exactEntries.isLoading;
   const results = exactEntries.data;
   const popupRef = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
+
+  useEffect(() => {
+    const updateViewport = () => {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
 
   const POPUP_W = 290;
   const POPUP_H = 230;
-  const baseLeft = Math.max(8, Math.min(position.x - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
-  const baseTop = position.y > window.innerHeight / 2
+  const popupWidth = Math.min(POPUP_W, viewport.width - 16);
+  const baseLeft = Math.max(8, Math.min(position.x - popupWidth / 2, viewport.width - popupWidth - 8));
+  const baseTop = position.y > viewport.height / 2
     ? Math.max(8, position.y - POPUP_H - 16)
     : position.y + 24;
   const { offset: dragOffset, dragHandleProps: wordDragProps } = useDraggable({ x: baseLeft, y: baseTop });
-  const left = baseLeft + dragOffset.x;
+  const left = Math.max(
+    8,
+    Math.min(baseLeft + dragOffset.x, viewport.width - popupWidth - 8),
+  );
   const top = baseTop + dragOffset.y;
 
   // Close on outside click
@@ -360,7 +381,7 @@ function WordPopup({
     <div
       ref={popupRef}
       data-testid="word-popup"
-      style={{ position: "fixed", left, top, width: POPUP_W, zIndex: 9999 }}
+      style={{ position: "fixed", left, top, width: popupWidth, zIndex: 9999 }}
       className="bg-card border border-border shadow-2xl rounded-2xl p-3 animate-in fade-in zoom-in-95 duration-150"
     >
       <div
@@ -384,6 +405,14 @@ function WordPopup({
         <div>
           {/* Word hero */}
           <div className={`flex flex-col items-center justify-center py-3 px-3 -mx-3 -mt-3 mb-2 rounded-t-2xl border-b border-border/40 ${langStyle.heroBg}`}>
+            {word.includes(" ") && (
+              <p
+                data-testid="word-popup-phrase"
+                className="font-sans text-[10px] font-semibold uppercase tracking-wider text-primary/75 mb-1"
+              >
+                {word}
+              </p>
+            )}
             <p
               className="font-serif text-3xl text-foreground leading-none text-center"
               dir={isRTL ? "rtl" : "ltr"}
@@ -726,6 +755,7 @@ function WordToken({
   onLongPress,
   isRedLetter,
   highlightWord,
+  isPhraseSelected,
 }: {
   word: string;
   strongsNumbers?: string[];
@@ -733,6 +763,7 @@ function WordToken({
   onLongPress: (w: string, strongsNumbers?: string[]) => void;
   isRedLetter?: boolean;
   highlightWord?: string | null;
+  isPhraseSelected?: boolean;
 }) {
   const { t: tr } = useLanguage();
   const clean = normaliseWord(word);
@@ -806,7 +837,8 @@ function WordToken({
           }
         }}
         onTouchCancel={cancelPress}
-        className={`${redClass} hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none ${isHighlighted ? "bg-yellow-300/60 dark:bg-yellow-500/30 rounded px-0.5 font-bold animate-pulse" : ""}`}
+        data-phrase-selected={isPhraseSelected || undefined}
+        className={`${redClass} hover:text-primary hover:underline underline-offset-2 cursor-pointer transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm select-none ${isHighlighted ? "bg-yellow-300/60 dark:bg-yellow-500/30 rounded px-0.5 font-bold animate-pulse" : ""} ${isPhraseSelected ? "bg-primary/20 text-primary ring-1 ring-primary/40 rounded px-0.5 font-semibold" : ""}`}
         title={tr.read.tapForOriginalHoldConcordance}
       >
         {displayWord}
@@ -826,6 +858,7 @@ function InterlinearWord({
   onLongPress,
   displayMode,
   highlightWord,
+  isPhraseSelected,
 }: {
   word: string;
   entry?: VerseStrongsWord;
@@ -834,6 +867,7 @@ function InterlinearWord({
   onLongPress: (w: string, strongsNumbers?: string[]) => void;
   displayMode?: LexiconDisplayMode;
   highlightWord?: string | null;
+  isPhraseSelected?: boolean;
 }) {
   const clean = normaliseWord(word);
   if (!clean) return <span className="mx-0.5">{word} </span>;
@@ -893,7 +927,8 @@ function InterlinearWord({
         }}
         onTouchEnd={(e) => { cancelPress(); if (!didLongPress.current && !didScroll.current) { const t = e.changedTouches[0]; handleTapEnd(t.clientX, t.clientY); e.preventDefault(); } }}
         onTouchCancel={cancelPress}
-        className={`flex flex-col items-center cursor-pointer transition-colors focus:outline-none hover:bg-primary/10 rounded px-0.5 ${redClass} ${isHighlighted ? "bg-yellow-300/60 dark:bg-yellow-500/30 ring-2 ring-yellow-400/50 animate-pulse" : ""}`}
+        data-phrase-selected={isPhraseSelected || undefined}
+        className={`flex flex-col items-center cursor-pointer transition-colors focus:outline-none hover:bg-primary/10 rounded px-0.5 ${redClass} ${isHighlighted ? "bg-yellow-300/60 dark:bg-yellow-500/30 ring-2 ring-yellow-400/50 animate-pulse" : ""} ${isPhraseSelected ? "bg-primary/20 text-primary ring-1 ring-primary/40" : ""}`}
       >
         <span className={`font-serif ${primarySize} leading-snug ${showOriginalPrimary && entry ? (isHebrew ? "text-amber-700 dark:text-amber-400" : "text-blue-700 dark:text-blue-400") : ""}`} dir={primaryDir}>
           {primaryText}
@@ -1538,6 +1573,7 @@ export default function ReadPage() {
   const [popupStrongsNumbers, setPopupStrongsNumbers] = useState<string[] | undefined>(undefined);
   const [popupPos, setPopupPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [popupVerseRef, setPopupVerseRef] = useState<VerseRef | null>(null);
+  const [activeStrongsPhrase, setActiveStrongsPhrase] = useState<ActiveStrongsPhrase | null>(null);
   const [crossRefVerse, setCrossRefVerse] = useState<number | null>(null);
   const [crossRefPos, setCrossRefPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [showTTSControls, setShowTTSControls] = useState(false);
@@ -1843,6 +1879,7 @@ export default function ReadPage() {
 
   useEffect(() => {
     clearSelection();
+    setActiveStrongsPhrase(null);
   }, [selectedBookId, selectedChapter]);
 
   const { user } = useAuth();
@@ -2136,6 +2173,24 @@ export default function ReadPage() {
     staleTime: 1000 * 60 * 10,
   });
 
+  const getPhraseForWord = useCallback(
+    (verseNum: number, wordIndex: number, verseText: string): ActiveStrongsPhrase | null => {
+      const phrase = resolveStrongsPhrase(
+        lexiconData?.verses[verseNum],
+        wordIndex,
+        verseText.split(" "),
+      );
+      return phrase ? { ...phrase, verseNum } : null;
+    },
+    [lexiconData],
+  );
+
+  useEffect(() => {
+    if (!popupWord && !panelOpen) {
+      setActiveStrongsPhrase(null);
+    }
+  }, [popupWord, panelOpen]);
+
   const tts = useTTS(verses, {
     onChapterComplete: () => handleNextChapterRef.current(),
     onNextTrack: () => handleNextChapterRef.current(),
@@ -2186,6 +2241,7 @@ export default function ReadPage() {
     setScrollToVerse(verse);
     setPanelOpen(false);
     setPopupWord(null);
+    setActiveStrongsPhrase(null);
     setAnnotationMenu(null);
     const wordToHighlight = highlightHint || clickedWord;
     if (wordToHighlight) {
@@ -2196,11 +2252,19 @@ export default function ReadPage() {
   const chapters = [0, ...Array.from({ length: chapterCount }, (_, i) => i + 1)];
 
   const handleWordTap = useCallback(
-    (word: string, x: number, y: number, vRef?: VerseRef, strongsNumbers?: string[]) => {
+    (
+      word: string,
+      x: number,
+      y: number,
+      vRef?: VerseRef,
+      strongsNumbers?: string[],
+      phrase?: ActiveStrongsPhrase | null,
+    ) => {
       setPopupWord(word);
       setPopupStrongsNumbers(strongsNumbers);
       setPopupPos({ x, y });
       setPopupVerseRef(vRef ?? null);
+      setActiveStrongsPhrase(phrase || null);
       setPanelOpen(false);
     },
     []
@@ -2235,10 +2299,15 @@ export default function ReadPage() {
     }
   }, [user?.isAdmin]);
 
-  const handleWordLongPress = useCallback((word: string, strongsNumbers?: string[]) => {
+  const handleWordLongPress = useCallback((
+    word: string,
+    strongsNumbers?: string[],
+    phrase?: ActiveStrongsPhrase | null,
+  ) => {
     setPopupWord(null);
     setClickedWord(word);
     setClickedStrongsNumbers(strongsNumbers);
+    setActiveStrongsPhrase(phrase || null);
     setPanelOpen(true);
   }, []);
 
@@ -2902,6 +2971,12 @@ export default function ReadPage() {
                           {verse.text.split(" ").map((word, wi) => {
                             const cleanW = normaliseWord(word);
                             const entry = cleanW ? lexiconData?.verses[verse.verse]?.[wi] : undefined;
+                            const phrase = entry
+                              ? getPhraseForWord(verse.verse, wi, verse.text)
+                              : null;
+                            const isPhraseSelected =
+                              activeStrongsPhrase?.verseNum === verse.verse &&
+                              activeStrongsPhrase.wordIndices.includes(wi);
                             return (
                               <InterlinearWord
                                 key={wi}
@@ -2910,20 +2985,27 @@ export default function ReadPage() {
                                 isRedLetter={redLetter}
                                 displayMode={lexiconDisplayMode}
                                 highlightWord={highlightStrongsWord}
+                                isPhraseSelected={isPhraseSelected}
                                 onTap={(w, x, y, strongsNumbers) => {
                                   const tapResult = handleMultiTap(w, verse.id);
                                   if (tapResult === "single") {
                                     singleTapTimerRef.current = setTimeout(() => {
-                                      handleWordTap(w, x, y, {
+                                      handleWordTap(phrase?.text || w, x, y, {
                                         bookName: displayBookName(selectedBook?.name ?? ""),
                                         chapter: selectedChapter,
                                         verseNum: verse.verse,
                                         text: verse.text,
-                                      }, strongsNumbers);
+                                      }, phrase?.strongsNumbers || strongsNumbers, phrase);
                                     }, DOUBLE_TAP_DELAY);
                                   }
                                 }}
-                                onLongPress={handleWordLongPress}
+                                onLongPress={(w, strongsNumbers) =>
+                                  handleWordLongPress(
+                                    phrase?.text || w,
+                                    phrase?.strongsNumbers || strongsNumbers,
+                                    phrase,
+                                  )
+                                }
                               />
                             );
                           })}
@@ -3013,29 +3095,45 @@ export default function ReadPage() {
                               {verse.verse}
                               {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
                             </sup>
-                            {verse.text.split(" ").map((word, wi) => (
-                              <WordToken
-                                key={wi}
-                                word={word}
-                                strongsNumbers={lexiconData?.verses[verse.verse]?.[wi]?.strongsNumbers}
-                                isRedLetter={redLetter}
-                                highlightWord={highlightStrongsWord}
-                                onTap={(w, x, y, strongsNumbers) => {
-                                  const tapResult = handleMultiTap(w, verse.id);
-                                  if (tapResult === "single") {
-                                    singleTapTimerRef.current = setTimeout(() => {
-                                      handleWordTap(w, x, y, {
-                                        bookName: displayBookName(selectedBook?.name ?? ""),
-                                        chapter: selectedChapter,
-                                        verseNum: verse.verse,
-                                        text: verse.text,
-                                      }, strongsNumbers);
-                                    }, DOUBLE_TAP_DELAY);
+                            {verse.text.split(" ").map((word, wi) => {
+                              const entry = lexiconData?.verses[verse.verse]?.[wi];
+                              const phrase = entry
+                                ? getPhraseForWord(verse.verse, wi, verse.text)
+                                : null;
+                              const isPhraseSelected =
+                                activeStrongsPhrase?.verseNum === verse.verse &&
+                                activeStrongsPhrase.wordIndices.includes(wi);
+                              return (
+                                <WordToken
+                                  key={wi}
+                                  word={word}
+                                  strongsNumbers={entry?.strongsNumbers}
+                                  isRedLetter={redLetter}
+                                  highlightWord={highlightStrongsWord}
+                                  isPhraseSelected={isPhraseSelected}
+                                  onTap={(w, x, y, strongsNumbers) => {
+                                    const tapResult = handleMultiTap(w, verse.id);
+                                    if (tapResult === "single") {
+                                      singleTapTimerRef.current = setTimeout(() => {
+                                        handleWordTap(phrase?.text || w, x, y, {
+                                          bookName: displayBookName(selectedBook?.name ?? ""),
+                                          chapter: selectedChapter,
+                                          verseNum: verse.verse,
+                                          text: verse.text,
+                                        }, phrase?.strongsNumbers || strongsNumbers, phrase);
+                                      }, DOUBLE_TAP_DELAY);
+                                    }
+                                  }}
+                                  onLongPress={(w, strongsNumbers) =>
+                                    handleWordLongPress(
+                                      phrase?.text || w,
+                                      phrase?.strongsNumbers || strongsNumbers,
+                                      phrase,
+                                    )
                                   }
-                                }}
-                                onLongPress={handleWordLongPress}
-                              />
-                            ))}
+                                />
+                              );
+                            })}
                             <sup
                               className="inline-flex items-center ml-0.5 cursor-pointer select-none"
                               onClick={(e) => {
@@ -3214,15 +3312,33 @@ export default function ReadPage() {
             setPopupWord(null);
             setPanelOpen(true);
           }}
-          onClose={() => setPopupWord(null)}
+          onClose={() => {
+            setPopupWord(null);
+            setActiveStrongsPhrase(null);
+          }}
         />
       )}
 
       {/* Strong's Lookup Sheet */}
-      <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
+      <Sheet
+        open={panelOpen}
+        onOpenChange={(open) => {
+          setPanelOpen(open);
+          if (!open) setActiveStrongsPhrase(null);
+        }}
+      >
         <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col" hideClose>
           {clickedWord && (
-            <StrongsPanel word={clickedWord} strongsNumbers={clickedStrongsNumbers} testament={selectedBook?.testament} onClose={() => setPanelOpen(false)} onVerseNavigate={handleVerseNavigate} />
+            <StrongsPanel
+              word={clickedWord}
+              strongsNumbers={clickedStrongsNumbers}
+              testament={selectedBook?.testament}
+              onClose={() => {
+                setPanelOpen(false);
+                setActiveStrongsPhrase(null);
+              }}
+              onVerseNavigate={handleVerseNavigate}
+            />
           )}
         </SheetContent>
       </Sheet>

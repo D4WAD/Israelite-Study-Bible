@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v18-2026-08-20-lexicon-summaries";
+const EXPECTED_SW_CACHE = "isb-v22-2026-08-20-strongs-phrase-taps";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

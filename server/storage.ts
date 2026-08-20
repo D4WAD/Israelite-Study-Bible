@@ -16,6 +16,7 @@ import {
   type NamePronunciation,
   type VideoClip, type InsertVideoClip,
   type ChapterStrongsMap, type ChapterStrongsResponse, type VerseStrongsSourceToken,
+  type StrongsUsageResponse,
   mediaCreations, type MediaCreation, type InsertMediaCreation,
 } from "@shared/schema";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
@@ -236,16 +237,17 @@ export function alignVerseStrongs(
   displayText: string,
   sourceTokens: VerseStrongsSourceToken[],
   testament: string,
-): Map<number, { sourceSurface: string; strongsNumbers: string[] }> {
+): Map<number, { sourceSurface: string; sourceTokenIndex: number | null; strongsNumbers: string[] }> {
   const displayWords = displayText.split(/\s+/).map((surface, wordIndex) => ({
     surface,
     wordIndex,
     normalised: normaliseAlignmentWord(surface),
   })).filter((word) => word.normalised);
-  const sourceWords = sourceTokens.flatMap((token) =>
+  const sourceWords = sourceTokens.flatMap((token, sourceTokenIndex) =>
     token.surface.split(/\s+/).map((surface) => ({
       normalised: normaliseAlignmentWord(surface),
       token,
+      sourceTokenIndex,
     })).filter((word) => word.normalised),
   );
 
@@ -264,7 +266,11 @@ export function alignVerseStrongs(
     }
   }
 
-  const result = new Map<number, { sourceSurface: string; strongsNumbers: string[] }>();
+  const result = new Map<number, {
+    sourceSurface: string;
+    sourceTokenIndex: number | null;
+    strongsNumbers: string[];
+  }>();
   let sourceIndex = 0;
   let displayIndex = 0;
   while (sourceIndex < sourceCount && displayIndex < displayCount) {
@@ -272,6 +278,7 @@ export function alignVerseStrongs(
       const token = sourceWords[sourceIndex].token;
       result.set(displayWords[displayIndex].wordIndex, {
         sourceSurface: token.surface,
+        sourceTokenIndex: sourceWords[sourceIndex].sourceTokenIndex,
         strongsNumbers: token.strongsNumbers,
       });
       sourceIndex++;
@@ -291,6 +298,7 @@ export function alignVerseStrongs(
     if (!strongsNumber) continue;
     result.set(word.wordIndex, {
       sourceSurface: "Explicit sacred-name mapping",
+      sourceTokenIndex: null,
       strongsNumbers: [strongsNumber],
     });
   }
@@ -313,6 +321,7 @@ export interface IStorage {
     displayTexts?: ReadonlyMap<number, string>,
   ): Promise<ChapterStrongsResponse>;
   getStrongsVerses(strongsNumber: string): Promise<VerseWithBook[]>;
+  getStrongsUsage(strongsNumber: string): Promise<StrongsUsageResponse>;
   updateGeseniusDefinition(strongsNumber: string, definition: string): Promise<void>;
   updateGreekLexiconDefinition(strongsNumber: string, definition: string): Promise<void>;
   getDictionaryEntry(word: string): Promise<DictionaryEntry | undefined>;
@@ -705,6 +714,7 @@ export class DatabaseStorage implements IStorage {
 
     const alignedByVerse = new Map<number, Map<number, {
       sourceSurface: string;
+      sourceTokenIndex: number | null;
       strongsNumbers: string[];
     }>>();
     const allNumbers = new Set<string>();
@@ -751,6 +761,7 @@ export class DatabaseStorage implements IStorage {
           wordIndex,
           surface: displayWords[wordIndex] || "",
           sourceSurface: item.sourceSurface,
+          sourceTokenIndex: item.sourceTokenIndex,
           strongsNumbers: entries.map((entry) => entry.strongsNumber),
           entries,
         };
@@ -790,6 +801,46 @@ export class DatabaseStorage implements IStorage {
       verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: this.stripParagraphMarker(r.text), originalText: null },
       book: { id: r.bid, name: r.name, testament: r.testament },
     }));
+  }
+
+  async getStrongsUsage(strongsNumber: string): Promise<StrongsUsageResponse> {
+    const [bookResult, translationResult, verseExamples] = await Promise.all([
+      pool.query<{
+        id: number;
+        name: string;
+        testament: string;
+        verseCount: number;
+      }>(
+        `SELECT b.id, b.name, b.testament,
+                COUNT(DISTINCT (vs.book_id, vs.chapter, vs.verse))::int AS "verseCount"
+           FROM verse_strongs vs
+           JOIN books b ON b.id = vs.book_id
+          WHERE vs.strongs_numbers @> ARRAY[$1]::text[]
+          GROUP BY b.id, b.name, b.testament
+          ORDER BY "verseCount" DESC, b.id`,
+        [strongsNumber],
+      ),
+      pool.query<{ text: string; count: number }>(
+        `SELECT token->>'surface' AS text, COUNT(*)::int AS count
+           FROM verse_strongs vs
+           CROSS JOIN LATERAL jsonb_array_elements(vs.tokens) AS token
+          WHERE token->'strongsNumbers' @> to_jsonb(ARRAY[$1]::text[])
+            AND COALESCE(BTRIM(token->>'surface'), '') <> ''
+          GROUP BY token->>'surface'
+          ORDER BY count DESC, text
+          LIMIT 12`,
+        [strongsNumber],
+      ),
+      this.getStrongsVerses(strongsNumber),
+    ]);
+
+    const books = bookResult.rows;
+    return {
+      totalVerseCount: books.reduce((total, book) => total + book.verseCount, 0),
+      books,
+      translations: translationResult.rows,
+      examples: verseExamples.slice(0, 4),
+    };
   }
 
   async getDictionaryEntry(word: string): Promise<DictionaryEntry | undefined> {
