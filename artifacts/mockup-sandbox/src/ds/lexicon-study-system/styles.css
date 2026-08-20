@@ -1,8 +1,0 @@
-@import "@workspace/lexicon-study-system/styles.css";
-
-html,
-body,
-#root {
-  min-height: 100%;
-  margin: 0;
-}

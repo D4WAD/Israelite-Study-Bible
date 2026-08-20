@@ -7,4 +7,3 @@
 - [AI gateway media endpoint support](ai-gateway-media-support.md) — gateway supports gpt-image-1 generations/edits (b64) but no /videos (Sora) or /audio/speech; compose runtime videos with ffmpeg from images.
 - [OpenAI gpt-5 migration constraints](openai-gpt5-migration.md) — gpt-5 rejects max_tokens (use max_completion_tokens) & non-default temperature; replace temp with reasoning_effort:"minimal" to avoid token starvation.
 - [Bible AI personalization & conversation access control](bible-ai-personalization.md) — AI "history training" = retrieval + system-prompt injection of the user's own past Q&A exchanges (not fine-tuning); messages route must verify conversation ownership by userId.
-- [Scholarly reference provenance](scholarly-reference-provenance.md) — label OCR drafts, require exact script-token matches, and never present Hatch–Redpath as a dictionary or inferred English alignment.

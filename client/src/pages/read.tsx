@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
-import { useStrongsVerses } from "@/hooks/use-reference";
+import { useStrongsVerses, useGeseniusDefinition, useGreekLexiconDefinition } from "@/hooks/use-reference";
 import { useVersion } from "@/lib/version-context";
 import { applyIntroSacredNames } from "@/lib/sacred-name-intro";
 import { useLanguage } from "@/lib/i18n";
 import { useHighlights, useSetHighlight, useRemoveHighlight, useNotes, useAddNote, useUpdateNote, useDeleteNote } from "@/hooks/use-annotations";
-import { parseDefinition } from "@/lib/strongs-utils";
-import { getSacredNameStrongsNumbers } from "@/lib/transliterate";
+import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
+import { transliterate, PRONUNCIATION_GUIDES, getSacredNameStrongsNumbers } from "@/lib/transliterate";
 import { pickStrongsForTestament } from "@shared/sacred-name-strongs";
 import type { ChapterStrongsResponse, StrongsEntry, VerseStrongsWord } from "@shared/schema";
 import {
@@ -50,12 +50,6 @@ import { useSwipe } from "@/hooks/use-swipe";
 import { isRedLetterVerse } from "@/lib/red-letter-verses";
 import { getHeadingForVerse } from "@/lib/section-headings";
 import { ScriptureText } from "@/components/scripture-link";
-import { ScholarlyReferenceSection } from "@/components/scholarly-reference-section";
-import {
-  getStrongsStudyLabels,
-  StrongsWordSummary,
-  StudySection,
-} from "@/components/strongs-study-layout";
 
 // Strip surrounding punctuation but keep apostrophes inside words
 function normaliseWord(raw: string) {
@@ -310,8 +304,7 @@ function WordPopup({
   onClose: () => void;
 }) {
   const { displayBookName } = useVersion();
-  const { t, language } = useLanguage();
-  const studyLabels = getStrongsStudyLabels(language);
+  const { t } = useLanguage();
   const sacredNums = getSacredNameStrongsNumbers(word);
   const primarySacredNum = sacredNums
     ? pickStrongsForTestament(sacredNums, testament) || undefined
@@ -326,8 +319,8 @@ function WordPopup({
   const results = exactEntries.data;
   const popupRef = useRef<HTMLDivElement>(null);
 
-  const POPUP_W = Math.min(360, window.innerWidth - 16);
-  const POPUP_H = Math.min(650, window.innerHeight - 16);
+  const POPUP_W = 290;
+  const POPUP_H = 230;
   const baseLeft = Math.max(8, Math.min(position.x - POPUP_W / 2, window.innerWidth - POPUP_W - 8));
   const baseTop = position.y > window.innerHeight / 2
     ? Math.max(8, position.y - POPUP_H - 16)
@@ -354,15 +347,20 @@ function WordPopup({
   }, [onClose]);
 
   const firstEntry = results?.[0];
+  const lang = firstEntry ? getLanguage(firstEntry.strongsNumber, firstEntry.definition, firstEntry.language) : null;
+  const langStyle = lang ? LANG_STYLES[lang] : null;
+  const isRTL = lang === "Hebrew" || lang === "Aramaic";
   const displayGloss = firstEntry?.gloss || (firstEntry ? parseDefinition(firstEntry.definition).gloss : "");
-  const popupOccurrences = useStrongsVerses(firstEntry?.strongsNumber);
+  const translit = firstEntry
+    ? transliterate(firstEntry.originalWord, firstEntry.strongsNumber)
+    : "";
 
   return (
     <div
       ref={popupRef}
       data-testid="word-popup"
       style={{ position: "fixed", left, top, width: POPUP_W, zIndex: 9999 }}
-      className="bg-card border border-border shadow-2xl rounded-2xl p-3 max-h-[calc(100vh-1rem)] overflow-y-auto animate-in fade-in zoom-in-95 duration-150"
+      className="bg-card border border-border shadow-2xl rounded-2xl p-3 animate-in fade-in zoom-in-95 duration-150"
     >
       <div
         {...wordDragProps}
@@ -377,32 +375,53 @@ function WordPopup({
           <Skeleton className="h-3 w-40" />
           <Skeleton className="h-3 w-32" />
         </div>
-      ) : !firstEntry ? (
+      ) : !firstEntry || !langStyle ? (
         <div className="py-2 text-center">
           <p className="text-xs font-sans text-muted-foreground">{t.read.noOriginalWord} <em>{word}</em></p>
         </div>
       ) : (
         <div>
-          <div className="-mx-1 mb-2">
-            <StrongsWordSummary
-              entry={firstEntry}
-              language={language}
-              occurrenceCount={popupOccurrences.data?.length}
-              occurrenceLoading={popupOccurrences.isLoading}
-              compact
-            />
+          {/* Word hero */}
+          <div className={`flex flex-col items-center justify-center py-3 px-3 -mx-3 -mt-3 mb-2 rounded-t-2xl border-b border-border/40 ${langStyle.heroBg}`}>
+            <p
+              className="font-serif text-3xl text-foreground leading-none text-center"
+              dir={isRTL ? "rtl" : "ltr"}
+            >
+              {firstEntry.originalWord}
+            </p>
+            {translit && (
+              <p className="font-sans text-sm text-primary italic mt-0.5">
+                {translit}
+                {PRONUNCIATION_GUIDES[firstEntry.strongsNumber] && (
+                  <span className="text-[11px] text-primary/70 ml-1.5 not-italic">
+                    ({PRONUNCIATION_GUIDES[firstEntry.strongsNumber]})
+                  </span>
+                )}
+              </p>
+            )}
+            {firstEntry.pronunciation && !PRONUNCIATION_GUIDES[firstEntry.strongsNumber] && (
+              <p className="font-sans text-[11px] text-foreground/40 mt-0.5">
+                /{firstEntry.pronunciation}/
+              </p>
+            )}
+            <div className="flex items-center gap-1.5 mt-2 flex-wrap justify-center">
+              <Badge variant="outline" className={`text-[10px] font-sans font-bold ${langStyle.badge}`}>
+                {lang} · {firstEntry.strongsNumber}
+              </Badge>
+              {firstEntry.partOfSpeech && (
+                <Badge variant="outline" className="text-[10px] font-sans text-muted-foreground border-border/50">
+                  {firstEntry.partOfSpeech}
+                </Badge>
+              )}
+            </div>
           </div>
           {displayGloss && (
-            <div className="rounded-md border border-border/40 bg-background/70 px-2.5 py-2 mb-2">
-              <p className="font-mono text-[8px] uppercase tracking-widest text-muted-foreground mb-1">{studyLabels.overview}</p>
-              <p className="font-sans text-[11px] text-foreground/80 leading-snug line-clamp-3">{displayGloss}</p>
-            </div>
+            <p className="font-sans text-[11px] text-foreground/80 leading-snug line-clamp-2 px-1 mb-1.5">{displayGloss}</p>
           )}
           {/* Verse context */}
           {verseRef && (
             <div className="mt-1 mb-0.5 px-1 py-1.5 rounded-lg bg-muted/40 border border-border/30">
               <p className="text-[9px] font-sans font-bold text-primary/70 uppercase tracking-widest mb-0.5">
-                {studyLabels.inThisVerse} ·{" "}
                 {displayBookName(verseRef.bookName)} {verseRef.chapter}:{verseRef.verseNum}
               </p>
               <p className="font-serif text-[11px] text-foreground/75 leading-snug italic line-clamp-2">
@@ -410,10 +429,6 @@ function WordPopup({
               </p>
             </div>
           )}
-          <div className="mt-2" data-testid="popup-source-status">
-            <p className="mb-1.5 px-1 font-mono text-[8px] uppercase tracking-widest text-muted-foreground">{studyLabels.sourceStatus}</p>
-            <ScholarlyReferenceSection strongsNumber={firstEntry.strongsNumber} compact defaultExpanded={false} />
-          </div>
         </div>
       )}
       {!!effectiveNumbers?.length && (
@@ -423,7 +438,7 @@ function WordPopup({
           className="mt-2.5 w-full flex items-center justify-center gap-1.5 text-[11px] font-sans font-medium text-primary hover:text-primary/80 transition-colors border-t border-border/50 pt-2"
         >
           <BookOpen className="h-3 w-3" />
-          {studyLabels.fullStudy}
+          {t.read.openFullConcordance}
         </button>
       )}
     </div>
@@ -967,83 +982,68 @@ function StrongsVerseList({ strongsNumber, gloss, onNavigate }: { strongsNumber:
   );
 }
 
-function StrongsPanelEntry({
-  entry,
-  word,
-  onVerseNavigate,
-}: {
-  entry: StrongsEntry;
-  word: string;
-  onVerseNavigate?: (bookId: number, chapter: number, verse: number, highlightHint?: string) => void;
-}) {
-  const { t, language } = useLanguage();
-  const labels = getStrongsStudyLabels(language);
-  const { englishUsage, derivation } = parseDefinition(entry.definition);
-  const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
-  const occurrences = useStrongsVerses(entry.strongsNumber);
-  const sectionPrefix = `sheet-${entry.strongsNumber.toLowerCase()}`;
+function LexiconSection({ strongsNumber }: { strongsNumber: string }) {
+  const { t } = useLanguage();
+  const isHebrew = strongsNumber.startsWith("H");
+  const isGreek = strongsNumber.startsWith("G");
+  const [expanded, setExpanded] = useState(true);
+  const gesenius = useGeseniusDefinition(isHebrew && expanded ? strongsNumber : undefined);
+  const greek = useGreekLexiconDefinition(isGreek && expanded ? strongsNumber : undefined);
+  const { data: lexiconDef, isLoading, isError } = isHebrew ? gesenius : greek;
+
+  if (!isHebrew && !isGreek) return null;
+
+  const titleLabel = isHebrew ? t.strongs.geseniusDefinition : t.strongs.thayerDefinition;
+  const loadingLabel = isHebrew ? t.strongs.geseniusLoading : t.strongs.thayerLoading;
+  const unavailableLabel = isHebrew ? t.strongs.geseniusUnavailable : t.strongs.thayerUnavailable;
+
+  if (!expanded) {
+    return (
+      <button
+        onClick={() => setExpanded(true)}
+        data-testid={`button-lexicon-${strongsNumber}`}
+        className="w-full flex items-center gap-2 rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/60 dark:bg-amber-950/30 px-3 py-2.5 text-left hover:bg-amber-100/80 dark:hover:bg-amber-900/40 transition-colors group"
+      >
+        <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+        <span className="font-sans text-xs font-semibold text-amber-800 dark:text-amber-300 group-hover:underline">
+          {titleLabel}
+        </span>
+        <ChevronDown className="w-3 h-3 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
+      </button>
+    );
+  }
 
   return (
-    <article className="space-y-3" data-testid={`sheet-entry-${entry.strongsNumber}`}>
-      <StrongsWordSummary
-        entry={entry}
-        language={language}
-        occurrenceCount={occurrences.data?.length}
-        occurrenceLoading={occurrences.isLoading}
-        rootText={entry.etymology || derivation}
-        compact
-      />
-      <StudySection
-        id={`${sectionPrefix}-overview`}
-        title={labels.overview}
-        description={labels.overviewDescription}
-        compact
+    <div className="rounded-lg border border-amber-200/60 dark:border-amber-700/40 bg-amber-50/50 dark:bg-amber-950/20 overflow-hidden">
+      <button
+        onClick={() => setExpanded(false)}
+        className="w-full flex items-center gap-2 px-3 py-2 border-b border-amber-200/40 dark:border-amber-700/30 hover:bg-amber-100/60 dark:hover:bg-amber-900/30 transition-colors"
       >
-        <div className="space-y-3">
-          {englishUsage && (
-            <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
-              <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary/60 mb-0.5">{t.strongs.english}</p>
-              <p className="font-sans text-sm font-medium text-foreground">{englishUsage}</p>
-            </div>
-          )}
-          {primaryGloss && (
-            <div>
-              <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">{t.strongs.definition}</p>
-              <p className="font-sans text-xs text-foreground/80 leading-relaxed">{primaryGloss}</p>
-            </div>
-          )}
-          {(entry.etymology || derivation) && (
-            <p className="font-sans text-xs text-muted-foreground leading-relaxed italic">{entry.etymology || derivation}</p>
-          )}
-          <p className="border-t border-border/40 pt-2 text-[9px] font-sans text-muted-foreground/60 italic">
-            {t.strongs.source}: {entry.definitionSource || "Strong's Exhaustive Concordance"}
-            {entry.definitionSourceVersion ? ` · ${entry.definitionSourceVersion}` : ""}
+        <BookText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+        <span className="font-sans text-xs font-semibold text-amber-800 dark:text-amber-300">
+          {titleLabel}
+        </span>
+        <ChevronUp className="w-3 h-3 text-amber-600/60 dark:text-amber-400/60 ml-auto" />
+      </button>
+      <div className="px-3 py-2.5">
+        {isLoading ? (
+          <div className="flex items-center gap-2 py-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600 dark:text-amber-400" />
+            <span className="font-sans text-xs text-amber-700 dark:text-amber-300">
+              {loadingLabel}
+            </span>
+          </div>
+        ) : isError || !lexiconDef ? (
+          <p className="font-sans text-xs text-muted-foreground italic py-1">
+            {unavailableLabel}
           </p>
-        </div>
-      </StudySection>
-      <StudySection
-        id={`${sectionPrefix}-sources`}
-        title={labels.sources}
-        description={labels.sourcesDescription}
-        icon="sources"
-        compact
-      >
-        <ScholarlyReferenceSection strongsNumber={entry.strongsNumber} compact defaultExpanded />
-      </StudySection>
-      <StudySection
-        id={`${sectionPrefix}-occurrences`}
-        title={labels.occurrencesTitle}
-        description={labels.occurrencesDescription}
-        icon="occurrences"
-        compact
-      >
-        <StrongsVerseList
-          strongsNumber={entry.strongsNumber}
-          gloss={[word, englishUsage, primaryGloss].filter(Boolean).join(", ")}
-          onNavigate={onVerseNavigate}
-        />
-      </StudySection>
-    </article>
+        ) : (
+          <p className="font-serif text-xs text-foreground/85 leading-relaxed whitespace-pre-line" data-testid={`text-lexicon-${strongsNumber}`}>
+            {lexiconDef}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -1060,8 +1060,7 @@ function StrongsPanel({
   onClose: () => void;
   onVerseNavigate?: (bookId: number, chapter: number, verse: number, highlightHint?: string) => void;
 }) {
-  const { t, language } = useLanguage();
-  const studyLabels = getStrongsStudyLabels(language);
+  const { t } = useLanguage();
   const sacredNums = getSacredNameStrongsNumbers(word);
   const primarySacredNum = sacredNums
     ? pickStrongsForTestament(sacredNums, testament) || undefined
@@ -1076,8 +1075,8 @@ function StrongsPanel({
   const results = contextual.data;
 
   return (
-    <div className="flex flex-col h-full bg-background" data-testid="strongs-research-sheet">
-      <SheetHeader className="px-6 pt-5 pb-4 border-b border-border/60 bg-card/80">
+    <div className="flex flex-col h-full">
+      <SheetHeader className="px-6 pt-6 pb-4 border-b border-border/50">
         <div className="flex items-center justify-between">
           <SheetTitle className="font-serif text-xl text-foreground">
             Strong's: <span className="text-primary italic">"{word}"</span>
@@ -1089,9 +1088,6 @@ function StrongsPanel({
         <p className="text-sm text-muted-foreground font-sans mt-1">
           {t.strongs.subtitle}
         </p>
-        <div className="mt-3 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[.16em] text-primary/80">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" /> {studyLabels.contextualLookup}
-        </div>
       </SheetHeader>
 
       <ScrollArea className="flex-1">
@@ -1113,14 +1109,96 @@ function StrongsPanel({
               </p>
             </div>
           ) : (
-            results.map((entry) => (
-              <StrongsPanelEntry
-                key={entry.id}
-                entry={entry}
-                word={word}
-                onVerseNavigate={onVerseNavigate}
-              />
-            ))
+            results.map((entry) => {
+              const { englishUsage, derivation } = parseDefinition(entry.definition);
+              const primaryGloss = entry.gloss || parseDefinition(entry.definition).gloss;
+              const lang = getLanguage(entry.strongsNumber, entry.definition, entry.language);
+              const langStyle = LANG_STYLES[lang];
+              const isRTL = lang === "Hebrew" || lang === "Aramaic";
+              const translit = transliterate(entry.originalWord, entry.strongsNumber);
+              const isHebrew = lang === "Hebrew" || lang === "Aramaic";
+              return (
+                <div
+                  key={entry.id}
+                  className="border border-border/50 rounded-xl bg-card/50 overflow-hidden"
+                >
+                  {/* Word hero */}
+                  <div className={`flex flex-col items-center justify-center py-6 px-4 border-b border-border/40 ${langStyle.heroBg}`}>
+                    <span
+                      className="font-serif text-foreground leading-none text-center"
+                      style={{ fontSize: "clamp(2.5rem, 10vw, 3.5rem)", lineHeight: 1.15 }}
+                      dir={isRTL ? "rtl" : "ltr"}
+                    >
+                      {entry.originalWord}
+                    </span>
+                    {translit && (
+                      <span className="font-sans text-base text-primary italic mt-1.5">
+                        {translit}
+                        {PRONUNCIATION_GUIDES[entry.strongsNumber] && (
+                          <span className="text-sm text-primary/70 ml-2 not-italic">
+                            ({PRONUNCIATION_GUIDES[entry.strongsNumber]})
+                          </span>
+                        )}
+                      </span>
+                    )}
+                    {entry.pronunciation && !PRONUNCIATION_GUIDES[entry.strongsNumber] && (
+                      <span className="font-sans text-xs text-foreground/40 mt-0.5">
+                        /{entry.pronunciation}/
+                      </span>
+                    )}
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+                      <span className="text-sm font-sans font-bold text-foreground/60">
+                        {entry.strongsNumber}
+                      </span>
+                      <Badge variant="outline" className={`text-xs font-sans ${langStyle.badge}`}>
+                        {lang}
+                      </Badge>
+                      {entry.partOfSpeech && (
+                        <Badge variant="outline" className="text-xs font-sans text-muted-foreground border-border/50">
+                          {entry.partOfSpeech}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  {/* Definition */}
+                  <div className="p-4 space-y-3">
+                    {englishUsage && (
+                      <div className="rounded-md bg-primary/10 border border-primary/20 px-3 py-2">
+                        <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-primary/60 mb-0.5">
+                          {t.strongs.english}
+                        </p>
+                        <p className="font-sans text-sm font-medium text-foreground">
+                          {englishUsage}
+                        </p>
+                      </div>
+                    )}
+                    {primaryGloss && (
+                      <div>
+                        <p className="text-[10px] font-sans font-semibold uppercase tracking-widest text-muted-foreground mb-1">
+                          {t.strongs.definition}
+                        </p>
+                        <p className="font-sans text-xs text-foreground/80 leading-relaxed">
+                          {primaryGloss}
+                        </p>
+                      </div>
+                    )}
+                    {(entry.etymology || derivation) && (
+                      <p className="font-sans text-xs text-muted-foreground leading-relaxed italic">
+                        {entry.etymology || derivation}
+                      </p>
+                    )}
+                    <LexiconSection strongsNumber={entry.strongsNumber} />
+                    <p className="text-[9px] font-sans text-muted-foreground/40 italic">
+                      {t.strongs.source}: {entry.definitionSource || "Strong's Exhaustive Concordance"}
+                      {entry.definitionSourceVersion ? ` · ${entry.definitionSourceVersion}` : ""}
+                    </p>
+                    <div className="border-t border-border/40 pt-3 mt-3">
+                      <StrongsVerseList strongsNumber={entry.strongsNumber} gloss={[word, englishUsage, primaryGloss].filter(Boolean).join(", ")} onNavigate={onVerseNavigate} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })
           )}
         </div>
       </ScrollArea>
@@ -3206,7 +3284,7 @@ export default function ReadPage() {
 
       {/* Strong's Lookup Sheet */}
       <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
-        <SheetContent side="right" className="!w-full max-w-none sm:max-w-md p-0 flex flex-col" hideClose>
+        <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col" hideClose>
           {clickedWord && (
             <StrongsPanel word={clickedWord} strongsNumbers={clickedStrongsNumbers} testament={selectedBook?.testament} onClose={() => setPanelOpen(false)} onVerseNavigate={handleVerseNavigate} />
           )}

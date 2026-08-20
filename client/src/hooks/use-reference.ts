@@ -1,23 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
 
-export type ScholarlyReferenceResponse = {
-  status: "available" | "unavailable" | "source_only";
-  sourceId: "thayer" | "gesenius" | "hatch-redpath";
-  sourceTitle: string;
-  edition: string;
-  content: string | null;
-  headword: string;
-  sourceUrl: string;
-  pageUrl: string | null;
-  pageIndex: number | null;
-  license: string;
-  licenseUrl: string;
-  verification: "verified-transcription" | "ocr-draft";
-  matchKind: "entry-heading" | "verified-scan-page" | "headword-occurrence" | null;
-  warning: string | null;
-};
-
 export function useStrongs(strongsNumber?: string) {
   return useQuery({
     queryKey: [api.strongs.get.path, strongsNumber],
@@ -61,50 +44,46 @@ export function useStrongsVerses(strongsNumber?: string) {
   });
 }
 
-async function fetchScholarlyReference(url: string): Promise<ScholarlyReferenceResponse | null> {
-  const res = await fetch(url);
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("Failed to fetch scholarly reference");
-  return await res.json() as ScholarlyReferenceResponse;
-}
-
-export function useGeseniusReference(strongsNumber?: string) {
+export function useGeseniusDefinition(strongsNumber?: string) {
   const isHebrew = strongsNumber?.startsWith("H");
   return useQuery({
-    queryKey: ['/api/scholarly-references/gesenius', strongsNumber],
+    queryKey: ['/api/strongs/gesenius', strongsNumber],
     queryFn: async () => {
       if (!strongsNumber) return null;
-      return fetchScholarlyReference(`/api/strongs/${strongsNumber}/gesenius`);
+      const res = await fetch(`/api/strongs/${strongsNumber}/gesenius`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.geseniusDefinition as string | null;
     },
     enabled: !!strongsNumber && !!isHebrew,
-    staleTime: 24 * 60 * 60 * 1000,
+    staleTime: Infinity,
   });
 }
 
-export function useThayerReference(strongsNumber?: string) {
+export function useGreekLexiconDefinition(strongsNumber?: string) {
   const isGreek = strongsNumber?.startsWith("G");
   return useQuery({
-    queryKey: ['/api/scholarly-references/thayer', strongsNumber],
+    queryKey: ['/api/strongs/greek-lexicon', strongsNumber],
     queryFn: async () => {
       if (!strongsNumber) return null;
-      return fetchScholarlyReference(`/api/strongs/${strongsNumber}/greek-lexicon`);
+      const res = await fetch(`/api/strongs/${strongsNumber}/greek-lexicon`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.greekLexiconDefinition as string | null;
     },
     enabled: !!strongsNumber && !!isGreek,
-    staleTime: 24 * 60 * 60 * 1000,
+    staleTime: Infinity,
   });
 }
 
-export function useHatchRedpathReference(strongsNumber?: string) {
+export function useLexiconDefinition(strongsNumber?: string) {
+  const isHebrew = strongsNumber?.startsWith("H");
   const isGreek = strongsNumber?.startsWith("G");
-  return useQuery({
-    queryKey: ['/api/scholarly-references/hatch-redpath', strongsNumber],
-    queryFn: async () => {
-      if (!strongsNumber) return null;
-      return fetchScholarlyReference(`/api/strongs/${strongsNumber}/hatch-redpath`);
-    },
-    enabled: !!strongsNumber && !!isGreek,
-    staleTime: 24 * 60 * 60 * 1000,
-  });
+  const gesenius = useGeseniusDefinition(isHebrew ? strongsNumber : undefined);
+  const greek = useGreekLexiconDefinition(isGreek ? strongsNumber : undefined);
+  if (isHebrew) return gesenius;
+  if (isGreek) return greek;
+  return { data: null, isLoading: false, isError: false } as const;
 }
 
 export function useDictionary(word?: string) {
