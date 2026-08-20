@@ -36,6 +36,36 @@ export const strongs = pgTable("strongs", {
   definitionSourceUrl: text("definition_source_url"),
 });
 
+export const lexiconStudySummaries = pgTable("lexicon_study_summaries", {
+  id: serial("id").primaryKey(),
+  strongsNumber: text("strongs_number").notNull(),
+  referenceWork: text("reference_work").notNull(),
+  sourceVersion: text("source_version").notNull(),
+  promptVersion: text("prompt_version").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  sourcePart: text("source_part").notNull(),
+  sourceExcerpt: text("source_excerpt").notNull(),
+  sourceLineStart: integer("source_line_start").notNull(),
+  sourceLineEnd: integer("source_line_end").notNull(),
+  aiSummary: text("ai_summary").notNull(),
+  confidence: text("confidence").notNull(),
+  model: text("model").notNull(),
+  generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  sourceSummaryUnique: uniqueIndex("lexicon_study_summary_source_idx").on(
+    table.strongsNumber,
+    table.referenceWork,
+    table.sourceVersion,
+    table.promptVersion,
+  ),
+}));
+
+export const lexiconStudyRateLimits = pgTable("lexicon_study_rate_limits", {
+  requesterKey: text("requester_key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  requestCount: integer("request_count").notNull(),
+});
+
 export type VerseStrongsSourceToken = {
   surface: string;
   strongsNumbers: string[];

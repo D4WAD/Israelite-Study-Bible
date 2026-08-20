@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v17-2026-08-19-strongs';
+const CACHE_VERSION = 'isb-v18-2026-08-20-lexicon-summaries';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const ALL_CACHES = [STATIC_CACHE, API_CACHE];
@@ -133,8 +133,13 @@ const NETWORK_FIRST_API_EXACT = new Set([
   '/api/strongs/source',
 ]);
 
+const NETWORK_FIRST_API_PATTERNS = [
+  /^\/api\/strongs\/[^/]+\/study-summaries$/,
+];
+
 function isNetworkFirstApi(pathname) {
-  return NETWORK_FIRST_API_EXACT.has(pathname);
+  return NETWORK_FIRST_API_EXACT.has(pathname) ||
+    NETWORK_FIRST_API_PATTERNS.some((pattern) => pattern.test(pathname));
 }
 
 // Network-first: try the network and update the cache; fall back to the cached

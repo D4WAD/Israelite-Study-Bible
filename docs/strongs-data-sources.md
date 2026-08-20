@@ -28,9 +28,34 @@ project's explicit mapping table; unmatched words stay untagged.
 These are Strong's dictionary sources. They are not presented as Thayer's
 Greek-English Lexicon or Gesenius' Hebrew-Chaldee Lexicon.
 
-## Thayer and Gesenius
+## Sourced lexicon study summaries
 
-The previous generated text was removed because it was AI-written rather than
-source text. Until a machine-readable edition with verified redistribution
-provenance is pinned and imported, the corresponding UI panel must show an
-unavailable state and must not generate or relabel substitute content.
+The application retrieves pinned OCR transcriptions of public-domain editions,
+ranks possible passages using the resolved original-language headword and its
+Strong's entry, and asks the model to select evidence only when it can identify
+the matching source entry. The UI always keeps the selected OCR passage,
+original-edition link, and clearly labeled AI study summary separate. If a
+matching passage cannot be established, no generated summary is shown.
+
+- Hebrew and Aramaic: Gesenius, 1894 public-domain edition,
+  Internet Archive identifier
+  `gesenius-a-hebrew-and-english-lexicon-of-the-old-testament-1894`.
+- New Testament Greek: Grimm-Wilke/Thayer, 1889 public-domain edition,
+  Internet Archive identifier `greekenglishlexi00grimuoft`.
+- Septuagint and Apocrypha Greek reference: Hatch and Redpath, 1897 volumes
+  with the 1906 supplement, Internet Archive identifiers `HatchRedpath1`,
+  `HatchRedpath2`, and `HatchRedpath3`.
+
+Hatch-Redpath is presented separately as a concordance. Its summaries may
+describe only occurrence references and textual notes visible in the selected
+evidence; they must not be labeled as Strong's, Thayer, Gesenius, or as a
+dictionary definition.
+
+The OCR is scan-generated and may contain transcription errors. The original
+scan remains the authority for scholarly citation.
+
+Successful summaries are cached durably and may be read without starting a new
+AI request. Creating a previously uncached summary requires a signed-in user,
+is limited per account per day, and is protected by a cross-instance generation
+concurrency cap. Transient source or model failures use only a short negative
+cache so later requests can recover.

@@ -12,6 +12,7 @@ import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import { registerImageRoutes } from "./replit_integrations/image/routes";
+import { getLexiconStudyResponse } from "./lexicon-study";
 import OpenAI from "openai";
 import { z } from "zod";
 import xss from "xss";
@@ -592,6 +593,24 @@ Include 3-8 of the most relevant cross-references. Prioritize references that ap
     res.status(410).json({
       message: "Global English-word Strong's guessing has been retired. Use /api/strongs/chapter for authoritative verse-level tags.",
     });
+  });
+
+  app.get("/api/strongs/:strongsNumber/study-summaries", async (req, res) => {
+    try {
+      const strongsNumber = req.params.strongsNumber?.trim().toUpperCase();
+      if (!/^[HG]\d{1,5}$/.test(strongsNumber || "")) {
+        return res.status(400).json({ message: "A valid Hebrew or Greek Strong's number is required" });
+      }
+      const entry = await storage.getStrongsEntry(strongsNumber);
+      if (!entry) return res.status(404).json({ message: "Strong's entry not found" });
+
+      const result = await getLexiconStudyResponse(entry, getUserId(req));
+      res.setHeader("Cache-Control", "no-store");
+      res.json(result);
+    } catch (err: any) {
+      console.error("[lexicon-study] Error reading sourced summaries:", err?.message);
+      res.status(500).json({ message: "Failed to create sourced lexicon summaries" });
+    }
   });
 
   app.get("/api/strongs/:strongsNumber/gesenius", async (req, res) => {

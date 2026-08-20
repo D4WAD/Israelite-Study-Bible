@@ -44,6 +44,51 @@ export function useStrongsVerses(strongsNumber?: string) {
   });
 }
 
+export type LexiconStudyReference = {
+  work: "gesenius" | "thayer" | "hatch-redpath";
+  title: string;
+  edition: string;
+  publicationYear: number;
+  sourceVersion: string;
+  sourceUrl: string;
+  rights: string;
+  status: "available" | "unavailable";
+  aiSummary: string | null;
+  sourceExcerpt: string | null;
+  sourcePart: string | null;
+  sourceLineStart: number | null;
+  sourceLineEnd: number | null;
+  confidence: "high" | "medium" | "low" | null;
+  generatedAt: string | null;
+  model: string | null;
+  notice: string;
+  unavailableReason: string | null;
+};
+
+export type LexiconStudyResponse = {
+  strongsNumber: string;
+  originalWord: string;
+  references: LexiconStudyReference[];
+};
+
+export function useLexiconStudySummaries(strongsNumber?: string) {
+  const isSupported = /^[HG]\d+$/i.test(strongsNumber || "");
+  return useQuery({
+    queryKey: ["/api/strongs/study-summaries", strongsNumber],
+    queryFn: async () => {
+      if (!strongsNumber) return null;
+      const res = await fetch(
+        `/api/strongs/${encodeURIComponent(strongsNumber)}/study-summaries`,
+      );
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("Failed to fetch sourced lexicon summaries");
+      return (await res.json()) as LexiconStudyResponse;
+    },
+    enabled: !!strongsNumber && isSupported,
+    staleTime: Infinity,
+  });
+}
+
 export function useGeseniusDefinition(strongsNumber?: string) {
   const isHebrew = strongsNumber?.startsWith("H");
   return useQuery({
