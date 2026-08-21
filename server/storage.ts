@@ -2,7 +2,7 @@ import { db, pool } from "./db";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
   books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations, crossReferences, bookIntroductions, historyEntries, videoClips,
-  type Book, type BookIntroduction, type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseWithBook, type CrossReference, type CrossRef,
+  type Book, type BookIntroduction, type BookWithChapterCount, type Verse, type StrongsEntry, type DictionaryEntry, type CrudensEntry, type VerseSearchPage, type VerseWithBook, type CrossReference, type CrossRef,
   type Highlight, type InsertHighlight, type Note, type InsertNote,
   type SharedPost, type InsertSharedPost, type SharedPostWithUser,
   type PostComment, type InsertPostComment, type PostCommentWithUser,
@@ -311,7 +311,7 @@ export interface IStorage {
   getBookIntroduction(bookId: number): Promise<BookIntroduction | undefined>;
   updateBookIntroduction(bookId: number, introduction: string): Promise<BookIntroduction>;
   getChapter(bookId: number, chapter: number, version?: string): Promise<Verse[]>;
-  searchVerses(query: string): Promise<VerseWithBook[]>;
+  searchVerses(query: string, offset?: number, limit?: number): Promise<VerseSearchPage>;
   getGntChapter(bookId: number, chapter: number): Promise<Verse[]>;
   getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined>;
   searchStrongs(query: string): Promise<StrongsEntry[]>;
@@ -574,21 +574,35 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async searchVerses(query: string): Promise<VerseWithBook[]> {
+  async searchVerses(query: string, offset = 0, limit = 50): Promise<VerseSearchPage> {
+    const pageSize = Math.min(Math.max(limit, 1), 100);
     const result = await pool.query(
       `SELECT v.id, v.book_id AS "bookId", v.chapter, v.verse, v.text,
               b.id AS bid, b.name, b.testament
        FROM verses v
        JOIN books b ON b.id = v.book_id
        WHERE v.text ILIKE $1
-       ORDER BY v.book_id, v.chapter, v.verse
-       LIMIT 50`,
-      [`%${query}%`]
+       ORDER BY
+         CASE b.testament
+           WHEN 'OT' THEN 1
+           WHEN 'Apocrypha' THEN 2
+           WHEN 'NT' THEN 3
+           ELSE 4
+         END,
+         CASE WHEN b.id = 66 THEN 21.5 ELSE b.id::float END,
+         v.chapter,
+         v.verse
+        LIMIT $2 OFFSET $3`,
+      [`%${query}%`, pageSize + 1, offset]
     );
-    return result.rows.map((r: any) => ({
-      verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: this.stripParagraphMarker(r.text), originalText: null },
-      book: { id: r.bid, name: r.name, testament: r.testament },
-    }));
+    const hasMore = result.rows.length > pageSize;
+    return {
+      results: result.rows.slice(0, pageSize).map((r: any) => ({
+        verse: { id: r.id, bookId: r.bookId, chapter: r.chapter, verse: r.verse, text: this.stripParagraphMarker(r.text), originalText: null },
+        book: { id: r.bid, name: r.name, testament: r.testament },
+      })),
+      nextOffset: hasMore ? offset + pageSize : null,
+    };
   }
 
   async getStrongsEntry(strongsNumber: string): Promise<StrongsEntry | undefined> {

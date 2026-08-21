@@ -281,9 +281,13 @@ export async function registerRoutes(
   });
 
   app.get(api.verses.search.path, async (req, res) => {
-    const query = (req.query.query as string) || "";
-    if (!query.trim()) return res.json([]);
-    const results = await storage.searchVerses(query);
+    const parsed = api.verses.search.input?.safeParse(req.query);
+    if (!parsed?.success || !parsed.data) {
+      return res.status(400).json({ message: "A valid search query is required" });
+    }
+    const { query, offset = 0, limit = 50 } = parsed.data;
+    if (!query.trim()) return res.json({ results: [], nextOffset: null });
+    const results = await storage.searchVerses(query, offset, limit);
     res.json(results);
   });
 

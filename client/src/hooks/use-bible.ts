@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
+import type { VerseSearchPage } from "@shared/schema";
 import { useVersion } from "@/lib/version-context";
 
 export function useBooks() {
@@ -40,15 +41,23 @@ export function useChapter(bookId?: number, chapter?: number) {
 }
 
 export function useSearchVerses(query: string) {
-  return useQuery({
-    queryKey: [api.verses.search.path, query],
-    queryFn: async () => {
-      if (!query.trim()) return [];
-      const url = `${api.verses.search.path}?query=${encodeURIComponent(query)}`;
+  const pageSize = 50;
+  return useInfiniteQuery({
+    queryKey: [api.verses.search.path, "infinite", query],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      if (!query.trim()) return { results: [], nextOffset: null };
+      const params = new URLSearchParams({
+        query,
+        offset: String(pageParam),
+        limit: String(pageSize),
+      });
+      const url = `${api.verses.search.path}?${params}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to search verses");
-      return api.verses.search.responses[200].parse(await res.json());
+      return api.verses.search.responses[200].parse(await res.json()) as VerseSearchPage;
     },
+    getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
     enabled: query.trim().length > 2,
   });
 }

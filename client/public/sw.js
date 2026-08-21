@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v22-2026-08-20-strongs-phrase-taps';
+const CACHE_VERSION = 'isb-v23-2026-08-20-scripture-search-pagination';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const ALL_CACHES = [STATIC_CACHE, API_CACHE];

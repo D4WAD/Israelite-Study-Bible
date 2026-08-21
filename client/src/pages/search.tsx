@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useSearchVerses } from "@/hooks/use-bible";
 import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
@@ -79,9 +79,40 @@ export default function SearchPage() {
     saveHistory([]);
   }, []);
 
-  const { data: verseResults, isLoading: versesLoading } = useSearchVerses(debouncedQuery);
+  const {
+    data: verseSearchData,
+    isLoading: versesLoading,
+    isFetchingNextPage: versesLoadingMore,
+    hasNextPage: versesHaveMore,
+    fetchNextPage: fetchMoreVerses,
+  } = useSearchVerses(debouncedQuery);
   const { data: strongsResults, isLoading: strongsLoading } = useSearchStrongs(debouncedQuery);
   const { data: dictionaryResults, isLoading: dictionaryLoading } = useSearchDictionary(debouncedQuery);
+  const verseResults = useMemo(
+    () => verseSearchData?.pages.flatMap((page) => page.results) ?? [],
+    [verseSearchData],
+  );
+  const verseLoadMoreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const target = verseLoadMoreRef.current;
+    if (
+      !target ||
+      activeTab !== "verses" ||
+      !versesHaveMore ||
+      versesLoadingMore
+    ) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) fetchMoreVerses();
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [activeTab, versesHaveMore, versesLoadingMore, fetchMoreVerses, verseResults.length]);
 
   const showHistory = query.trim().length < 3 && history.length > 0;
 
@@ -182,12 +213,12 @@ export default function SearchPage() {
           <TabsContent value="verses" className="space-y-4 mt-0 outline-none">
             {versesLoading ? (
               <LoadingSkeletons />
-            ) : verseResults?.length === 0 ? (
+            ) : verseResults.length === 0 ? (
               <EmptyState message={t.search.noVersesFound} />
             ) : (
               <div className="grid gap-4">
-                {verseResults?.map((result, i) => (
-                  <Link key={i} href={`/?book=${result.verse.bookId}&chapter=${result.verse.chapter}&verse=${result.verse.verse}`}>
+                {verseResults.map((result) => (
+                  <Link key={result.verse.id} href={`/?book=${result.verse.bookId}&chapter=${result.verse.chapter}&verse=${result.verse.verse}`}>
                     <Card className="hover-elevate cursor-pointer bg-card border-border/50 transition-all">
                       <CardContent className="p-5">
                         <div className="text-sm font-sans font-semibold text-primary mb-2 tracking-wide">
@@ -200,6 +231,18 @@ export default function SearchPage() {
                     </Card>
                   </Link>
                 ))}
+                <div
+                  ref={verseLoadMoreRef}
+                  data-testid="verse-search-load-more"
+                  className="py-6 text-center text-sm font-sans text-muted-foreground"
+                  aria-live="polite"
+                >
+                  {versesLoadingMore
+                    ? "Loading more verses…"
+                    : versesHaveMore
+                      ? "Keep scrolling to load more matches…"
+                      : "All matching verses are shown."}
+                </div>
               </div>
             )}
           </TabsContent>

@@ -178,13 +178,14 @@ export function useSearchDictionary(query: string) {
 
 export function useVerseSearch(query: string, enabled = true) {
   return useQuery({
-    queryKey: [api.verses.search.path, query],
+    queryKey: [api.verses.search.path, "preview", query],
     queryFn: async () => {
       if (!query.trim()) return [];
-      const url = `${api.verses.search.path}?query=${encodeURIComponent(query)}`;
+      const params = new URLSearchParams({ query, limit: "50", offset: "0" });
+      const url = `${api.verses.search.path}?${params}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to search verses");
-      return api.verses.search.responses[200].parse(await res.json());
+      return api.verses.search.responses[200].parse(await res.json()).results;
     },
     enabled: enabled && query.trim().length > 1,
   });

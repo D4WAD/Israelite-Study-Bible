@@ -430,6 +430,11 @@ export type VerseWithBook = {
   book: Book;
 };
 
+export type VerseSearchPage = {
+  results: VerseWithBook[];
+  nextOffset: number | null;
+};
+
 export type StrongsUsageResponse = {
   totalVerseCount: number;
   books: Array<{

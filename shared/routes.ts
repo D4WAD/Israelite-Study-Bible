@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { books, verses, strongs, dictionary, crudens, highlights, notes, type VerseWithBook, type BookWithChapterCount, type Highlight, type Note, type ChapterStrongsResponse, type StrongsUsageResponse } from './schema';
+import { books, verses, strongs, dictionary, crudens, highlights, notes, type VerseSearchPage, type VerseWithBook, type BookWithChapterCount, type Highlight, type Note, type ChapterStrongsResponse, type StrongsUsageResponse } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -36,10 +36,12 @@ export const api = {
       method: 'GET' as const,
       path: '/api/verses/search' as const,
       input: z.object({
-        query: z.string()
+        query: z.string(),
+        offset: z.coerce.number().int().nonnegative().optional(),
+        limit: z.coerce.number().int().positive().max(100).optional(),
       }).optional(),
       responses: {
-        200: z.array(z.custom<VerseWithBook>()),
+        200: z.custom<VerseSearchPage>(),
       }
     }
   },
