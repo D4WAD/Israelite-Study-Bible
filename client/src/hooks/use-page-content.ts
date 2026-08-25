@@ -24,9 +24,17 @@ export function usePageContent(pageId: string) {
   const { data: overrides = {}, isLoading } = useQuery<Record<string, string>>({
     queryKey: ["/api/page-content", pageId],
     queryFn: async () => {
-      const res = await fetch(`/api/page-content/${pageId}`, { credentials: "include" });
-      if (!res.ok) return {};
-      return res.json();
+      try {
+        const res = await fetch(`/api/page-content/${pageId}`, { credentials: "include" });
+        if (res.ok) return res.json();
+      } catch {}
+      // The explicit offline package only stores global public overrides.
+      // Personal/premium overrides are never placed in shared Cache Storage.
+      try {
+        const publicRes = await fetch(`/api/page-content-public/${pageId}`);
+        if (publicRes.ok) return publicRes.json();
+      } catch {}
+      return {};
     },
     staleTime: 1000 * 60 * 5,
   });

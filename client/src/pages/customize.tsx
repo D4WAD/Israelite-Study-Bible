@@ -3,8 +3,9 @@ import { useLayout, ALL_PANELS, type PanelDef } from "@/lib/layout-context";
 import {
   ChevronUp, ChevronDown, Eye, EyeOff, RotateCcw, Grip, Settings2,
   Lock, HelpCircle, Save, Globe, BookOpen, Sun, Moon, Palette, Minus,
-  Plus, Type, Bell, BellOff, Volume2, ImagePlus, Sparkles, Pencil
+  Plus, Type, Bell, BellOff, Volume2, ImagePlus, Sparkles, Pencil, Download
 } from "lucide-react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -597,6 +598,16 @@ export default function CustomizePage() {
             {!user && (
               <p className="text-xs text-muted-foreground italic">{t.bookmarks.signInPrompt}</p>
             )}
+          </div>
+
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+            <SectionHeader icon={Download} title="Offline Library" />
+            <p className="text-sm text-muted-foreground">
+              Download the maximum public Bible and study library, monitor progress, resume, update, or remove it.
+            </p>
+            <Button asChild className="gap-2" data-testid="link-offline-library">
+              <Link href="/offline-library"><Download className="w-4 h-4" />Manage Offline Library</Link>
+            </Button>
           </div>
 
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">

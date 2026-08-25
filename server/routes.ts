@@ -22,6 +22,7 @@ import {
   PREMIUM_PANEL_IDS,
   type PremiumPanelId,
 } from "@shared/premium-panels";
+import { buildOfflinePackPlan } from "@shared/offline-library";
 
 const translatorRateBucket: Map<string, { count: number; resetAt: number }> = new Map();
 
@@ -108,6 +109,213 @@ export async function registerRoutes(
   app.get(api.books.list.path, async (_req, res) => {
     const allBooks = await storage.getBooks();
     res.json(allBooks);
+  });
+
+  const offlinePageIds = ["kings", "prophets", "feasts", "laws", "yahawashi", "disciples", "paul", "david"];
+  const offlineJson = (url: string, body: unknown) => ({ url, body });
+
+  app.get("/api/offline-library/manifest", async (_req, res) => {
+    const [allBooks, strongsCountResult, dictionaryCountResult, crudensCountResult] = await Promise.all([
+      storage.getBooks(),
+      pool.query(`SELECT count(*)::int AS count FROM strongs`),
+      pool.query(`SELECT count(*)::int AS count FROM dictionary`),
+      pool.query(`SELECT count(*)::int AS count FROM crudens`),
+    ]);
+    const plan = buildOfflinePackPlan({
+      books: allBooks,
+      strongsCount: Number(strongsCountResult.rows[0].count),
+      dictionaryCount: Number(dictionaryCountResult.rows[0].count),
+      crudensCount: Number(crudensCountResult.rows[0].count),
+    });
+    res.json({
+      revision: "maximum-public-packs-v2",
+      packs: plan.packs,
+      requestCount: plan.requestCount,
+      itemCount: plan.itemCount,
+      scope: {
+        books: allBooks.length,
+        chapters: allBooks.reduce((sum, book) => sum + book.chapterCount, 0),
+        strongsEntries: Number(strongsCountResult.rows[0].count),
+        dictionaryEntries: Number(dictionaryCountResult.rows[0].count),
+        crudensEntries: Number(crudensCountResult.rows[0].count),
+        bibleVersions: ["ISB Edition", "KJV with Apocrypha", "Lexicon (Interlinear)"],
+      },
+    });
+  });
+
+  app.get("/api/offline-library/book-pack/:bookId", async (req, res) => {
+    const bookId = Number(req.params.bookId);
+    const book = (await storage.getBooks()).find((item) => item.id === bookId);
+    if (!book) return res.status(404).json({ message: "Book not found" });
+    const start = Math.max(1, Number(req.query.start) || 1);
+    const limit = Math.min(12, Math.max(1, Number(req.query.limit) || 12));
+    const end = Math.min(book.chapterCount, start + limit - 1);
+    if (start > book.chapterCount) return res.status(400).json({ message: "Chapter range is outside this book" });
+    const items: { url: string; body: unknown }[] = [];
+    if (start === 1) {
+      const introduction = await storage.getBookIntroduction(bookId);
+      if (introduction) items.push(offlineJson(`/api/books/${bookId}/introduction`, introduction));
+    }
+
+    for (let chapter = start; chapter <= end; chapter++) {
+      items.push(offlineJson(`/api/cross-references/${bookId}/${chapter}`, await storage.getCrossReferences(bookId, chapter)));
+      for (const version of ["isb", "kjv", "lexicon"]) {
+        const rows = await storage.getChapter(bookId, chapter, version);
+        const base = `/api/books/${bookId}/chapters/${chapter}?version=${version}`;
+        items.push(offlineJson(base, rows));
+        const yahuahRows = version === "kjv" ? rows : rows.map((verse) => ({ ...verse, text: convertToYahuahStyle(verse.text) }));
+        items.push(offlineJson(`${base}&nameStyle=yahuah`, yahuahRows));
+      }
+      if (book.testament !== "Apocrypha") {
+        for (const version of ["isb", "kjv", "lexicon"]) {
+          const base = `/api/strongs/chapter?bookId=${bookId}&chapter=${chapter}&version=${version}`;
+          const rows = await storage.getChapter(bookId, chapter, version);
+          const map = new Map(rows.map((verse) => [verse.verse, verse.text]));
+          items.push(offlineJson(base, await storage.getChapterStrongs(bookId, chapter, map)));
+          const yahuahRows = version === "kjv" ? rows : rows.map((verse) => ({ ...verse, text: convertToYahuahStyle(verse.text) }));
+          items.push(offlineJson(`${base}&nameStyle=yahuah`, await storage.getChapterStrongs(
+            bookId, chapter, new Map(yahuahRows.map((verse) => [verse.verse, verse.text]))
+          )));
+        }
+      }
+    }
+    res.json({ items });
+  });
+
+  app.get("/api/offline-library/strongs-pack", async (req, res) => {
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+    const entriesResult = await pool.query(
+      `SELECT id, strongs_number AS "strongsNumber", original_word AS "originalWord",
+              definition, gloss, part_of_speech AS "partOfSpeech", pronunciation, etymology,
+              gesenius_definition AS "geseniusDefinition", greek_lexicon_definition AS "greekLexiconDefinition",
+              language, definition_source AS "definitionSource",
+              definition_source_version AS "definitionSourceVersion", definition_source_url AS "definitionSourceUrl"
+         FROM strongs ORDER BY strongs_number LIMIT 250 OFFSET $1`,
+      [offset],
+    );
+    const numbers = entriesResult.rows.map((row) => row.strongsNumber as string);
+    const items: { url: string; body: unknown }[] = [];
+    if (numbers.length === 0) return res.json({ items });
+
+    // These set-based queries replace 750 per-entry lookups. Window functions
+    // retain each endpoint's 200-verse and 12-surface limits exactly.
+    const [verseResult, bookResult, translationResult] = await Promise.all([
+      pool.query(
+        `WITH matched AS (
+           SELECT n.number AS "strongsNumber", v.id, v.book_id AS "bookId", v.chapter, v.verse, v.text,
+                  b.id AS bid, b.name, b.testament,
+                  ROW_NUMBER() OVER (PARTITION BY n.number ORDER BY v.book_id, v.chapter, v.verse) AS rank
+             FROM verse_strongs vs
+             CROSS JOIN LATERAL unnest(vs.strongs_numbers) AS n(number)
+             JOIN verses v ON v.book_id = vs.book_id AND v.chapter = vs.chapter AND v.verse = vs.verse
+             JOIN books b ON b.id = v.book_id
+            WHERE n.number = ANY($1::text[])
+         ) SELECT * FROM matched WHERE rank <= 200 ORDER BY "strongsNumber", "bookId", chapter, verse`,
+        [numbers],
+      ),
+      pool.query(
+        `SELECT n.number AS "strongsNumber", b.id, b.name, b.testament,
+                COUNT(DISTINCT (vs.book_id, vs.chapter, vs.verse))::int AS "verseCount"
+           FROM verse_strongs vs
+           CROSS JOIN LATERAL unnest(vs.strongs_numbers) AS n(number)
+           JOIN books b ON b.id = vs.book_id
+          WHERE n.number = ANY($1::text[])
+          GROUP BY n.number, b.id, b.name, b.testament
+          ORDER BY "strongsNumber", "verseCount" DESC, b.id`,
+        [numbers],
+      ),
+      pool.query(
+        `WITH grouped AS (
+           SELECT n.number AS "strongsNumber", token->>'surface' AS text, COUNT(*)::int AS count
+             FROM verse_strongs vs
+             CROSS JOIN LATERAL jsonb_array_elements(vs.tokens) AS token
+             CROSS JOIN LATERAL jsonb_array_elements_text(token->'strongsNumbers') AS n(number)
+            WHERE n.number = ANY($1::text[])
+              AND COALESCE(BTRIM(token->>'surface'), '') <> ''
+            GROUP BY n.number, token->>'surface'
+         ), ranked AS (
+           SELECT *, ROW_NUMBER() OVER (PARTITION BY "strongsNumber" ORDER BY count DESC, text) AS rank
+             FROM grouped
+         ) SELECT "strongsNumber", text, count FROM ranked WHERE rank <= 12
+           ORDER BY "strongsNumber", count DESC, text`,
+        [numbers],
+      ),
+    ]);
+
+    const versesByNumber = new Map<string, any[]>();
+    for (const row of verseResult.rows) {
+      const list = versesByNumber.get(row.strongsNumber) || [];
+      list.push({
+        verse: { id: row.id, bookId: row.bookId, chapter: row.chapter, verse: row.verse, text: row.text.replace(/^#\s*/, ""), originalText: null },
+        book: { id: row.bid, name: row.name, testament: row.testament },
+      });
+      versesByNumber.set(row.strongsNumber, list);
+    }
+    const booksByNumber = new Map<string, any[]>();
+    for (const row of bookResult.rows) {
+      const list = booksByNumber.get(row.strongsNumber) || [];
+      list.push({ id: row.id, name: row.name, testament: row.testament, verseCount: row.verseCount });
+      booksByNumber.set(row.strongsNumber, list);
+    }
+    const translationsByNumber = new Map<string, any[]>();
+    for (const row of translationResult.rows) {
+      const list = translationsByNumber.get(row.strongsNumber) || [];
+      list.push({ text: row.text, count: row.count });
+      translationsByNumber.set(row.strongsNumber, list);
+    }
+    for (const entry of entriesResult.rows) {
+      const strongsNumber = entry.strongsNumber as string;
+      const encoded = encodeURIComponent(strongsNumber);
+      const verses = versesByNumber.get(strongsNumber) || [];
+      const books = booksByNumber.get(strongsNumber) || [];
+      items.push(offlineJson(`/api/strongs/${encoded}`, entry));
+      items.push(offlineJson(`/api/strongs/${encoded}/verses`, verses));
+      items.push(offlineJson(`/api/strongs/${encoded}/usage`, {
+        totalVerseCount: books.reduce((total, book) => total + book.verseCount, 0),
+        books,
+        translations: translationsByNumber.get(strongsNumber) || [],
+        examples: verses.slice(0, 4),
+      }));
+    }
+    res.json({ items });
+  });
+
+  async function referencePack(kind: "dictionary" | "crudens", offset: number) {
+    const table = kind === "dictionary" ? "dictionary" : "crudens";
+    const rows = await pool.query(`SELECT word FROM ${table} ORDER BY word LIMIT 500 OFFSET $1`, [offset]);
+    const items: { url: string; body: unknown }[] = [];
+    for (const row of rows.rows) {
+      const word = row.word as string;
+      const entry = kind === "dictionary" ? await storage.getDictionaryEntry(word) : await storage.getCrudensEntry(word);
+      if (entry) items.push(offlineJson(`/api/${kind}/${encodeURIComponent(word)}`, entry));
+    }
+    return items;
+  }
+
+  app.get("/api/offline-library/dictionary-pack", async (req, res) => {
+    res.json({ items: await referencePack("dictionary", Math.max(0, Number(req.query.offset) || 0)) });
+  });
+  app.get("/api/offline-library/crudens-pack", async (req, res) => {
+    res.json({ items: await referencePack("crudens", Math.max(0, Number(req.query.offset) || 0)) });
+  });
+
+  app.get("/api/offline-library/public-study-pack", async (_req, res) => {
+    const [allBooks, replacements, pronunciations, history, pageContent] = await Promise.all([
+      storage.getBooks(),
+      storage.getNameReplacements(),
+      storage.getNamePronunciations(),
+      storage.getHistoryEntries(),
+      Promise.all(offlinePageIds.map(async (pageId) => [pageId, await storage.getPageContent(pageId)] as const)),
+    ]);
+    res.json({
+      items: [
+        offlineJson("/api/books", allBooks),
+        offlineJson("/api/name-replacements", replacements),
+        offlineJson("/api/name-pronunciations", pronunciations),
+        offlineJson("/api/history", history.map(({ addedByUserId: _privateCreatorId, ...entry }) => entry)),
+        ...pageContent.map(([pageId, body]) => offlineJson(`/api/page-content-public/${pageId}`, body)),
+      ],
+    });
   });
 
   app.patch("/api/books/:id", async (req, res) => {
@@ -1706,6 +1914,15 @@ Respond ONLY with valid JSON.`;
     }
   });
 
+  app.get("/api/page-content-public/:pageId", async (req, res) => {
+    try {
+      res.json(await storage.getPageContent(req.params.pageId));
+    } catch (err) {
+      console.error("[page-content-public] Error loading:", err);
+      res.status(500).json({ message: "Failed to load public page content" });
+    }
+  });
+
   app.put("/api/page-content/:pageId/:sectionId", isAuthenticated, async (req, res) => {
     try {
       const userId = getUserId(req)!;
@@ -1751,7 +1968,7 @@ Respond ONLY with valid JSON.`;
   app.get("/api/history", async (_req, res) => {
     try {
       const entries = await storage.getHistoryEntries();
-      res.json(entries);
+      res.json(entries.map(({ addedByUserId: _privateCreatorId, ...publicEntry }) => publicEntry));
     } catch (err: any) {
       console.error("[history] list error:", err?.message);
       res.status(500).json({ message: "Failed to load history entries" });

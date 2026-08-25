@@ -1,7 +1,11 @@
-const CACHE_VERSION = 'isb-v23-2026-08-20-scripture-search-pagination';
+const CACHE_VERSION = 'isb-v24-2026-08-25-maximum-offline-library-packs';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
-const ALL_CACHES = [STATIC_CACHE, API_CACHE];
+// v2 intentionally drops the previous oversized whole-book/entry package.
+const OFFLINE_CACHE = 'isb-offline-library-v2';
+const OFFLINE_META_URL = '/__offline-library-meta__';
+const OFFLINE_PACK_MARKER_PREFIX = '/__offline-library-pack__?url=';
+const ALL_CACHES = [STATIC_CACHE, API_CACHE, OFFLINE_CACHE];
 
 const APP_SHELL = ['/', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
@@ -43,8 +47,21 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  } else if (data.type === 'OFFLINE_LIBRARY_START') {
+    event.waitUntil(startOfflineDownload(data, event.source));
+  } else if (data.type === 'OFFLINE_LIBRARY_CANCEL') {
+    if (activeOfflineDownload) activeOfflineDownload.cancelled = true;
+  } else if (data.type === 'OFFLINE_LIBRARY_REMOVE') {
+    event.waitUntil(removeOfflineLibrary(data, event.source));
+  } else if (data.type === 'OFFLINE_LIBRARY_STATUS') {
+    event.waitUntil(readOfflineMeta().then((meta) =>
+      broadcastOfflineMessage({
+        type: 'OFFLINE_LIBRARY_STATUS', requestId: data.requestId, ...meta,
+      }, event.source)
+    ));
   }
 });
 
@@ -99,6 +116,8 @@ const CACHEABLE_API_EXACT = new Set([
   '/api/notifications/broadcasts',
   '/api/history',
   '/api/push/vapid-key',
+  '/api/offline-library/manifest',
+  '/api/strongs/source',
 ]);
 
 const CACHEABLE_API_PATTERNS = [
@@ -110,9 +129,11 @@ const CACHEABLE_API_PATTERNS = [
   /^\/api\/strongs\/[^/]+$/,                     // /api/strongs/:n  (NOT batch / translate / gesenius / greek-lexicon)
   /^\/api\/strongs\/search\/[^/]+$/,
   /^\/api\/strongs\/verses\/[^/]+$/,
+  /^\/api\/strongs\/[^/]+\/(verses|usage)$/,
   /^\/api\/cross-references\/\d+\/\d+$/,         // chapter-level read only (excludes /generate*, /add, /:idx)
   /^\/api\/dictionary(\/.+)?$/,
   /^\/api\/crudens(\/.+)?$/,
+  /^\/api\/page-content-public\/[^/]+$/,
 ];
 
 function isCacheableApi(pathname) {
@@ -154,9 +175,10 @@ function networkFirst(request, cacheName) {
         return response;
       })
       .catch(() =>
-        cache.match(request).then(
-          (cached) =>
-            cached ||
+        cache.match(request)
+          .then((cached) => cached || caches.open(OFFLINE_CACHE).then((offline) => offline.match(request)))
+          .then(
+          (cached) => cached ||
             new Response(
               JSON.stringify({
                 offline: true,
@@ -184,10 +206,14 @@ function staleWhileRevalidate(request, cacheName) {
         })
         .catch(() => null);
 
-      if (cached) {
+      return (cached
+        ? Promise.resolve(cached)
+        : caches.open(OFFLINE_CACHE).then((offline) => offline.match(request))
+      ).then((available) => {
+      if (available) {
         // Serve the cached response right away; refresh in the background.
         networkFetch.catch(() => {});
-        return cached;
+        return available;
       }
       return networkFetch.then((response) => {
         if (response) return response;
@@ -199,8 +225,178 @@ function staleWhileRevalidate(request, cacheName) {
           { status: 503, headers: { 'Content-Type': 'application/json' } }
         );
       });
+      });
     })
   );
+}
+
+// Explicit maximum public offline library -----------------------------------
+// Package responses live separately from incidental browsing caches, so
+// "remove" does not erase normal stale-while-revalidate data.
+let activeOfflineDownload = null;
+
+async function broadcastOfflineMessage(message, source) {
+  if (source && source.postMessage) source.postMessage(message);
+  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const client of clients) {
+    if (!source || client.id !== source.id) client.postMessage(message);
+  }
+}
+
+async function readOfflineMeta() {
+  const cache = await caches.open(OFFLINE_CACHE);
+  const response = await cache.match(OFFLINE_META_URL);
+  if (!response) return { state: 'not-installed', completed: 0, total: 0, failed: 0 };
+  try {
+    const meta = await response.json();
+    // If the worker was terminated between requests, its waitUntil task is no
+    // longer active. Surface the durable cached portion as resumable.
+    if (meta.state === 'downloading' && !activeOfflineDownload) {
+      return { ...meta, state: 'partial' };
+    }
+    return meta;
+  } catch {
+    return { state: 'partial', completed: 0, total: 0, failed: 0 };
+  }
+}
+
+async function writeOfflineMeta(meta) {
+  const cache = await caches.open(OFFLINE_CACHE);
+  await cache.put(
+    OFFLINE_META_URL,
+    new Response(JSON.stringify(meta), { headers: { 'Content-Type': 'application/json' } })
+  );
+}
+
+async function getOfflineManifest() {
+  const request = new Request('/api/offline-library/manifest');
+  try {
+    const response = await fetch(request);
+    if (!response.ok) throw new Error(`Manifest request failed (${response.status})`);
+    await (await caches.open(OFFLINE_CACHE)).put(request, response.clone());
+    return await response.json();
+  } catch (error) {
+    const cached = await (await caches.open(OFFLINE_CACHE)).match(request);
+    if (!cached) throw error;
+    return cached.json();
+  }
+}
+
+async function startOfflineDownload(data, source) {
+  if (activeOfflineDownload) {
+    await broadcastOfflineMessage({
+      type: 'OFFLINE_LIBRARY_RESULT',
+      requestId: data.requestId,
+      ok: false,
+      error: 'An offline library download is already running.',
+    }, source);
+    return;
+  }
+
+  const token = { cancelled: false };
+  activeOfflineDownload = token;
+  try {
+    const manifest = await getOfflineManifest();
+    const jobs = [
+      ...(manifest.packs || []).map((url) => ({ type: 'pack', url })),
+      ...[...new Set(data.assetUrls || [])].map((url) => ({ type: 'asset', url })),
+    ];
+    const cache = await caches.open(OFFLINE_CACHE);
+    let nextIndex = 0;
+    let completed = 0;
+    let failed = 0;
+    const startedAt = new Date().toISOString();
+
+    await writeOfflineMeta({
+      state: 'downloading', completed, failed, total: jobs.length, totalItems: manifest.itemCount || 0,
+      revision: manifest.revision, startedAt,
+    });
+    await broadcastOfflineMessage({
+      type: 'OFFLINE_LIBRARY_PROGRESS', requestId: data.requestId,
+      state: 'downloading', completed, failed, total: jobs.length, totalItems: manifest.itemCount || 0,
+    }, source);
+
+    async function worker() {
+      while (!token.cancelled) {
+        const index = nextIndex++;
+        if (index >= jobs.length) return;
+        const job = jobs[index];
+        const marker = new Request(`${OFFLINE_PACK_MARKER_PREFIX}${encodeURIComponent(job.url)}`);
+        const existing = data.refreshExisting ? null : await cache.match(job.type === 'pack' ? marker : new Request(job.url));
+        if (!existing) {
+          try {
+            const response = await fetch(new Request(job.url, { credentials: 'same-origin' }));
+            if (!response.ok || response.type === 'opaque') {
+              failed++;
+            } else if (job.type === 'asset') {
+              await cache.put(new Request(job.url), response);
+            } else {
+              const payload = await response.json();
+              const items = Array.isArray(payload.items) ? payload.items : [];
+              const seen = new Set();
+              for (const item of items) {
+                if (!item || typeof item.url !== 'string' || !item.url.startsWith('/') || seen.has(item.url)) continue;
+                seen.add(item.url);
+                await cache.put(
+                  new Request(item.url),
+                  new Response(JSON.stringify(item.body), {
+                    headers: { 'Content-Type': 'application/json' },
+                  })
+                );
+              }
+              await cache.put(marker, new Response(JSON.stringify({ complete: true, items: seen.size })));
+            }
+          } catch {
+            failed++;
+          }
+        }
+        completed++;
+        if (completed % 5 === 0 || completed === jobs.length) {
+          const meta = {
+            state: 'downloading', completed, failed, total: jobs.length, totalItems: manifest.itemCount || 0,
+            revision: manifest.revision, startedAt,
+          };
+          await writeOfflineMeta(meta);
+          await broadcastOfflineMessage({
+            type: 'OFFLINE_LIBRARY_PROGRESS', requestId: data.requestId, ...meta,
+          }, source);
+        }
+      }
+    }
+
+    await Promise.all(Array.from({ length: 3 }, () => worker()));
+    const state = token.cancelled ? 'partial' : (failed ? 'installed-with-errors' : 'installed');
+    const meta = {
+      state, completed, failed, total: jobs.length, totalItems: manifest.itemCount || 0, revision: manifest.revision,
+      startedAt, finishedAt: new Date().toISOString(),
+    };
+    await writeOfflineMeta(meta);
+    await broadcastOfflineMessage({
+      type: 'OFFLINE_LIBRARY_RESULT', requestId: data.requestId,
+      ok: !token.cancelled, cancelled: token.cancelled, ...meta,
+    }, source);
+  } catch (error) {
+    const meta = {
+      ...(await readOfflineMeta()),
+      state: 'error',
+      error: error instanceof Error ? error.message : 'Offline download failed.',
+    };
+    await writeOfflineMeta(meta);
+    await broadcastOfflineMessage({
+      type: 'OFFLINE_LIBRARY_RESULT', requestId: data.requestId, ok: false, ...meta,
+    }, source);
+  } finally {
+    activeOfflineDownload = null;
+  }
+}
+
+async function removeOfflineLibrary(data, source) {
+  if (activeOfflineDownload) activeOfflineDownload.cancelled = true;
+  await caches.delete(OFFLINE_CACHE);
+  await broadcastOfflineMessage({
+    type: 'OFFLINE_LIBRARY_RESULT', requestId: data.requestId,
+    ok: true, state: 'not-installed', completed: 0, failed: 0, total: 0,
+  }, source);
 }
 
 self.addEventListener('fetch', (event) => {

@@ -47,6 +47,7 @@ import CommunityPage from "@/pages/community";
 import BookmarksPage from "@/pages/bookmarks";
 import NotificationsPage from "@/pages/notifications";
 import CustomizePage from "@/pages/customize";
+import OfflineLibraryPage from "@/pages/offline-library";
 import CleanCheckPage from "@/pages/clean-check";
 import MusicPage from "@/pages/music";
 import DisciplesPage from "@/pages/disciples";
@@ -123,6 +124,7 @@ function Router() {
       <Route path="/bookmarks" component={BookmarksPanel} />
       <Route path="/notifications" component={NotificationsPanel} />
       <Route path="/customize" component={CustomizePage} />
+      <Route path="/offline-library" component={OfflineLibraryPage} />
       <Route path="/admin" component={AdminPage} />
       <Route path="/clip-studio" component={ClipStudioPanel} />
       <Route path="/media-studio" component={MediaStudioPanel} />
