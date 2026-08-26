@@ -238,7 +238,7 @@ export function orderContextualStrongsEntries<T extends {
   gloss?: string | null;
   definition?: string | null;
 }>(sourceSurface: string, entries: T[]): T[] {
-  const sourceWord = normaliseAlignmentWord(sourceSurface);
+  const sourceWord = normaliseAlignmentWord(sourceSurface.split(/\s+/).at(-1) || sourceSurface);
   if (!sourceWord || entries.length < 2) return entries;
 
   const startsWithSourceWord = (entry: T) => {

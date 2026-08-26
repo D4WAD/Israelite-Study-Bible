@@ -34,12 +34,15 @@ test("one English phrase can retain multiple ordered Strong's numbers", () => {
 });
 
 test("a whole-word proper-name entry is primary over a compound component", () => {
-  const ordered = orderContextualStrongsEntries("Immanuel", [
+  const entries = [
     { strongsNumber: "H410", gloss: "strength; especially the Almighty" },
     { strongsNumber: "H6005", gloss: "Immanuel, a type name of Isaiah's son" },
-  ]);
+  ];
+  const ordered = orderContextualStrongsEntries("Immanuel", entries);
+  const orderedWithVocative = orderContextualStrongsEntries("O Immanuel", entries);
 
   assert.deepEqual(ordered.map((entry) => entry.strongsNumber), ["H6005", "H410"]);
+  assert.deepEqual(orderedWithVocative.map((entry) => entry.strongsNumber), ["H6005", "H410"]);
 });
 
 test("phrase selection groups only display words from the same source token", () => {
