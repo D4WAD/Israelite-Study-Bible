@@ -13,6 +13,7 @@ import rateLimit from "express-rate-limit";
 import { enrichStrongsIfNeeded } from "./strongs-migration";
 import { seedBookIntroductions } from "./seed-introductions";
 import { seedHistoryEntries } from "./seed-history";
+import { getCanonicalRedirect } from "./seo";
 
 const app = express();
 const httpServer = createServer(app);
@@ -46,6 +47,20 @@ app.use(
 );
 
 app.set("trust proxy", 1);
+
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV === "production" && (req.method === "GET" || req.method === "HEAD")) {
+    const redirectUrl = getCanonicalRedirect(
+      req.hostname,
+      req.protocol,
+      req.originalUrl,
+    );
+    if (redirectUrl) {
+      return res.redirect(308, redirectUrl);
+    }
+  }
+  next();
+});
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

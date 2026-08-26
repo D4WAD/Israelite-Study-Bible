@@ -5,6 +5,7 @@ import viteConfig from "../vite.config";
 import fs from "fs";
 import path from "path";
 import { nanoid } from "nanoid";
+import { isIndexableSeoPath, renderSeoHtml } from "./seo";
 
 const viteLogger = createLogger();
 
@@ -48,7 +49,11 @@ export async function setupVite(server: Server, app: Express) {
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`,
       );
-      const page = await vite.transformIndexHtml(url, template);
+      const rendered = renderSeoHtml(template, url);
+      const page = await vite.transformIndexHtml(url, rendered);
+      if (!isIndexableSeoPath(url)) {
+        res.setHeader("X-Robots-Tag", "noindex, follow");
+      }
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
