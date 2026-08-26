@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseKjvStrongsOsis } from "./strongs-migration";
-import { alignVerseStrongs, storage } from "./storage";
+import { alignVerseStrongs, orderContextualStrongsEntries, storage } from "./storage";
 import { findSourceCandidates, parseModelJson } from "./lexicon-study";
 import { resolveStrongsPhrase } from "../client/src/lib/strongs-phrases";
 import type { VerseStrongsSourceToken } from "@shared/schema";
@@ -31,6 +31,15 @@ test("one English phrase can retain multiple ordered Strong's numbers", () => {
   const [verse] = parseKjvStrongsOsis(luke231Xml);
   const people = verse.tokens.find((token) => token.surface === "people");
   assert.deepEqual(people?.strongsNumbers, ["G3588", "G2992"]);
+});
+
+test("a whole-word proper-name entry is primary over a compound component", () => {
+  const ordered = orderContextualStrongsEntries("Immanuel", [
+    { strongsNumber: "H410", gloss: "strength; especially the Almighty" },
+    { strongsNumber: "H6005", gloss: "Immanuel, a type name of Isaiah's son" },
+  ]);
+
+  assert.deepEqual(ordered.map((entry) => entry.strongsNumber), ["H6005", "H410"]);
 });
 
 test("phrase selection groups only display words from the same source token", () => {

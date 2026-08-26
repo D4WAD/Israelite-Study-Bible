@@ -233,6 +233,29 @@ function normaliseAlignmentWord(value: string): string {
     .toLowerCase();
 }
 
+export function orderContextualStrongsEntries<T extends {
+  strongsNumber: string;
+  gloss?: string | null;
+  definition?: string | null;
+}>(sourceSurface: string, entries: T[]): T[] {
+  const sourceWord = normaliseAlignmentWord(sourceSurface);
+  if (!sourceWord || entries.length < 2) return entries;
+
+  const startsWithSourceWord = (entry: T) => {
+    const lexicalLead = entry.gloss || entry.definition || "";
+    const firstWord = lexicalLead.match(/[A-Za-z]+/)?.[0] || "";
+    return normaliseAlignmentWord(firstWord) === sourceWord;
+  };
+
+  return entries
+    .map((entry, index) => ({ entry, index, isWholeWordEntry: startsWithSourceWord(entry) }))
+    .sort((left, right) =>
+      Number(right.isWholeWordEntry) - Number(left.isWholeWordEntry) ||
+      left.index - right.index
+    )
+    .map(({ entry }) => entry);
+}
+
 export function alignVerseStrongs(
   displayText: string,
   sourceTokens: VerseStrongsSourceToken[],
@@ -767,9 +790,9 @@ export class DatabaseStorage implements IStorage {
       const verseResult: ChapterStrongsMap[number] = {};
       const displayWords = (displayTexts?.get(row.verse) ?? row.text).split(/\s+/);
       aligned.forEach((item, wordIndex) => {
-        const entries = item.strongsNumbers
+        const entries = orderContextualStrongsEntries(item.sourceSurface, item.strongsNumbers
           .map((number) => entriesByNumber.get(number))
-          .filter((entry): entry is NonNullable<typeof entry> => !!entry);
+          .filter((entry): entry is NonNullable<typeof entry> => !!entry));
         if (entries.length === 0) return;
         verseResult[wordIndex] = {
           wordIndex,
