@@ -327,7 +327,9 @@ export type InsertHistoryEntry = z.infer<typeof insertHistoryEntrySchema>;
 export type Book = typeof books.$inferSelect;
 export type BookIntroduction = typeof bookIntroductions.$inferSelect;
 export type BookWithChapterCount = Book & { chapterCount: number };
-export type Verse = typeof verses.$inferSelect;
+export type Verse = typeof verses.$inferSelect & {
+  redLetterWordIndices?: number[];
+};
 export type StrongsEntry = typeof strongs.$inferSelect;
 export type DictionaryEntry = typeof dictionary.$inferSelect;
 export type CrudensEntry = typeof crudens.$inferSelect;

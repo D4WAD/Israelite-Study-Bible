@@ -11,6 +11,7 @@
     "test:strongs": "tsx --test server/strongs-migration.test.ts && node scripts/validate-strongs.mjs",
     "test:search": "tsx --test server/scripture-search.test.ts",
     "test:offline": "tsx --test server/offline-library.test.ts",
+    "test:red-letter": "tsx --test server/red-letter.test.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

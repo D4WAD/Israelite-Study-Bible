@@ -374,16 +374,27 @@ export async function registerRoutes(
         chapterVerses = chapterVerses.map(v => ({
           ...v,
           text: convertToYahuahStyle(v.text),
+          redLetterWordIndices:
+            convertToYahuahStyle(v.text).split(" ").length === v.text.split(" ").length
+              ? v.redLetterWordIndices
+              : undefined,
         }));
       } else if (nameStyle === "custom") {
         const cGod = (req.query.cGod as string) || "";
         const cMessiah = (req.query.cMessiah as string) || "";
         const cElohim = (req.query.cElohim as string) || "";
         const cIsrael = (req.query.cIsrael as string) || "";
-        chapterVerses = chapterVerses.map(v => ({
-          ...v,
-          text: convertToCustomStyle(v.text, cGod, cMessiah, cElohim, cIsrael),
-        }));
+        chapterVerses = chapterVerses.map(v => {
+          const text = convertToCustomStyle(v.text, cGod, cMessiah, cElohim, cIsrael);
+          return {
+            ...v,
+            text,
+            redLetterWordIndices:
+              text.split(" ").length === v.text.split(" ").length
+                ? v.redLetterWordIndices
+                : undefined,
+          };
+        });
       }
     }
     res.json(chapterVerses);

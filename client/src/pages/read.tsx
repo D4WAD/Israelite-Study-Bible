@@ -48,7 +48,6 @@ import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useQuery as useTanQuery, useMutation } from "@tanstack/react-query";
 import { useSwipe } from "@/hooks/use-swipe";
-import { isRedLetterVerse } from "@/lib/red-letter-verses";
 import { getHeadingForVerse } from "@/lib/section-headings";
 import { ScriptureText } from "@/components/scripture-link";
 import {
@@ -2924,7 +2923,7 @@ export default function ReadPage() {
                       const hl = highlightMap.get(verse.verse);
                       const nt = noteMap.get(verse.verse);
                       const hlClass = hl ? getHighlightBg(hl.color) : "";
-                      const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
+                      const redLetterWords = new Set(verse.redLetterWordIndices ?? []);
                       const sectionHeadingRaw = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
                       const sectionHeading = sectionHeadingRaw ? applyNameReplacements(sectionHeadingRaw) : null;
                       return (
@@ -2982,7 +2981,7 @@ export default function ReadPage() {
                                 key={wi}
                                 word={word}
                                 entry={entry}
-                                isRedLetter={redLetter}
+                                isRedLetter={redLetterWords.has(wi)}
                                 displayMode={lexiconDisplayMode}
                                 highlightWord={highlightStrongsWord}
                                 isPhraseSelected={isPhraseSelected}
@@ -3036,7 +3035,7 @@ export default function ReadPage() {
                       const hl = highlightMap.get(verse.verse);
                       const nt = noteMap.get(verse.verse);
                       const hlClass = hl ? getHighlightBg(hl.color) : "";
-                      const redLetter = selectedBookId ? isRedLetterVerse(selectedBookId, selectedChapter, verse.verse) : false;
+                      const redLetterWords = new Set(verse.redLetterWordIndices ?? []);
                       const sectionHeadingRaw = selectedBookId ? getHeadingForVerse(selectedBookId, selectedChapter, verse.verse) : null;
                       const sectionHeading = sectionHeadingRaw ? applyNameReplacements(sectionHeadingRaw) : null;
 
@@ -3108,7 +3107,7 @@ export default function ReadPage() {
                                   key={wi}
                                   word={word}
                                   strongsNumbers={entry?.strongsNumbers}
-                                  isRedLetter={redLetter}
+                                  isRedLetter={redLetterWords.has(wi)}
                                   highlightWord={highlightStrongsWord}
                                   isPhraseSelected={isPhraseSelected}
                                   onTap={(w, x, y, strongsNumbers) => {

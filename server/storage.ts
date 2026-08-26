@@ -1,4 +1,5 @@
 import { db, pool } from "./db";
+import { getVerifiedRedLetterWordIndices } from "./red-letter-data";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
   books, verses, strongs, dictionary, crudens, highlights, notes, sharedPosts, postLikes, postComments, bookmarks, notifications, pageViews, appSettings, flags, customFeasts, pushSubscriptions, pageContent, nameReplacements, namePronunciations, crossReferences, bookIntroductions, historyEntries, videoClips,
@@ -141,6 +142,25 @@ function reverseSacredNames(text: string): string {
   t = t.replace(/\bYahawah their God\b/g, "the LORD their God");
   t = t.replace(/\bYahawah\b/g, "the LORD");
   return t;
+}
+
+function withVerifiedRedLetters(
+  verse: Verse,
+  displayText: string,
+  canonicalKjvText: string,
+): Verse {
+  const redLetterWordIndices = getVerifiedRedLetterWordIndices(
+    verse.bookId,
+    verse.chapter,
+    verse.verse,
+    canonicalKjvText,
+    displayText,
+  );
+  return {
+    ...verse,
+    text: displayText,
+    ...(redLetterWordIndices.length > 0 ? { redLetterWordIndices } : {}),
+  };
 }
 
 function isH433Verse(bookId: number, chapter: number, verse: number): boolean {
@@ -520,22 +540,32 @@ export class DatabaseStorage implements IStorage {
       const rows = await db.select().from(verses)
         .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
         .orderBy(verses.verse);
-      return rows.map(r => ({ ...r, text: this.stripParagraphMarker(r.text) }));
+      return rows.map(r => withVerifiedRedLetters(
+        r,
+        this.stripParagraphMarker(r.text),
+        this.stripParagraphMarker(r.originalText ?? reverseSacredNames(r.text)),
+      ));
     }
     if (version === "kjv") {
       const rows = await db.select().from(verses)
         .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
         .orderBy(verses.verse);
-      return rows.map(r => ({
-        ...r,
-        text: this.stripParagraphMarker(r.originalText ?? reverseSacredNames(r.text)),
-        originalText: null,
-      }));
+      return rows.map(r => {
+        const text = this.stripParagraphMarker(r.originalText ?? reverseSacredNames(r.text));
+        return {
+          ...withVerifiedRedLetters(r, text, text),
+          originalText: null,
+        };
+      });
     }
     const rows = await db.select().from(verses)
       .where(and(eq(verses.bookId, bookId), eq(verses.chapter, chapter)))
       .orderBy(verses.verse);
-    return rows.map(r => ({ ...r, text: this.stripParagraphMarker(r.text) }));
+    return rows.map(r => withVerifiedRedLetters(
+      r,
+      this.stripParagraphMarker(r.text),
+      this.stripParagraphMarker(r.originalText ?? reverseSacredNames(r.text)),
+    ));
   }
 
   async getGntChapter(bookId: number, chapter: number): Promise<Verse[]> {
