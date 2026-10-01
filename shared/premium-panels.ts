@@ -1,6 +1,5 @@
 export const PREMIUM_PANEL_OPTIONS = [
   { id: "read", title: "Read Bible", titleEs: "Leer la Biblia" },
-  { id: "bible-ai", title: "Bible AI", titleEs: "Biblia IA" },
   { id: "search", title: "Search", titleEs: "Buscar" },
   { id: "strongs", title: "Strong's Concordance", titleEs: "Concordancia de Strong" },
   { id: "dictionary", title: "Dictionary", titleEs: "Diccionario" },

@@ -70,7 +70,7 @@ function withPanelAccess(panelId: string, Page: React.ComponentType) {
 }
 
 const ReadPanel = withPanelAccess("read", ReadPage);
-const BibleAIPanel = withPanelAccess("bible-ai", BibleAIPage);
+const BibleAIPanel = BibleAIPage;
 const SearchPanel = withPanelAccess("search", SearchPage);
 const StrongsPanel = withPanelAccess("strongs", StrongsPage);
 const DictionaryPanel = withPanelAccess("dictionary", DictionaryPage);

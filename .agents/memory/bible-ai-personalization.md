@@ -19,7 +19,7 @@ the same "remembers what I've studied" effect cheaply and immediately.
 
 **How to apply / constraints:**
 - Scope history strictly to the requester's authenticated `userId` — never mix users'
-  histories. Anonymous users (no userId) get no personalization.
+   histories. Guests must have a server-created, cookie-bound identity rather than a shared anonymous identity.
 - Exclude the current conversation from the history pull; its full messages are
   already replayed into the completion separately (avoid duplication).
 - Keep a hard char/token budget on the injected history (it stacks on top of full
@@ -32,3 +32,11 @@ the same "remembers what I've studied" effect cheaply and immediately.
 messages. Without it, a user can append to / read another conversation by guessing
 its id. **Any new conversation/message endpoint must apply the same userId-scoped
 ownership check** — the chat storage methods already accept a `userId` arg for this.
+
+## Public guest access
+
+Bible AI must be available without sign-in or premium membership when online. Keep guest history separate from signed-in history; do not automatically merge chats into an account.
+
+**Why:** The user requested internet-based access for all visitors. Guest ownership still needs to prevent one visitor from reading or changing another's chats.
+
+**How to apply:** Preserve a server-generated guest identity bound to the signed session cookie, retain ownership checks for all conversation operations, and retain authentication plus administrator checks on administrative history. Guest access does not fix a production AI-provider authorization failure.

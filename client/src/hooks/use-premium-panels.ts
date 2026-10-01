@@ -27,8 +27,9 @@ export function usePremiumPanels() {
   const settingsUnavailable = settingsLoading || settingsError || !data;
 
   const isPremiumPanel = (panelId: string) =>
-    settingsUnavailable ? PREMIUM_PANEL_IDS.has(panelId) : premiumSet.has(panelId);
+    panelId === "bible-ai" ? false : settingsUnavailable ? PREMIUM_PANEL_IDS.has(panelId) : premiumSet.has(panelId);
   const canAccessPanel = (panelId: string) =>
+    panelId === "bible-ai" ||
     !!user?.isAdmin ||
     !!user?.isPremium ||
     (!settingsUnavailable && !isPremiumPanel(panelId));

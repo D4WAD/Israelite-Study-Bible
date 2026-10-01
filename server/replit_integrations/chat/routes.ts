@@ -2,6 +2,14 @@ import type { Express, Request, Response } from "express";
 import OpenAI from "openai";
 import { chatStorage } from "./storage";
 import { authStorage, isAuthenticated } from "../auth";
+import { randomUUID } from "node:crypto";
+import rateLimit from "express-rate-limit";
+
+declare module "express-session" {
+  interface SessionData {
+    bibleAiGuestId?: string;
+  }
+}
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -22,11 +30,28 @@ Key guidelines:
 - You can help with word studies, cross-references, historical context, and spiritual understanding`;
 
 function getUserId(req: Request): string | undefined {
-  return (req as any).user?.claims?.sub;
+  return (req as any).user?.claims?.sub ?? req.session?.bibleAiGuestId;
 }
 
 export function registerChatRoutes(app: Express): void {
-  app.get("/api/conversations", isAuthenticated, async (req: Request, res: Response) => {
+  // Use the existing signed, HttpOnly session cookie. Never accept an owner ID
+  // from the client or share a single anonymous conversation namespace.
+  app.use("/api/conversations", (req, res, next) => {
+    if (!req.session) return res.status(503).json({ error: "Chat session unavailable. Please try again." });
+    if (!(req as any).user?.claims?.sub && !req.session.bibleAiGuestId) {
+      req.session.bibleAiGuestId = `guest:${randomUUID()}`;
+      return req.session.save((error) => error ? next(error) : next());
+    }
+    next();
+  });
+  const messageLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Please wait a minute before sending more Bible AI questions." },
+  });
+  app.get("/api/conversations", async (req: Request, res: Response) => {
     try {
       const userId = getUserId(req);
       const conversations = await chatStorage.getAllConversations(userId);
@@ -70,7 +95,7 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/conversations/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/conversations/:id", async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       const userId = getUserId(req);
@@ -87,9 +112,12 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/conversations", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/conversations", async (req: Request, res: Response) => {
     try {
       const { title } = req.body;
+      if (title !== undefined && (typeof title !== "string" || title.length > 200)) {
+        return res.status(400).json({ error: "Conversation title must be at most 200 characters." });
+      }
       const userId = getUserId(req);
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const conversation = await chatStorage.createConversation(title || "New Chat", userId);
@@ -100,7 +128,7 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/conversations", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/conversations", async (req: Request, res: Response) => {
     try {
       const userId = getUserId(req);
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
@@ -112,7 +140,7 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/conversations/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/conversations/:id", async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
       const userId = getUserId(req);
@@ -125,10 +153,13 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/conversations/:id/messages", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/conversations/:id/messages", messageLimiter, async (req: Request, res: Response) => {
     try {
       const conversationId = parseInt(req.params.id);
       const { content } = req.body;
+      if (typeof content !== "string" || !content.trim() || content.length > 12000) {
+        return res.status(400).json({ error: "Enter a question between 1 and 12,000 characters." });
+      }
       const userId = getUserId(req);
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -196,17 +227,22 @@ export function registerChatRoutes(app: Express): void {
         }
       }
 
+      if (!fullResponse.trim()) throw new Error("Empty AI response");
       await chatStorage.createMessage(conversationId, "assistant", fullResponse);
 
       res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
       res.end();
     } catch (error) {
-      console.error("Error sending message:", error);
+      const status = error instanceof OpenAI.APIError ? error.status : undefined;
+      console.error("Bible AI request failed", { status, type: error instanceof Error ? error.name : "Unknown" });
+      const message = status === 401 || status === 403
+        ? "Bible AI's service connection is unavailable. The site owner needs to restore the AI connection."
+        : "Bible AI could not respond. Please try again shortly.";
       if (res.headersSent) {
-        res.write(`data: ${JSON.stringify({ error: "Failed to send message" })}\n\n`);
+        res.write(`data: ${JSON.stringify({ error: message })}\n\n`);
         res.end();
       } else {
-        res.status(500).json({ error: "Failed to send message" });
+        res.status(503).json({ error: message });
       }
     }
   });

@@ -19,6 +19,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 import { Users } from "lucide-react";
 import type { Conversation, Message } from "@shared/schema";
 
@@ -152,6 +153,7 @@ const TAB_KEY = "isb_bible_ai_tab";
 
 export default function BibleAIPage() {
   const { t } = useLanguage();
+  const { toast } = useToast();
   const { user } = useAuth();
   const isAdmin = !!user?.isAdmin;
   const [activeConversationId, setActiveConversationId] = useState<number | null>(() => {
@@ -162,6 +164,16 @@ export default function BibleAIPage() {
   const [input, setInput] = useState(() => sessionStorage.getItem(INPUT_KEY) || "");
   const [streamingText, setStreamingText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const update = () => setIsOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
   const [activeTab, setActiveTab] = useState<"chat" | "history" | "admin">(() => {
     const saved = sessionStorage.getItem(TAB_KEY) as "chat" | "history" | "admin" | null;
     return saved || "chat";
@@ -247,8 +259,14 @@ export default function BibleAIPage() {
 
   const sendMessage = useCallback(async (text: string) => {
     if (!text.trim() || isStreaming) return;
+    if (!navigator.onLine) {
+      toast({ title: "Internet connection required", description: "Connect to the internet to ask Bible AI a question.", variant: "destructive" });
+      return;
+    }
 
     let convId = activeConversationId;
+    setIsStreaming(true);
+    try {
     if (!convId) {
       const shortTitle = text.slice(0, 50) + (text.length > 50 ? "..." : "");
       const conv = await createConversation.mutateAsync(shortTitle);
@@ -268,14 +286,20 @@ export default function BibleAIPage() {
       }
     );
 
-    try {
       const response = await fetch(`/api/conversations/${convId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: text }),
       });
 
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(response.status === 401
+          ? "Please sign in again to use Bible AI."
+          : body?.error || body?.message || "Bible AI could not respond. Please try again.");
+      }
       const reader = response.body?.getReader();
+      if (!reader) throw new Error("Bible AI could not open a response. Please try again.");
       const decoder = new TextDecoder();
       let fullText = "";
       let buffer = "";
@@ -293,8 +317,8 @@ export default function BibleAIPage() {
           for (const part of parts) {
             const line = part.trim();
             if (line.startsWith("data: ")) {
-              try {
                 const data = JSON.parse(line.slice(6));
+                if (data.error) throw new Error(data.error);
                 if (data.content) {
                   fullText += data.content;
                   setStreamingText(fullText);
@@ -303,22 +327,30 @@ export default function BibleAIPage() {
                   streamDone = true;
                   break;
                 }
-              } catch {}
             }
           }
         }
         reader.cancel();
       }
 
+      if (!streamDone || !fullText.trim()) {
+        throw new Error("Bible AI's response was interrupted. Please try again.");
+      }
       setStreamingText("");
       queryClient.invalidateQueries({ queryKey: ["/api/conversations", convId] });
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
     } catch (error) {
       console.error("Error sending message:", error);
+      toast({
+        title: "Bible AI could not respond",
+        description: error instanceof Error ? error.message : "Please try again.",
+        variant: "destructive",
+      });
     } finally {
+      if (convId) queryClient.invalidateQueries({ queryKey: ["/api/conversations", convId] });
       setIsStreaming(false);
     }
-  }, [activeConversationId, isStreaming, createConversation]);
+  }, [activeConversationId, isStreaming, createConversation, toast, t.bibleAI.newChat]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -333,6 +365,11 @@ export default function BibleAIPage() {
     <div className="flex flex-col bg-background h-[calc(100dvh-57px)] md:h-[calc(100dvh-57px)] pb-5 md:pb-0" data-testid="bible-ai-page">
       <div className="p-3 border-b border-border/40 bg-card/30 backdrop-blur-sm">
         <div className="max-w-3xl mx-auto">
+          <p className="text-xs text-muted-foreground mb-2" role="status">
+            {!isOnline
+              ? "You're offline. Connect to the internet to use Bible AI."
+              : !user ? "No sign-in required. Guest chats stay with this browser session; clearing cookies or session expiry removes access." : "Bible AI is available with an internet connection."}
+          </p>
           {activeTab === "chat" && !activeConversationId && messages.length === 0 && (
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -393,7 +430,7 @@ export default function BibleAIPage() {
             <Button
               data-testid="button-send"
               onClick={() => sendMessage(input)}
-              disabled={!input.trim() || isStreaming}
+              disabled={!input.trim() || isStreaming || !isOnline}
               size="icon"
               className="rounded-xl shrink-0"
             >
