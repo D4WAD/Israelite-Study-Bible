@@ -44,10 +44,6 @@ integrations = ["javascript_openai_ai_integrations:2.0.0", "javascript_log_in_wi
 [userenv]
 
 [userenv.shared]
-ADMIN_EMAILS = "ahmathmayanyah@gmail.com"
-VAPID_PUBLIC_KEY = "BPvuodI3_JZBqMKiE15GQq7k-FHv3YpdNDd1c2_Q3FLTHjSkMwelHeRq4kRI1iNADTJUFBth_vgqq53WXOY2joI"
-VAPID_PRIVATE_KEY = "knlKI_e2dB-EKYWkW1H-VbhykD6ry0K8b4X6IrAS8zE"
-VITE_VAPID_PUBLIC_KEY = "BPvuodI3_JZBqMKiE15GQq7k-FHv3YpdNDd1c2_Q3FLTHjSkMwelHeRq4kRI1iNADTJUFBth_vgqq53WXOY2joI"
 
 [postMerge]
 path = "scripts/post-merge.sh"
