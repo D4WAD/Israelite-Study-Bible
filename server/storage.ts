@@ -20,6 +20,7 @@ import {
   type StrongsUsageResponse,
   mediaCreations, type MediaCreation, type InsertMediaCreation,
 } from "@shared/schema";
+import { splitVerseWords } from "@shared/strongs-phrases";
 import { eq, ilike, sql, and, count, desc, isNull } from "drizzle-orm";
 import OpenAI from "openai";
 import {
@@ -258,7 +259,7 @@ export function orderContextualStrongsEntries<T extends {
   gloss?: string | null;
   definition?: string | null;
 }>(sourceSurface: string, entries: T[]): T[] {
-  const sourceWord = normaliseAlignmentWord(sourceSurface.split(/\s+/).at(-1) || sourceSurface);
+  const sourceWord = normaliseAlignmentWord(splitVerseWords(sourceSurface).at(-1) || sourceSurface);
   if (!sourceWord || entries.length < 2) return entries;
 
   const startsWithSourceWord = (entry: T) => {
@@ -281,13 +282,13 @@ export function alignVerseStrongs(
   sourceTokens: VerseStrongsSourceToken[],
   testament: string,
 ): Map<number, { sourceSurface: string; sourceTokenIndex: number | null; strongsNumbers: string[] }> {
-  const displayWords = displayText.split(/\s+/).map((surface, wordIndex) => ({
+  const displayWords = splitVerseWords(displayText).map((surface, wordIndex) => ({
     surface,
     wordIndex,
     normalised: normaliseAlignmentWord(surface),
   })).filter((word) => word.normalised);
   const sourceWords = sourceTokens.flatMap((token, sourceTokenIndex) =>
-    token.surface.split(/\s+/).map((surface) => ({
+    splitVerseWords(token.surface).map((surface) => ({
       normalised: normaliseAlignmentWord(surface),
       token,
       sourceTokenIndex,
@@ -818,7 +819,7 @@ export class DatabaseStorage implements IStorage {
       const aligned = alignedByVerse.get(row.verse);
       if (!aligned) continue;
       const verseResult: ChapterStrongsMap[number] = {};
-      const displayWords = (displayTexts?.get(row.verse) ?? row.text).split(/\s+/);
+      const displayWords = splitVerseWords(displayTexts?.get(row.verse) ?? row.text);
       aligned.forEach((item, wordIndex) => {
         const entries = orderContextualStrongsEntries(item.sourceSurface, item.strongsNumbers
           .map((number) => entriesByNumber.get(number))

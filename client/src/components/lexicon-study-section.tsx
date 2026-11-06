@@ -29,7 +29,7 @@ export function LexiconStudySection({
   const { data, isLoading, isError } = useLexiconStudySummaries(
     expanded ? strongsNumber : undefined,
   );
-  const { data: usage } = useStrongsUsage(
+  const { data: usage, isError: usageError } = useStrongsUsage(
     expanded ? strongsNumber : undefined,
   );
   const isHebrew = strongsNumber.startsWith("H");
@@ -43,6 +43,7 @@ export function LexiconStudySection({
             "Buscando la entrada pública y creando un resumen fundamentado...",
           error:
             "Las referencias fundamentadas no se pudieron cargar en este momento.",
+          usageError: "No se pudieron cargar los datos de uso de Strong.",
           aiLabel: "Resumen de estudio con IA",
           sourceLabel: "Texto OCR de la fuente",
           sourceNotice:
@@ -69,6 +70,7 @@ export function LexiconStudySection({
           loading:
             "Locating the public-domain entry and creating a grounded summary...",
           error: "The grounded references could not be loaded right now.",
+          usageError: "Strong's occurrence data could not be loaded.",
           aiLabel: "AI study summary",
           sourceLabel: "Source OCR text",
           sourceNotice:
@@ -153,6 +155,11 @@ export function LexiconStudySection({
           </div>
         ) : (
           <div className="space-y-3">
+            {usageError && (
+              <p className="font-sans text-xs text-muted-foreground" role="status">
+                {copy.usageError}
+              </p>
+            )}
             {usage && usage.totalVerseCount > 0 && (
               <aside
                 className="rounded-lg border border-sky-200/70 dark:border-sky-800/50 bg-sky-50/60 dark:bg-sky-950/20 p-3"

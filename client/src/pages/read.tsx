@@ -52,6 +52,7 @@ import { getHeadingForVerse } from "@/lib/section-headings";
 import { ScriptureText } from "@/components/scripture-link";
 import {
   resolveStrongsPhrase,
+  splitVerseWords,
   type StrongsPhraseSelection,
 } from "@/lib/strongs-phrases";
 
@@ -110,24 +111,24 @@ function PronunciationDialog({
       <DialogContent className="sm:max-w-sm" data-testid="pronunciation-dialog">
         <DialogHeader>
           <DialogTitle className="text-lg font-serif">
-            {t.read?.pronunciation || "Pronunciation"}
+            {t.strongs.pronunciation}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div>
-            <Label className="text-sm text-muted-foreground">{t.read?.word || "Word"}</Label>
+            <Label className="text-sm text-muted-foreground">{t.strongs.word}</Label>
             <p className="text-xl font-serif font-semibold mt-1" data-testid="pronunciation-word">{displayWord}</p>
           </div>
           <div>
             <Label htmlFor="pronunciation-input" className="text-sm">
-              {t.read?.howToSay || "How to pronounce"}
+              {t.strongs.howToSay}
             </Label>
             <Input
               id="pronunciation-input"
               data-testid="pronunciation-input"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={t.read?.enterPronunciation || "e.g. yah-HAH-wah"}
+              placeholder={t.strongs.enterPronunciation}
               className="mt-1 font-serif"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && value.trim()) {
@@ -149,7 +150,7 @@ function PronunciationDialog({
                   onClose();
                 }}
               >
-                {t.read?.remove || "Remove"}
+                {t.strongs.crossRefRemove}
               </Button>
             )}
             <Button
@@ -158,7 +159,7 @@ function PronunciationDialog({
               onClick={onClose}
               data-testid="pronunciation-cancel"
             >
-              {t.read?.cancel || "Cancel"}
+              {t.common.cancel}
             </Button>
             <Button
               size="sm"
@@ -171,7 +172,7 @@ function PronunciationDialog({
                 }
               }}
             >
-              {t.read?.save || "Save"}
+              {t.common.save}
             </Button>
           </div>
         </div>
@@ -281,7 +282,9 @@ function useExactStrongsEntries(strongsNumbers?: string[]) {
       if (!strongsNumbers?.length) return [];
       const entries = await Promise.all(strongsNumbers.map(async (strongsNumber) => {
         const response = await fetch(`/api/strongs/${encodeURIComponent(strongsNumber)}`);
-        return response.ok ? response.json() : null;
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error("Failed to fetch Strong's entry");
+      return response.json();
       }));
       return entries.filter((entry): entry is StrongsEntry => !!entry);
     },
@@ -396,6 +399,10 @@ function WordPopup({
           <Skeleton className="h-3 w-40" />
           <Skeleton className="h-3 w-32" />
         </div>
+      ) : exactEntries.isError ? (
+        <p className="py-2 text-center text-xs font-sans text-destructive" role="alert">
+          {t.strongs.loadError}
+        </p>
       ) : !firstEntry || !langStyle ? (
         <div className="py-2 text-center">
           <p className="text-xs font-sans text-muted-foreground">{t.read.noOriginalWord} <em>{word}</em></p>
@@ -955,7 +962,7 @@ function InterlinearWord({
 
 function StrongsVerseList({ strongsNumber, gloss, onNavigate }: { strongsNumber: string; gloss?: string; onNavigate?: (bookId: number, chapter: number, verse: number, highlightHint?: string) => void }) {
   const [expanded, setExpanded] = useState(false);
-  const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
+  const { data: verses, isLoading, isError } = useStrongsVerses(strongsNumber);
   const { displayBookName } = useVersion();
   const { t } = useLanguage();
   const limit = 8;
@@ -973,6 +980,9 @@ function StrongsVerseList({ strongsNumber, gloss, onNavigate }: { strongsNumber:
     );
   }
 
+  if (isError) {
+    return <p className="pt-2 text-xs text-destructive" role="alert">{t.strongs.loadError}</p>;
+  }
   if (!verses || verses.length === 0) return null;
 
   const shown = expanded ? verses : verses.slice(0, limit);
@@ -1042,6 +1052,7 @@ function StrongsPanel({
       : undefined;
   const contextual = useExactStrongsEntries(effectiveNumbers);
   const isLoading = contextual.isLoading;
+  const isError = contextual.isError;
   const results = contextual.data;
 
   return (
@@ -1071,6 +1082,10 @@ function StrongsPanel({
                   <Skeleton className="h-4 w-3/4" />
                 </div>
               ))}
+            </div>
+          ) : isError ? (
+            <div className="py-10 text-center" role="alert">
+              <p className="text-muted-foreground font-sans">{t.strongs.loadError}</p>
             </div>
           ) : !results || results.length === 0 ? (
             <div className="py-10 text-center">
@@ -1799,7 +1814,7 @@ export default function ReadPage() {
       if (!res.ok) return null;
       return res.json();
     },
-    enabled: selectedChapter === 0 && selectedBookId > 0,
+    enabled: selectedChapter === 0 && selectedBookId !== undefined && selectedBookId > 0,
     staleTime: Infinity,
   });
   const isIntroChapter = selectedChapter === 0;
@@ -1919,7 +1934,7 @@ export default function ReadPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/name-pronunciations'] });
-      toast({ title: t.read?.pronunciationSaved || "Pronunciation saved" });
+      toast({ title: t.strongs.pronunciationSaved });
     },
   });
 
@@ -1929,7 +1944,7 @@ export default function ReadPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/name-pronunciations'] });
-      toast({ title: t.read?.pronunciationRemoved || "Pronunciation removed" });
+      toast({ title: t.strongs.pronunciationRemoved });
     },
   });
 
@@ -2177,7 +2192,7 @@ export default function ReadPage() {
       const phrase = resolveStrongsPhrase(
         lexiconData?.verses[verseNum],
         wordIndex,
-        verseText.split(" "),
+        splitVerseWords(verseText),
       );
       return phrase ? { ...phrase, verseNum } : null;
     },
@@ -2967,7 +2982,7 @@ export default function ReadPage() {
                             {verse.verse}
                             {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
                           </span>
-                          {verse.text.split(" ").map((word, wi) => {
+                          {splitVerseWords(verse.text).map((word, wi) => {
                             const cleanW = normaliseWord(word);
                             const entry = cleanW ? lexiconData?.verses[verse.verse]?.[wi] : undefined;
                             const phrase = entry
@@ -3094,7 +3109,7 @@ export default function ReadPage() {
                               {verse.verse}
                               {nt && <StickyNote className="inline w-2.5 h-2.5 ml-0.5 text-amber-600 dark:text-amber-400" />}
                             </sup>
-                            {verse.text.split(" ").map((word, wi) => {
+                            {splitVerseWords(verse.text).map((word, wi) => {
                               const entry = lexiconData?.verses[verse.verse]?.[wi];
                               const phrase = entry
                                 ? getPhraseForWord(verse.verse, wi, verse.text)

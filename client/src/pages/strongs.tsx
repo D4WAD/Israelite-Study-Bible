@@ -22,7 +22,7 @@ function isStrongsNumber(val: string) {
 function VerseList({ strongsNumber, word, limit = 8 }: { strongsNumber: string; word?: string; limit?: number }) {
   const [expanded, setExpanded] = useState(false);
   const [, navigate] = useLocation();
-  const { data: verses, isLoading } = useStrongsVerses(strongsNumber);
+  const { data: verses, isLoading, isError } = useStrongsVerses(strongsNumber);
   const { displayBookName } = useVersion();
   const { t } = useLanguage();
 
@@ -37,6 +37,9 @@ function VerseList({ strongsNumber, word, limit = 8 }: { strongsNumber: string; 
         ))}
       </div>
     );
+  }
+  if (isError) {
+    return <p className="pt-2 text-xs text-destructive" role="alert">{t.strongs.loadError}</p>;
   }
   if (!verses || verses.length === 0) return null;
 
@@ -257,7 +260,14 @@ function NumberLookup({ query }: { query: string }) {
   const { data: entry, isLoading, isError } = useStrongs(normalized);
 
   if (isLoading) return <LoadingSkeleton />;
-  if (isError || !entry) {
+  if (isError) {
+    return (
+      <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center" role="alert">
+        <p className="text-lg font-sans text-destructive">{t.strongs.loadError}</p>
+      </div>
+    );
+  }
+  if (!entry) {
     return (
       <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">
         <p className="text-lg font-sans text-muted-foreground">
@@ -272,9 +282,16 @@ function NumberLookup({ query }: { query: string }) {
 
 function WordSearch({ query }: { query: string }) {
   const { t } = useLanguage();
-  const { data: results, isLoading } = useSearchStrongs(query);
+  const { data: results, isLoading, isError } = useSearchStrongs(query);
 
   if (isLoading) return <LoadingSkeleton />;
+  if (isError) {
+    return (
+      <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center" role="alert">
+        <p className="text-lg font-sans text-destructive">{t.strongs.loadError}</p>
+      </div>
+    );
+  }
   if (!results || results.length === 0) {
     return (
       <div className="bg-card/50 border border-border/50 rounded-2xl p-8 text-center">

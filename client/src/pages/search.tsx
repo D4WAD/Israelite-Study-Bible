@@ -86,7 +86,11 @@ export default function SearchPage() {
     hasNextPage: versesHaveMore,
     fetchNextPage: fetchMoreVerses,
   } = useSearchVerses(debouncedQuery);
-  const { data: strongsResults, isLoading: strongsLoading } = useSearchStrongs(debouncedQuery);
+  const {
+    data: strongsResults,
+    isLoading: strongsLoading,
+    isError: strongsError,
+  } = useSearchStrongs(debouncedQuery);
   const { data: dictionaryResults, isLoading: dictionaryLoading } = useSearchDictionary(debouncedQuery);
   const verseResults = useMemo(
     () => verseSearchData?.pages.flatMap((page) => page.results) ?? [],
@@ -250,6 +254,8 @@ export default function SearchPage() {
           <TabsContent value="strongs" className="space-y-4 mt-0 outline-none">
              {strongsLoading ? (
               <LoadingSkeletons />
+            ) : strongsError ? (
+              <EmptyState message={t.strongs.loadError} />
             ) : strongsResults?.length === 0 ? (
               <EmptyState message={t.search.noStrongsFound} />
             ) : (

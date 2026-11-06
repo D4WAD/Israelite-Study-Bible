@@ -263,6 +263,7 @@ const es: TranslationKeys = {
     translating: "Traduciendo definición...",
     noEntryFound: "No se encontró entrada de Strong para",
     noEntriesFound: "No se encontraron entradas de Strong para",
+    loadError: "No se pudieron cargar los datos de Strong. Inténtelo de nuevo.",
     lookup: "Buscar",
   },
   dictionary: {

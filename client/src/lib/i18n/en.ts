@@ -261,6 +261,7 @@ const en = {
     translating: "Translating definition...",
     noEntryFound: "No Strong's entry found for",
     noEntriesFound: "No Strong's entries found for",
+    loadError: "Strong's data could not be loaded. Please try again.",
     lookup: "Lookup",
   },
   dictionary: {

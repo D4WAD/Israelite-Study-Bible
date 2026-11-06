@@ -3,8 +3,8 @@ import test from "node:test";
 import { parseKjvStrongsOsis } from "./strongs-migration";
 import { alignVerseStrongs, orderContextualStrongsEntries, storage } from "./storage";
 import { findSourceCandidates, parseModelJson } from "./lexicon-study";
-import { resolveStrongsPhrase } from "../client/src/lib/strongs-phrases";
-import type { VerseStrongsSourceToken } from "@shared/schema";
+import { resolveStrongsPhrase, splitVerseWords } from "../client/src/lib/strongs-phrases";
+import type { VerseStrongsSourceToken, VerseStrongsWord } from "@shared/schema";
 
 const luke231Xml = `<?xml version="1.0"?>
 <verse osisID="Luke.2.31" sID="Luke.2.31"/>
@@ -68,6 +68,36 @@ test("phrase selection groups only display words from the same source token", ()
   assert.equal(phrase?.text, "of all");
   assert.deepEqual(phrase?.wordIndices, [0, 1]);
   assert.deepEqual(phrase?.strongsNumbers, ["G3956"]);
+});
+
+test("interlinear display and Strong's alignment use the same whitespace word indices", () => {
+  const displayText = " \tbefore  the\tface \n";
+  const displayWords = splitVerseWords(displayText);
+  const sourceTokens: VerseStrongsSourceToken[] = [{
+    surface: "the face",
+    strongsNumbers: ["G4383"],
+    originalWords: ["πρόσωπον"],
+    morphology: [],
+  }];
+  const aligned = alignVerseStrongs(displayText, sourceTokens, "NT");
+  const verseWords: Record<number, VerseStrongsWord> = {};
+
+  for (const [wordIndex, item] of aligned) {
+    verseWords[wordIndex] = {
+      wordIndex,
+      surface: displayWords[wordIndex],
+      sourceSurface: item.sourceSurface,
+      sourceTokenIndex: item.sourceTokenIndex,
+      strongsNumbers: item.strongsNumbers,
+      entries: [],
+    };
+  }
+
+  const phrase = resolveStrongsPhrase(verseWords, 1, displayWords);
+  assert.deepEqual(displayWords, ["before", "the", "face"]);
+  assert.equal(phrase?.text, "the face");
+  assert.deepEqual(phrase?.wordIndices, [1, 2]);
+  assert.deepEqual(phrase?.strongsNumbers, ["G4383"]);
 });
 
 test("sacred-name additions use explicit mappings rather than word guessing", () => {

@@ -456,7 +456,7 @@ export async function registerRoutes(
       oldName: oldName.trim(),
       newName: newName.trim(),
       affectedVerses,
-      strongsEntries: nameResults.map(e => ({
+      strongsEntries: strongsResults.map(e => ({
         strongsNumber: e.strongsNumber,
         originalWord: e.originalWord,
         definition: (e.definition || "").substring(0, 300),
