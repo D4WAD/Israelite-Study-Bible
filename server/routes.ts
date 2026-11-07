@@ -2568,6 +2568,8 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
         prompt: z.string().trim().min(3).max(2000),
         title: z.string().trim().max(120).optional().default(""),
         sceneCount: z.coerce.number().int().min(1).max(6).optional().default(4),
+        narrate: z.enum(["true", "false"]).optional().default("false").transform(value => value === "true"),
+        music: z.enum(["true", "false"]).optional().default("false").transform(value => value === "true"),
       }).parse(req.body);
 
       const fileNames = uploaded.map(f => f.filename);
@@ -2601,7 +2603,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
       });
       const job = body.kind === "image"
         ? processImageCreation(creation)
-        : processVideoCreation(creation, body.sceneCount);
+        : processVideoCreation(creation, body.sceneCount, body.narrate, body.music);
       job.catch(err => console.error("Media processing error:", err))
         .finally(() => releaseJobSlot(userId));
       res.json(creation);

@@ -6,6 +6,7 @@ import { db } from "./db";
 import { mediaCreations, type MediaCreation } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { uploadToObjectStore, MEDIA_PREFIX } from "./object-store";
+import { textToSpeech } from "./replit_integrations/audio/client";
 
 const MEDIA_DIR = path.resolve(process.cwd(), "generated_media");
 export const MEDIA_UPLOADS_DIR = path.join(MEDIA_DIR, "uploads");
@@ -188,6 +189,120 @@ async function concatSegments(segmentFiles: string[], outFile: string): Promise<
   }
 }
 
+function trimToWords(text: string, maxWords: number): string {
+  const words = text.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const trimmed = words.slice(0, maxWords).join(" ");
+  return words.length > maxWords ? `${trimmed.replace(/[,:;.!?]+$/, "")}.` : trimmed;
+}
+
+async function generateNarrationScript(prompt: string, scenes: string[], durationSeconds: number): Promise<string> {
+  const maxWords = Math.max(12, Math.min(120, Math.floor(durationSeconds * 2)));
+  const openai = new OpenAI(openaiConfig());
+  try {
+    const completion = await openai.chat.completions.create({
+      model: "gpt-5-mini",
+      messages: [
+        {
+          role: "system",
+          content:
+            "Write a natural, reverent voice-over for a short biblical video. " +
+            "Base it only on the supplied concept and scenes, use the same language as the concept, " +
+            "and never mention scenes, cameras, visual directions, or production instructions. " +
+            `Return only the spoken narration, with no more than ${maxWords} words.`,
+        },
+        {
+          role: "user",
+          content: JSON.stringify({ concept: prompt, scenes }),
+        },
+      ],
+      max_completion_tokens: 500,
+      reasoning_effort: "minimal",
+    } as any);
+    const script = completion.choices[0]?.message?.content?.trim();
+    if (script) return trimToWords(script, maxWords);
+  } catch (err) {
+    console.error("[media-studio] Narration writing failed, using concept text:", err);
+  }
+  return trimToWords(prompt, maxWords);
+}
+
+async function videoDurationSeconds(videoFile: string): Promise<number> {
+  const res = await run("ffprobe", [
+    "-v", "error",
+    "-show_entries", "format=duration",
+    "-of", "default=noprint_wrappers=1:nokey=1",
+    videoFile,
+  ], 30000);
+  const duration = Number.parseFloat(res.stdout.trim());
+  return res.code === 0 && Number.isFinite(duration) && duration > 0 ? duration : SEGMENT_SECONDS;
+}
+
+async function generateBackgroundMusic(outFile: string, durationSeconds: number): Promise<void> {
+  const duration = Math.max(1, durationSeconds);
+  const fadeDuration = Math.min(1.5, duration / 3);
+  const fadeOutStart = Math.max(0, duration - fadeDuration);
+  const res = await run("ffmpeg", [
+    "-y",
+    "-f", "lavfi", "-i", `sine=frequency=146.83:sample_rate=44100:duration=${duration}`,
+    "-f", "lavfi", "-i", `sine=frequency=174.61:sample_rate=44100:duration=${duration}`,
+    "-f", "lavfi", "-i", `sine=frequency=220:sample_rate=44100:duration=${duration}`,
+    "-filter_complex",
+    `[0:a]volume=0.75[low];[1:a]volume=0.5[mid];[2:a]volume=0.35[high];` +
+    `[low][mid][high]amix=inputs=3:normalize=0,highpass=f=80,lowpass=f=1200,` +
+    `afade=t=in:st=0:d=${fadeDuration},afade=t=out:st=${fadeOutStart}:d=${fadeDuration},` +
+    "volume=0.7,alimiter=limit=0.95[music]",
+    "-map", "[music]", "-ac", "2", "-c:a", "pcm_s16le",
+    outFile,
+  ], 120000);
+  if (res.code !== 0) throw new Error(`ffmpeg failed to create background music: ${res.stderr.slice(-300)}`);
+}
+
+async function addAudioTrack(
+  videoFile: string,
+  narrationFile: string | null,
+  musicFile: string | null,
+  outFile: string,
+): Promise<void> {
+  const args = ["-y", "-i", videoFile];
+  let narrationInput: number | null = null;
+  let musicInput: number | null = null;
+  if (narrationFile) {
+    narrationInput = args.filter(arg => arg === "-i").length;
+    args.push("-i", narrationFile);
+  }
+  if (musicFile) {
+    musicInput = args.filter(arg => arg === "-i").length;
+    args.push("-i", musicFile);
+  }
+
+  let audioFilter: string;
+  if (narrationInput !== null && musicInput !== null) {
+    audioFilter =
+      `[${narrationInput}:a]volume=1[narration];` +
+      `[${musicInput}:a]volume=0.22[music];` +
+      "[narration][music]amix=inputs=2:duration=longest:dropout_transition=2:normalize=0," +
+      "alimiter=limit=0.95,apad[audio]";
+  } else if (narrationInput !== null) {
+    audioFilter = `[${narrationInput}:a]apad[audio]`;
+  } else if (musicInput !== null) {
+    audioFilter = `[${musicInput}:a]volume=0.45,apad[audio]`;
+  } else {
+    throw new Error("No audio source was provided.");
+  }
+
+  // apad keeps an audio stream present through the whole slideshow; -shortest
+  // retains the video duration whether the narration is shorter or longer.
+  args.push(
+    "-filter_complex", audioFilter,
+    "-map", "0:v:0", "-map", "[audio]",
+    "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+    "-shortest", "-movflags", "+faststart",
+    outFile,
+  );
+  const res = await run("ffmpeg", args, 180000);
+  if (res.code !== 0) throw new Error(`ffmpeg failed to add audio: ${res.stderr.slice(-300)}`);
+}
+
 const IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp"]);
 const VIDEO_EXTS = new Set([".mp4", ".mov", ".webm", ".m4v"]);
 
@@ -242,9 +357,16 @@ export async function processImageCreation(creation: MediaCreation): Promise<voi
   }
 }
 
-export async function processVideoCreation(creation: MediaCreation, aiSceneCount: number): Promise<void> {
+export async function processVideoCreation(
+  creation: MediaCreation,
+  aiSceneCount: number,
+  narrate = false,
+  addMusic = false,
+): Promise<void> {
   ensureMediaDirs();
   const tmpFiles: string[] = [];
+  let finalVideoPath: string | null = null;
+  let keepFinalVideo = false;
   try {
     await updateStatus(creation.id, { status: "processing" });
     const uploads = (creation.inputFiles || []).map(f => ({ name: f, path: uploadFilePath(f) })).filter(u => fs.existsSync(u.path));
@@ -259,8 +381,9 @@ export async function processVideoCreation(creation: MediaCreation, aiSceneCount
 
     // 1. AI scenes -> images
     const sceneImages: string[] = [];
+    let scenes: string[] = [];
     if (sceneCount > 0) {
-      const scenes = await planVideoScenes(creation.prompt, sceneCount);
+      scenes = await planVideoScenes(creation.prompt, sceneCount);
       for (const scene of scenes) {
         const buf = await generateDoctrineImage(scene, []);
         const f = mediaFilePath(`tmp-scene-${creation.id}-${sceneImages.length}.png`);
@@ -293,14 +416,41 @@ export async function processVideoCreation(creation: MediaCreation, aiSceneCount
     if (segments.length === 0) throw new Error("No usable content for the video.");
 
     const fileName = `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.mp4`;
-    await concatSegments(segments, mediaFilePath(fileName));
-    await uploadToObjectStore(MEDIA_PREFIX + fileName, mediaFilePath(fileName));
+    const videoPath = mediaFilePath(fileName);
+    finalVideoPath = videoPath;
+    await concatSegments(segments, videoPath);
+    if (narrate || addMusic) {
+      const duration = await videoDurationSeconds(videoPath);
+      let narrationPath: string | null = null;
+      let musicPath: string | null = null;
+      if (narrate) {
+        narrationPath = mediaFilePath(`tmp-narration-${creation.id}.wav`);
+        tmpFiles.push(narrationPath);
+        const script = await generateNarrationScript(creation.prompt, scenes, duration);
+        fs.writeFileSync(narrationPath, await textToSpeech(script, "onyx", "wav"));
+      }
+      if (addMusic) {
+        musicPath = mediaFilePath(`tmp-music-${creation.id}.wav`);
+        tmpFiles.push(musicPath);
+        await generateBackgroundMusic(musicPath, duration);
+      }
+      const narratedVideoPath = mediaFilePath(`tmp-narrated-${creation.id}.mp4`);
+      tmpFiles.push(narratedVideoPath);
+      await addAudioTrack(videoPath, narrationPath, musicPath, narratedVideoPath);
+      fs.renameSync(narratedVideoPath, videoPath);
+      tmpFiles.splice(tmpFiles.indexOf(narratedVideoPath), 1);
+    }
+    await uploadToObjectStore(MEDIA_PREFIX + fileName, videoPath);
     await updateStatus(creation.id, { status: "ready", filePath: fileName });
+    keepFinalVideo = true;
   } catch (err: any) {
     console.error("[media-studio] Video job failed:", err);
     await updateStatus(creation.id, { status: "error", error: String(err?.message || err).slice(0, 500) });
   } finally {
     for (const f of tmpFiles) { try { fs.unlinkSync(f); } catch {} }
+    if (finalVideoPath && !keepFinalVideo) {
+      try { fs.unlinkSync(finalVideoPath); } catch {}
+    }
     cleanupUploads(creation);
   }
 }

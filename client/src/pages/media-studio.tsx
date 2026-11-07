@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Palette, ImageIcon, Clapperboard, Sparkles, Download, Trash2, Loader2,
@@ -36,6 +37,8 @@ export default function MediaStudioPage() {
   const [prompt, setPrompt] = useState("");
   const [title, setTitle] = useState("");
   const [sceneCount, setSceneCount] = useState("4");
+  const [narrate, setNarrate] = useState(false);
+  const [backgroundMusic, setBackgroundMusic] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -53,7 +56,11 @@ export default function MediaStudioPage() {
       form.append("kind", kind);
       form.append("prompt", prompt.trim());
       form.append("title", title.trim());
-      if (kind === "video") form.append("sceneCount", sceneCount || "4");
+      if (kind === "video") {
+        form.append("sceneCount", sceneCount || "4");
+        form.append("narrate", String(narrate));
+        form.append("music", String(backgroundMusic));
+      }
       for (const f of files) form.append("files", f);
       const res = await fetch("/api/media", { method: "POST", body: form, credentials: "include" });
       if (!res.ok) {
@@ -72,6 +79,8 @@ export default function MediaStudioPage() {
       });
       setPrompt("");
       setTitle("");
+      setNarrate(false);
+      setBackgroundMusic(false);
       setFiles([]);
       if (fileInputRef.current) fileInputRef.current.value = "";
     },
@@ -208,6 +217,38 @@ export default function MediaStudioPage() {
                   onChange={e => setSceneCount(e.target.value)}
                   className="w-24"
                   data-testid="input-scene-count"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4 rounded-md border p-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="narrate-video">{es ? "Narrar este video" : "Narrate this video"}</Label>
+                  <p className="text-xs text-muted-foreground">
+                    {es
+                      ? "Añade una narración de IA basada en tu descripción y las escenas."
+                      : "Add AI narration based on your description and the generated scenes."}
+                  </p>
+                </div>
+                <Switch
+                  id="narrate-video"
+                  checked={narrate}
+                  onCheckedChange={setNarrate}
+                  data-testid="switch-narrate-video"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4 rounded-md border p-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="background-music">{es ? "Añadir música de fondo" : "Add background music"}</Label>
+                  <p className="text-xs text-muted-foreground">
+                    {es
+                      ? "Añade una pista instrumental ambiental suave y mantiene clara la narración."
+                      : "Add a gentle ambient instrumental bed while keeping narration clear."}
+                  </p>
+                </div>
+                <Switch
+                  id="background-music"
+                  checked={backgroundMusic}
+                  onCheckedChange={setBackgroundMusic}
+                  data-testid="switch-background-music"
                 />
               </div>
             </TabsContent>
