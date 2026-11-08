@@ -71,3 +71,19 @@ KJV translation counts are likewise calculated from every matching
 CrossWire-tagged KJV token. The display retains the source token's wording, so
 it can distinguish renderings such as a bare word, a possessive phrase, or a
 prepositional phrase rather than silently combining them.
+
+## Apocrypha English concordance
+
+The Apocrypha study view searches the app's stored ISB English Apocrypha text
+using whole-word or exact-phrase matching. Counts are matching **verses**, not
+Greek lemma attestations or token counts. Results are paginated and can be
+filtered to an individual Apocrypha book.
+
+English Bible dictionary definitions and Strong's lexicon search candidates
+are separate from these occurrences. An English gloss match is not proof of
+the underlying word in an Apocrypha verse. Strong's-number occurrence lists
+continue to reflect only the existing CrossWire Old/New Testament corpus.
+
+No Greek interlinear alignment has been imported for the Apocrypha. A source
+must supply reliable source-language data, suitable redistribution rights, and
+alignment to the actual displayed text before exact word tags may be added.

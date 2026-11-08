@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useStrongs, useSearchStrongs, useStrongsVerses } from "@/hooks/use-reference";
 import { LexiconStudySection } from "@/components/lexicon-study-section";
+import { ApocryphaWordStudy } from "@/components/apocrypha-word-study";
 import { useVersion } from "@/lib/version-context";
 import { useLanguage } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
@@ -315,13 +316,14 @@ function WordSearch({ query }: { query: string }) {
 }
 
 export default function StrongsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const searchParams = new URLSearchParams(window.location.search);
   const urlVal = searchParams.get("id") || searchParams.get("q") || "";
   const initialVal = urlVal || sessionStorage.getItem("lumina_strongs_query") || "";
 
   const [inputVal, setInputVal] = useState(initialVal);
   const [committed, setCommitted] = useState(initialVal);
+  const [scope, setScope] = useState(searchParams.get("scope") === "apocrypha" ? "apocrypha" : "strongs");
 
   const looksLikeNumber = isStrongsNumber(inputVal);
 
@@ -334,7 +336,7 @@ export default function StrongsPage() {
     const param = isStrongsNumber(val)
       ? `id=${val.toUpperCase()}`
       : `q=${encodeURIComponent(val)}`;
-    window.history.pushState({}, "", `/strongs?${param}`);
+    window.history.pushState({}, "", `/strongs?${param}${scope === "apocrypha" ? "&scope=apocrypha" : ""}`);
   };
 
   const hasQuery = committed.trim().length > 0;
@@ -350,6 +352,16 @@ export default function StrongsPage() {
           {t.strongs.subtitle}
         </p>
       </div>
+
+      <label className="block mb-4 text-sm font-sans">
+        {language === "es" ? "Herramienta de estudio" : "Study tool"}
+        <select value={scope} onChange={event => setScope(event.target.value)}
+          className="block mt-1 rounded-md border border-input bg-card p-2 w-full sm:w-auto"
+          data-testid="concordance-scope">
+          <option value="strongs">{t.strongs.title}</option>
+          <option value="apocrypha">{language === "es" ? "Apócrifos: concordancia y léxico" : "Apocrypha: concordance and lexicon"}</option>
+        </select>
+      </label>
 
       <form onSubmit={handleSearch} className="flex gap-3 mb-8">
         <div className="relative flex-1 max-w-md">
@@ -381,7 +393,23 @@ export default function StrongsPage() {
 
       <div className="flex-1">
         {hasQuery ? (
-          searchIsNumber ? (
+          scope === "apocrypha" && !searchIsNumber ? (
+            <div className="space-y-6">
+              <ApocryphaWordStudy key={committed} word={committed} />
+              <div>
+                <h2 className="font-serif text-xl font-semibold mb-2">
+                  {language === "es" ? "Posibles coincidencias del léxico" : "Possible lexicon search matches"}
+                </h2>
+                <p className="text-sm text-muted-foreground mb-4">{t.strongs.searchMatchesNotice}</p>
+                <p className="text-xs text-muted-foreground mb-4">
+                  {language === "es"
+                    ? "Las listas de versículos vinculados a números Strong todavía cubren solo el Antiguo y Nuevo Testamento. Las coincidencias inglesas de los Apócrifos aparecen arriba."
+                    : "Strong’s-number occurrence lists still cover the Old and New Testaments only. Apocrypha English-word occurrences are listed above."}
+                </p>
+                <WordSearch query={committed} />
+              </div>
+            </div>
+          ) : searchIsNumber ? (
             <NumberLookup query={committed} />
           ) : (
             <WordSearch query={committed} />

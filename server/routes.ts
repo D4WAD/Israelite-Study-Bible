@@ -13,6 +13,8 @@ import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integra
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import { registerImageRoutes } from "./replit_integrations/image/routes";
 import { getLexiconStudyResponse } from "./lexicon-study";
+import { getApocryphaConcordance } from "./apocrypha-study";
+import { concordancePattern } from "@shared/apocrypha-study";
 import OpenAI from "openai";
 import { AIConfigurationError, createLazyOpenAIClient } from "./openai-client";
 import { z } from "zod";
@@ -1091,6 +1093,22 @@ Rules:
     const entry = await storage.getDictionaryEntry(req.params.word);
     if (!entry) return res.status(404).json({ message: "Dictionary entry not found" });
     res.json(entry);
+  });
+
+  app.get("/api/apocrypha/concordance", async (req, res) => {
+    const word = typeof req.query.word === "string" ? req.query.word : "";
+    const offset = req.query.offset === undefined ? 0 : Number(req.query.offset);
+    const bookId = req.query.bookId === undefined ? undefined : Number(req.query.bookId);
+    try {
+      concordancePattern(word);
+      if (!Number.isSafeInteger(offset) || offset < 0 ||
+          (bookId !== undefined && (!Number.isSafeInteger(bookId) || bookId <= 0))) {
+        return res.status(400).json({ message: "Invalid page or book filter" });
+      }
+    } catch {
+      return res.status(400).json({ message: "Enter a word or short phrase, up to 80 characters." });
+    }
+    res.json(await getApocryphaConcordance(word, offset, bookId));
   });
 
   app.get(api.dictionary.search.path, async (req, res) => {

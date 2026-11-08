@@ -10,6 +10,7 @@ import { parseDefinition, getLanguage, LANG_STYLES } from "@/lib/strongs-utils";
 import { transliterate, PRONUNCIATION_GUIDES, getSacredNameStrongsNumbers } from "@/lib/transliterate";
 import { pickStrongsForTestament } from "@shared/sacred-name-strongs";
 import type { ChapterStrongsResponse, StrongsEntry, VerseStrongsWord } from "@shared/schema";
+import { ApocryphaWordStudy } from "@/components/apocrypha-word-study";
 import {
   Select,
   SelectContent,
@@ -1090,6 +1091,9 @@ function StrongsPanel({
 
       <ScrollArea className="flex-1">
         <div className="px-6 py-4 space-y-4">
+          {testament === "Apocrypha" && (
+            <ApocryphaWordStudy key={word} word={word} onNavigate={onVerseNavigate} />
+          )}
           {lookupError && (
             <div className="text-sm text-destructive" role="alert">
               {t.strongs.loadError}{" "}

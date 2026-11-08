@@ -14,3 +14,4 @@
 - [Deployment advisory freshness](deployment-advisory-freshness.md) — verify upstream patched ranges when a publish security report says “no fix available”; do not remove native support prematurely.
 - [Optional AI credentials](optional-ai-credentials.md) — missing AI credentials must not stop core Bible routes; keep direct OpenAI keys separate from managed gateway URLs.
 - [Push key recovery](push-key-recovery.md) — losing VAPID keys requires reconnecting devices; do not claim browser permission alone confirms delivery registration.
+- [Septuagint source licensing](septuagint-source-licensing.md) — verify upstream rights, not just a downstream repository’s advertised license, before importing Apocrypha lemma data.
