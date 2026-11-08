@@ -1071,6 +1071,12 @@ export default function NotificationsPage() {
         </div>
       )}
 
+      {push.error && (
+        <p role="alert" className="text-sm text-destructive" data-testid="push-notification-error">
+          {push.error}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         <Button
           data-testid="button-send-message"

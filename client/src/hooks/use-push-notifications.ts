@@ -1,52 +1,25 @@
 import { useState, useEffect, useCallback } from "react";
-
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
+import { registerPushSubscription } from "@/lib/push-subscription";
 
 async function getVapidKey(): Promise<string | null> {
-  let vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-  if (!vapidKey) {
-    try {
-      const res = await fetch("/api/push/vapid-key");
-      const data = await res.json();
-      vapidKey = data.publicKey;
-    } catch {
-      return null;
-    }
-  }
-  return vapidKey || null;
+  // Always use the current server key, not a stale build-time key after rotation.
+  const res = await fetch("/api/push/vapid-key", { cache: "no-store" });
+  if (!res.ok) throw new Error("Push notifications are not configured. Please contact the app administrator.");
+  const data = await res.json();
+  return data.publicKey || null;
 }
 
 async function ensureSubscription(vapidKey: string): Promise<boolean> {
-  try {
-    const registration = await navigator.serviceWorker.ready;
-    let subscription = await registration.pushManager.getSubscription();
-
-    if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey),
-      });
-    }
-
-    await fetch("/api/push/subscribe", {
+  const registration = await navigator.serviceWorker.ready;
+  await registerPushSubscription(registration.pushManager, vapidKey, async subscription => {
+    const response = await fetch("/api/push/subscribe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ subscription: subscription.toJSON() }),
+      body: JSON.stringify({ subscription }),
     });
-
-    return true;
-  } catch {
-    return false;
-  }
+    if (!response.ok) throw new Error("Could not register this device for notifications. Please try again.");
+  });
+  return true;
 }
 
 type PushState = "unsupported" | "denied" | "prompt" | "subscribed" | "unsubscribed" | "loading";
@@ -68,10 +41,17 @@ export function usePushNotifications() {
     }
 
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      setState(subscription ? "subscribed" : "unsubscribed");
-    } catch {
+      if (permission !== "granted" || localStorage.getItem("isb-push-opted-out") === "true") {
+        setState("unsubscribed");
+        return;
+      }
+      const key = await getVapidKey();
+      if (!key) throw new Error("Push notifications are not configured. Please contact the app administrator.");
+      await ensureSubscription(key);
+      setError(null);
+      setState("subscribed");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not check notification registration.");
       setState("unsubscribed");
     }
   }, []);
@@ -103,14 +83,18 @@ export function usePushNotifications() {
         }
 
         const vapidKey = await getVapidKey();
-        if (!vapidKey) return;
+        if (!vapidKey) throw new Error("Push notifications are not configured. Please contact the app administrator.");
 
         const success = await ensureSubscription(vapidKey);
         if (success) {
+          setError(null);
           setState("subscribed");
           localStorage.setItem("isb-push-auto-subscribed", "true");
         }
-      } catch {}
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not register notifications.");
+        setState("unsubscribed");
+      }
     }, state === "subscribed" ? 5000 : 1500);
 
     return () => clearTimeout(timer);
@@ -157,11 +141,12 @@ export function usePushNotifications() {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
       if (subscription) {
-        await fetch("/api/push/unsubscribe", {
+        const response = await fetch("/api/push/unsubscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ endpoint: subscription.endpoint }),
         });
+        if (!response.ok) throw new Error("Could not disable notifications. Please try again.");
         await subscription.unsubscribe();
       }
       localStorage.setItem("isb-push-opted-out", "true");

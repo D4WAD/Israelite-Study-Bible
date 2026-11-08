@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v24-2026-08-25-maximum-offline-library-packs';
+const CACHE_VERSION = 'isb-v25-2026-11-08-push-key-recovery';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 // v2 intentionally drops the previous oversized whole-book/entry package.
@@ -115,7 +115,6 @@ const CACHEABLE_API_EXACT = new Set([
   '/api/default-layout',
   '/api/notifications/broadcasts',
   '/api/history',
-  '/api/push/vapid-key',
   '/api/offline-library/manifest',
   '/api/strongs/source',
 ]);

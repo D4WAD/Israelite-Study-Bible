@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { pool } from "./db";
 import { api } from "@shared/routes";
 import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema, insertHistoryEntrySchema } from "@shared/schema";
-import { sendPushToUser, sendPushToAll } from "./push";
+import { sendPushToUser, sendPushToAll, getPushPublicKey } from "./push";
 import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { startSundownNotificationScheduler } from "./sunset";
 import { runH410Migration } from "./h410-migration";
@@ -1600,10 +1600,14 @@ Labels: ${p.labels || "None"}`;
   });
 
   app.get("/api/push/vapid-key", (_req, res) => {
-    res.json({ publicKey: process.env.VAPID_PUBLIC_KEY || "" });
+    res.setHeader("Cache-Control", "no-store");
+    const publicKey = getPushPublicKey();
+    if (!publicKey) return res.status(503).json({ message: "Push notifications are not configured" });
+    res.json({ publicKey });
   });
 
   app.post("/api/push/subscribe", async (req, res) => {
+    if (!getPushPublicKey()) return res.status(503).json({ message: "Push notifications are not configured" });
     const userId = getUserId(req) || "__anonymous__";
     const { subscription } = req.body;
     if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {

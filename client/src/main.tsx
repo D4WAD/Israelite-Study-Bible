@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v24-2026-08-25-maximum-offline-library-packs";
+const EXPECTED_SW_CACHE = "isb-v25-2026-11-08-push-key-recovery";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
