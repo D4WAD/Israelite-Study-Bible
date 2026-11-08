@@ -12,3 +12,4 @@
 - [Offline library pack limits](offline-library-pack-limits.md) — bulk offline installs must use bounded packs below the API-rate window; never enumerate tens of thousands of client requests.
 - [Red-letter source boundaries](red-letter-source-boundaries.md) — use verified Words-of-Christ source markup with text fingerprints; unsupported translations must fail closed.
 - [Deployment advisory freshness](deployment-advisory-freshness.md) — verify upstream patched ranges when a publish security report says “no fix available”; do not remove native support prematurely.
+- [Optional AI credentials](optional-ai-credentials.md) — missing AI credentials must not stop core Bible routes; keep direct OpenAI keys separate from managed gateway URLs.

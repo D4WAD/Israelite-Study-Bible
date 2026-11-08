@@ -14,6 +14,7 @@ import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import { registerImageRoutes } from "./replit_integrations/image/routes";
 import { getLexiconStudyResponse } from "./lexicon-study";
 import OpenAI from "openai";
+import { AIConfigurationError, createLazyOpenAIClient } from "./openai-client";
 import { z } from "zod";
 import xss from "xss";
 import { checkContent } from "./content-filter";
@@ -1247,10 +1248,7 @@ Rules:
     res.json({ success: true });
   });
 
-  const cleanCheckOpenai = new OpenAI({
-    apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-    baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-  });
+  const cleanCheckOpenai = createLazyOpenAIClient();
 
   const CLEAN_CHECK_SYSTEM_PROMPT = `You are a Torah dietary law expert specializing in Leviticus 11 and Deuteronomy 14. Your role is to determine whether food items or products are "clean" or "unclean" according to the Law of Moses (Torah).
 
@@ -2319,6 +2317,18 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
           res.setHeader("Content-Length", audioBuffer.length.toString());
           return res.send(audioBuffer);
         } catch (e) {
+          if (e instanceof AIConfigurationError) {
+            return res.status(e.status).json({ error: e.message, code: e.code });
+          }
+          if (e instanceof OpenAI.APIError && (e.status === 401 || e.status === 403)) {
+            // Provider error messages can contain portions of a credential.
+            // Never log or send those messages, and do not retry invalid keys.
+            console.error("TTS authentication failed", { status: e.status });
+            return res.status(503).json({
+              error: "AI audio is unavailable because the OpenAI connection needs updating. Please contact the app administrator.",
+              code: "AI_AUTHENTICATION_FAILED",
+            });
+          }
           lastError = e;
           if (attempt < 2) {
             await new Promise(r => setTimeout(r, 500 * (attempt + 1)));

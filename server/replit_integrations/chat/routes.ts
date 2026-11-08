@@ -1,5 +1,5 @@
 import type { Express, Request, Response } from "express";
-import OpenAI from "openai";
+import { createLazyOpenAIClient } from "../../openai-client";
 import { chatStorage } from "./storage";
 import { authStorage, isAuthenticated } from "../auth";
 import { randomUUID } from "node:crypto";
@@ -11,10 +11,7 @@ declare module "express-session" {
   }
 }
 
-const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
+const openai = createLazyOpenAIClient();
 
 const BIBLE_SYSTEM_PROMPT = `You are the Israelite Study Bible AI — a knowledgeable, reverent Bible study assistant rooted in Hebrew Israelite understanding of scripture.
 
