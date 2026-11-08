@@ -393,22 +393,8 @@ export default function StrongsPage() {
 
       <div className="flex-1">
         {hasQuery ? (
-          scope === "apocrypha" && !searchIsNumber ? (
-            <div className="space-y-6">
-              <ApocryphaWordStudy key={committed} word={committed} />
-              <div>
-                <h2 className="font-serif text-xl font-semibold mb-2">
-                  {language === "es" ? "Posibles coincidencias del léxico" : "Possible lexicon search matches"}
-                </h2>
-                <p className="text-sm text-muted-foreground mb-4">{t.strongs.searchMatchesNotice}</p>
-                <p className="text-xs text-muted-foreground mb-4">
-                  {language === "es"
-                    ? "Las listas de versículos vinculados a números Strong todavía cubren solo el Antiguo y Nuevo Testamento. Las coincidencias inglesas de los Apócrifos aparecen arriba."
-                    : "Strong’s-number occurrence lists still cover the Old and New Testaments only. Apocrypha English-word occurrences are listed above."}
-                </p>
-                <WordSearch query={committed} />
-              </div>
-            </div>
+          scope === "apocrypha" ? (
+            <ApocryphaWordStudy key={committed} word={committed} />
           ) : searchIsNumber ? (
             <NumberLookup query={committed} />
           ) : (

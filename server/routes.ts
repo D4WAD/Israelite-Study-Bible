@@ -14,6 +14,10 @@ import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import { registerImageRoutes } from "./replit_integrations/image/routes";
 import { getLexiconStudyResponse } from "./lexicon-study";
 import { getApocryphaConcordance } from "./apocrypha-study";
+import {
+  APOCRYPHA_GREEK_BOOKS, lookupApocryphaGreek, apocryphaGreekChapter,
+  apocryphaGreekOccurrences, apocryphaGreekBooks,
+} from "./apocrypha-greek";
 import { concordancePattern } from "@shared/apocrypha-study";
 import OpenAI from "openai";
 import { AIConfigurationError, createLazyOpenAIClient } from "./openai-client";
@@ -1109,6 +1113,59 @@ Rules:
       return res.status(400).json({ message: "Enter a word or short phrase, up to 80 characters." });
     }
     res.json(await getApocryphaConcordance(word, offset, bookId));
+  });
+
+  app.get("/api/apocrypha/greek/lexicon", async (req, res) => {
+    const query = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    if (!query || query.length > 80) return res.status(400).json({ message: "Enter a word or Greek lexicon identifier, up to 80 characters." });
+    try {
+      res.json(await lookupApocryphaGreek(query));
+    } catch {
+      console.error("[apocrypha] Greek lexicon source is unavailable");
+      res.status(503).json({ message: "The Greek lexicon source could not be loaded. Please retry shortly." });
+    }
+  });
+
+  app.get("/api/apocrypha/greek/books", async (_req, res) => {
+    try {
+      res.json(await apocryphaGreekBooks());
+    } catch {
+      console.error("[apocrypha] Greek source coverage could not be loaded");
+      res.status(503).json({ message: "Greek source coverage could not be loaded. Please retry shortly." });
+    }
+  });
+
+  app.get("/api/apocrypha/greek/chapter", async (req, res) => {
+    const book = typeof req.query.book === "string" ? req.query.book : "";
+    const chapter = Number(req.query.chapter);
+    if (!Object.hasOwn(APOCRYPHA_GREEK_BOOKS, book) || !Number.isSafeInteger(chapter) || chapter < 0 || chapter > 200) {
+      return res.status(400).json({ message: "Choose a supported Greek source book and chapter." });
+    }
+    try {
+      const result = await apocryphaGreekChapter(book, chapter);
+      if (!result.verses.length) return res.status(404).json({ message: "This chapter is not present in the Greek source.", chapters: result.chapters });
+      res.json(result);
+    } catch {
+      console.error("[apocrypha] Greek text source is unavailable");
+      res.status(503).json({ message: "The Greek source text could not be loaded. Please retry shortly." });
+    }
+  });
+
+  app.get("/api/apocrypha/greek/occurrences", async (req, res) => {
+    const word = typeof req.query.word === "string" ? req.query.word.trim() : "";
+    const book = typeof req.query.book === "string" ? req.query.book : undefined;
+    const offset = req.query.offset === undefined ? 0 : Number(req.query.offset);
+    if (!word || word.length > 80 || !/^[\p{Script=Greek}\p{M}᾽’'-]+$/u.test(word) ||
+        !/[\p{Script=Greek}]/u.test(word) || !Number.isSafeInteger(offset) || offset < 0 ||
+        (book !== undefined && !Object.hasOwn(APOCRYPHA_GREEK_BOOKS, book))) {
+      return res.status(400).json({ message: "Enter a Greek word and a valid page or source book." });
+    }
+    try {
+      res.json(await apocryphaGreekOccurrences(word, offset, book));
+    } catch {
+      console.error("[apocrypha] Greek occurrence source is unavailable");
+      res.status(503).json({ message: "Greek occurrences could not be loaded. Please retry shortly." });
+    }
   });
 
   app.get(api.dictionary.search.path, async (req, res) => {

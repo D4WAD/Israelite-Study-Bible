@@ -6,6 +6,7 @@ import { useVersion } from "@/lib/version-context";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeConcordanceWord, type ApocryphaConcordanceResponse } from "@shared/apocrypha-study";
+import { ApocryphaGreekStudy } from "./apocrypha-greek-study";
 
 export function ApocryphaWordStudy({ word, onNavigate }: {
   word: string;
@@ -18,6 +19,7 @@ export function ApocryphaWordStudy({ word, onNavigate }: {
   const [offset, setOffset] = useState(0);
   const [bookId, setBookId] = useState("");
   const normalized = normalizeConcordanceWord(word);
+  const englishSearch = !/[\u0370-\u03ff\u1f00-\u1fff]/u.test(word) && !/^[Gg]\d+[A-Za-z]*$/.test(word);
   const { data, isLoading, isError, refetch } = useQuery<ApocryphaConcordanceResponse>({
     queryKey: ["/api/apocrypha/concordance", normalized, offset, bookId],
     queryFn: async () => {
@@ -27,12 +29,14 @@ export function ApocryphaWordStudy({ word, onNavigate }: {
       if (!response.ok) throw new Error("Concordance request failed");
       return response.json();
     },
-    enabled: !!normalized,
+    enabled: !!normalized && englishSearch,
   });
   if (!normalized) return null;
+  if (!englishSearch) return <ApocryphaGreekStudy key={word} initialQuery={word} />;
 
   return (
     <section className="rounded-xl border border-border bg-card p-4 space-y-4" data-testid="apocrypha-word-study">
+      <ApocryphaGreekStudy key={word} initialQuery={word} />
       <div>
         <h2 className="font-serif text-lg font-semibold">
           {es ? "Concordancia de los Apócrifos" : "Apocrypha concordance"}: “{normalized}”
