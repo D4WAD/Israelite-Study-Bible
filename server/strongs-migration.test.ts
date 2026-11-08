@@ -3,8 +3,8 @@ import test from "node:test";
 import { parseKjvStrongsOsis } from "./strongs-migration";
 import { alignVerseStrongs, orderContextualStrongsEntries, storage } from "./storage";
 import { findSourceCandidates, parseModelJson } from "./lexicon-study";
-import { resolveStrongsPhrase, splitVerseWords } from "../client/src/lib/strongs-phrases";
-import type { VerseStrongsSourceToken, VerseStrongsWord } from "@shared/schema";
+import { resolveStrongsPhrase, resolveTappedStrongsNumbers, splitVerseWords } from "../client/src/lib/strongs-phrases";
+import type { ChapterStrongsResponse, VerseStrongsSourceToken, VerseStrongsWord } from "@shared/schema";
 
 const luke231Xml = `<?xml version="1.0"?>
 <verse osisID="Luke.2.31" sID="Luke.2.31"/>
@@ -98,6 +98,21 @@ test("interlinear display and Strong's alignment use the same whitespace word in
   assert.equal(phrase?.text, "the face");
   assert.deepEqual(phrase?.wordIndices, [1, 2]);
   assert.deepEqual(phrase?.strongsNumbers, ["G4383"]);
+});
+
+test("a word tapped before chapter tags load resolves when the data arrives", () => {
+  const location = { verseNum: 1, wordIndex: 0 };
+  assert.equal(resolveTappedStrongsNumbers(undefined, location), undefined);
+  const chapter: ChapterStrongsResponse = {
+    source: null,
+    verses: { 1: { 0: {
+      wordIndex: 0, surface: "In", sourceSurface: "In the beginning",
+      sourceTokenIndex: 0, strongsNumbers: ["H7225"], entries: [],
+    } } },
+  };
+  assert.deepEqual(resolveTappedStrongsNumbers(chapter, location), ["H7225"]);
+  assert.deepEqual(resolveTappedStrongsNumbers(undefined, null, ["H430"]), ["H430"]);
+  assert.equal(resolveTappedStrongsNumbers({ source: null, verses: {} }, location, ["H430"]), undefined);
 });
 
 test("sacred-name additions use explicit mappings rather than word guessing", () => {
@@ -226,6 +241,22 @@ test("lexicon model output requires a structured biblical usage outline", () => 
     "Literal use supported by the selected entry.",
     "Figurative use supported by the selected entry.",
   ]);
+});
+
+test("reader chapter lookup and English concordance search return real entries", async () => {
+  for (const version of ["isb", "kjv"] as const) {
+    const verses = await storage.getChapter(1, 1, version);
+    const chapter = await storage.getChapterStrongs(
+      1, 1, new Map(verses.map((verse) => [verse.verse, verse.text])),
+    );
+    assert.ok(chapter.source);
+    assert.ok(Object.values(chapter.verses[1]).some((word) =>
+      word.strongsNumbers.includes("H7225")));
+    assert.ok(Object.values(chapter.verses[1]).some((word) =>
+      word.strongsNumbers.includes("H1254")));
+  }
+  const matches = await storage.searchStrongs("created");
+  assert.ok(matches.some((entry) => entry.strongsNumber === "H1254"));
 });
 
 test("Strong's usage totals and book rankings include occurrences beyond the 200-verse list cap", async () => {

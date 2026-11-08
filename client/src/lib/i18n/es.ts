@@ -264,6 +264,9 @@ const es: TranslationKeys = {
     noEntryFound: "No se encontró entrada de Strong para",
     noEntriesFound: "No se encontraron entradas de Strong para",
     loadError: "No se pudieron cargar los datos de Strong. Inténtelo de nuevo.",
+    retryLookup: "Reintentar búsqueda",
+    noSourceTag: "No hay una etiqueta de origen verificada para esta palabra. Abra la concordancia para buscar posibles coincidencias.",
+    searchMatchesNotice: "Coincidencias de búsqueda, no etiquetas verificadas de esta palabra en el versículo. Una palabra puede corresponder a varias palabras hebreas o griegas.",
     lookup: "Buscar",
   },
   dictionary: {

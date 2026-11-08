@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
-import { useStrongsVerses } from "@/hooks/use-reference";
+import { useStrongsVerses, useSearchStrongs } from "@/hooks/use-reference";
 import { LexiconStudySection } from "@/components/lexicon-study-section";
 import { useVersion } from "@/lib/version-context";
 import { applyIntroSacredNames } from "@/lib/sacred-name-intro";
@@ -52,8 +52,10 @@ import { getHeadingForVerse } from "@/lib/section-headings";
 import { ScriptureText } from "@/components/scripture-link";
 import {
   resolveStrongsPhrase,
+  resolveTappedStrongsNumbers,
   splitVerseWords,
   type StrongsPhraseSelection,
+  type StrongsWordLocation,
 } from "@/lib/strongs-phrases";
 
 // Strip surrounding punctuation but keep apostrophes inside words
@@ -75,7 +77,7 @@ function matchHighlightWord(verseWord: string, highlightWord: string): boolean {
   return false;
 }
 
-type VerseRef = { bookName: string; chapter: number; verseNum: number; text: string };
+type VerseRef = { bookName: string; chapter: number; verseNum: number; wordIndex: number; text: string };
 type ActiveStrongsPhrase = StrongsPhraseSelection & { verseNum: number };
 
 function PronunciationDialog({
@@ -282,9 +284,9 @@ function useExactStrongsEntries(strongsNumbers?: string[]) {
       if (!strongsNumbers?.length) return [];
       const entries = await Promise.all(strongsNumbers.map(async (strongsNumber) => {
         const response = await fetch(`/api/strongs/${encodeURIComponent(strongsNumber)}`);
-      if (response.status === 404) return null;
-      if (!response.ok) throw new Error("Failed to fetch Strong's entry");
-      return response.json();
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error("Failed to fetch Strong's entry");
+        return response.json();
       }));
       return entries.filter((entry): entry is StrongsEntry => !!entry);
     },
@@ -300,6 +302,9 @@ function WordPopup({
   position,
   testament,
   verseRef,
+  lookupLoading,
+  lookupError,
+  onRetry,
   onOpenConcordance,
   onClose,
 }: {
@@ -308,6 +313,9 @@ function WordPopup({
   position: { x: number; y: number };
   testament?: string;
   verseRef?: VerseRef | null;
+  lookupLoading?: boolean;
+  lookupError?: boolean;
+  onRetry: () => void;
   onOpenConcordance: () => void;
   onClose: () => void;
 }) {
@@ -323,7 +331,7 @@ function WordPopup({
       ? [primarySacredNum]
       : undefined;
   const exactEntries = useExactStrongsEntries(effectiveNumbers);
-  const isLoading = exactEntries.isLoading;
+  const isLoading = lookupLoading || exactEntries.isLoading;
   const results = exactEntries.data;
   const popupRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => ({
@@ -399,13 +407,16 @@ function WordPopup({
           <Skeleton className="h-3 w-40" />
           <Skeleton className="h-3 w-32" />
         </div>
-      ) : exactEntries.isError ? (
-        <p className="py-2 text-center text-xs font-sans text-destructive" role="alert">
-          {t.strongs.loadError}
-        </p>
+      ) : (lookupError && !effectiveNumbers?.length) || exactEntries.isError ? (
+        <div className="py-2 text-center" role="alert">
+          <p className="text-xs font-sans text-destructive">{t.strongs.loadError}</p>
+          <button className="mt-2 text-xs text-primary underline" onClick={onRetry}>
+            {t.strongs.retryLookup}
+          </button>
+        </div>
       ) : !firstEntry || !langStyle ? (
         <div className="py-2 text-center">
-          <p className="text-xs font-sans text-muted-foreground">{t.read.noOriginalWord} <em>{word}</em></p>
+          <p className="text-xs font-sans text-muted-foreground">{t.strongs.noSourceTag}</p>
         </div>
       ) : (
         <div>
@@ -467,7 +478,6 @@ function WordPopup({
           )}
         </div>
       )}
-      {!!effectiveNumbers?.length && (
         <button
           data-testid="popup-open-concordance"
           onClick={onOpenConcordance}
@@ -476,7 +486,6 @@ function WordPopup({
           <BookOpen className="h-3 w-3" />
           {t.read.openFullConcordance}
         </button>
-      )}
     </div>
   );
 }
@@ -1031,12 +1040,18 @@ function StrongsPanel({
   word,
   strongsNumbers,
   testament,
+  lookupLoading,
+  lookupError,
+  onRetry,
   onClose,
   onVerseNavigate,
 }: {
   word: string;
   strongsNumbers?: string[];
   testament?: string;
+  lookupLoading?: boolean;
+  lookupError?: boolean;
+  onRetry: () => void;
   onClose: () => void;
   onVerseNavigate?: (bookId: number, chapter: number, verse: number, highlightHint?: string) => void;
 }) {
@@ -1051,9 +1066,11 @@ function StrongsPanel({
       ? [primarySacredNum]
       : undefined;
   const contextual = useExactStrongsEntries(effectiveNumbers);
-  const isLoading = contextual.isLoading;
-  const isError = contextual.isError;
-  const results = contextual.data;
+  const search = useSearchStrongs(effectiveNumbers?.length || lookupLoading ? "" : word);
+  const lookup = effectiveNumbers?.length ? contextual : search;
+  const isLoading = lookupLoading || lookup.isLoading;
+  const isError = lookup.isError;
+  const results = lookup.data;
 
   return (
     <div className="flex flex-col h-full">
@@ -1073,6 +1090,17 @@ function StrongsPanel({
 
       <ScrollArea className="flex-1">
         <div className="px-6 py-4 space-y-4">
+          {lookupError && (
+            <div className="text-sm text-destructive" role="alert">
+              {t.strongs.loadError}{" "}
+              <button onClick={onRetry} className="underline">{t.strongs.retryLookup}</button>
+            </div>
+          )}
+          {!effectiveNumbers?.length && !lookupLoading && (
+            <p className="text-xs text-muted-foreground" data-testid="concordance-search-notice">
+              {t.strongs.searchMatchesNotice}
+            </p>
+          )}
           {isLoading ? (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
@@ -1581,6 +1609,7 @@ export default function ReadPage() {
   const [initialNavDone, setInitialNavDone] = useState(false);
   const [clickedWord, setClickedWord] = useState<string | null>(null);
   const [clickedStrongsNumbers, setClickedStrongsNumbers] = useState<string[] | undefined>(undefined);
+  const [clickedWordLocation, setClickedWordLocation] = useState<StrongsWordLocation | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [highlightStrongsWord, setHighlightStrongsWord] = useState<string | null>(null);
   const [popupWord, setPopupWord] = useState<string | null>(null);
@@ -2154,7 +2183,12 @@ export default function ReadPage() {
   const customSacredNamesKey = sacredNameStyle === "custom"
     ? JSON.stringify(customSacredNames)
     : "";
-  const { data: lexiconData } = useTanQuery<ChapterStrongsResponse>({
+  const {
+    data: lexiconData,
+    isLoading: chapterStrongsLoading,
+    isError: chapterStrongsError,
+    refetch: retryChapterStrongs,
+  } = useTanQuery<ChapterStrongsResponse>({
     queryKey: [
       "/api/strongs/chapter",
       selectedBookId,
@@ -2180,12 +2214,29 @@ export default function ReadPage() {
         if (customSacredNames.israel) params.set("cIsrael", customSacredNames.israel);
       }
       const res = await fetch(`/api/strongs/chapter?${params}`);
-      if (!res.ok) return { source: null, verses: {} };
+      if (!res.ok) throw new Error("Failed to load chapter concordance");
       return res.json();
     },
     enabled: supportsContextualStrongs && !!selectedBookId,
     staleTime: 1000 * 60 * 10,
   });
+
+  const popupNumbers = resolveTappedStrongsNumbers(lexiconData, popupVerseRef, popupStrongsNumbers);
+  const clickedNumbers = resolveTappedStrongsNumbers(lexiconData, clickedWordLocation, clickedStrongsNumbers);
+  const retryConcordance = () => {
+    void retryChapterStrongs();
+    void queryClient.invalidateQueries({ queryKey: ["/api/strongs/contextual"] });
+  };
+
+  useEffect(() => {
+    setPopupWord(null);
+    setPopupVerseRef(null);
+    setPopupStrongsNumbers(undefined);
+    setPanelOpen(false);
+    setClickedWordLocation(null);
+    setClickedStrongsNumbers(undefined);
+    setActiveStrongsPhrase(null);
+  }, [selectedBookId, selectedChapter, version, sacredNameStyle, customSacredNamesKey]);
 
   const getPhraseForWord = useCallback(
     (verseNum: number, wordIndex: number, verseText: string): ActiveStrongsPhrase | null => {
@@ -2317,10 +2368,12 @@ export default function ReadPage() {
     word: string,
     strongsNumbers?: string[],
     phrase?: ActiveStrongsPhrase | null,
+    location?: StrongsWordLocation,
   ) => {
     setPopupWord(null);
     setClickedWord(word);
     setClickedStrongsNumbers(strongsNumbers);
+    setClickedWordLocation(location ?? null);
     setActiveStrongsPhrase(phrase || null);
     setPanelOpen(true);
   }, []);
@@ -3008,6 +3061,7 @@ export default function ReadPage() {
                                         bookName: displayBookName(selectedBook?.name ?? ""),
                                         chapter: selectedChapter,
                                         verseNum: verse.verse,
+                                        wordIndex: wi,
                                         text: verse.text,
                                       }, phrase?.strongsNumbers || strongsNumbers, phrase);
                                     }, DOUBLE_TAP_DELAY);
@@ -3018,6 +3072,7 @@ export default function ReadPage() {
                                     phrase?.text || w,
                                     phrase?.strongsNumbers || strongsNumbers,
                                     phrase,
+                                    { verseNum: verse.verse, wordIndex: wi },
                                   )
                                 }
                               />
@@ -3133,6 +3188,7 @@ export default function ReadPage() {
                                           bookName: displayBookName(selectedBook?.name ?? ""),
                                           chapter: selectedChapter,
                                           verseNum: verse.verse,
+                                          wordIndex: wi,
                                           text: verse.text,
                                         }, phrase?.strongsNumbers || strongsNumbers, phrase);
                                       }, DOUBLE_TAP_DELAY);
@@ -3143,6 +3199,7 @@ export default function ReadPage() {
                                       phrase?.text || w,
                                       phrase?.strongsNumbers || strongsNumbers,
                                       phrase,
+                                      { verseNum: verse.verse, wordIndex: wi },
                                     )
                                   }
                                 />
@@ -3316,13 +3373,17 @@ export default function ReadPage() {
       {popupWord && !panelOpen && (
         <WordPopup
           word={popupWord}
-          strongsNumbers={popupStrongsNumbers}
+          strongsNumbers={popupNumbers}
+          lookupLoading={chapterStrongsLoading}
+          lookupError={chapterStrongsError}
+          onRetry={retryConcordance}
           position={popupPos}
           testament={selectedBook?.testament}
           verseRef={popupVerseRef}
           onOpenConcordance={() => {
             setClickedWord(popupWord);
-            setClickedStrongsNumbers(popupStrongsNumbers);
+            setClickedStrongsNumbers(popupNumbers);
+            setClickedWordLocation(popupVerseRef);
             setPopupWord(null);
             setPanelOpen(true);
           }}
@@ -3345,7 +3406,10 @@ export default function ReadPage() {
           {clickedWord && (
             <StrongsPanel
               word={clickedWord}
-              strongsNumbers={clickedStrongsNumbers}
+              strongsNumbers={clickedNumbers}
+              lookupLoading={chapterStrongsLoading}
+              lookupError={chapterStrongsError}
+              onRetry={retryConcordance}
               testament={selectedBook?.testament}
               onClose={() => {
                 setPanelOpen(false);

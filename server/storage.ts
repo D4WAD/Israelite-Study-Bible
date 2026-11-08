@@ -683,10 +683,15 @@ export class DatabaseStorage implements IStorage {
     if (q.endsWith("ies") && q.length > 4)    stem = query.slice(0, -3) + "y";
     else if (q.endsWith("es") && q.length > 3) stem = query.slice(0, -2);
     else if (q.endsWith("s")  && q.length > 3) stem = query.slice(0, -1);
+    else if (q.endsWith("ed") && q.length > 4) {
+      stem = query.slice(0, -2).replace(/([b-df-hj-np-tv-z])\1$/i, "$1");
+    } else if (q.endsWith("ing") && q.length > 5) {
+      stem = query.slice(0, -3).replace(/([b-df-hj-np-tv-z])\1$/i, "$1");
+    }
 
     const escRe = (s: string) => s.replace(/[\\^$.|?*+(){}[\]]/g, "\\$&");
     const eq = escRe(query);
-    const es = escRe(stem);
+    const es = escRe(stem) + (stem !== query && /(?:ed|ing)$/.test(q) ? "e?" : "");
 
     const usageExact     = `(?i)KJV:[^\\n]*\\y${eq}\\y`;
     const usageStem      = `(?i)KJV:[^\\n]*\\y${es}\\y`;

@@ -1,4 +1,18 @@
-import type { VerseStrongsWord } from "./schema";
+import type { ChapterStrongsResponse, VerseStrongsWord } from "./schema";
+
+export type StrongsWordLocation = { verseNum: number; wordIndex: number };
+
+// Resolve against current chapter data, not only the data available at tap time.
+export function resolveTappedStrongsNumbers(
+  chapter: ChapterStrongsResponse | undefined,
+  location: StrongsWordLocation | null,
+  snapshot?: string[],
+): string[] | undefined {
+  if (chapter && location) {
+    return chapter.verses[location.verseNum]?.[location.wordIndex]?.strongsNumbers;
+  }
+  return snapshot;
+}
 
 export type StrongsPhraseSelection = {
   text: string;

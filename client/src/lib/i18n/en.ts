@@ -262,6 +262,9 @@ const en = {
     noEntryFound: "No Strong's entry found for",
     noEntriesFound: "No Strong's entries found for",
     loadError: "Strong's data could not be loaded. Please try again.",
+    retryLookup: "Retry lookup",
+    noSourceTag: "No verified source tag is available for this word. Open the concordance to search for possible matches.",
+    searchMatchesNotice: "Concordance search matches, not verified word tags for this verse. English words can correspond to multiple Hebrew or Greek words.",
     lookup: "Lookup",
   },
   dictionary: {
