@@ -3,6 +3,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { Link } from "wouter";
 import type { NotificationWithUser } from "@shared/schema";
 import type { Note } from "@shared/schema";
 import { useState } from "react";
@@ -132,6 +133,11 @@ function NotificationCard({
           </div>
           <p className="text-sm font-medium text-foreground mb-0.5">{displayTitle}</p>
           <p className="text-sm text-muted-foreground">{displayMessage}</p>
+          {notif.type === "study_reminder" && (
+            <Link href="/study-plan" className="mt-2 inline-block text-sm font-medium text-primary underline">
+              {language === "es" ? "Abrir el plan de estudio" : "Open study plan"}
+            </Link>
+          )}
           {translatedTitle && !showOriginal && (
             <button onClick={() => setShowOriginal(true)} className="text-[10px] text-primary hover:underline mt-1 font-sans">
               {t.community.showOriginal}

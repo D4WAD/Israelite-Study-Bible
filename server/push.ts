@@ -19,17 +19,20 @@ export function getPushPublicKey(): string | null {
   return configured ? VAPID_PUBLIC_KEY : null;
 }
 
-export async function sendPushToUser(userId: string, payload: { title: string; body: string; url?: string; icon?: string }) {
-  if (!configured) return;
+export async function sendPushToUser(userId: string, payload: { title: string; body: string; url?: string; icon?: string; tag?: string; ttl?: number; renotify?: boolean }) {
+  const result = { configured, delivered: 0, failed: 0 };
+  if (!configured) return result;
 
   const subs = await storage.getPushSubscriptions(userId);
-  if (subs.length === 0) return;
+  if (subs.length === 0) return result;
 
   const data = JSON.stringify({
     title: payload.title,
     body: payload.body,
     url: payload.url || "/notifications",
     icon: payload.icon || "/icon-192.png",
+    tag: payload.tag,
+    renotify: payload.renotify,
   });
 
   for (const sub of subs) {
@@ -39,16 +42,20 @@ export async function sendPushToUser(userId: string, payload: { title: string; b
           endpoint: sub.endpoint,
           keys: { p256dh: sub.p256dh, auth: sub.auth },
         },
-        data
+        data,
+        { TTL: payload.ttl ?? 86400, timeout: 10_000 }
       );
+      result.delivered++;
     } catch (err: any) {
       if (err.statusCode === 410 || err.statusCode === 404) {
         await storage.deletePushSubscriptionByEndpoint(sub.endpoint);
       } else {
+        result.failed++;
         console.error("[push] Delivery failed", { status: err.statusCode || "unknown" });
       }
     }
   }
+  return result;
 }
 
 export async function sendPushToAll(payload: { title: string; body: string; url?: string; icon?: string }) {

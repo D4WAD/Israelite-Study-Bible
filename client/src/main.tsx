@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v25-2026-11-08-push-key-recovery";
+const EXPECTED_SW_CACHE = "isb-v26-2026-11-23-study-reminders";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

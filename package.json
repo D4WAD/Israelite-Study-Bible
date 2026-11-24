@@ -10,6 +10,7 @@
     "check": "tsc",
     "test:strongs": "tsx --test server/strongs-migration.test.ts && node scripts/validate-strongs.mjs",
     "test:apocrypha": "tsx --test server/apocrypha-study.test.ts server/apocrypha-greek.test.ts",
+    "test:study": "tsx --test server/study-plan.test.ts server/study-reminders.test.ts",
     "test:search": "tsx --test server/scripture-search.test.ts",
     "test:offline": "tsx --test server/offline-library.test.ts",
     "test:red-letter": "tsx --test server/red-letter.test.ts",

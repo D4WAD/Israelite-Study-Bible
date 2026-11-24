@@ -13,6 +13,7 @@ export interface PanelDef {
 
 export const ALL_PANELS: PanelDef[] = [
   { id: "read", title: "Read Bible", shortTitle: "Read", url: "/", icon: BookOpen, fixed: true },
+  { id: "study-plan", title: "Bible Study Plan", shortTitle: "Study Plan", url: "/study-plan", icon: CalendarDays },
   { id: "bible-ai", title: "Bible AI", shortTitle: "Bible AI", url: "/bible-ai", icon: Bot },
   { id: "search", title: "Search", shortTitle: "Search", url: "/search", icon: Search },
   { id: "strongs", title: "Strong's Concordance", shortTitle: "Strong's", url: "/strongs", icon: BookText },

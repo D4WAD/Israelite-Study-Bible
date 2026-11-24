@@ -21,6 +21,7 @@ import { usePremiumPanels } from "@/hooks/use-premium-panels";
 
 const PANEL_TITLE_KEYS: Record<string, string> = {
   read: "readBible",
+  "study-plan": "studyPlan",
   "bible-ai": "bibleAI",
   search: "search",
   strongs: "strongs",
@@ -50,7 +51,7 @@ export function AppSidebar() {
   const { user } = useAuth();
   const { panels } = useLayout();
   const { setOpenMobile } = useSidebar();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { canAccessPanel } = usePremiumPanels();
 
   const handleLinkClick = useCallback(() => {
@@ -58,9 +59,10 @@ export function AppSidebar() {
   }, [setOpenMobile]);
 
   const getPanelTitle = useCallback((panel: { id: string; title: string }) => {
+    if (panel.id === "study-plan") return language === "es" ? "Plan de estudio bíblico" : "Bible Study Plan";
     const key = PANEL_TITLE_KEYS[panel.id];
     return key ? (t.nav as Record<string, string>)[key] || panel.title : panel.title;
-  }, [t]);
+  }, [t, language]);
 
   return (
     <Sidebar className="border-r border-sidebar-border">

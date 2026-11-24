@@ -4,6 +4,40 @@ import { z } from "zod";
 
 export * from "./models/auth";
 
+// Separate daily check-ins from the self-paced plan's completed sessions.
+export const studyPreferences = pgTable("study_preferences", {
+  userId: varchar("user_id").primaryKey(),
+  timezone: text("timezone").notNull(),
+  remindersEnabled: boolean("reminders_enabled").notNull().default(true),
+});
+
+export const studySessions = pgTable("study_sessions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  planId: text("plan_id").notNull(),
+  sessionId: text("session_id").notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => ({ unique: uniqueIndex("study_session_user_plan_unique").on(t.userId, t.planId, t.sessionId) }));
+
+export const studyCheckins = pgTable("study_checkins", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  planId: text("plan_id").notNull(),
+  localDate: text("local_date").notNull(),
+  completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => ({ unique: uniqueIndex("study_checkin_user_date_unique").on(t.userId, t.planId, t.localDate) }));
+
+export const studyReminders = pgTable("study_reminders", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  planId: text("plan_id").notNull(),
+  localDate: text("local_date").notNull(),
+  slot: integer("slot").notNull(),
+  notificationId: integer("notification_id"),
+  pushFinished: boolean("push_finished").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => ({ unique: uniqueIndex("study_reminder_user_date_slot_unique").on(t.userId, t.planId, t.localDate, t.slot) }));
+
 export const books = pgTable("books", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v25-2026-11-08-push-key-recovery';
+const CACHE_VERSION = 'isb-v26-2026-11-23-study-reminders';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 // v2 intentionally drops the previous oversized whole-book/entry package.
@@ -80,7 +80,7 @@ self.addEventListener('push', (event) => {
     data: { url: data.url || '/notifications' },
     vibrate: [200, 100, 200],
     tag: data.tag || 'isb-notification',
-    renotify: true,
+    renotify: data.renotify !== false,
   };
   event.waitUntil(
     self.registration.showNotification(data.title || 'Israelite Study Bible', options)

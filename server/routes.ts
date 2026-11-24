@@ -7,6 +7,8 @@ import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insert
 import { sendPushToUser, sendPushToAll, getPushPublicKey } from "./push";
 import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { startSundownNotificationScheduler } from "./sunset";
+import { registerStudyPlanRoutes } from "./study-plan-routes";
+import { startStudyReminderScheduler } from "./study-reminders";
 import { runH410Migration } from "./h410-migration";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
@@ -112,6 +114,7 @@ export async function registerRoutes(
   registerAuthRoutes(app);
   registerChatRoutes(app);
   registerImageRoutes(app);
+  registerStudyPlanRoutes(app);
 
   app.get(api.books.list.path, async (_req, res) => {
     const allBooks = await storage.getBooks();
@@ -2430,6 +2433,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
   });
 
   startDailyVotdPush();
+  startStudyReminderScheduler();
   startSundownNotificationScheduler();
   runH410Migration().catch(err => console.error("[h410] Migration error:", err));
 

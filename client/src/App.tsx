@@ -14,6 +14,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { usePageTracking } from "@/hooks/use-page-tracking";
 import { usePushNotifications } from "@/hooks/use-push-notifications";
+import { useStudyTimezoneRegistration } from "@/hooks/use-study-plan";
 import { VersionProvider } from "@/lib/version-context";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LayoutProvider } from "@/lib/layout-context";
@@ -46,6 +47,7 @@ import BibleAIPage from "@/pages/bible-ai";
 import CommunityPage from "@/pages/community";
 import BookmarksPage from "@/pages/bookmarks";
 import NotificationsPage from "@/pages/notifications";
+import StudyPlanPage from "@/pages/study-plan";
 import CustomizePage from "@/pages/customize";
 import OfflineLibraryPage from "@/pages/offline-library";
 import CleanCheckPage from "@/pages/clean-check";
@@ -123,6 +125,7 @@ function Router() {
       <Route path="/community" component={CommunityPanel} />
       <Route path="/bookmarks" component={BookmarksPanel} />
       <Route path="/notifications" component={NotificationsPanel} />
+      <Route path="/study-plan" component={StudyPlanPage} />
       <Route path="/customize" component={CustomizePage} />
       <Route path="/offline-library" component={OfflineLibraryPage} />
       <Route path="/admin" component={AdminPage} />
@@ -158,6 +161,7 @@ function AppHeader({ setMainRef }: { setMainRef: (el: HTMLElement | null) => voi
 
 function PushNotificationManager() {
   usePushNotifications();
+  useStudyTimezoneRegistration();
   return null;
 }
 
