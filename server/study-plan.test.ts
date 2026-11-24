@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { studyLocalTime, studyReminderSlot, validTimezone } from "../shared/study-plan";
+import { studyLocalTime, studyReminderSlot, validTimezone, resolveStudySession } from "../shared/study-plan";
 import { mapStudyPlan, planSessions, studyPlan, STUDY_BOOK_NAMES } from "./study-plan-data";
 
 test("uploaded plan has 112 unique ordered sessions and explicit book mappings", () => {
@@ -8,6 +8,14 @@ test("uploaded plan has 112 unique ordered sessions and explicit book mappings",
   assert.equal(new Set(planSessions.map(s => s.id)).size, 112);
   assert.deepEqual(planSessions.map(s => s.sequence), Array.from({ length: 112 }, (_, i) => i + 1));
   for (const s of planSessions) for (const r of s.readings) assert.ok(STUDY_BOOK_NAMES[r.book_code], r.book_code);
+});
+
+test("skip position preserves unfinished sessions and returns to them at the end", () => {
+  assert.equal(resolveStudySession(planSessions, [], "session-010"), "session-010");
+  assert.equal(resolveStudySession(planSessions, ["session-010"], "session-010"), "session-011");
+  assert.equal(resolveStudySession(planSessions, ["session-112"], "session-112"), "session-001");
+  assert.equal(resolveStudySession(planSessions, [], "invalid"), "session-001");
+  assert.equal(resolveStudySession(planSessions, planSessions.map(s => s.id), "session-010"), null);
 });
 
 test("reminders use local times across zones and DST", () => {

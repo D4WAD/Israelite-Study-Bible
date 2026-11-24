@@ -1,7 +1,8 @@
 import { pool } from "./db";
 import { sendPushToUser } from "./push";
 import { planSessions, studyPlan } from "./study-plan-data";
-import { studyLocalTime, studyReminderSlot, validTimezone } from "@shared/study-plan";
+import { studyLocalTime, studyReminderSlot, validTimezone, resolveStudySession } from "@shared/study-plan";
+import { getStudyPosition } from "./study-position";
 
 /** Per-user DB transaction lock prevents two replicas or a simultaneous check-in
  * from dispatching the same reminder. A crashed transaction rolls back the claim.
@@ -22,7 +23,9 @@ export async function processStudyReminder(userId: string, now: Date, deliver = 
     const checkin = await client.query("SELECT id FROM study_checkins WHERE user_id=$1 AND plan_id=$2 AND local_date=$3", [userId, studyPlan.id, date]);
     if (checkin.rowCount) return;
     const completed = (await client.query("SELECT session_id FROM study_sessions WHERE user_id=$1 AND plan_id=$2", [userId, studyPlan.id])).rows.map(r => r.session_id);
-    const current = planSessions.find(s => !completed.includes(s.id));
+    const position = await getStudyPosition(userId, client);
+    const currentId = resolveStudySession(planSessions, completed, position.startSessionId);
+    const current = planSessions.find(s => s.id === currentId);
     if (!current) return; // The full plan is finished.
     await client.query(`INSERT INTO study_reminders(user_id,plan_id,local_date,slot)
       VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`, [userId, studyPlan.id, date, slot]);

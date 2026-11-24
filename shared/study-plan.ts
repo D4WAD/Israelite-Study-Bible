@@ -36,6 +36,21 @@ export interface StudyState {
   todayDone: boolean;
   completedSessionIds: string[];
   currentSessionId: string | null;
+  canSkipForward: boolean;
+  skippedAhead: boolean;
+}
+
+// A saved position changes where study resumes, never the completion records.
+// At the end, return to any earlier unfinished sessions rather than claiming
+// that skipped sessions were completed.
+export function resolveStudySession(
+  sessions: { id: string; sequence: number }[],
+  completedIds: string[],
+  startSessionId: string | null = null,
+): string | null {
+  const start = sessions.find(s => s.id === startSessionId)?.sequence ?? 0;
+  return (sessions.find(s => s.sequence >= start && !completedIds.includes(s.id)) ??
+    sessions.find(s => !completedIds.includes(s.id)))?.id ?? null;
 }
 
 export function validTimezone(timezone: string): boolean {

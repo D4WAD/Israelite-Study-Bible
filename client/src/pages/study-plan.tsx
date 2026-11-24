@@ -97,6 +97,13 @@ const copy = {
     progress: "Journey progress",
     completeOf: "of",
     noQuestion: "Read slowly and notice what the passage reveals.",
+    skipTitle: "Skip forward",
+    skipNote: "Premium and admin users can choose a later session. Earlier sessions stay unfinished, and today's check-in stays unchanged.",
+    skipNext: "Skip to next session",
+    skipChoose: "Choose a later session",
+    skipGo: "Go to session",
+    skipReturn: "Return to first unfinished session",
+    skipSaved: "Study position saved.",
   },
   es: {
     eyebrow: "Un camino constante por las Escrituras",
@@ -164,6 +171,13 @@ const copy = {
     progress: "Progreso del recorrido",
     completeOf: "de",
     noQuestion: "Lee despacio y observa lo que revela el pasaje.",
+    skipTitle: "Saltar hacia adelante",
+    skipNote: "Los usuarios premium y administradores pueden elegir una sesión posterior. Las anteriores siguen pendientes y el registro de hoy no cambia.",
+    skipNext: "Saltar a la siguiente sesión",
+    skipChoose: "Elegir una sesión posterior",
+    skipGo: "Ir a la sesión",
+    skipReturn: "Volver a la primera sesión pendiente",
+    skipSaved: "Posición de estudio guardada.",
   },
 } satisfies Record<Language, Record<string, string>>;
 
@@ -301,10 +315,17 @@ export default function StudyPlanPage() {
   const [timezoneError, setTimezoneError] = useState("");
   const [timezoneSaved, setTimezoneSaved] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [skipTarget, setSkipTarget] = useState("");
+  const [skipSaved, setSkipSaved] = useState(false);
 
   const sessions = useMemo(() => plan?.eras.flatMap((era) => era.sessions) ?? [], [plan]);
   const doneIds = state?.completedSessionIds ?? [];
-  const currentSession = sessions.find((session) => !doneIds.includes(session.id)) ?? null;
+  const currentSession = state
+    ? sessions.find(session => session.id === state.currentSessionId) ?? null
+    : sessions.find(session => !doneIds.includes(session.id)) ?? null;
+  const laterSessions = currentSession
+    ? sessions.filter(session => session.sequence > currentSession.sequence && !doneIds.includes(session.id))
+    : [];
   const completeCount = sessions.filter((session) => doneIds.includes(session.id)).length;
   const percentDone = sessions.length ? Math.round((completeCount / sessions.length) * 100) : 0;
 
@@ -315,8 +336,15 @@ export default function StudyPlanPage() {
 
   const submitUpdate = (payload: Parameters<typeof update.mutate>[0]) => {
     setActionError("");
+    setSkipSaved(false);
     update.mutate(payload, {
       onError: () => setActionError(t.saveFailed),
+      onSuccess: () => {
+        if (payload.action === "skip") {
+          setSkipTarget("");
+          setSkipSaved(true);
+        }
+      },
     });
   };
 
@@ -544,6 +572,48 @@ export default function StudyPlanPage() {
 
           {currentSession ? (
             <div className="mb-8">
+              {state?.canSkipForward && (
+                <section aria-label={t.skipTitle} className="mb-4 min-w-0 space-y-3 rounded-2xl border border-primary/25 bg-primary/[0.045] p-4 sm:p-5">
+                  <h3 className="font-serif text-lg">{t.skipTitle}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{t.skipNote}</p>
+                  <button
+                    type="button"
+                    disabled={update.isPending || !laterSessions.length}
+                    onClick={() => submitUpdate({ action: "skip", sessionId: laterSessions[0].id })}
+                    className="min-h-10 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                  >
+                    {update.isPending && update.variables?.action === "skip" ? t.saving : t.skipNext}
+                  </button>
+                  <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+                    <label className="min-w-0 flex-1 text-sm">
+                      <span className="mb-1 block">{t.skipChoose}</span>
+                      <select
+                        aria-label={t.skipChoose}
+                        value={skipTarget}
+                        onChange={event => { setSkipTarget(event.target.value); setSkipSaved(false); }}
+                        disabled={update.isPending || !laterSessions.length}
+                        className="h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3 text-sm"
+                      >
+                        <option value="">{t.skipChoose}</option>
+                        {laterSessions.map(session => <option key={session.id} value={session.id}>{session.sequence}. {session.title}</option>)}
+                      </select>
+                    </label>
+                    <button type="button" disabled={update.isPending || !laterSessions.some(s => s.id === skipTarget)}
+                      onClick={() => submitUpdate({ action: "skip", sessionId: skipTarget })}
+                      className="min-h-11 self-end rounded-xl border border-primary/25 px-4 py-2 text-sm font-semibold text-primary disabled:opacity-50">
+                      {t.skipGo}
+                    </button>
+                  </div>
+                  {state.skippedAhead && (
+                    <button type="button" disabled={update.isPending}
+                      onClick={() => submitUpdate({ action: "skip", sessionId: null })}
+                      className="min-h-10 text-sm font-medium text-primary underline underline-offset-4 disabled:opacity-50">
+                      {t.skipReturn}
+                    </button>
+                  )}
+                  {skipSaved && <p role="status" className="text-sm text-primary">{t.skipSaved}</p>}
+                </section>
+              )}
               <SessionCard
                 session={currentSession}
                 done={false}

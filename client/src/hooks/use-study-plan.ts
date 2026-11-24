@@ -19,6 +19,7 @@ export function useStudyProgress() {
 export type StudyUpdate =
   | { action: "checkin"; completed: boolean }
   | { action: "session"; sessionId: string; completed: boolean }
+  | { action: "skip"; sessionId: string | null }
   | { action: "preferences"; timezone?: string; remindersEnabled?: boolean };
 
 export function useUpdateStudyProgress() {

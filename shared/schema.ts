@@ -11,6 +11,13 @@ export const studyPreferences = pgTable("study_preferences", {
   remindersEnabled: boolean("reminders_enabled").notNull().default(true),
 });
 
+export const studyPositions = pgTable("study_positions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  planId: text("plan_id").notNull(),
+  sessionId: text("session_id").notNull(),
+}, t => ({ unique: uniqueIndex("study_position_user_plan_unique").on(t.userId, t.planId) }));
+
 export const studySessions = pgTable("study_sessions", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
