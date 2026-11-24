@@ -31,7 +31,7 @@ const SHORT_TITLE_KEYS: Record<string, string> = {
 export function BottomNav() {
   const [location] = useLocation();
   const { panels } = useLayout();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { canAccessPanel } = usePremiumPanels();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(true);
@@ -97,6 +97,8 @@ export function BottomNav() {
             <Link
               key={item.id}
               href={item.url}
+              aria-label={item.id === "study-progress" ? (language === "es" ? "Progreso del estudio" : "Bible Study Progress") : item.title}
+              aria-current={isActive ? "page" : undefined}
               onClick={handleLinkClick}
               className={cn(
                 "flex flex-col items-center justify-center gap-0.5 font-sans font-medium transition-all duration-300 shrink-0",
@@ -116,7 +118,8 @@ export function BottomNav() {
               />
               {expanded && (
                 <span className="whitespace-nowrap">
-                  {(SHORT_TITLE_KEYS[item.id] && (t.navShort as Record<string, string>)[SHORT_TITLE_KEYS[item.id]]) || item.shortTitle}
+                  {item.id === "study-progress" ? (language === "es" ? "Progreso" : "Progress")
+                    : (SHORT_TITLE_KEYS[item.id] && (t.navShort as Record<string, string>)[SHORT_TITLE_KEYS[item.id]]) || item.shortTitle}
                 </span>
               )}
             </Link>

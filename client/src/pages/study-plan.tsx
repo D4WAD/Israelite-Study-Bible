@@ -20,6 +20,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { StudyNavigation } from "@/components/study-navigation";
 import {
   useStudyPlan,
   useStudyProgress,
@@ -417,6 +418,7 @@ export default function StudyPlanPage() {
 
   return (
     <main className="mx-auto min-h-[70dvh] max-w-6xl px-4 pb-16 pt-7 sm:px-8 lg:pb-20 lg:pt-10">
+      <StudyNavigation />
       <div className="mb-6 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
         <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
         {t.eyebrow}

@@ -59,6 +59,7 @@ export function AppSidebar() {
   }, [setOpenMobile]);
 
   const getPanelTitle = useCallback((panel: { id: string; title: string }) => {
+    if (panel.id === "study-progress") return language === "es" ? "Progreso del estudio" : "Bible Study Progress";
     if (panel.id === "study-plan") return language === "es" ? "Plan de estudio bíblico" : "Bible Study Plan";
     const key = PANEL_TITLE_KEYS[panel.id];
     return key ? (t.nav as Record<string, string>)[key] || panel.title : panel.title;

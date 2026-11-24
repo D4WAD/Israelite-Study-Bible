@@ -23,6 +23,7 @@ import { useLanguage } from "@/lib/i18n";
 import { WelcomeDialog } from "@/components/welcome-dialog";
 import { VerseOfTheDay } from "@/components/verse-of-the-day";
 import { AnnouncementBanner } from "@/components/announcement-banner";
+import { OfflineStatus } from "@/components/offline-status";
 import { NowPlayingBar } from "@/components/now-playing-bar";
 import { AudioPlayerProvider } from "@/lib/audio-player-context";
 import { EditModeContext, useEditModeState } from "@/hooks/use-page-content";
@@ -48,6 +49,7 @@ import CommunityPage from "@/pages/community";
 import BookmarksPage from "@/pages/bookmarks";
 import NotificationsPage from "@/pages/notifications";
 import StudyPlanPage from "@/pages/study-plan";
+import StudyProgressPage from "@/pages/study-progress";
 import CustomizePage from "@/pages/customize";
 import OfflineLibraryPage from "@/pages/offline-library";
 import CleanCheckPage from "@/pages/clean-check";
@@ -126,6 +128,7 @@ function Router() {
       <Route path="/bookmarks" component={BookmarksPanel} />
       <Route path="/notifications" component={NotificationsPanel} />
       <Route path="/study-plan" component={StudyPlanPage} />
+      <Route path="/study-progress" component={StudyProgressPage} />
       <Route path="/customize" component={CustomizePage} />
       <Route path="/offline-library" component={OfflineLibraryPage} />
       <Route path="/admin" component={AdminPage} />
@@ -193,6 +196,7 @@ function App() {
             <AppSidebar />
             <div className="flex flex-col flex-1 min-w-0">
               <AppHeader setMainRef={setMainRef} />
+              <OfflineStatus />
               <AnnouncementBanner />
               <main ref={setMainRef} className="flex-1 overflow-x-hidden overflow-y-auto relative bg-background pb-5 md:pb-0">
                 <Router />

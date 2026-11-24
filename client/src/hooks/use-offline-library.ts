@@ -40,10 +40,16 @@ export function useOfflineLibrary(assetUrls: string[]) {
   const [online, setOnline] = useState(navigator.onLine);
   const [storage, setStorage] = useState<{ usage?: number; quota?: number }>({});
   const [plan, setPlan] = useState<OfflineLibraryPlan | null>(null);
+  const [persistent, setPersistent] = useState(false);
 
   const refreshStorage = useCallback(async () => {
     if (!navigator.storage?.estimate) return;
-    setStorage(await navigator.storage.estimate());
+    try {
+      setStorage(await navigator.storage.estimate());
+      setPersistent(await navigator.storage.persisted?.() ?? false);
+    } catch {
+      // Some browsers deny storage estimates in private browsing.
+    }
   }, []);
 
   const send = useCallback(async (type: string, extra: Record<string, unknown> = {}) => {
@@ -94,8 +100,14 @@ export function useOfflineLibrary(assetUrls: string[]) {
     status,
     online,
     storage,
+    persistent,
     plan,
-    start: () => {
+    start: async () => {
+      // Ask from the user's button press, where browsers can grant protection
+      // against automatic eviction. A refusal does not prevent downloading.
+      try {
+        setPersistent(await navigator.storage?.persist?.() ?? false);
+      } catch {}
       const loadedShellAssets = performance
         .getEntriesByType("resource")
         .map((entry) => entry.name)
@@ -106,7 +118,7 @@ export function useOfflineLibrary(assetUrls: string[]) {
         .map((url) => new URL(url, window.location.href).pathname);
       return send("OFFLINE_LIBRARY_START", {
         assetUrls: [...new Set([...assetUrls, ...loadedShellAssets])],
-        refreshExisting: status.state === "installed" || status.state === "installed-with-errors",
+        refreshExisting: status.state === "installed",
       });
     },
     cancel: () => send("OFFLINE_LIBRARY_CANCEL"),

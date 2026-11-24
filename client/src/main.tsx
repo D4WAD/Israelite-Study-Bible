@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v26-2026-11-23-study-reminders";
+const EXPECTED_SW_CACHE = "isb-v28-2026-11-24-study-progress";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

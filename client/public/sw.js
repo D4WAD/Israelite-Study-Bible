@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v26-2026-11-23-study-reminders';
+const CACHE_VERSION = 'isb-v28-2026-11-24-study-progress';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 // v2 intentionally drops the previous oversized whole-book/entry package.
@@ -14,15 +14,51 @@ const PRECACHE_API = [
   '/api/name-replacements',
   '/api/name-pronunciations',
   '/api/default-layout',
+  '/api/premium-panels',
   '/api/notifications/broadcasts',
 ];
+
+// Saving HTML alone is not enough to reopen an installed app offline: its
+// fingerprinted production scripts and styles must be saved in the same cache.
+async function cacheAppShell() {
+  const cache = await caches.open(STATIC_CACHE);
+  const response = await fetch(new Request('/', { cache: 'reload' }));
+  if (!response.ok) throw new Error('Could not download the app shell.');
+  const html = await response.clone().text();
+  const assets = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
+    .map((match) => new URL(match[1], self.location.origin))
+    .filter((url) => url.origin === self.location.origin &&
+      /\.(?:js|css)$/.test(url.pathname))
+    .map((url) => url.pathname + url.search);
+  // A failed required bundle must not replace a working older service worker.
+  await cache.addAll([...new Set(assets)]);
+  const visited = new Set();
+  async function cacheDependencies(path) {
+    if (visited.has(path) || !new URL(path, self.location.origin).pathname.endsWith('.js')) return;
+    visited.add(path);
+    const bundle = await cache.match(path);
+    if (!bundle) return;
+    const code = await bundle.text();
+    // Vite may split dynamically imported features into additional chunks.
+    const imports = [...code.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["']([^"']+\.js(?:\?[^"']*)?)["']/g)];
+    for (const match of imports) {
+      const url = new URL(match[1], new URL(path, self.location.origin));
+      if (url.origin !== self.location.origin || !url.pathname.startsWith('/assets/')) continue;
+      const dependency = url.pathname + url.search;
+      if (!await cache.match(dependency)) await cache.add(dependency);
+      await cacheDependencies(dependency);
+    }
+  }
+  await Promise.all(assets.map(cacheDependencies));
+  await cache.put('/', response);
+  await Promise.all(APP_SHELL.filter((url) => url !== '/')
+    .map((url) => cache.add(url).catch(() => {})));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     Promise.all([
-      caches.open(STATIC_CACHE).then((cache) =>
-        Promise.all(APP_SHELL.map((url) => cache.add(url).catch(() => {})))
-      ),
+      cacheAppShell(),
       caches.open(API_CACHE).then((cache) =>
         Promise.all(PRECACHE_API.map((url) => cache.add(url).catch(() => {})))
       ),
@@ -113,10 +149,12 @@ const CACHEABLE_API_EXACT = new Set([
   '/api/name-replacements',
   '/api/name-pronunciations',
   '/api/default-layout',
+  '/api/premium-panels',
   '/api/notifications/broadcasts',
   '/api/history',
   '/api/offline-library/manifest',
   '/api/strongs/source',
+  '/api/strongs/chapter',
 ]);
 
 const CACHEABLE_API_PATTERNS = [
@@ -144,11 +182,22 @@ function isCacheableApi(pathname) {
   return false;
 }
 
+async function fetchWithTimeout(request) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4000);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 // Small "index" endpoints where freshness matters (e.g. the canon book list,
 // so newly added books appear immediately). Served network-first: always try
 // the network when online, fall back to cache only when offline.
 const NETWORK_FIRST_API_EXACT = new Set([
   '/api/books',
+  '/api/premium-panels',
   '/api/strongs/chapter',
   '/api/strongs/source',
 ]);
@@ -166,8 +215,9 @@ function isNetworkFirstApi(pathname) {
 // copy only when the network is unavailable (offline).
 function networkFirst(request, cacheName) {
   return caches.open(cacheName).then((cache) =>
-    fetch(request)
+    fetchWithTimeout(request)
       .then((response) => {
+        if (response.status >= 500) throw new Error('Server temporarily unavailable');
         if (response && response.ok && response.type !== 'opaque') {
           cache.put(request, response.clone()).catch(() => {});
         }
@@ -331,10 +381,20 @@ async function startOfflineDownload(data, source) {
               await cache.put(new Request(job.url), response);
             } else {
               const payload = await response.json();
-              const items = Array.isArray(payload.items) ? payload.items : [];
+              if (!Array.isArray(payload.items) || !payload.items.length) {
+                throw new Error('The server returned an empty offline pack.');
+              }
+              const items = payload.items;
               const seen = new Set();
               for (const item of items) {
-                if (!item || typeof item.url !== 'string' || !item.url.startsWith('/') || seen.has(item.url)) continue;
+                // Packs may only populate the public API allowlist, never
+                // account data, auth callbacks, or another site's responses.
+                const itemUrl = item && typeof item.url === 'string'
+                  ? new URL(item.url, self.location.origin) : null;
+                if (!itemUrl || itemUrl.origin !== self.location.origin ||
+                    !isCacheableApi(itemUrl.pathname) ||
+                    itemUrl.pathname === '/api/strongs/chapter' && !itemUrl.search ||
+                    seen.has(item.url)) continue;
                 seen.add(item.url);
                 await cache.put(
                   new Request(item.url),
@@ -343,6 +403,7 @@ async function startOfflineDownload(data, source) {
                   })
                 );
               }
+              if (!seen.size) throw new Error('No public study content was found in this pack.');
               await cache.put(marker, new Response(JSON.stringify({ complete: true, items: seen.size })));
             }
           } catch {
@@ -390,7 +451,9 @@ async function startOfflineDownload(data, source) {
 }
 
 async function removeOfflineLibrary(data, source) {
-  if (activeOfflineDownload) activeOfflineDownload.cancelled = true;
+  // Do not race an in-flight cache.put with deletion and recreate a supposedly
+  // removed library. The manager disables Remove while a download is active.
+  if (activeOfflineDownload) return;
   await caches.delete(OFFLINE_CACHE);
   await broadcastOfflineMessage({
     type: 'OFFLINE_LIBRARY_RESULT', requestId: data.requestId,
@@ -405,13 +468,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Authentication navigations must never be stored as app-shell HTML.
+  if (url.pathname.startsWith('/api/')) {
+    if (isNetworkFirstApi(url.pathname)) {
+      event.respondWith(networkFirst(request, API_CACHE));
+    } else if (isCacheableApi(url.pathname)) {
+      event.respondWith(staleWhileRevalidate(request, API_CACHE));
+    }
+    return;
+  }
+
   // Navigations: network-first so users get fresh HTML, fall back to the
   // cached SPA shell so any route still boots offline (wouter handles the
   // routing client-side and the cached API data hydrates the page).
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetchWithTimeout(request)
         .then((response) => {
+          if (response.status >= 500) throw new Error('Server temporarily unavailable');
           if (response && response.ok) {
             const clone = response.clone();
             caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone)).catch(() => {});
@@ -419,24 +493,11 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() =>
-          caches.match(request).then(
-            (cached) => cached || caches.match('/') || Response.error()
+          caches.match(request).then(async (cached) =>
+            cached || await caches.match('/') || Response.error()
           )
         )
     );
-    return;
-  }
-
-  // Cacheable Bible / study API.
-  if (url.pathname.startsWith('/api/')) {
-    if (isNetworkFirstApi(url.pathname)) {
-      // Freshness-sensitive index endpoints: always prefer the network so new
-      // content (e.g. newly added books) shows up immediately when online.
-      event.respondWith(networkFirst(request, API_CACHE));
-    } else if (isCacheableApi(url.pathname)) {
-      event.respondWith(staleWhileRevalidate(request, API_CACHE));
-    }
-    // else: let the request go to the network normally.
     return;
   }
 

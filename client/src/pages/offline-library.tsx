@@ -30,7 +30,7 @@ function formatBytes(value?: number) {
 }
 
 export default function OfflineLibraryPage() {
-  const { status, online, storage, plan, start, cancel, remove } = useOfflineLibrary(STATIC_ASSETS);
+  const { status, online, storage, persistent, plan, start, cancel, remove } = useOfflineLibrary(STATIC_ASSETS);
   const isDownloading = status.state === "downloading";
   const isInstalled = status.state === "installed" || status.state === "installed-with-errors";
   const progress = status.total ? Math.min(100, status.completed / status.total * 100) : 0;
@@ -48,10 +48,24 @@ export default function OfflineLibraryPage() {
           </div>
           <div>
             <h1 className="font-serif text-3xl font-bold">Offline Library</h1>
-            <p className="text-sm text-muted-foreground">Explicitly download the maximum public, read-only study collection.</p>
+            <p className="text-sm text-muted-foreground">Download your Bible and study references to read without internet.</p>
           </div>
         </div>
       </header>
+
+      <section className="rounded-xl border bg-card p-4 space-y-2">
+        <h2 className="font-semibold">Set up offline access on this device</h2>
+        <ol className="list-decimal pl-5 text-sm text-muted-foreground space-y-1">
+          <li>While connected to Wi-Fi, tap <strong>Download library</strong> below and keep the app open until it says <strong>Installed</strong>.</li>
+          <li>Add the app to your home screen using your browser&apos;s Install app or Add to Home Screen option, if you haven&apos;t already.</li>
+          <li>Open the app from your home screen to read downloaded chapters and references, even in airplane mode.</li>
+        </ol>
+        <p className="text-xs text-muted-foreground">
+          Installing the app icon alone does not download the full library. Download once on each device.
+          {persistent ? " Your browser has protected these downloads from automatic storage cleanup."
+            : " Your browser may remove downloads if device storage runs low. Clearing website data also removes them."}
+        </p>
+      </section>
 
       <section className="rounded-xl border bg-card p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -70,7 +84,11 @@ export default function OfflineLibraryPage() {
             {isInstalled ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> :
               status.state === "error" ? <AlertTriangle className="w-4 h-4 text-destructive" /> :
               <Download className="w-4 h-4 text-primary" />}
-            <span className="text-sm font-semibold capitalize">{status.state.replaceAll("-", " ")}</span>
+            <span className="text-sm font-semibold capitalize">
+              {status.state === "installed" ? "Installed — ready for offline reading"
+                : status.state === "installed-with-errors" ? "Download incomplete — some content unavailable"
+                : status.state.replaceAll("-", " ")}
+            </span>
           </div>
           {(isDownloading || status.state === "partial") && (
             <div className="mt-3 space-y-1.5">
@@ -83,7 +101,7 @@ export default function OfflineLibraryPage() {
           )}
           {status.state === "installed-with-errors" && (
             <p className="text-xs text-muted-foreground mt-2">
-              Installed with {status.failed.toLocaleString()} unavailable server responses. Use Update to retry them.
+              {status.failed.toLocaleString()} parts could not be downloaded. Retry missing content before going offline.
             </p>
           )}
           {status.error && <p className="text-xs text-destructive mt-2">{status.error}</p>}
@@ -103,7 +121,8 @@ export default function OfflineLibraryPage() {
           ) : (
             <Button disabled={!online || status.state === "unsupported"} onClick={() => void start()} className="gap-2">
               {isInstalled || status.state === "partial" ? <RefreshCw className="w-4 h-4" /> : <Download className="w-4 h-4" />}
-              {isInstalled ? "Update / re-download" : status.state === "partial" ? "Resume download" : "Download library"}
+              {status.state === "installed-with-errors" ? "Retry missing content"
+                : isInstalled ? "Update / re-download" : status.state === "partial" ? "Resume download" : "Download library"}
             </Button>
           )}
           {status.state !== "not-installed" && status.state !== "unsupported" && (

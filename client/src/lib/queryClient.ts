@@ -44,6 +44,10 @@ export const getQueryFn: <T>(options: {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      // Public GETs are served by the service worker when offline. TanStack's
+      // default "online" mode pauses them before the worker can read its cache.
+      // Mutations retain the default; offline use must not fake a saved edit.
+      networkMode: "always",
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
