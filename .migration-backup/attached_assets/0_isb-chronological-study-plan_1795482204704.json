@@ -1,0 +1,3454 @@
+{
+  "id": "isb-chronological-genesis-to-revelation",
+  "version": 1,
+  "title": "From Creation to the New Jerusalem",
+  "subtitle": "A chronological Scripture study from Genesis to Revelation",
+  "description": "Start with the Torah and follow Israel’s history through the judges, kings, prophets, captivities and restoration. Read the Apocrypha alongside its historical settings, then follow the life of Yahawashi, Acts, the letters and Revelation.",
+  "edition": "KJV chapter and verse numbering with the traditional King James Apocrypha",
+  "session_count": 112,
+  "book_count": 80,
+  "chapter_count": 1362,
+  "pacing": "Self-paced. A session is a historical study unit and can span several sittings.",
+  "chronology_method": "Narrated events determine the main sequence. Parallel accounts share a session. Prophecies follow their named reign or historical context when identifiable. Undated poems, retrospective material, disputed texts and later compositions with earlier settings are placed by context. Placement notes identify consequential uncertainties.",
+  "reference_mapping": "Chapter and verse bounds are inclusive. Missing verse bounds indicate whole chapters. Book codes must be mapped to the app’s scripture IDs. AddEsth begins at 10:4; Baruch 6 is the Letter of Jeremiah. SgThree, Sus and Bel use separate one-chapter codes. Map editions that embed the additions within Esther or Daniel by passage.",
+  "book_code_aliases": {
+    "AddEsth": "Additions to Esther",
+    "Bar": "Baruch, including the Letter of Jeremiah in chapter 6",
+    "SgThree": "Song of the Three Holy Children",
+    "Sus": "Susanna",
+    "Bel": "Bel and the Dragon",
+    "PrMan": "Prayer of Manasseh",
+    "Sir": "Ecclesiasticus (Sirach)",
+    "Wis": "Wisdom of Solomon"
+  },
+  "sources": [
+    {
+      "title": "American Bible Society chronological reading plan",
+      "url": "https://www.americanbible.org/engage/bible-resources/articles/chronological-reading-plan/"
+    },
+    {
+      "title": "Cambridge Bible Help Apocrypha edition comparison",
+      "url": "https://bibleshelp.cambridge.org/hc/en-gb/articles/17710172930578-Which-Apocryphal-Books-are-included-in-my-Bible-version-translation"
+    },
+    {
+      "title": "KJV Apocrypha verse numbering for Additions to Esther",
+      "url": "https://biblia.com/books/kjvapoc/Es10.4-16.24"
+    },
+    {
+      "title": "USCCB introduction to the biblical novellas",
+      "url": "https://bible.usccb.org/bible/biblicalnovellas/0"
+    },
+    {
+      "title": "USCCB introduction to 1 Maccabees",
+      "url": "https://bible.usccb.org/bible/1maccabees/0"
+    },
+    {
+      "title": "Shayna Sheinfeld on the composition of 2 Esdras",
+      "url": "https://academic.oup.com/edited-volume/33426/chapter-abstract/290250180"
+    }
+  ],
+  "eras": [
+    {
+      "id": "era-01",
+      "title": "Torah",
+      "sessions": [
+        {
+          "id": "session-001",
+          "sequence": 1,
+          "title": "Creation, the flood and the nations",
+          "readings": [
+            {
+              "book_code": "Gen",
+              "start_chapter": 1,
+              "end_chapter": 11
+            }
+          ]
+        },
+        {
+          "id": "session-002",
+          "sequence": 2,
+          "title": "Abraham and the covenant",
+          "readings": [
+            {
+              "book_code": "Gen",
+              "start_chapter": 12,
+              "end_chapter": 25
+            }
+          ],
+          "study_question": "What promises does Yahawah make to Abraham, and what does Abraham do in response?"
+        },
+        {
+          "id": "session-003",
+          "sequence": 3,
+          "title": "Isaac, Jacob and the sons of Israel",
+          "readings": [
+            {
+              "book_code": "Gen",
+              "start_chapter": 26,
+              "end_chapter": 36
+            }
+          ]
+        },
+        {
+          "id": "session-004",
+          "sequence": 4,
+          "title": "Joseph and Israel’s family in Egypt",
+          "readings": [
+            {
+              "book_code": "Gen",
+              "start_chapter": 37,
+              "end_chapter": 50
+            }
+          ]
+        },
+        {
+          "id": "session-005",
+          "sequence": 5,
+          "title": "Moses and Israel’s deliverance from Egypt",
+          "readings": [
+            {
+              "book_code": "Exod",
+              "start_chapter": 1,
+              "end_chapter": 15
+            }
+          ]
+        },
+        {
+          "id": "session-006",
+          "sequence": 6,
+          "title": "From the sea to Mount Sinai",
+          "readings": [
+            {
+              "book_code": "Exod",
+              "start_chapter": 16,
+              "end_chapter": 24
+            }
+          ]
+        },
+        {
+          "id": "session-007",
+          "sequence": 7,
+          "title": "The tabernacle, the golden calf and the renewed covenant",
+          "readings": [
+            {
+              "book_code": "Exod",
+              "start_chapter": 25,
+              "end_chapter": 40
+            }
+          ]
+        },
+        {
+          "id": "session-008",
+          "sequence": 8,
+          "title": "Offerings, priests, purity and the Day of Atonement",
+          "readings": [
+            {
+              "book_code": "Lev",
+              "start_chapter": 1,
+              "end_chapter": 16
+            }
+          ]
+        },
+        {
+          "id": "session-009",
+          "sequence": 9,
+          "title": "Holiness, appointed times and covenant blessings",
+          "readings": [
+            {
+              "book_code": "Lev",
+              "start_chapter": 17,
+              "end_chapter": 27
+            }
+          ]
+        },
+        {
+          "id": "session-010",
+          "sequence": 10,
+          "title": "The census and departure from Sinai",
+          "readings": [
+            {
+              "book_code": "Num",
+              "start_chapter": 1,
+              "end_chapter": 9
+            },
+            {
+              "book_code": "Num",
+              "start_chapter": 10,
+              "end_chapter": 10,
+              "start_verse": 1,
+              "end_verse": 10
+            }
+          ],
+          "placement_note": "Numbers 7 and 9 look back to events before the census dated in Numbers 1."
+        },
+        {
+          "id": "session-011",
+          "sequence": 11,
+          "title": "The wilderness rebellions and the years of wandering",
+          "readings": [
+            {
+              "book_code": "Num",
+              "start_chapter": 10,
+              "end_chapter": 10,
+              "start_verse": 11,
+              "end_verse": 36
+            },
+            {
+              "book_code": "Num",
+              "start_chapter": 11,
+              "end_chapter": 19
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 90,
+              "end_chapter": 90
+            }
+          ],
+          "placement_note": "Psalm 90 is attributed to Moses in its heading. Its precise occasion is unknown."
+        },
+        {
+          "id": "session-012",
+          "sequence": 12,
+          "title": "The next generation reaches Moab",
+          "readings": [
+            {
+              "book_code": "Num",
+              "start_chapter": 20,
+              "end_chapter": 36
+            }
+          ]
+        },
+        {
+          "id": "session-013",
+          "sequence": 13,
+          "title": "Moses rehearses the journey and the covenant",
+          "readings": [
+            {
+              "book_code": "Deut",
+              "start_chapter": 1,
+              "end_chapter": 11
+            }
+          ]
+        },
+        {
+          "id": "session-014",
+          "sequence": 14,
+          "title": "The covenant laws, warnings and renewal",
+          "readings": [
+            {
+              "book_code": "Deut",
+              "start_chapter": 12,
+              "end_chapter": 30
+            }
+          ]
+        },
+        {
+          "id": "session-015",
+          "sequence": 15,
+          "title": "Moses’ final words and death",
+          "readings": [
+            {
+              "book_code": "Deut",
+              "start_chapter": 31,
+              "end_chapter": 34
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "era-02",
+      "title": "The Land and the Judges",
+      "sessions": [
+        {
+          "id": "session-016",
+          "sequence": 16,
+          "title": "Joshua leads Israel into the land",
+          "readings": [
+            {
+              "book_code": "Josh",
+              "start_chapter": 1,
+              "end_chapter": 12
+            }
+          ]
+        },
+        {
+          "id": "session-017",
+          "sequence": 17,
+          "title": "Inheritance, cities and covenant renewal",
+          "readings": [
+            {
+              "book_code": "Josh",
+              "start_chapter": 13,
+              "end_chapter": 24
+            }
+          ]
+        },
+        {
+          "id": "session-018",
+          "sequence": 18,
+          "title": "The judges and Israel’s repeated turning away",
+          "readings": [
+            {
+              "book_code": "Judg",
+              "start_chapter": 1,
+              "end_chapter": 16
+            }
+          ]
+        },
+        {
+          "id": "session-019",
+          "sequence": 19,
+          "title": "Idolatry and civil conflict during the judges",
+          "readings": [
+            {
+              "book_code": "Judg",
+              "start_chapter": 17,
+              "end_chapter": 21
+            }
+          ],
+          "placement_note": "These accounts have no precise position within the period of the judges. They appear here as the narrative’s closing accounts."
+        },
+        {
+          "id": "session-020",
+          "sequence": 20,
+          "title": "Ruth, Boaz and the family line of David",
+          "readings": [
+            {
+              "book_code": "Ruth",
+              "start_chapter": 1,
+              "end_chapter": 4
+            }
+          ],
+          "placement_note": "The story is set during the judges. Its precise date is unknown."
+        }
+      ]
+    },
+    {
+      "id": "era-03",
+      "title": "The United Kingdom",
+      "sessions": [
+        {
+          "id": "session-021",
+          "sequence": 21,
+          "title": "From Adam to Saul and the tribes of Israel",
+          "readings": [
+            {
+              "book_code": "1Chr",
+              "start_chapter": 1,
+              "end_chapter": 9
+            }
+          ],
+          "placement_note": "A genealogical recap before the monarchy. The register includes later generations and returnees."
+        },
+        {
+          "id": "session-022",
+          "sequence": 22,
+          "title": "Samuel and the demand for a king",
+          "readings": [
+            {
+              "book_code": "1Sam",
+              "start_chapter": 1,
+              "end_chapter": 12
+            }
+          ]
+        },
+        {
+          "id": "session-023",
+          "sequence": 23,
+          "title": "Saul’s reign and David’s rise",
+          "readings": [
+            {
+              "book_code": "1Sam",
+              "start_chapter": 13,
+              "end_chapter": 18
+            }
+          ]
+        },
+        {
+          "id": "session-024",
+          "sequence": 24,
+          "title": "David flees from Saul",
+          "readings": [
+            {
+              "book_code": "1Sam",
+              "start_chapter": 19,
+              "end_chapter": 19
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 59,
+              "end_chapter": 59
+            },
+            {
+              "book_code": "1Sam",
+              "start_chapter": 20,
+              "end_chapter": 21
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 34,
+              "end_chapter": 34
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 56,
+              "end_chapter": 56
+            },
+            {
+              "book_code": "1Sam",
+              "start_chapter": 22,
+              "end_chapter": 22
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 52,
+              "end_chapter": 52
+            },
+            {
+              "book_code": "1Sam",
+              "start_chapter": 23,
+              "end_chapter": 23
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 54,
+              "end_chapter": 54
+            },
+            {
+              "book_code": "1Sam",
+              "start_chapter": 24,
+              "end_chapter": 24
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 57,
+              "end_chapter": 57
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 142,
+              "end_chapter": 142
+            },
+            {
+              "book_code": "1Sam",
+              "start_chapter": 25,
+              "end_chapter": 27
+            }
+          ],
+          "placement_note": "Psalms with headings naming these events or people are paired here. The headings of Psalms 57 and 142 do not identify which cave."
+        },
+        {
+          "id": "session-025",
+          "sequence": 25,
+          "title": "Saul’s death",
+          "readings": [
+            {
+              "book_code": "1Sam",
+              "start_chapter": 28,
+              "end_chapter": 31
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 10,
+              "end_chapter": 10
+            }
+          ]
+        },
+        {
+          "id": "session-026",
+          "sequence": 26,
+          "title": "David becomes king and takes Jerusalem",
+          "readings": [
+            {
+              "book_code": "2Sam",
+              "start_chapter": 1,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 5,
+              "end_chapter": 5,
+              "start_verse": 1,
+              "end_verse": 10
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 11,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 5,
+              "end_chapter": 5,
+              "start_verse": 11,
+              "end_verse": 25
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 14,
+              "end_chapter": 14
+            }
+          ]
+        },
+        {
+          "id": "session-027",
+          "sequence": 27,
+          "title": "The ark comes to Jerusalem",
+          "readings": [
+            {
+              "book_code": "2Sam",
+              "start_chapter": 6,
+              "end_chapter": 6,
+              "start_verse": 1,
+              "end_verse": 11
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 13,
+              "end_chapter": 13
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 6,
+              "end_chapter": 6,
+              "start_verse": 12,
+              "end_verse": 23
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 15,
+              "end_chapter": 16
+            }
+          ]
+        },
+        {
+          "id": "session-028",
+          "sequence": 28,
+          "title": "The covenant with David",
+          "readings": [
+            {
+              "book_code": "2Sam",
+              "start_chapter": 7,
+              "end_chapter": 7
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 17,
+              "end_chapter": 17
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 89,
+              "end_chapter": 89
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 132,
+              "end_chapter": 132
+            }
+          ],
+          "placement_note": "Companion psalms reflect the Davidic covenant and Zion. Their composition is undated here.",
+          "study_question": "What does Yahawah promise concerning David’s house, kingdom and throne?"
+        },
+        {
+          "id": "session-029",
+          "sequence": 29,
+          "title": "David’s wars and kindness to Mephibosheth",
+          "readings": [
+            {
+              "book_code": "2Sam",
+              "start_chapter": 8,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 18,
+              "end_chapter": 18
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 60,
+              "end_chapter": 60
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 9,
+              "end_chapter": 9
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 10,
+              "end_chapter": 10
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 19,
+              "end_chapter": 19
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 11,
+              "end_chapter": 11,
+              "start_verse": 1,
+              "end_verse": 1
+            }
+          ],
+          "placement_note": "Psalm 60’s heading connects it to David’s wars."
+        },
+        {
+          "id": "session-030",
+          "sequence": 30,
+          "title": "David, Bathsheba and Nathan’s rebuke",
+          "readings": [
+            {
+              "book_code": "2Sam",
+              "start_chapter": 11,
+              "end_chapter": 11,
+              "start_verse": 2,
+              "end_verse": 27
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 12,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 51,
+              "end_chapter": 51
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 20,
+              "end_chapter": 20,
+              "start_verse": 1,
+              "end_verse": 3
+            }
+          ],
+          "placement_note": "Psalm 51’s heading names Nathan and Bathsheba. First Chronicles 20 also records the campaign against Rabbah."
+        },
+        {
+          "id": "session-031",
+          "sequence": 31,
+          "title": "Absalom’s rebellion and David’s return",
+          "readings": [
+            {
+              "book_code": "2Sam",
+              "start_chapter": 13,
+              "end_chapter": 15
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 3,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 63,
+              "end_chapter": 63
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 16,
+              "end_chapter": 20
+            }
+          ],
+          "placement_note": "Psalm 3 names Absalom. Psalm 63 names the wilderness of Judah and mentions the king, but its occasion is uncertain."
+        },
+        {
+          "id": "session-032",
+          "sequence": 32,
+          "title": "David’s reign in retrospect",
+          "readings": [
+            {
+              "book_code": "2Sam",
+              "start_chapter": 21,
+              "end_chapter": 21
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 20,
+              "end_chapter": 20,
+              "start_verse": 4,
+              "end_verse": 8
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 22,
+              "end_chapter": 22
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 18,
+              "end_chapter": 18
+            },
+            {
+              "book_code": "2Sam",
+              "start_chapter": 23,
+              "end_chapter": 23
+            }
+          ],
+          "placement_note": "Samuel’s concluding accounts include flashbacks. Psalm 18 parallels David’s song in 2 Samuel 22."
+        },
+        {
+          "id": "session-033",
+          "sequence": 33,
+          "title": "The census and the temple site",
+          "readings": [
+            {
+              "book_code": "2Sam",
+              "start_chapter": 24,
+              "end_chapter": 24
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 21,
+              "end_chapter": 22
+            }
+          ]
+        },
+        {
+          "id": "session-034",
+          "sequence": 34,
+          "title": "David’s preparations and Solomon’s succession",
+          "readings": [
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "1Chr",
+              "start_chapter": 23,
+              "end_chapter": 29
+            },
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 2,
+              "end_chapter": 2
+            }
+          ]
+        },
+        {
+          "id": "session-035",
+          "sequence": 35,
+          "title": "Solomon asks for wisdom",
+          "readings": [
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 3,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 4,
+              "end_chapter": 4
+            }
+          ]
+        },
+        {
+          "id": "session-036",
+          "sequence": 36,
+          "title": "Solomon builds and dedicates the temple",
+          "readings": [
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 5,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 2,
+              "end_chapter": 2
+            },
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 6,
+              "end_chapter": 7
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 3,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 8,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 5,
+              "end_chapter": 7
+            }
+          ]
+        },
+        {
+          "id": "session-037",
+          "sequence": 37,
+          "title": "Solomon’s kingdom and its decline",
+          "readings": [
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 9,
+              "end_chapter": 10
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 8,
+              "end_chapter": 9
+            },
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 11,
+              "end_chapter": 11
+            }
+          ]
+        },
+        {
+          "id": "session-038",
+          "sequence": 38,
+          "title": "Wisdom in the Solomonic tradition",
+          "readings": [
+            {
+              "book_code": "Prov",
+              "start_chapter": 1,
+              "end_chapter": 24
+            },
+            {
+              "book_code": "Prov",
+              "start_chapter": 30,
+              "end_chapter": 31
+            },
+            {
+              "book_code": "Eccl",
+              "start_chapter": 1,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "Song",
+              "start_chapter": 1,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 72,
+              "end_chapter": 72
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 127,
+              "end_chapter": 127
+            }
+          ],
+          "placement_note": "Literary association guides placement. Proverbs 30–31 include sayings associated with Agur and Lemuel. Attribution and date vary across the collection."
+        },
+        {
+          "id": "session-039",
+          "sequence": 39,
+          "title": "Job, suffering and the fear of Yahawah",
+          "readings": [
+            {
+              "book_code": "Job",
+              "start_chapter": 1,
+              "end_chapter": 42
+            }
+          ],
+          "placement_note": "An undated wisdom companion. The story’s era and the book’s composition are uncertain."
+        }
+      ]
+    },
+    {
+      "id": "era-04",
+      "title": "The Divided Kingdom and Assyria",
+      "sessions": [
+        {
+          "id": "session-040",
+          "sequence": 40,
+          "title": "Rehoboam, Jeroboam and the division of Israel",
+          "readings": [
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 12,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 10,
+              "end_chapter": 11
+            },
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 13,
+              "end_chapter": 14
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 12,
+              "end_chapter": 12
+            }
+          ],
+          "study_question": "How do Rehoboam’s choices and Jeroboam’s changes to worship help explain the division?"
+        },
+        {
+          "id": "session-041",
+          "sequence": 41,
+          "title": "Abijah, Asa and the northern kings",
+          "readings": [
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 15,
+              "end_chapter": 15
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 13,
+              "end_chapter": 16
+            },
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 16,
+              "end_chapter": 16
+            }
+          ]
+        },
+        {
+          "id": "session-042",
+          "sequence": 42,
+          "title": "Elijah, Ahab and the struggle over Baal worship",
+          "readings": [
+            {
+              "book_code": "2Chr",
+              "start_chapter": 17,
+              "end_chapter": 17
+            },
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 17,
+              "end_chapter": 21
+            }
+          ]
+        },
+        {
+          "id": "session-043",
+          "sequence": 43,
+          "title": "Ahab and Jehoshaphat go to battle",
+          "readings": [
+            {
+              "book_code": "1Kgs",
+              "start_chapter": 22,
+              "end_chapter": 22
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 18,
+              "end_chapter": 20
+            }
+          ]
+        },
+        {
+          "id": "session-044",
+          "sequence": 44,
+          "title": "Elijah’s departure and Elisha’s ministry",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 1,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 21,
+              "end_chapter": 21
+            }
+          ]
+        },
+        {
+          "id": "session-045",
+          "sequence": 45,
+          "title": "Jehu, Athaliah and Joash",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 9,
+              "end_chapter": 10
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 22,
+              "end_chapter": 22
+            },
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 11,
+              "end_chapter": 11
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 23,
+              "end_chapter": 23
+            },
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 12,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 24,
+              "end_chapter": 24
+            }
+          ]
+        },
+        {
+          "id": "session-046",
+          "sequence": 46,
+          "title": "Amaziah, Jeroboam II and Uzziah",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 13,
+              "end_chapter": 14
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 25,
+              "end_chapter": 26
+            },
+            {
+              "book_code": "Jonah",
+              "start_chapter": 1,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "Amos",
+              "start_chapter": 1,
+              "end_chapter": 9
+            }
+          ],
+          "placement_note": "Jonah son of Amittai is named in 2 Kings 14:25. The story of Nineveh has an approximate placement."
+        },
+        {
+          "id": "session-047",
+          "sequence": 47,
+          "title": "Jotham, Ahaz and prophetic warnings",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 15,
+              "end_chapter": 16
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 27,
+              "end_chapter": 28
+            },
+            {
+              "book_code": "Isa",
+              "start_chapter": 1,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "Mic",
+              "start_chapter": 1,
+              "end_chapter": 7
+            },
+            {
+              "book_code": "Hos",
+              "start_chapter": 1,
+              "end_chapter": 14
+            }
+          ],
+          "placement_note": "These prophetic collections span multiple reigns. Isaiah 6 names Uzziah’s death, and Isaiah 7 names Ahaz."
+        },
+        {
+          "id": "session-048",
+          "sequence": 48,
+          "title": "Hezekiah restores worship",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 18,
+              "end_chapter": 18,
+              "start_verse": 1,
+              "end_verse": 8
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 29,
+              "end_chapter": 31
+            },
+            {
+              "book_code": "Prov",
+              "start_chapter": 25,
+              "end_chapter": 29
+            }
+          ],
+          "placement_note": "Proverbs 25:1 credits Hezekiah’s men with copying this collection."
+        },
+        {
+          "id": "session-049",
+          "sequence": 49,
+          "title": "The fall of Samaria and Israel’s captivity",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 17,
+              "end_chapter": 17
+            },
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 18,
+              "end_chapter": 18,
+              "start_verse": 9,
+              "end_verse": 12
+            },
+            {
+              "book_code": "Tob",
+              "start_chapter": 1,
+              "end_chapter": 14
+            }
+          ],
+          "placement_note": "Tobit is read for its Assyrian exile setting. Its family story spans generations.",
+          "study_question": "What reasons does Kings give for the captivity, and how does Tobit portray faithfulness in exile?"
+        },
+        {
+          "id": "session-050",
+          "sequence": 50,
+          "title": "Assyria threatens Jerusalem",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 18,
+              "end_chapter": 18,
+              "start_verse": 13,
+              "end_verse": 37
+            },
+            {
+              "book_code": "Isa",
+              "start_chapter": 36,
+              "end_chapter": 36
+            },
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 19,
+              "end_chapter": 19
+            },
+            {
+              "book_code": "Isa",
+              "start_chapter": 37,
+              "end_chapter": 37
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 32,
+              "end_chapter": 32,
+              "start_verse": 1,
+              "end_verse": 23
+            }
+          ]
+        },
+        {
+          "id": "session-051",
+          "sequence": 51,
+          "title": "Hezekiah’s illness and Babylon’s envoys",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 20,
+              "end_chapter": 20
+            },
+            {
+              "book_code": "Isa",
+              "start_chapter": 38,
+              "end_chapter": 39
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 32,
+              "end_chapter": 32,
+              "start_verse": 24,
+              "end_verse": 33
+            }
+          ],
+          "placement_note": "The illness and embassy appear here in the order used by Kings and Isaiah. Their timing relative to the invasion is debated."
+        },
+        {
+          "id": "session-052",
+          "sequence": 52,
+          "title": "Oracles concerning the nations and Zion",
+          "readings": [
+            {
+              "book_code": "Isa",
+              "start_chapter": 13,
+              "end_chapter": 35
+            }
+          ],
+          "placement_note": "These oracles have varied settings and horizons. Read them as companions to the Assyrian and Babylonian crises."
+        },
+        {
+          "id": "session-053",
+          "sequence": 53,
+          "title": "Manasseh’s captivity and repentance",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 21,
+              "end_chapter": 21
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 33,
+              "end_chapter": 33
+            },
+            {
+              "book_code": "PrMan",
+              "start_chapter": 1,
+              "end_chapter": 1
+            }
+          ],
+          "study_question": "What does Chronicles add about Manasseh’s captivity and response? How does the prayer express repentance?"
+        },
+        {
+          "id": "session-054",
+          "sequence": 54,
+          "title": "Josiah’s reforms and the fall of Nineveh",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 22,
+              "end_chapter": 22
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 34,
+              "end_chapter": 34
+            },
+            {
+              "book_code": "Zeph",
+              "start_chapter": 1,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "Nah",
+              "start_chapter": 1,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 23,
+              "end_chapter": 23,
+              "start_verse": 1,
+              "end_verse": 30
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 35,
+              "end_chapter": 35
+            },
+            {
+              "book_code": "1Esd",
+              "start_chapter": 1,
+              "end_chapter": 1
+            }
+          ],
+          "placement_note": "Zephaniah names Josiah’s reign. Nahum concerns Nineveh’s downfall. First Esdras 1 retells Josiah’s Passover and extends to Jerusalem’s fall."
+        }
+      ]
+    },
+    {
+      "id": "era-05",
+      "title": "Babylon and the Exile",
+      "sessions": [
+        {
+          "id": "session-055",
+          "sequence": 55,
+          "title": "Babylon rises and Jeremiah warns Judah",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 23,
+              "end_chapter": 23,
+              "start_verse": 31,
+              "end_verse": 37
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 36,
+              "end_chapter": 36,
+              "start_verse": 1,
+              "end_verse": 8
+            },
+            {
+              "book_code": "Hab",
+              "start_chapter": 1,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 1,
+              "end_chapter": 20
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 26,
+              "end_chapter": 26
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 25,
+              "end_chapter": 25
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 35,
+              "end_chapter": 36
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 45,
+              "end_chapter": 49
+            }
+          ],
+          "placement_note": "Jeremiah’s oracles span several reigns. Jeremiah 25, 36, 45 and 46 supply Jehoiakim-era anchors, while other passages are grouped by context."
+        },
+        {
+          "id": "session-056",
+          "sequence": 56,
+          "title": "Deportations begin and Daniel serves in Babylon",
+          "readings": [
+            {
+              "book_code": "Dan",
+              "start_chapter": 1,
+              "end_chapter": 2
+            },
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 24,
+              "end_chapter": 24,
+              "start_verse": 1,
+              "end_verse": 17
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 36,
+              "end_chapter": 36,
+              "start_verse": 9,
+              "end_verse": 10
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 22,
+              "end_chapter": 24
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 29,
+              "end_chapter": 29
+            },
+            {
+              "book_code": "Ezek",
+              "start_chapter": 1,
+              "end_chapter": 7
+            }
+          ],
+          "placement_note": "Daniel 1 uses Jehoiakim’s reign as its setting. Ezekiel begins with the exiles from Jehoiachin’s deportation."
+        },
+        {
+          "id": "session-057",
+          "sequence": 57,
+          "title": "Zedekiah’s reign and the warnings before the siege",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 24,
+              "end_chapter": 24,
+              "start_verse": 18,
+              "end_verse": 20
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 27,
+              "end_chapter": 28
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 51,
+              "end_chapter": 51
+            },
+            {
+              "book_code": "Ezek",
+              "start_chapter": 8,
+              "end_chapter": 23
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 21,
+              "end_chapter": 21
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 34,
+              "end_chapter": 34
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 37,
+              "end_chapter": 38
+            }
+          ],
+          "placement_note": "Jeremiah 51 includes a commission from Zedekiah’s fourth year and later-looking oracles against Babylon."
+        },
+        {
+          "id": "session-058",
+          "sequence": 58,
+          "title": "Nebuchadnezzar’s court and trials of faith",
+          "readings": [
+            {
+              "book_code": "Sus",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "Dan",
+              "start_chapter": 3,
+              "end_chapter": 3,
+              "start_verse": 1,
+              "end_verse": 23
+            },
+            {
+              "book_code": "SgThree",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "Dan",
+              "start_chapter": 3,
+              "end_chapter": 3,
+              "start_verse": 24,
+              "end_verse": 30
+            },
+            {
+              "book_code": "Dan",
+              "start_chapter": 4,
+              "end_chapter": 4
+            }
+          ],
+          "placement_note": "Song of the Three belongs within the furnace scene in Daniel 3. Susanna lacks a firm date."
+        },
+        {
+          "id": "session-059",
+          "sequence": 59,
+          "title": "Jerusalem falls and the temple is destroyed",
+          "readings": [
+            {
+              "book_code": "Ezek",
+              "start_chapter": 24,
+              "end_chapter": 24
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 30,
+              "end_chapter": 33
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 39,
+              "end_chapter": 39
+            },
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 25,
+              "end_chapter": 25,
+              "start_verse": 1,
+              "end_verse": 21
+            },
+            {
+              "book_code": "2Chr",
+              "start_chapter": 36,
+              "end_chapter": 36,
+              "start_verse": 11,
+              "end_verse": 21
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 52,
+              "end_chapter": 52
+            },
+            {
+              "book_code": "Lam",
+              "start_chapter": 1,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "Obad",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 137,
+              "end_chapter": 137
+            }
+          ],
+          "placement_note": "Jeremiah 52 extends to Jehoiachin’s release. Obadiah is paired with Jerusalem’s fall on a commonly proposed reading.",
+          "study_question": "How do Kings, Jeremiah and Lamentations describe the same loss from different perspectives?"
+        },
+        {
+          "id": "session-060",
+          "sequence": 60,
+          "title": "Life after Jerusalem falls",
+          "readings": [
+            {
+              "book_code": "2Kgs",
+              "start_chapter": 25,
+              "end_chapter": 25,
+              "start_verse": 22,
+              "end_verse": 30
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 40,
+              "end_chapter": 44
+            },
+            {
+              "book_code": "Bar",
+              "start_chapter": 1,
+              "end_chapter": 6
+            },
+            {
+              "book_code": "Jer",
+              "start_chapter": 50,
+              "end_chapter": 50
+            },
+            {
+              "book_code": "Ezek",
+              "start_chapter": 25,
+              "end_chapter": 39
+            }
+          ],
+          "placement_note": "Baruch is placed by its exile setting. Chapter 6 is the Letter of Jeremiah. Some of Ezekiel’s oracles here look back to earlier events."
+        },
+        {
+          "id": "session-061",
+          "sequence": 61,
+          "title": "Restoration promised to the exiles",
+          "readings": [
+            {
+              "book_code": "Isa",
+              "start_chapter": 40,
+              "end_chapter": 55
+            },
+            {
+              "book_code": "Ezek",
+              "start_chapter": 40,
+              "end_chapter": 48
+            }
+          ],
+          "placement_note": "Isaiah 44–45 name Cyrus. Ezekiel’s temple vision dates itself after Jerusalem’s fall."
+        },
+        {
+          "id": "session-062",
+          "sequence": 62,
+          "title": "Daniel’s visions and the end of Babylonian rule",
+          "readings": [
+            {
+              "book_code": "Dan",
+              "start_chapter": 7,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "Dan",
+              "start_chapter": 5,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "Dan",
+              "start_chapter": 9,
+              "end_chapter": 9
+            },
+            {
+              "book_code": "Dan",
+              "start_chapter": 6,
+              "end_chapter": 6
+            },
+            {
+              "book_code": "Bel",
+              "start_chapter": 1,
+              "end_chapter": 1
+            }
+          ],
+          "placement_note": "Chapters 7–8 date their visions to Belshazzar’s reign before the fall described in Daniel 5. Bel and the Dragon is a court-story companion whose opening names Cyrus in the KJV Apocrypha."
+        }
+      ]
+    },
+    {
+      "id": "era-06",
+      "title": "Persia, Return and Restoration",
+      "sessions": [
+        {
+          "id": "session-063",
+          "sequence": 63,
+          "title": "Cyrus authorizes the return and rebuilding begins",
+          "readings": [
+            {
+              "book_code": "2Chr",
+              "start_chapter": 36,
+              "end_chapter": 36,
+              "start_verse": 22,
+              "end_verse": 23
+            },
+            {
+              "book_code": "Ezra",
+              "start_chapter": 1,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "1Esd",
+              "start_chapter": 2,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "Dan",
+              "start_chapter": 10,
+              "end_chapter": 12
+            }
+          ],
+          "placement_note": "Ezra 4 previews later opposition before returning to Darius. First Esdras includes overlapping material and its own court narrative."
+        },
+        {
+          "id": "session-064",
+          "sequence": 64,
+          "title": "Haggai, Zechariah and the second temple",
+          "readings": [
+            {
+              "book_code": "Hag",
+              "start_chapter": 1,
+              "end_chapter": 2
+            },
+            {
+              "book_code": "Zech",
+              "start_chapter": 1,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "Ezra",
+              "start_chapter": 5,
+              "end_chapter": 6
+            },
+            {
+              "book_code": "1Esd",
+              "start_chapter": 6,
+              "end_chapter": 7
+            }
+          ]
+        },
+        {
+          "id": "session-065",
+          "sequence": 65,
+          "title": "Hope for restored Zion",
+          "readings": [
+            {
+              "book_code": "Isa",
+              "start_chapter": 56,
+              "end_chapter": 66
+            },
+            {
+              "book_code": "Zech",
+              "start_chapter": 9,
+              "end_chapter": 14
+            }
+          ],
+          "placement_note": "These prophetic collections have differing dates and horizons. They are placed by restoration themes."
+        },
+        {
+          "id": "session-066",
+          "sequence": 66,
+          "title": "Esther and the deliverance commemorated at Purim",
+          "readings": [
+            {
+              "book_code": "Esth",
+              "start_chapter": 1,
+              "end_chapter": 10
+            },
+            {
+              "book_code": "AddEsth",
+              "start_chapter": 10,
+              "end_chapter": 10,
+              "start_verse": 4,
+              "end_verse": 13
+            },
+            {
+              "book_code": "AddEsth",
+              "start_chapter": 11,
+              "end_chapter": 16
+            }
+          ],
+          "placement_note": "Ahasuerus is commonly identified with Xerxes I. The Greek additions supplement this story. They begin at 10:4 in traditional KJV numbering."
+        },
+        {
+          "id": "session-067",
+          "sequence": 67,
+          "title": "Ezra teaches the Torah and Nehemiah rebuilds Jerusalem",
+          "readings": [
+            {
+              "book_code": "Ezra",
+              "start_chapter": 7,
+              "end_chapter": 10
+            },
+            {
+              "book_code": "1Esd",
+              "start_chapter": 8,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "Neh",
+              "start_chapter": 1,
+              "end_chapter": 7
+            },
+            {
+              "book_code": "Neh",
+              "start_chapter": 8,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "1Esd",
+              "start_chapter": 9,
+              "end_chapter": 9
+            },
+            {
+              "book_code": "Neh",
+              "start_chapter": 9,
+              "end_chapter": 13
+            },
+            {
+              "book_code": "Mal",
+              "start_chapter": 1,
+              "end_chapter": 4
+            }
+          ],
+          "placement_note": "First Esdras 9 overlaps the public reading in Nehemiah 8. Malachi is a temple-era companion with no securely fixed year.",
+          "study_question": "What changes when the people hear and understand the Torah in Nehemiah 8 and 1 Esdras 9?"
+        },
+        {
+          "id": "session-068",
+          "sequence": 68,
+          "title": "Joel and the day of Yahawah",
+          "readings": [
+            {
+              "book_code": "Joel",
+              "start_chapter": 1,
+              "end_chapter": 3
+            }
+          ],
+          "placement_note": "Joel’s date is disputed. This is a second-temple study placement."
+        },
+        {
+          "id": "session-069",
+          "sequence": 69,
+          "title": "Psalms for prayer and worship (1)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 2,
+              "end_chapter": 2
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 4,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 5,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 6,
+              "end_chapter": 6
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 7,
+              "end_chapter": 7
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 8,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 9,
+              "end_chapter": 9
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 10,
+              "end_chapter": 10
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 11,
+              "end_chapter": 11
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 12,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 13,
+              "end_chapter": 13
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 14,
+              "end_chapter": 14
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 15,
+              "end_chapter": 15
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 16,
+              "end_chapter": 16
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        },
+        {
+          "id": "session-070",
+          "sequence": 70,
+          "title": "Psalms for prayer and worship (2)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 17,
+              "end_chapter": 17
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 19,
+              "end_chapter": 19
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 20,
+              "end_chapter": 20
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 21,
+              "end_chapter": 21
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 22,
+              "end_chapter": 22
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 23,
+              "end_chapter": 23
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 24,
+              "end_chapter": 24
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 25,
+              "end_chapter": 25
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 26,
+              "end_chapter": 26
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 27,
+              "end_chapter": 27
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 28,
+              "end_chapter": 28
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 29,
+              "end_chapter": 29
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 30,
+              "end_chapter": 30
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 31,
+              "end_chapter": 31
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 32,
+              "end_chapter": 32
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        },
+        {
+          "id": "session-071",
+          "sequence": 71,
+          "title": "Psalms for prayer and worship (3)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 33,
+              "end_chapter": 33
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 35,
+              "end_chapter": 35
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 36,
+              "end_chapter": 36
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 37,
+              "end_chapter": 37
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 38,
+              "end_chapter": 38
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 39,
+              "end_chapter": 39
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 40,
+              "end_chapter": 40
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 41,
+              "end_chapter": 41
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 42,
+              "end_chapter": 42
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 43,
+              "end_chapter": 43
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 44,
+              "end_chapter": 44
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 45,
+              "end_chapter": 45
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 46,
+              "end_chapter": 46
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 47,
+              "end_chapter": 47
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 48,
+              "end_chapter": 48
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        },
+        {
+          "id": "session-072",
+          "sequence": 72,
+          "title": "Psalms for prayer and worship (4)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 49,
+              "end_chapter": 49
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 50,
+              "end_chapter": 50
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 53,
+              "end_chapter": 53
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 55,
+              "end_chapter": 55
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 58,
+              "end_chapter": 58
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 61,
+              "end_chapter": 61
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 62,
+              "end_chapter": 62
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 64,
+              "end_chapter": 64
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 65,
+              "end_chapter": 65
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 66,
+              "end_chapter": 66
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 67,
+              "end_chapter": 67
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 68,
+              "end_chapter": 68
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 69,
+              "end_chapter": 69
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 70,
+              "end_chapter": 70
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 71,
+              "end_chapter": 71
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        },
+        {
+          "id": "session-073",
+          "sequence": 73,
+          "title": "Psalms for prayer and worship (5)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 73,
+              "end_chapter": 73
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 74,
+              "end_chapter": 74
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 75,
+              "end_chapter": 75
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 76,
+              "end_chapter": 76
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 77,
+              "end_chapter": 77
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 78,
+              "end_chapter": 78
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 79,
+              "end_chapter": 79
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 80,
+              "end_chapter": 80
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 81,
+              "end_chapter": 81
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 82,
+              "end_chapter": 82
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 83,
+              "end_chapter": 83
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 84,
+              "end_chapter": 84
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 85,
+              "end_chapter": 85
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 86,
+              "end_chapter": 86
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 87,
+              "end_chapter": 87
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        },
+        {
+          "id": "session-074",
+          "sequence": 74,
+          "title": "Psalms for prayer and worship (6)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 88,
+              "end_chapter": 88
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 91,
+              "end_chapter": 91
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 92,
+              "end_chapter": 92
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 93,
+              "end_chapter": 93
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 94,
+              "end_chapter": 94
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 95,
+              "end_chapter": 95
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 96,
+              "end_chapter": 96
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 97,
+              "end_chapter": 97
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 98,
+              "end_chapter": 98
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 99,
+              "end_chapter": 99
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 100,
+              "end_chapter": 100
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 101,
+              "end_chapter": 101
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 102,
+              "end_chapter": 102
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 103,
+              "end_chapter": 103
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 104,
+              "end_chapter": 104
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        },
+        {
+          "id": "session-075",
+          "sequence": 75,
+          "title": "Psalms for prayer and worship (7)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 105,
+              "end_chapter": 105
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 106,
+              "end_chapter": 106
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 107,
+              "end_chapter": 107
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 108,
+              "end_chapter": 108
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 109,
+              "end_chapter": 109
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 110,
+              "end_chapter": 110
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 111,
+              "end_chapter": 111
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 112,
+              "end_chapter": 112
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 113,
+              "end_chapter": 113
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 114,
+              "end_chapter": 114
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 115,
+              "end_chapter": 115
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 116,
+              "end_chapter": 116
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 117,
+              "end_chapter": 117
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 118,
+              "end_chapter": 118
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 119,
+              "end_chapter": 119
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        },
+        {
+          "id": "session-076",
+          "sequence": 76,
+          "title": "Psalms for prayer and worship (8)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 120,
+              "end_chapter": 120
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 121,
+              "end_chapter": 121
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 122,
+              "end_chapter": 122
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 123,
+              "end_chapter": 123
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 124,
+              "end_chapter": 124
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 125,
+              "end_chapter": 125
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 126,
+              "end_chapter": 126
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 128,
+              "end_chapter": 128
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 129,
+              "end_chapter": 129
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 130,
+              "end_chapter": 130
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 131,
+              "end_chapter": 131
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 133,
+              "end_chapter": 133
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 134,
+              "end_chapter": 134
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 135,
+              "end_chapter": 135
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 136,
+              "end_chapter": 136
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        },
+        {
+          "id": "session-077",
+          "sequence": 77,
+          "title": "Psalms for prayer and worship (9)",
+          "readings": [
+            {
+              "book_code": "Ps",
+              "start_chapter": 138,
+              "end_chapter": 138
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 139,
+              "end_chapter": 139
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 140,
+              "end_chapter": 140
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 141,
+              "end_chapter": 141
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 143,
+              "end_chapter": 143
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 144,
+              "end_chapter": 144
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 145,
+              "end_chapter": 145
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 146,
+              "end_chapter": 146
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 147,
+              "end_chapter": 147
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 148,
+              "end_chapter": 148
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 149,
+              "end_chapter": 149
+            },
+            {
+              "book_code": "Ps",
+              "start_chapter": 150,
+              "end_chapter": 150
+            }
+          ],
+          "placement_note": "This companion collection spans multiple eras. Many psalms lack a dated occasion."
+        }
+      ]
+    },
+    {
+      "id": "era-07",
+      "title": "Greek Rule, the Maccabees and Late Second Temple Writings",
+      "sessions": [
+        {
+          "id": "session-078",
+          "sequence": 78,
+          "title": "Wisdom and Torah in the Second Temple period",
+          "readings": [
+            {
+              "book_code": "Sir",
+              "start_chapter": 1,
+              "end_chapter": 51
+            }
+          ],
+          "placement_note": "Read the translator’s prologue if present in the edition. Sirach’s Hebrew work is earlier than its Greek translation."
+        },
+        {
+          "id": "session-079",
+          "sequence": 79,
+          "title": "Judith and deliverance from an invading army",
+          "readings": [
+            {
+              "book_code": "Jdt",
+              "start_chapter": 1,
+              "end_chapter": 16
+            }
+          ],
+          "placement_note": "The story combines Assyrian, Babylonian and restored-temple details. This is a thematic placement without a proposed year for the siege."
+        },
+        {
+          "id": "session-080",
+          "sequence": 80,
+          "title": "Alexander, the Seleucids and the crisis under Antiochus IV",
+          "readings": [
+            {
+              "book_code": "1Macc",
+              "start_chapter": 1,
+              "end_chapter": 1,
+              "start_verse": 1,
+              "end_verse": 10
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 3,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "1Macc",
+              "start_chapter": 1,
+              "end_chapter": 1,
+              "start_verse": 11,
+              "end_verse": 64
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 5,
+              "end_chapter": 7
+            }
+          ]
+        },
+        {
+          "id": "session-081",
+          "sequence": 81,
+          "title": "Mattathias, Judas and the rededication of the temple",
+          "readings": [
+            {
+              "book_code": "1Macc",
+              "start_chapter": 2,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 8,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "1Macc",
+              "start_chapter": 4,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 10,
+              "end_chapter": 10,
+              "start_verse": 1,
+              "end_verse": 8
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 9,
+              "end_chapter": 9
+            }
+          ],
+          "placement_note": "The two histories differ in the sequence of Antiochus’s death and the purification. Compare the narratives in their own order as well.",
+          "study_question": "What was restored at the temple, and how do the two accounts describe the dedication?"
+        },
+        {
+          "id": "session-082",
+          "sequence": 82,
+          "title": "Judas campaigns and confronts Nicanor",
+          "readings": [
+            {
+              "book_code": "1Macc",
+              "start_chapter": 5,
+              "end_chapter": 6
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 10,
+              "end_chapter": 10,
+              "start_verse": 9,
+              "end_verse": 38
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 11,
+              "end_chapter": 13
+            },
+            {
+              "book_code": "1Macc",
+              "start_chapter": 7,
+              "end_chapter": 7
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 14,
+              "end_chapter": 15
+            }
+          ],
+          "placement_note": "Campaigns are grouped by broad phase. The chapters contain events whose order differs across accounts."
+        },
+        {
+          "id": "session-083",
+          "sequence": 83,
+          "title": "Jonathan, Simon and the rise of Hasmonean rule",
+          "readings": [
+            {
+              "book_code": "1Macc",
+              "start_chapter": 8,
+              "end_chapter": 16
+            },
+            {
+              "book_code": "2Macc",
+              "start_chapter": 1,
+              "end_chapter": 2
+            }
+          ],
+          "placement_note": "Second Maccabees 1–2 are prefatory letters, one containing a date commonly equated with 124 BCE. First Maccabees 8 covers Judas’s Roman alliance before the book moves on to Jonathan."
+        },
+        {
+          "id": "session-084",
+          "sequence": 84,
+          "title": "Wisdom of Solomon and the hope of the righteous",
+          "readings": [
+            {
+              "book_code": "Wis",
+              "start_chapter": 1,
+              "end_chapter": 19
+            }
+          ],
+          "placement_note": "Late Second Temple wisdom in a Solomonic voice. Its exact date is uncertain."
+        }
+      ]
+    },
+    {
+      "id": "era-08",
+      "title": "The Life of Yahawashi",
+      "sessions": [
+        {
+          "id": "session-085",
+          "sequence": 85,
+          "title": "The Word, the genealogies and the births",
+          "readings": [
+            {
+              "book_code": "John",
+              "start_chapter": 1,
+              "end_chapter": 1,
+              "start_verse": 1,
+              "end_verse": 18
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 1,
+              "end_chapter": 2
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 2,
+              "end_chapter": 2
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 3,
+              "end_chapter": 3,
+              "start_verse": 23,
+              "end_verse": 38
+            }
+          ],
+          "placement_note": "Luke 2 spans infancy to age twelve. Use Matthew 2 alongside the infancy material."
+        },
+        {
+          "id": "session-086",
+          "sequence": 86,
+          "title": "John the Baptist, the baptism and the temptation",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 3,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 1,
+              "end_chapter": 1,
+              "start_verse": 1,
+              "end_verse": 13
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 3,
+              "end_chapter": 3,
+              "start_verse": 1,
+              "end_verse": 22
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 4,
+              "end_chapter": 4,
+              "start_verse": 1,
+              "end_verse": 11
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 4,
+              "end_chapter": 4,
+              "start_verse": 1,
+              "end_verse": 13
+            },
+            {
+              "book_code": "John",
+              "start_chapter": 1,
+              "end_chapter": 1,
+              "start_verse": 19,
+              "end_verse": 51
+            }
+          ]
+        },
+        {
+          "id": "session-087",
+          "sequence": 87,
+          "title": "Cana, the first Passover in John and Samaria",
+          "readings": [
+            {
+              "book_code": "John",
+              "start_chapter": 2,
+              "end_chapter": 4
+            }
+          ],
+          "placement_note": "John places a temple cleansing here. The Synoptic Gospels report a cleansing in the final Jerusalem visit."
+        },
+        {
+          "id": "session-088",
+          "sequence": 88,
+          "title": "Yahawashi begins his ministry in Galilee",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 4,
+              "end_chapter": 4,
+              "start_verse": 12,
+              "end_verse": 25
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 1,
+              "end_chapter": 1,
+              "start_verse": 14,
+              "end_verse": 45
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 4,
+              "end_chapter": 4,
+              "start_verse": 14,
+              "end_verse": 44
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 5,
+              "end_chapter": 5,
+              "start_verse": 1,
+              "end_verse": 16
+            }
+          ]
+        },
+        {
+          "id": "session-089",
+          "sequence": 89,
+          "title": "Healing, the Sabbath and the calling of the twelve",
+          "readings": [
+            {
+              "book_code": "Mark",
+              "start_chapter": 2,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 5,
+              "end_chapter": 5,
+              "start_verse": 17,
+              "end_verse": 39
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 6,
+              "end_chapter": 6,
+              "start_verse": 1,
+              "end_verse": 19
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 9,
+              "end_chapter": 9,
+              "start_verse": 1,
+              "end_verse": 17
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 12,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "John",
+              "start_chapter": 5,
+              "end_chapter": 5
+            }
+          ]
+        },
+        {
+          "id": "session-090",
+          "sequence": 90,
+          "title": "Kingdom teaching and the Sermon on the Mount",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 5,
+              "end_chapter": 7
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 6,
+              "end_chapter": 6,
+              "start_verse": 20,
+              "end_verse": 49
+            }
+          ]
+        },
+        {
+          "id": "session-091",
+          "sequence": 91,
+          "title": "Authority over sickness, storms and death",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 8,
+              "end_chapter": 8
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 9,
+              "end_chapter": 9,
+              "start_verse": 18,
+              "end_verse": 38
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 7,
+              "end_chapter": 7
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 4,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 13,
+              "end_chapter": 13
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 8,
+              "end_chapter": 8
+            }
+          ]
+        },
+        {
+          "id": "session-092",
+          "sequence": 92,
+          "title": "The twelve are sent and the crowds are fed",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 10,
+              "end_chapter": 11
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 14,
+              "end_chapter": 14
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 6,
+              "end_chapter": 6
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 9,
+              "end_chapter": 9,
+              "start_verse": 1,
+              "end_verse": 17
+            },
+            {
+              "book_code": "John",
+              "start_chapter": 6,
+              "end_chapter": 6
+            }
+          ]
+        },
+        {
+          "id": "session-093",
+          "sequence": 93,
+          "title": "From Galilee to the confession and transfiguration",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 15,
+              "end_chapter": 18
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 7,
+              "end_chapter": 9
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 9,
+              "end_chapter": 9,
+              "start_verse": 18,
+              "end_verse": 62
+            }
+          ]
+        },
+        {
+          "id": "session-094",
+          "sequence": 94,
+          "title": "The journey toward Jerusalem and the feasts",
+          "readings": [
+            {
+              "book_code": "Luke",
+              "start_chapter": 10,
+              "end_chapter": 17
+            },
+            {
+              "book_code": "John",
+              "start_chapter": 7,
+              "end_chapter": 10
+            }
+          ],
+          "placement_note": "Luke and John organize this period differently. Exact sequence across these sections is uncertain."
+        },
+        {
+          "id": "session-095",
+          "sequence": 95,
+          "title": "Lazarus and the approach to Jerusalem",
+          "readings": [
+            {
+              "book_code": "John",
+              "start_chapter": 11,
+              "end_chapter": 11
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 19,
+              "end_chapter": 20
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 10,
+              "end_chapter": 10
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 18,
+              "end_chapter": 18
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 19,
+              "end_chapter": 19,
+              "start_verse": 1,
+              "end_verse": 27
+            }
+          ]
+        },
+        {
+          "id": "session-096",
+          "sequence": 96,
+          "title": "The entry, temple and teaching in Jerusalem",
+          "readings": [
+            {
+              "book_code": "John",
+              "start_chapter": 12,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 21,
+              "end_chapter": 23
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 11,
+              "end_chapter": 12
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 19,
+              "end_chapter": 19,
+              "start_verse": 28,
+              "end_verse": 48
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 20,
+              "end_chapter": 20
+            }
+          ]
+        },
+        {
+          "id": "session-097",
+          "sequence": 97,
+          "title": "The Mount of Olives and the last supper",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 24,
+              "end_chapter": 25
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 13,
+              "end_chapter": 13
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 21,
+              "end_chapter": 21
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 26,
+              "end_chapter": 26,
+              "start_verse": 1,
+              "end_verse": 35
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 14,
+              "end_chapter": 14,
+              "start_verse": 1,
+              "end_verse": 31
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 22,
+              "end_chapter": 22,
+              "start_verse": 1,
+              "end_verse": 38
+            },
+            {
+              "book_code": "John",
+              "start_chapter": 13,
+              "end_chapter": 17
+            }
+          ]
+        },
+        {
+          "id": "session-098",
+          "sequence": 98,
+          "title": "The arrest, trials, crucifixion and burial",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 26,
+              "end_chapter": 26,
+              "start_verse": 36,
+              "end_verse": 75
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 14,
+              "end_chapter": 14,
+              "start_verse": 32,
+              "end_verse": 72
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 22,
+              "end_chapter": 22,
+              "start_verse": 39,
+              "end_verse": 71
+            },
+            {
+              "book_code": "John",
+              "start_chapter": 18,
+              "end_chapter": 18
+            },
+            {
+              "book_code": "Matt",
+              "start_chapter": 27,
+              "end_chapter": 27
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 15,
+              "end_chapter": 15
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 23,
+              "end_chapter": 23
+            },
+            {
+              "book_code": "John",
+              "start_chapter": 19,
+              "end_chapter": 19
+            }
+          ]
+        },
+        {
+          "id": "session-099",
+          "sequence": 99,
+          "title": "The resurrection, appearances and commission",
+          "readings": [
+            {
+              "book_code": "Matt",
+              "start_chapter": 28,
+              "end_chapter": 28
+            },
+            {
+              "book_code": "Mark",
+              "start_chapter": 16,
+              "end_chapter": 16
+            },
+            {
+              "book_code": "Luke",
+              "start_chapter": 24,
+              "end_chapter": 24
+            },
+            {
+              "book_code": "John",
+              "start_chapter": 20,
+              "end_chapter": 21
+            }
+          ],
+          "study_question": "Who witnesses the resurrection in each account, and what instructions does Yahawashi give?"
+        }
+      ]
+    },
+    {
+      "id": "era-09",
+      "title": "Acts and the Letters",
+      "sessions": [
+        {
+          "id": "session-100",
+          "sequence": 100,
+          "title": "The ascension, Pentecost and the assembly in Jerusalem",
+          "readings": [
+            {
+              "book_code": "Acts",
+              "start_chapter": 1,
+              "end_chapter": 5
+            }
+          ]
+        },
+        {
+          "id": "session-101",
+          "sequence": 101,
+          "title": "Stephen, persecution and Saul’s conversion",
+          "readings": [
+            {
+              "book_code": "Acts",
+              "start_chapter": 6,
+              "end_chapter": 9
+            }
+          ]
+        },
+        {
+          "id": "session-102",
+          "sequence": 102,
+          "title": "Cornelius, Antioch and Peter’s deliverance",
+          "readings": [
+            {
+              "book_code": "Acts",
+              "start_chapter": 10,
+              "end_chapter": 12
+            }
+          ]
+        },
+        {
+          "id": "session-103",
+          "sequence": 103,
+          "title": "The first journey and the Jerusalem council",
+          "readings": [
+            {
+              "book_code": "Acts",
+              "start_chapter": 13,
+              "end_chapter": 15
+            },
+            {
+              "book_code": "Gal",
+              "start_chapter": 1,
+              "end_chapter": 6
+            },
+            {
+              "book_code": "Jas",
+              "start_chapter": 1,
+              "end_chapter": 5
+            }
+          ],
+          "placement_note": "Galatians may date before or after the council depending on the reconstruction. James is an early-assembly study placement."
+        },
+        {
+          "id": "session-104",
+          "sequence": 104,
+          "title": "The second journey and the letters to Thessalonica",
+          "readings": [
+            {
+              "book_code": "Acts",
+              "start_chapter": 16,
+              "end_chapter": 18
+            },
+            {
+              "book_code": "1Thess",
+              "start_chapter": 1,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "2Thess",
+              "start_chapter": 1,
+              "end_chapter": 3
+            }
+          ]
+        },
+        {
+          "id": "session-105",
+          "sequence": 105,
+          "title": "Ephesus, Macedonia and the collection for Jerusalem",
+          "readings": [
+            {
+              "book_code": "Acts",
+              "start_chapter": 19,
+              "end_chapter": 19
+            },
+            {
+              "book_code": "1Cor",
+              "start_chapter": 1,
+              "end_chapter": 16
+            },
+            {
+              "book_code": "Acts",
+              "start_chapter": 20,
+              "end_chapter": 20,
+              "start_verse": 1,
+              "end_verse": 2
+            },
+            {
+              "book_code": "2Cor",
+              "start_chapter": 1,
+              "end_chapter": 13
+            },
+            {
+              "book_code": "Acts",
+              "start_chapter": 20,
+              "end_chapter": 20,
+              "start_verse": 3,
+              "end_verse": 3
+            },
+            {
+              "book_code": "Rom",
+              "start_chapter": 1,
+              "end_chapter": 16
+            },
+            {
+              "book_code": "Acts",
+              "start_chapter": 20,
+              "end_chapter": 20,
+              "start_verse": 4,
+              "end_verse": 38
+            }
+          ],
+          "placement_note": "Romans is commonly placed around the time Paul was in Greece before traveling to Jerusalem."
+        },
+        {
+          "id": "session-106",
+          "sequence": 106,
+          "title": "Paul’s arrest, hearings and voyage to Rome",
+          "readings": [
+            {
+              "book_code": "Acts",
+              "start_chapter": 21,
+              "end_chapter": 28
+            }
+          ]
+        },
+        {
+          "id": "session-107",
+          "sequence": 107,
+          "title": "Letters from imprisonment",
+          "readings": [
+            {
+              "book_code": "Phil",
+              "start_chapter": 1,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "Col",
+              "start_chapter": 1,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "Phlm",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "Eph",
+              "start_chapter": 1,
+              "end_chapter": 6
+            }
+          ],
+          "placement_note": "Grouped after Acts 28 by the traditional Roman imprisonment setting. Place and date are debated for some letters."
+        },
+        {
+          "id": "session-108",
+          "sequence": 108,
+          "title": "Pastoral instruction and endurance under pressure",
+          "readings": [
+            {
+              "book_code": "1Tim",
+              "start_chapter": 1,
+              "end_chapter": 6
+            },
+            {
+              "book_code": "Titus",
+              "start_chapter": 1,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "2Tim",
+              "start_chapter": 1,
+              "end_chapter": 4
+            },
+            {
+              "book_code": "Heb",
+              "start_chapter": 1,
+              "end_chapter": 13
+            },
+            {
+              "book_code": "1Pet",
+              "start_chapter": 1,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "2Pet",
+              "start_chapter": 1,
+              "end_chapter": 3
+            },
+            {
+              "book_code": "Jude",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "1John",
+              "start_chapter": 1,
+              "end_chapter": 5
+            },
+            {
+              "book_code": "2John",
+              "start_chapter": 1,
+              "end_chapter": 1
+            },
+            {
+              "book_code": "3John",
+              "start_chapter": 1,
+              "end_chapter": 1
+            }
+          ],
+          "placement_note": "Relative dates, authorship and historical setting are debated across this group. The Pastoral Epistles follow the traditional late-ministry placement."
+        }
+      ]
+    },
+    {
+      "id": "era-10",
+      "title": "Final Visions",
+      "sessions": [
+        {
+          "id": "session-109",
+          "sequence": 109,
+          "title": "Ezra’s visions and consolation after Jerusalem’s fall",
+          "readings": [
+            {
+              "book_code": "2Esd",
+              "start_chapter": 1,
+              "end_chapter": 16
+            }
+          ],
+          "placement_note": "Chapters 3–14 use Ezra’s exile-era voice and are commonly dated after the Roman destruction of the temple in 70 CE. Chapters 1–2 and 15–16 are later additions. Read the whole work here as an apocalyptic companion to Revelation."
+        },
+        {
+          "id": "session-110",
+          "sequence": 110,
+          "title": "The seven assemblies and the throne of Yahawah",
+          "readings": [
+            {
+              "book_code": "Rev",
+              "start_chapter": 1,
+              "end_chapter": 5
+            }
+          ]
+        },
+        {
+          "id": "session-111",
+          "sequence": 111,
+          "title": "The seals, trumpets and conflict of the ages",
+          "readings": [
+            {
+              "book_code": "Rev",
+              "start_chapter": 6,
+              "end_chapter": 14
+            }
+          ]
+        },
+        {
+          "id": "session-112",
+          "sequence": 112,
+          "title": "Judgment, deliverance and the New Jerusalem",
+          "readings": [
+            {
+              "book_code": "Rev",
+              "start_chapter": 15,
+              "end_chapter": 22
+            }
+          ],
+          "study_question": "Which details about the New Jerusalem recall the earlier promises of restoration?"
+        }
+      ]
+    }
+  ]
+}
