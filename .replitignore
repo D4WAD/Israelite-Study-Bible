@@ -3,3 +3,9 @@
 
 # No need to store the pnpm store twice.
 .local
+
+.migration-backup
+generated_clips
+generated_media
+generated-artifacts
+ios/App/App/public

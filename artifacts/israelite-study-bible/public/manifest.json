@@ -1,0 +1,88 @@
+{
+  "name": "Israelite Study Bible",
+  "short_name": "ISB",
+  "description": "The most comprehensive Bible study app with 82 books, Strong's concordance, Zondervan dictionary, Cruden's concordance, 7 Bible versions, and AI-powered study tools. Full bilingual English/Spanish support.",
+  "start_url": "/",
+  "scope": "/",
+  "id": "/",
+  "display": "standalone",
+  "background_color": "#F6F4F0",
+  "theme_color": "#9B6B52",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["books", "education", "reference", "lifestyle"],
+  "iarc_rating_id": "",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Israelite Study Bible home screen"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Read Bible",
+      "short_name": "Read",
+      "url": "/",
+      "description": "Read the Bible with sacred names",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Search Scriptures",
+      "short_name": "Search",
+      "url": "/search",
+      "description": "Search across all 82 books",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Strong's Concordance",
+      "short_name": "Strong's",
+      "url": "/strongs",
+      "description": "Look up Hebrew and Greek word definitions",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Feasts & Sabbaths",
+      "short_name": "Feasts",
+      "url": "/feasts",
+      "description": "View Levitical feast calendar and sundown times",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-modules = ["nodejs-24"]
+modules = ["nodejs-24", "python-base-3.13", "postgresql-16"]
 
 [deployment]
 router = "application"
@@ -26,3 +26,10 @@ REVENUECAT_ENTITLEMENT_ID = "premium"
 REVENUECAT_PROJECT_ID = "projed0f7be0"
 REVENUECAT_APPLE_APP_STORE_APP_ID = "app845ec5b4d2"
 VITE_NATIVE_API_ORIGIN = "https://israelitestudybible.com"
+
+[nix]
+channel = "stable-25_05"
+
+[[ports]]
+localPort = 5000
+externalPort = 80

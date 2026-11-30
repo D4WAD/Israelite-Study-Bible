@@ -6,7 +6,21 @@
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "check": "pnpm run typecheck",
+    "setup:revenuecat": "pnpm --filter @workspace/scripts run setup:revenuecat",
+    "check:revenuecat": "pnpm --filter @workspace/scripts run check:revenuecat",
+    "check:native-billing": "pnpm --filter @workspace/scripts run check:native-billing",
+    "test:billing": "pnpm --filter @workspace/api-server run test:billing",
+    "test:study": "pnpm --filter @workspace/api-server run test:study",
+    "test:account-deletion": "pnpm --filter @workspace/api-server run test:account-deletion",
+    "test:offline": "pnpm --filter @workspace/api-server run test:offline",
+    "test:apocrypha": "pnpm --filter @workspace/api-server run test:apocrypha",
+    "test:search": "pnpm --filter @workspace/api-server run test:search",
+    "test:red-letter": "pnpm --filter @workspace/api-server run test:red-letter",
+    "test:seo": "pnpm --filter @workspace/api-server run test:seo",
+    "test:strongs": "pnpm --filter @workspace/api-server run test:strongs && pnpm --filter @workspace/scripts exec node validate-strongs.mjs",
+    "db:push": "pnpm --filter @workspace/db run push"
   },
   "private": true,
   "dependencies": {

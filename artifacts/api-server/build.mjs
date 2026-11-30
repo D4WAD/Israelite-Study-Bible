@@ -2,7 +2,6 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as esbuild } from "esbuild";
-import esbuildPluginPino from "esbuild-plugin-pino";
 import { rm } from "node:fs/promises";
 
 // Plugins (e.g. 'esbuild-plugin-pino') may use `require` to resolve dependencies
@@ -103,8 +102,18 @@ async function buildAll() {
     ],
     sourcemap: "linked",
     plugins: [
-      // pino relies on workers to handle logging, instead of externalizing it we use a plugin to handle it
-      esbuildPluginPino({ transports: ["pino-pretty"] })
+      {
+        name: "preserve-pnpm-runtime-boundaries",
+        setup(build) {
+          // Compile workspace/legacy contracts, but let installed packages
+          // resolve their own workers, assets and transitive dependencies.
+          // Flattening them moves imports outside pnpm's package boundaries.
+          build.onResolve({ filter: /^[^./]/ }, ({ path: specifier }) => {
+            if (specifier.startsWith("@workspace/") || specifier.startsWith("@shared/")) return;
+            return { path: specifier, external: true };
+          });
+        },
+      },
     ],
     // Make sure packages that are cjs only (e.g. express) but are bundled continue to work in our esm output file
     banner: {

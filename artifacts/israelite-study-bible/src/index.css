@@ -1,0 +1,132 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'DM Sans', sans-serif;
+    --font-serif: 'Lora', serif;
+
+    /* SEPIA LIGHT MODE (Comfortable Reading) */
+    --background: 40 33% 96%; /* Warm off-white #F6F4F0 */
+    --foreground: 24 20% 25%; /* Deep brown-grey #4C423D */
+    
+    --card: 40 33% 98%;
+    --card-foreground: 24 20% 25%;
+    
+    --popover: 40 33% 98%;
+    --popover-foreground: 24 20% 25%;
+    
+    --primary: 24 35% 45%; /* Warm earthy tone #9B6B52 */
+    --primary-foreground: 40 33% 96%;
+    
+    --secondary: 35 25% 90%;
+    --secondary-foreground: 24 20% 25%;
+    
+    --muted: 35 20% 90%;
+    --muted-foreground: 24 15% 45%; /* Softer brown for secondary text */
+    
+    --accent: 35 25% 90%;
+    --accent-foreground: 24 20% 25%;
+    
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 40 33% 96%;
+    
+    --border: 35 20% 85%;
+    --input: 35 20% 85%;
+    --ring: 24 35% 45%;
+    
+    --radius: 0.5rem;
+    
+    /* Sidebar */
+    --sidebar-background: 40 33% 94%; /* Slightly darker than main bg for contrast */
+    --sidebar-foreground: 24 20% 30%;
+    --sidebar-primary: 24 35% 45%;
+    --sidebar-primary-foreground: 40 33% 96%;
+    --sidebar-accent: 35 20% 88%;
+    --sidebar-accent-foreground: 24 20% 25%;
+    --sidebar-border: 35 20% 85%;
+    --sidebar-ring: 24 35% 45%;
+
+    --shadow-sm: 0 1px 2px 0 rgb(36 28 24 / 0.05);
+    --shadow: 0 1px 3px 0 rgb(36 28 24 / 0.1), 0 1px 2px -1px rgb(36 28 24 / 0.1);
+    --shadow-md: 0 4px 6px -1px rgb(36 28 24 / 0.1), 0 2px 4px -2px rgb(36 28 24 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(36 28 24 / 0.1), 0 4px 6px -4px rgb(36 28 24 / 0.1);
+  }
+
+  .dark {
+    /* DEEP DARK MODE */
+    --background: 24 15% 12%; /* Deep dark warm grey #231E1B */
+    --foreground: 40 20% 85%; /* Soft warm light grey #E0DAD3 */
+    
+    --card: 24 15% 14%;
+    --card-foreground: 40 20% 85%;
+    
+    --popover: 24 15% 14%;
+    --popover-foreground: 40 20% 85%;
+    
+    --primary: 30 35% 55%; /* Lighter earthy tone #B58A65 */
+    --primary-foreground: 24 15% 12%;
+    
+    --secondary: 24 15% 20%;
+    --secondary-foreground: 40 20% 85%;
+    
+    --muted: 24 15% 20%;
+    --muted-foreground: 40 15% 65%;
+    
+    --accent: 24 15% 20%;
+    --accent-foreground: 40 20% 85%;
+    
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 40 20% 85%;
+    
+    --border: 24 15% 22%;
+    --input: 24 15% 22%;
+    --ring: 30 35% 55%;
+    
+    /* Sidebar */
+    --sidebar-background: 24 15% 10%;
+    --sidebar-foreground: 40 15% 75%;
+    --sidebar-primary: 30 35% 55%;
+    --sidebar-primary-foreground: 24 15% 12%;
+    --sidebar-accent: 24 15% 18%;
+    --sidebar-accent-foreground: 40 20% 85%;
+    --sidebar-border: 24 15% 20%;
+    --sidebar-ring: 30 35% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground transition-colors duration-300;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sans font-semibold tracking-tight;
+  }
+}
+
+@layer utilities {
+  .hover-elevate {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md;
+  }
+  .active-elevate-2 {
+    @apply active:translate-y-0 active:shadow-sm transition-all duration-100;
+  }
+  /* Elegant reading layout class */
+  .reading-container {
+    @apply max-w-[65ch] mx-auto px-4 sm:px-8 py-12;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}

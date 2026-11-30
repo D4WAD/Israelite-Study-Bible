@@ -53,3 +53,12 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Existing runtime files retained during the workspace migration.
+generated_clips/
+generated_media/
+generated-artifacts/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+.migration-backup/

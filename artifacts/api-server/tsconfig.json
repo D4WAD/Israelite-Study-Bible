@@ -5,7 +5,10 @@
     "tsBuildInfoFile": ".tsbuildinfo",
     "outDir": "dist",
     "rootDir": "src",
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@shared/*": ["../../lib/db/src/schema/*"]
+    }
   },
   "include": ["src"],
   "references": [

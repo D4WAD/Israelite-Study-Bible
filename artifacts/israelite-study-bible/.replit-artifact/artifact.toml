@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Israelite Study Bible"
+description = "The existing Israelite Study Bible website, preserving its 82-book reader, original-language study tools, bilingual content, study progress, community and Premium access while preparing a separate Expo iPhone app."
+version = "1.0.0"
+id = "artifacts/israelite-study-bible"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22092
+
+[services.development]
+run = "pnpm --filter @workspace/israelite-study-bible run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/israelite-study-bible", "run", "build" ]
+
+[services.production.run]
+args = ["pnpm", "--filter", "@workspace/israelite-study-bible", "run", "serve"]
+
+[services.production.run.env]
+NODE_ENV = "production"
+
+[services.production.health.startup]
+path = "/"
+
+[services.env]
+PORT = "22092"
+BASE_PATH = "/"

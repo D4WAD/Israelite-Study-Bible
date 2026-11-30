@@ -5,9 +5,18 @@
   "type": "module",
   "scripts": {
     "hello": "tsx ./src/hello.ts",
+    "check:revenuecat": "tsx check-revenuecat.ts",
+    "setup:revenuecat": "tsx seed-revenuecat.ts",
+    "check:native-billing": "tsx --tsconfig ../artifacts/api-server/tsconfig.json check-native-billing.ts",
+    "ensure-account-cleanup-dev": "tsx --tsconfig ../artifacts/api-server/tsconfig.json ensure-account-cleanup-dev.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@replit/connectors-sdk": "^0.7.0",
+    "@workspace/db": "workspace:*",
+    "apocrypha": "^0.0.0",
+    "pg": "^8.16.3",
     "@types/node": "catalog:",
     "tsx": "catalog:"
   }

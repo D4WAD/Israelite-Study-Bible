@@ -1,0 +1,22 @@
+- [SW cache versioning & canon-index freshness](sw-cache-and-canon-index.md) — bump CACHE_VERSION (sw.js) + EXPECTED_SW_CACHE (main.tsx) together; use network-first for /api/books so newly added books appear in installed PWAs.
+- [Video clip pipeline quirks](video-clip-pipeline.md) — Nix yt-dlp is stale (auto-download latest binary); AI gateway rejects whisper-1 (use gpt-4o-mini-transcribe + 60s chunking for timestamps); SSRF guard + streamed byte-capped downloads required.
+- [Prod verse data repairs](prod-verse-data-repairs.md) — prod-only text corruption happens (admin find/replace); fix via bundled JSON fix list + exact-match guarded boot UPDATE, never runtime fs paths in CJS bundle.
+- [bash/rg output obfuscation](tooling-output-obfuscation.md) — grep/bash tool output garbles identifiers (isAdmin→"n"); trust the read tool for exact symbol names/values.
+- [TTS audiobook copyright refusals](tts-audiobook-refusals.md) — gpt-audio chat model speaks refusals aloud on scripture; fix via provenance prompt + refusal guard. OpenAI /audio/speech unsupported by proxy; FISH_AUDIO_API_KEY invalid.
+- [ISB verse text & sacred-name rendering](isb-verse-name-rendering.md) — name stored inline as "God (Ahlahayam)"; no "my" auto-insertion; possessive edits are per-verse/interpretive, never bulk. grep masks the literal name.
+- [AI gateway media endpoint support](ai-gateway-media-support.md) — gateway supports gpt-image-1 generations/edits (b64) but no /videos (Sora) or /audio/speech; compose runtime videos with ffmpeg from images.
+- [OpenAI gpt-5 migration constraints](openai-gpt5-migration.md) — gpt-5 rejects max_tokens (use max_completion_tokens) & non-default temperature; replace temp with reasoning_effort:"minimal" to avoid token starvation.
+- [Bible AI personalization & conversation access control](bible-ai-personalization.md) — AI "history training" = retrieval + system-prompt injection of the user's own past Q&A exchanges (not fine-tuning); messages route must verify conversation ownership by userId.
+- [Public-domain lexicon OCR retrieval](lexicon-ocr-retrieval.md) — rank true headword headings above page headers/English hits; Greek OCR shape variants and multi-column interleaving require conservative evidence selection.
+- [Strong’s phrase boundaries](strongs-phrase-boundaries.md) — group reader phrase taps by source-token identity, never matching English text or Strong’s IDs alone.
+- [Offline library pack limits](offline-library-pack-limits.md) — bulk offline installs must use bounded packs below the API-rate window; never enumerate tens of thousands of client requests.
+- [Red-letter source boundaries](red-letter-source-boundaries.md) — use verified Words-of-Christ source markup with text fingerprints; unsupported translations must fail closed.
+- [Deployment advisory freshness](deployment-advisory-freshness.md) — verify upstream patched ranges when a publish security report says “no fix available”; do not remove native support prematurely.
+- [Optional AI credentials](optional-ai-credentials.md) — missing AI credentials must not stop core Bible routes; keep direct OpenAI keys separate from managed gateway URLs.
+- [Push key recovery](push-key-recovery.md) — losing VAPID keys requires reconnecting devices; do not claim browser permission alone confirms delivery registration.
+- [Septuagint source licensing](septuagint-source-licensing.md) — verify upstream rights, not just a downstream repository’s advertised license, before importing Apocrypha lemma data.
+- [Study reminder rules](study-reminder-rules.md) — 9 AM and 7 PM local time for all users; daily check-in stops that day's reminders without advancing self-paced sessions.
+- [Account deletion scope](account-deletion-scope.md) — preserve shared scripture and external identity; coordinate active writers and retain anonymized file-removal retries until cleanup succeeds.
+- [Legal policy scope](legal-policy-scope.md) — operator confirmed age 13 minimum and in-app premium payments; verify checkout details before making specific billing promises.
+- [Native iOS release](native-ios-release.md) — user approved Expo migration; preserve the website/backend and legacy wrapper until the replacement is verified.
+- [Premium billing trust](premium-billing-trust.md) — keep store access separate from manual grants; preserve stable generation-specific identities and explicit sandbox review access.
