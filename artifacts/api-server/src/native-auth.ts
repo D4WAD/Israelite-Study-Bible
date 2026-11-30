@@ -55,10 +55,15 @@ export async function consumeNativeCode(code: string, challenge: string) {
     [nativeCodeKey(code), challenge]);
   return result.rows[0]?.sess;
 }
+export async function revokeNativeLease(hash: string, lease: string) {
+  await pool.query(`DELETE FROM sessions WHERE sid LIKE 'native:%'
+    AND sess->>'nativeDeviceHash'=$1 AND sess->>'nativeLease'=$2`, [hash, lease]);
+}
 
 export function registerNativeAuth(
   app: Express, authenticated: RequestHandler,
   consume = consumeNativeCode,
+  revoke = revokeNativeLease,
 ) {
   const limit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
 
@@ -99,9 +104,13 @@ export function registerNativeAuth(
   app.post("/api/native/exchange", limit, async (req, res, next) => {
     res.set("Cache-Control", "no-store");
     try {
-      const { code, verifier } = req.body ?? {};
+      const { code, verifier, deviceSecret, lease } = req.body ?? {};
       if (typeof code !== "string" || !opaque.test(code) || typeof verifier !== "string" || !opaque.test(verifier)) {
         return res.status(400).json({ message: "Invalid native sign-in exchange" });
+      }
+      if ((deviceSecret !== undefined || lease !== undefined) &&
+        (typeof deviceSecret !== "string" || !/^[a-f0-9]{64}$/.test(deviceSecret) || typeof lease !== "string" || !opaque.test(lease))) {
+        return res.status(400).json({ message: "Invalid native device binding" });
       }
       // Wrong verifiers cannot consume a valid code; successful exchanges are
       // atomic and single-use across all deployment instances.
@@ -110,6 +119,10 @@ export function registerNativeAuth(
         return res.status(401).json({ message: "Sign-in expired or already used. Please sign in again." });
       }
       delete data.nativeChallenge;
+      if (deviceSecret) {
+        data.nativeDeviceHash = createHash("sha256").update(deviceSecret).digest("hex");
+        data.nativeLease = lease;
+      }
       data.cookie = { originalMaxAge: WEEK, expires: new Date(Date.now() + WEEK), httpOnly: true, secure: true };
       const token = randomBytes(32).toString("base64url");
       await new Promise<void>((resolve, reject) => req.sessionStore.set(`native:${token}`, data,
@@ -118,6 +131,16 @@ export function registerNativeAuth(
     } catch (error) { next(error); }
   });
 
+  app.post("/api/native/revoke", limit, async (req, res, next) => {
+    try {
+      const { deviceSecret, lease } = req.body ?? {};
+      if (typeof deviceSecret !== "string" || !/^[a-f0-9]{64}$/.test(deviceSecret) || typeof lease !== "string" || !opaque.test(lease)) {
+        return res.status(400).json({ message: "Invalid device revocation proof." });
+      }
+      await revoke(createHash("sha256").update(deviceSecret).digest("hex"), lease);
+      res.set("Cache-Control", "no-store").json({ revoked: true });
+    } catch (error) { next(error); }
+  });
   app.post("/api/native/logout", authenticated, (req, res, next) => {
     req.session.destroy(error => error ? next(error) : res.json({ success: true }));
   });

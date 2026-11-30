@@ -40,7 +40,7 @@ export async function processStudyReminder(userId: string, now: Date, deliver = 
     if (!reminder.push_finished) {
       const result = await deliver(userId, { title, body: message, url: "/study-plan",
         tag: `study-${date}-${slot}`, renotify: false, ttl: Math.max(60, (60 - minute) * 60) });
-      if (result.configured && result.failed === 0) {
+      if (result.configured && result.delivered > 0 && result.failed === 0) {
         await client.query("UPDATE study_reminders SET push_finished=true WHERE id=$1", [reminder.id]);
       }
     }

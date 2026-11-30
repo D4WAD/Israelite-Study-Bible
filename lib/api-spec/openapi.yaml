@@ -11,6 +11,124 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /native/push/register:
+    post:
+      operationId: registerNativePush
+      summary: Register this authenticated native installation
+      tags: [nativePush]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NativePushRegistration"
+      responses:
+        "200":
+          description: Registered, not proof of device delivery
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [registered, ownerScope]
+                properties:
+                  registered:
+                    type: boolean
+                  ownerScope:
+                    type: string
+  /native/push/forget:
+    post:
+      operationId: forgetNativePush
+      summary: Unlink only the installation proved by this secret
+      tags: [nativePush]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NativeUnlinkProof"
+      responses:
+        "200":
+          description: Installation unlinked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [registered]
+                properties:
+                  registered:
+                    type: boolean
+  /native/push/test:
+    post:
+      operationId: testNativePush
+      summary: Ask the provider to send a test to this owned device
+      tags: [nativePush]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NativeDeviceProof"
+      responses:
+        "200":
+          description: Accepted by provider; verify on device
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, delivery, message]
+                properties:
+                  accepted:
+                    type: boolean
+                  delivery:
+                    type: string
+                  message:
+                    type: string
+  /native/push/status:
+    post:
+      operationId: nativePushStatus
+      summary: Verify this installation is linked to the current account
+      tags: [nativePush]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NativeDeviceProof"
+      responses:
+        "200":
+          description: Current server registration
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [registered]
+                properties:
+                  registered:
+                    type: boolean
+                  ownerScope:
+                    type: string
+  /native/revoke:
+    post:
+      operationId: revokeNativeSession
+      summary: Revoke a device-bound native lease without retaining a bearer token
+      tags: [nativeAuth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NativeRevocationProof"
+      responses:
+        "200":
+          description: Revocation processed idempotently
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revoked]
+                properties:
+                  revoked:
+                    type: boolean
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +144,49 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    NativePushRegistration:
+      type: object
+      additionalProperties: false
+      required: [deviceSecret, token, locale]
+      properties:
+        deviceSecret:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        token:
+          type: string
+        locale:
+          type: string
+          enum: [en, es]
+    NativeUnlinkProof:
+      type: object
+      additionalProperties: false
+      required: [deviceSecret, ownerScope]
+      properties:
+        deviceSecret:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        ownerScope:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+    NativeRevocationProof:
+      type: object
+      additionalProperties: false
+      required: [deviceSecret, lease]
+      properties:
+        deviceSecret:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        lease:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{43}$"
+    NativeDeviceProof:
+      type: object
+      additionalProperties: false
+      required: [deviceSecret]
+      properties:
+        deviceSecret:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
     HealthStatus:
       type: object
       properties:

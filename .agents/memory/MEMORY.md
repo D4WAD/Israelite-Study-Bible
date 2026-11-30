@@ -20,3 +20,4 @@
 - [Legal policy scope](legal-policy-scope.md) — operator confirmed age 13 minimum and in-app premium payments; verify checkout details before making specific billing promises.
 - [Native iOS release](native-ios-release.md) — user approved Expo migration; preserve the website/backend and legacy wrapper until the replacement is verified.
 - [Premium billing trust](premium-billing-trust.md) — keep store access separate from manual grants; preserve stable generation-specific identities and explicit sandbox review access.
+- [API request schema names](api-request-schema-names.md) — use named request-body schemas to avoid duplicate Orval/Zod barrel exports.

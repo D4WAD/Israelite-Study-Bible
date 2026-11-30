@@ -4,6 +4,9 @@
 > workspace port is documented in `workspace-migration.md`; a separate Expo
 > client must replace the Capacitor release path below before submission.
 > Do not treat the old root npm/build/sync commands as current workspace commands.
+> The Expo client is now implemented separately. Follow `expo-ios-release.md`
+> for the current build/release route and verification status; this document
+> remains only a legacy Capacitor reference.
 
 This repository contains an existing Capacitor iOS project, not an Expo app.
 No signed archive has been built or uploaded, and no App Store submission has

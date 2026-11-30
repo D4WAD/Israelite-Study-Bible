@@ -1,5 +1,6 @@
 import webpush from "web-push";
 import { storage } from "./storage";
+import { sendNativePushToUser, sendNativePushToAll, nativeNotificationUserIds } from "./native-push";
 
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || "";
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || "";
@@ -19,8 +20,14 @@ export function getPushPublicKey(): string | null {
   return configured ? VAPID_PUBLIC_KEY : null;
 }
 
+export async function notificationUserIds() {
+  const browser = await storage.getAllPushSubscriptions();
+  return [...new Set([...browser.map(sub => sub.userId), ...await nativeNotificationUserIds()])];
+}
+
 export async function sendPushToUser(userId: string, payload: { title: string; body: string; url?: string; icon?: string; tag?: string; ttl?: number; renotify?: boolean }) {
-  const result = { configured, delivered: 0, failed: 0 };
+  const native = await sendNativePushToUser(userId, payload);
+  const result = { configured: configured || native.configured, delivered: native.delivered, failed: native.failed };
   if (!configured) return result;
 
   const subs = await storage.getPushSubscriptions(userId);
@@ -59,6 +66,7 @@ export async function sendPushToUser(userId: string, payload: { title: string; b
 }
 
 export async function sendPushToAll(payload: { title: string; body: string; url?: string; icon?: string }) {
+  await sendNativePushToAll(payload);
   if (!configured) return;
 
   const allSubs = await storage.getAllPushSubscriptions();

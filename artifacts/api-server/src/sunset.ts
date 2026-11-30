@@ -1,5 +1,5 @@
 import { storage } from "./storage";
-import { sendPushToUser } from "./push";
+import { sendPushToUser, notificationUserIds } from "./push";
 import { acquireAccountLease, AccountDeletionError } from "./account-lifecycle";
 
 const RAD = Math.PI / 180;
@@ -262,10 +262,8 @@ function formatSunsetLocal(sunset: Date, timezone?: string): string {
 }
 
 export async function checkAndSendSundownNotifications() {
-  const allSubs = await storage.getAllPushSubscriptions();
-  if (allSubs.length === 0) return;
-
-  const uniqueUsers = [...new Set(allSubs.map(s => s.userId))];
+  const uniqueUsers = await notificationUserIds();
+  if (uniqueUsers.length === 0) return;
   const now = new Date();
 
   for (const userId of uniqueUsers) {

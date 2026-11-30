@@ -27,6 +27,9 @@ REVENUECAT_PROJECT_ID = "projed0f7be0"
 REVENUECAT_APPLE_APP_STORE_APP_ID = "app845ec5b4d2"
 VITE_NATIVE_API_ORIGIN = "https://israelitestudybible.com"
 
+[userenv.production]
+EXPO_PUBLIC_API_ORIGIN = "https://bible-study-tool--dariuskey94.replit.app"
+
 [nix]
 channel = "stable-25_05"
 

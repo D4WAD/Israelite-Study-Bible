@@ -1,6 +1,7 @@
 import { pgTable, text, serial, integer, timestamp, varchar, boolean, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { users } from "./models/auth";
 
 export * from "./models/auth";
 
@@ -364,6 +365,19 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
 });
 
 export const insertPushSubscriptionSchema = createInsertSchema(pushSubscriptions).omit({ id: true, createdAt: true });
+
+// Native registrations are separate from browser VAPID subscriptions. The
+// installation proof permits secure cleanup even after its session expires.
+export const nativePushDevices = pgTable("native_push_devices", {
+  installationHash: varchar("installation_hash", { length: 64 }).primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  accountGeneration: varchar("account_generation", { length: 40 }).notNull(),
+  token: text("token").notNull().unique(),
+  locale: varchar("locale", { length: 2 }).notNull().default("en"),
+  lastTicket: text("last_ticket"),
+  ticketAt: timestamp("ticket_at"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
 
 export const historyEntries = pgTable("history_entries", {
   id: serial("id").primaryKey(),

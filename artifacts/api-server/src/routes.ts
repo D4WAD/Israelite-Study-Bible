@@ -5,6 +5,7 @@ import { pool } from "./db";
 import { api } from "@shared/routes";
 import { insertHighlightSchema, insertNoteSchema, insertSharedPostSchema, insertPostCommentSchema, insertBookmarkSchema, insertNotificationSchema, insertFlagSchema, insertCustomFeastSchema, insertPushSubscriptionSchema, insertHistoryEntrySchema } from "@shared/schema";
 import { sendPushToUser, sendPushToAll, getPushPublicKey } from "./push";
+import { registerNativePushRoutes } from "./native-push";
 import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { startSundownNotificationScheduler } from "./sunset";
 import { registerStudyPlanRoutes } from "./study-plan-routes";
@@ -116,6 +117,7 @@ export async function registerRoutes(
   installAccountRouteTracking(app);
   await setupAuth(app);
   registerAuthRoutes(app);
+  await registerNativePushRoutes(app, isAuthenticated);
   registerBillingRoutes(app);
   registerChatRoutes(app);
   registerImageRoutes(app);

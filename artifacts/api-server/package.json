@@ -18,7 +18,8 @@
     "test:seo": "tsx --test src/seo.test.ts",
     "test:strongs": "tsx --test src/strongs-migration.test.ts",
     "test:openai": "tsx --test src/openai-client.test.ts",
-    "test:push": "tsx --test src/push-subscription.test.ts"
+    "test:push": "tsx --test src/push-subscription.test.ts src/native-push-policy.test.ts src/native-push.test.ts",
+    "test:native-contracts": "tsx --test ../../tests/native-reader-contract.test.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

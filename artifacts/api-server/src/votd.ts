@@ -1,4 +1,4 @@
-import { sendPushToUser } from "./push";
+import { sendPushToUser, notificationUserIds } from "./push";
 import { storage } from "./storage";
 
 const VOTD_VERSES = [
@@ -665,9 +665,7 @@ export function startDailyVotdPush() {
     await storage.setAppSetting("votd_last_push_date", todayKey);
 
     const verse = getServerVotd();
-    const allSubs = await storage.getAllPushSubscriptions();
-
-    const uniqueUsers = [...new Set(allSubs.map(s => s.userId))];
+    const uniqueUsers = await notificationUserIds();
 
     console.log(`[VOTD] Sending daily verse to ${uniqueUsers.length} users: ${verse.book} ${verse.chapter}:${verse.verse}`);
 
@@ -677,6 +675,7 @@ export function startDailyVotdPush() {
         body: verse.text,
         url: "/",
         icon: "/icon-192.png",
+        tag: "isb-votd",
       }).catch(() => {});
     }
   };
