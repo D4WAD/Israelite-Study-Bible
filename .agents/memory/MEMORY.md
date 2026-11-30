@@ -19,3 +19,4 @@
 - [Account deletion scope](account-deletion-scope.md) — preserve shared scripture and external identity; coordinate active writers and retain anonymized file-removal retries until cleanup succeeds.
 - [Legal policy scope](legal-policy-scope.md) — operator confirmed age 13 minimum and in-app premium payments; verify checkout details before making specific billing promises.
 - [Native iOS release](native-ios-release.md) — preserve Capacitor; use its native purchase SDK, not Expo templates, and check CocoaPods/SPM compatibility before updates.
+- [Premium billing trust](premium-billing-trust.md) — keep store access separate from manual grants; preserve stable generation-specific identities and explicit sandbox review access.

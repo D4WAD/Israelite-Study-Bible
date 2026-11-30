@@ -651,7 +651,7 @@ export default function CommunityPage() {
           </p>
           <Button
             data-testid="button-login-community"
-            onClick={() => (window.location.href = "/api/login")}
+            onClick={() => { void import("@/lib/native-auth").then(module => module.startSignIn()); }}
             className="gap-2"
           >
             <LogIn className="w-4 h-4" />

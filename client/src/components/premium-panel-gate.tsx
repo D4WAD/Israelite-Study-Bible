@@ -40,8 +40,8 @@ export function PremiumPanelGate({
           <Button asChild variant="outline">
             <Link href="/customize">{es ? "Configuración" : "Settings"}</Link>
           </Button>
-          <Button onClick={() => { window.location.href = "/api/login"; }}>
-            {es ? "Iniciar sesión" : "Sign in"}
+          <Button asChild>
+            <Link href="/premium">{es ? "Ver Premium" : "View Premium"}</Link>
           </Button>
         </div>
       </div>

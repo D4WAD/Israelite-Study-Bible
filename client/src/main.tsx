@@ -1,12 +1,24 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { initializeNative, isNativeIOS } from "./lib/native-auth";
+import { queryClient } from "./lib/queryClient";
+import { toast } from "./hooks/use-toast";
 
-createRoot(document.getElementById("root")!).render(<App />);
+const root = createRoot(document.getElementById("root")!);
+// One listener for the application, not one for every useAuth() consumer.
+window.addEventListener("isb-native-auth", event => {
+  const message = (event as CustomEvent).detail?.message;
+  if (message) toast({ title: "Sign-in", description: message, variant: "destructive" });
+  else void queryClient.resetQueries();
+});
+initializeNative().then(() => root.render(<App />)).catch(() => {
+  root.render(<main role="alert" style={{ padding: "2rem" }}>Secure app initialization failed. Close the app and try again. If this continues, contact support.</main>);
+});
 
-const EXPECTED_SW_CACHE = "isb-v30-2026-11-30-legal-pages";
+const EXPECTED_SW_CACHE = "isb-v31-2026-11-30-native-purchases";
 
-if ("serviceWorker" in navigator) {
+if (!isNativeIOS() && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("/sw.js")

@@ -1,4 +1,4 @@
-modules = ["nodejs-20", "web", "python-3.11", "postgresql-16"]
+modules = ["web", "python-3.11", "postgresql-16", "nodejs-22"]
 run = "npm run dev"
 hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
@@ -47,6 +47,7 @@ integrations = ["javascript_openai_ai_integrations:2.0.0", "javascript_log_in_wi
 REVENUECAT_ENTITLEMENT_ID = "premium"
 REVENUECAT_PROJECT_ID = "projed0f7be0"
 REVENUECAT_APPLE_APP_STORE_APP_ID = "app845ec5b4d2"
+VITE_NATIVE_API_ORIGIN = "https://israelitestudybible.com"
 
 [postMerge]
 path = "scripts/post-merge.sh"

@@ -65,7 +65,7 @@ export const legalDocuments: Record<"privacy" | "terms", LegalDocument> = {
           "Database and file-storage infrastructure: storage of account records, study data, uploaded files, and generated media used by the app.",
           "ipapi.co: IP-based approximate-location lookup for app usage statistics.",
           "Browser and device push providers: delivery of enabled notifications using push subscription information.",
-          "Payment providers or app stores: processing of in-app purchases under the provider identified in the purchase flow or receipt. Review that provider’s terms and privacy policy before paying.",
+          "Apple and RevenueCat: the iOS purchase integration uses Apple for billing and RevenueCat for purchase verification, restoration, and Premium entitlements. RevenueCat receives a pseudonymous app-account identifier and purchase/subscription information; its SDK may also process device and connection information needed to operate the service. ISB does not receive your full payment-card details. Review the provider’s terms and privacy policy before paying.",
           "External media, maps, radio, reference sources, and product lookups: loading third-party resources may reveal your IP address and browser information; requested links or search inputs may be sent to the relevant service. Food-product barcode lookups use Open Food Facts.",
         ],
       },
@@ -81,7 +81,7 @@ export const legalDocuments: Record<"privacy" | "terms", LegalDocument> = {
         id: "device-storage",
         title: "6. Cookies and offline device storage",
         paragraphs: [
-          "The app uses session cookies for sign-in and browser storage for settings, cached resources, and offline Bible or reference downloads. Installed versions use a service worker and may store downloaded content in browser databases or caches.",
+          "The website uses session cookies for sign-in and browser storage for settings, cached resources, and offline Bible or reference downloads. Installed PWAs use a service worker and may store downloaded content in browser databases or caches. The native iOS app stores its opaque app-session handle in the device Keychain, without iCloud synchronization; identity-provider tokens remain on the server.",
           "You can manage cookies, site data, notification permission, and location permission in your browser or device settings. Blocking essential cookies may prevent sign-in. Clearing site data may remove offline downloads and saved device settings.",
           "Signing out or deleting an app account does not necessarily erase separately downloaded files, screenshots, exported material, or public offline Bible resources. Remove those copies from your device if needed.",
         ],
@@ -190,7 +190,7 @@ export const legalDocuments: Record<"privacy" | "terms", LegalDocument> = {
         title: "7. Premium access and in-app purchases",
         paragraphs: [
           "ISB may offer paid premium features through in-app purchases. The purchase screen and receipt must identify the price, currency, applicable taxes, whether the purchase is one-time or recurring, the billing period, and any trial or renewal conditions. Review those disclosures before authorizing payment. These terms do not authorize an undisclosed charge.",
-          "A recurring subscription renews only under the conditions disclosed and agreed to when purchased. Cancel through the payment provider or app-store subscription settings identified on your receipt before the next renewal date. One-time purchases do not automatically renew. Uninstalling the app or deleting an ISB account does not itself cancel a subscription.",
+          "The iOS Premium offer is an annual auto-renewable subscription. The localized price is shown by Apple before you confirm. Payment is charged through your Apple account, and the subscription automatically renews unless canceled under the conditions disclosed by Apple. Manage or cancel through Apple’s subscription settings before the next renewal date. Uninstalling the app or deleting an ISB account does not cancel the subscription. Restore Purchases uses Apple and RevenueCat to associate an eligible purchase with the signed-in ISB account; sign in to the correct ISB account first.",
           `Refund requests are subject to applicable law, the purchase disclosures, and any applicable payment-provider or app-store rules. For purchases billed by a store, use that store’s refund process; otherwise contact ${legalContact} with purchase details, but never a full card number. Mandatory consumer refund and cancellation rights are not waived.`,
           "Changes to recurring prices or renewal terms will be disclosed as required by applicable law and the purchase platform. If the purchase flow does not provide the required billing details, do not complete the purchase and contact us.",
         ],

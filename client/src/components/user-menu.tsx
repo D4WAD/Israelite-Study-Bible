@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ProfileEditor } from "@/components/profile-editor";
 
 export function UserMenu() {
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, logout, login } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
 
   if (isLoading) {
@@ -20,7 +20,7 @@ export function UserMenu() {
         data-testid="button-login"
         variant="ghost"
         size="icon"
-        onClick={() => (window.location.href = "/api/login")}
+        onClick={login}
         className="text-muted-foreground hover:text-foreground"
         title="Sign In"
       >

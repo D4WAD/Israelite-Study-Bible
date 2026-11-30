@@ -8,6 +8,7 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { authStorage } from "./storage";
 import { guardAccountSession, protectSessionWrites, sessionAccountGeneration } from "../../account-lifecycle";
+import { nativeSessionBridge, registerNativeAuth } from "../../native-auth";
 
 const getOidcConfig = memoize(
   async () => {
@@ -85,6 +86,7 @@ async function upsertUser(claims: any) {
 
 export async function setupAuth(app: Express) {
   app.set("trust proxy", 1);
+  app.use(nativeSessionBridge);
   app.use(getSession());
   app.use(passport.initialize());
   app.use(passport.session());
@@ -148,6 +150,7 @@ export async function setupAuth(app: Express) {
     passport.authenticate(`replitauth:${req.hostname}`, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",
+      keepSessionInfo: true,
     })(req, res, next);
   });
 
@@ -161,6 +164,7 @@ export async function setupAuth(app: Express) {
       );
     });
   });
+  registerNativeAuth(app, isAuthenticated);
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {

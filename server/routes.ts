@@ -14,6 +14,7 @@ import { installAccountRouteTracking } from "./account-lifecycle";
 import { runH410Migration } from "./h410-migration";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { registerBillingRoutes } from "./billing-routes";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import { registerImageRoutes } from "./replit_integrations/image/routes";
 import { getLexiconStudyResponse } from "./lexicon-study";
@@ -115,6 +116,7 @@ export async function registerRoutes(
   installAccountRouteTracking(app);
   await setupAuth(app);
   registerAuthRoutes(app);
+  registerBillingRoutes(app);
   registerChatRoutes(app);
   registerImageRoutes(app);
   registerStudyPlanRoutes(app);

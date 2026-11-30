@@ -174,6 +174,10 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border/50 p-4">
+        <Link href="/premium" onClick={handleLinkClick} data-testid="link-premium"
+          className="block rounded-md px-2 py-2 text-sm font-semibold text-sidebar-foreground hover:bg-sidebar-accent">
+          {language === "es" ? "Acceso Premium" : "Premium Access"}
+        </Link>
         <div className="space-y-2">
           <div className="flex items-center gap-1.5 text-sidebar-foreground/50">
             <ScrollText className="w-3 h-3" />

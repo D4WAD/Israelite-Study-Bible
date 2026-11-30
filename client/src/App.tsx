@@ -51,6 +51,7 @@ import NotificationsPage from "@/pages/notifications";
 import StudyPlanPage from "@/pages/study-plan";
 import StudyProgressPage from "@/pages/study-progress";
 import AccountDeletedPage from "@/pages/account-deleted";
+import PremiumPage from "@/pages/premium";
 import CustomizePage from "@/pages/customize";
 import OfflineLibraryPage from "@/pages/offline-library";
 import CleanCheckPage from "@/pages/clean-check";
@@ -106,6 +107,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={ReadPanel} />
+      <Route path="/premium" component={PremiumPage} />
       <Route path="/bible-ai" component={BibleAIPanel} />
       <Route path="/search" component={SearchPanel} />
       <Route path="/strongs" component={StrongsPanel} />

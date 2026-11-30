@@ -2,6 +2,7 @@ import { users, type User, type UpsertUser } from "@shared/models/auth";
 import { db } from "../../db";
 import { eq } from "drizzle-orm";
 import { deleteAppAccount } from "../../account-deletion";
+import { withStorePremium } from "../../billing";
 
 export interface IAuthStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -14,6 +15,11 @@ export interface IAuthStorage {
 
 class AuthStorage implements IAuthStorage {
   async getUser(id: string): Promise<User | undefined> {
+    const user = await this.getRawUser(id);
+    return user ? withStorePremium(user) : undefined;
+  }
+
+  async getRawUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
@@ -43,7 +49,7 @@ class AuthStorage implements IAuthStorage {
     if (data.lastName !== undefined) updateData.lastName = data.lastName;
     if (data.profileImageUrl !== undefined) updateData.profileImageUrl = data.profileImageUrl || null;
     const [user] = await db.update(users).set(updateData).where(eq(users.id, id)).returning();
-    return user;
+    return user ? withStorePremium(user) : undefined;
   }
 
   async getAllUsers(): Promise<User[]> {

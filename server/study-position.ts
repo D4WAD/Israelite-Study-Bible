@@ -2,16 +2,20 @@ import type { PoolClient } from "pg";
 import { pool } from "./db";
 import { planSessions, studyPlan } from "./study-plan-data";
 import { resolveStudySession } from "@shared/study-plan";
+import { withStorePremium } from "./billing";
 
 export class StudyPositionError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
 export async function getStudyPosition(userId: string, client: Pick<PoolClient, "query"> = pool) {
-  const row = (await client.query(`SELECT u.is_admin,u.is_premium,p.session_id
+  const row = (await client.query(`SELECT u.is_admin,u.is_premium,u.created_at,p.session_id
     FROM users u LEFT JOIN study_positions p ON p.user_id=u.id AND p.plan_id=$2 WHERE u.id=$1`,
     [userId, studyPlan.id])).rows[0];
-  const canSkipForward = !!(row?.is_admin || row?.is_premium);
+  const user = row ? await withStorePremium({
+    id: userId, createdAt: row.created_at, isAdmin: row.is_admin, isPremium: row.is_premium,
+  }) : null;
+  const canSkipForward = !!(user?.isAdmin || user?.isPremium);
   return { canSkipForward, startSessionId: canSkipForward ? row?.session_id ?? null : null };
 }
 
