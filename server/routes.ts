@@ -1262,6 +1262,10 @@ Rules:
     res.json({ success: true });
   });
 
+  // Additive migration also runs on deployment, before any post queries.
+  await pool.query(`ALTER TABLE shared_posts ADD COLUMN IF NOT EXISTS media_creation_id integer UNIQUE REFERENCES media_creations(id) ON DELETE CASCADE`);
+  await pool.query(`ALTER TABLE shared_posts ADD COLUMN IF NOT EXISTS media_kind text`);
+
   app.get("/api/community/posts", async (req, res) => {
     const userId = getUserId(req);
     const posts = await storage.getSharedPosts(userId);
@@ -1271,6 +1275,10 @@ Rules:
   app.post("/api/community/posts", isAuthenticated, async (req, res) => {
     const userId = getUserId(req)!;
     const body = { ...req.body, userId };
+    // Media attachments may only be published through the ownership-checked route.
+    delete body.mediaCreationId;
+    delete body.mediaKind;
+    if (body.type === "media") return res.status(400).json({ message: "Share media from Media Studio." });
     if (body.content) body.content = sanitize(body.content);
     if (body.title) body.title = sanitize(body.title);
     const titleCheck = checkContent(body.title || "");
@@ -2715,6 +2723,60 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
       console.error("Create media error:", error);
       res.status(500).json({ message: "Failed to start creation" });
     }
+  });
+
+  app.post("/api/media/:id/share", isAuthenticated, mediaStudioAccess, async (req, res) => {
+    const { authStorage } = await import("./replit_integrations/auth/storage");
+    const currentUser = await authStorage.getUser(getUserId(req)!);
+    if (!currentUser?.isPremium && !currentUser?.isAdmin) return res.status(403).json({ message: "Premium access is required to share creations." });
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ message: "Invalid creation" });
+    const item = await storage.getMediaCreation(id);
+    const userId = getUserId(req)!;
+    if (!item || item.userId !== userId) return res.status(404).json({ message: "Not found" });
+    if (item.status !== "ready" || !item.filePath) return res.status(409).json({ message: "Creation is not ready to share." });
+    const { mediaFilePath } = await import("./media-studio");
+    const { restoreFromObjectStore, MEDIA_PREFIX } = await import("./object-store");
+    const fs = await import("fs");
+    const filePath = mediaFilePath(item.filePath);
+    if (!fs.existsSync(filePath) && !await restoreFromObjectStore(MEDIA_PREFIX + item.filePath, filePath)) {
+      return res.status(410).json({ message: "This file has expired. Please regenerate it before sharing." });
+    }
+    const title = sanitize(item.title || (item.kind === "video" ? "Media Studio video" : "Media Studio artwork"));
+    const content = sanitize(item.prompt);
+    for (const text of [title, content]) {
+      const result = checkContent(text);
+      if (!result.allowed) {
+        storage.notifyAdminsOfBlockedContent(userId, "media post", text).catch(() => {});
+        return res.status(400).json({ message: result.reason });
+      }
+    }
+    // Unique attachment makes retries and double-clicks idempotent.
+    const result = await pool.query(
+      `INSERT INTO shared_posts (user_id, type, title, content, media_creation_id, media_kind)
+       VALUES ($1, 'media', $2, $3, $4, $5)
+       ON CONFLICT (media_creation_id) DO UPDATE SET media_creation_id = EXCLUDED.media_creation_id
+       RETURNING id`, [userId, title, content, id, item.kind]);
+    res.json({ id: result.rows[0].id });
+  });
+
+  // Public access is tied to a live post, never to a guessed creation ID.
+  app.get("/api/community/posts/:id/media", async (req, res) => {
+    const result = await pool.query(
+      `SELECT mc.* FROM shared_posts sp JOIN media_creations mc ON mc.id = sp.media_creation_id
+       WHERE sp.id = $1 AND mc.status = 'ready'`, [Number(req.params.id) || 0]);
+    const item = result.rows[0];
+    res.setHeader("Cache-Control", "no-store");
+    if (!item?.file_path) return res.status(404).json({ message: "Shared media not found" });
+    const { mediaFilePath } = await import("./media-studio");
+    const { restoreFromObjectStore, MEDIA_PREFIX } = await import("./object-store");
+    const fs = await import("fs");
+    const filePath = mediaFilePath(item.file_path);
+    if (!fs.existsSync(filePath) && !await restoreFromObjectStore(MEDIA_PREFIX + item.file_path, filePath)) {
+      return res.status(410).json({ message: "This file is no longer available." });
+    }
+    res.type(item.kind === "video" ? "video/mp4" : "image/png");
+    res.sendFile(filePath);
   });
 
   app.get("/api/media/:id/file", isAuthenticated, mediaStudioAccess, async (req, res) => {

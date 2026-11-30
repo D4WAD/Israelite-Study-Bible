@@ -463,6 +463,7 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
     );
 
   const typeLabel =
+    post.type === "media" ? (language === "es" ? "Estudio de Medios" : "Media Studio") :
     post.type === "scripture"
       ? t.community.scriptureReflection
       : post.type === "discussion"
@@ -539,6 +540,15 @@ function PostCard({ post }: { post: SharedPostWithUser }) {
             {post.chapter ? ` ${post.chapter}` : ""}
             {post.verse ? `:${post.verse}` : ""}
           </p>
+        )}
+        {post.mediaCreationId && (
+          post.mediaKind === "video" ? (
+            <video controls preload="metadata" className="w-full rounded-md max-h-96 bg-black mb-3"
+              src={`/api/community/posts/${post.id}/media`} data-testid={`video-post-${post.id}`} />
+          ) : (
+            <img loading="lazy" className="w-full rounded-md max-h-96 object-contain mb-3"
+              src={`/api/community/posts/${post.id}/media`} alt={post.title} data-testid={`image-post-${post.id}`} />
+          )
         )}
         <p className="font-sans text-sm text-foreground/80 whitespace-pre-wrap leading-relaxed" data-testid={`text-post-content-${post.id}`}>
           {showTranslation && translatedContent ? translatedContent : post.content}

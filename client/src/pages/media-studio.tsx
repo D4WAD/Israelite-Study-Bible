@@ -15,7 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Palette, ImageIcon, Clapperboard, Sparkles, Download, Trash2, Loader2,
-  AlertCircle, Lock, Upload, X,
+  AlertCircle, Lock, Upload, X, Share2,
 } from "lucide-react";
 import type { MediaCreation } from "@shared/schema";
 import { usePremiumPanels } from "@/hooks/use-premium-panels";
@@ -95,7 +95,24 @@ export default function MediaStudioPage() {
 
   const remove = useMutation({
     mutationFn: async (id: number) => apiRequest("DELETE", `/api/media/${id}`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/media"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/media"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
+    },
+    onError: (err: Error) => toast({ title: "Error", description: err.message, variant: "destructive" }),
+  });
+
+  const share = useMutation({
+    mutationFn: (id: number) => apiRequest("POST", `/api/media/${id}/share`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/community/posts"] });
+      toast({ title: es ? "Compartido con la comunidad" : "Shared to Community" });
+    },
+    onError: (err: Error) => toast({
+      title: es ? "No se pudo compartir" : "Could not share",
+      description: err.message.replace(/^\d+:\s*/, ""),
+      variant: "destructive",
+    }),
   });
 
   const onPickFiles = (list: FileList | null) => {
@@ -366,7 +383,9 @@ export default function MediaStudioPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => remove.mutate(item.id)}
+                      onClick={() => {
+                        if (window.confirm(es ? "¿Eliminar esta creación y cualquier publicación compartida?" : "Delete this creation and any shared Community post?")) remove.mutate(item.id);
+                      }}
                       disabled={remove.isPending}
                       data-testid={`button-delete-media-${item.id}`}
                     >
@@ -407,6 +426,19 @@ export default function MediaStudioPage() {
                         {es ? "Descargar" : "Download"}
                       </a>
                     </Button>
+                    {(user?.isPremium || user?.isAdmin) && <Button variant="outline" size="sm" className="ml-2"
+                      disabled={share.isPending}
+                      data-testid={`button-share-media-${item.id}`}
+                      onClick={() => {
+                        if (window.confirm(es
+                          ? "¿Publicar esta creación, su título y descripción para todos en la comunidad?"
+                          : "Publish this creation, its title and description for everyone in the Community?")) share.mutate(item.id);
+                      }}>
+                      <Share2 className="w-4 h-4 mr-2" />
+                      {share.isPending && share.variables === item.id
+                        ? (es ? "Compartiendo..." : "Sharing...")
+                        : (es ? "Compartir con la comunidad" : "Share to Community")}
+                    </Button>}
                   </div>
                 )}
               </CardContent>

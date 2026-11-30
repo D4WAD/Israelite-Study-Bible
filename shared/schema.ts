@@ -209,6 +209,8 @@ export const notes = pgTable("notes", {
 
 export const sharedPosts = pgTable("shared_posts", {
   id: serial("id").primaryKey(),
+  mediaCreationId: integer("media_creation_id").unique().references(() => mediaCreations.id, { onDelete: "cascade" }),
+  mediaKind: text("media_kind"),
   userId: varchar("user_id").notNull(),
   type: text("type").notNull(),
   title: text("title").notNull(),
