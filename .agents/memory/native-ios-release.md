@@ -15,6 +15,12 @@ When maintaining the legacy Capacitor project, check the purchase plugin's iOS d
 
 **How to apply:** Verify current compatibility and make any dependency-manager migration explicit. An OAuth connection, empty catalog, successful web build, or mock purchase is not proof that Apple products exist or native purchases work.
 
+For React Native purchase SDK updates, verify that the exact CocoaPods dependencies in the package's podspec are published, and use an exact SDK pin when resolving a native-release availability mismatch.
+
+**Why:** A published JavaScript SDK requested an unavailable native pod and stopped Expo Launch before compilation. A successful npm install or JavaScript export cannot detect this.
+
+**How to apply:** Check the installed podspec and the public CocoaPods Specs repository, including its RevenueCat dependency. Keep package-release-age protections enabled; native build success still requires a new Expo Launch run.
+
 Treat automatic port helpers as advisory, not as proof that this app was preserved.
 
 **Why:** Helpers intended for smaller apps reported dependency installation after failures, missed dynamic import relocation, and selected the wrong family from the existing multi-font stylesheet. Their success messages did not establish ISB parity.
