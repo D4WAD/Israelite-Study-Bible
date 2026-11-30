@@ -974,7 +974,7 @@ function InstallAppSection({ gt }: { gt: GuideTranslations }) {
           <AnimatedPhone label={gt.installApp.step1ShareLabel}>
             <div className="p-2">
               <div className="flex items-center justify-between px-1 py-1 bg-muted/30 rounded mb-2">
-                <span className="text-[8px] text-muted-foreground truncate flex-1 text-center">israelitestudybible.replit.app</span>
+                <span className="text-[8px] text-muted-foreground truncate flex-1 text-center">Israelite Study Bible</span>
               </div>
               <div className="h-28 rounded-lg bg-muted/20 flex items-center justify-center">
                 <span className="text-[9px] text-muted-foreground">{gt.gettingStarted.pageContent}</span>
@@ -1028,7 +1028,7 @@ function InstallAppSection({ gt }: { gt: GuideTranslations }) {
                   </div>
                   <div>
                     <p className="text-[9px] font-medium text-foreground">Israelite Study Bible</p>
-                    <p className="text-[8px] text-muted-foreground">israelitestudybible.replit.app</p>
+                    <p className="text-[8px] text-muted-foreground">Israelite Study Bible</p>
                   </div>
                 </div>
               </div>
@@ -1057,7 +1057,7 @@ function InstallAppSection({ gt }: { gt: GuideTranslations }) {
           <AnimatedPhone label={gt.installApp.step1MenuLabel}>
             <div className="p-2">
               <div className="flex items-center justify-between px-2 py-1.5 bg-muted/30 rounded mb-2">
-                <span className="text-[8px] text-muted-foreground truncate flex-1">israelitestudybible.replit.app</span>
+                <span className="text-[8px] text-muted-foreground truncate flex-1">Israelite Study Bible</span>
                 <div className="relative">
                   <MoreVertical className="w-4 h-4 text-foreground" />
                   <TapIndicator className="-right-4 -top-1" />
@@ -1072,7 +1072,7 @@ function InstallAppSection({ gt }: { gt: GuideTranslations }) {
           <AnimatedPhone label={gt.installApp.step2HomeAndroid}>
             <div className="p-2">
               <div className="flex items-center justify-between px-2 py-1.5 bg-muted/30 rounded mb-1">
-                <span className="text-[8px] text-muted-foreground truncate flex-1">israelitestudybible.replit.app</span>
+                <span className="text-[8px] text-muted-foreground truncate flex-1">Israelite Study Bible</span>
                 <MoreVertical className="w-4 h-4 text-foreground" />
               </div>
               <div className="bg-card border border-border rounded-lg shadow-lg ml-8 p-1.5 space-y-0.5">
@@ -1103,7 +1103,7 @@ function InstallAppSection({ gt }: { gt: GuideTranslations }) {
                   </div>
                   <div>
                     <p className="text-[9px] font-medium text-foreground">Israelite Study Bible</p>
-                    <p className="text-[8px] text-muted-foreground">israelitestudybible.replit.app</p>
+                    <p className="text-[8px] text-muted-foreground">Israelite Study Bible</p>
                   </div>
                 </div>
                 <div className="flex justify-end gap-3">

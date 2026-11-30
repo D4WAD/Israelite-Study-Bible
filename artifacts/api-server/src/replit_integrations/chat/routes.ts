@@ -4,6 +4,7 @@ import { chatStorage } from "./storage";
 import { authStorage, isAuthenticated } from "../auth";
 import { randomUUID } from "node:crypto";
 import rateLimit from "express-rate-limit";
+import { guestChatSession } from "../../guest-chat-session";
 
 declare module "express-session" {
   interface SessionData {
@@ -27,15 +28,16 @@ Key guidelines:
 - You can help with word studies, cross-references, historical context, and spiritual understanding`;
 
 function getUserId(req: Request): string | undefined {
-  return (req as any).user?.claims?.sub ?? req.session?.bibleAiGuestId;
+  return req.dbUser?.id ?? req.session?.bibleAiGuestId;
 }
 
 export function registerChatRoutes(app: Express): void {
-  // Use the existing signed, HttpOnly session cookie. Never accept an owner ID
-  // from the client or share a single anonymous conversation namespace.
+  // Anonymous chat keeps its own non-authenticating HttpOnly cookie.
+  app.use("/api/conversations", guestChatSession());
   app.use("/api/conversations", (req, res, next) => {
+    if (req.dbUser) return next();
     if (!req.session) return res.status(503).json({ error: "Chat session unavailable. Please try again." });
-    if (!(req as any).user?.claims?.sub && !req.session.bibleAiGuestId) {
+    if (!req.session.bibleAiGuestId) {
       req.session.bibleAiGuestId = `guest:${randomUUID()}`;
       return req.session.save((error) => error ? next(error) : next());
     }

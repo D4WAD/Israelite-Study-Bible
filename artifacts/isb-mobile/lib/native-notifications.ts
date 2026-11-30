@@ -7,6 +7,7 @@ import * as SecureStore from "expo-secure-store";
 import { forgetNativePush, nativePushStatus, registerNativePush, testNativePush } from "@workspace/api-client-react";
 import { apiOrigin, currentPrincipal, registerSessionCleanup, sessionEpoch } from "./api";
 import { installationSecret } from "./device-identity";
+import { createPushOwnershipLifecycle } from "./notification-ownership";
 
 const STATE = "isb.native.notifications";
 const UNLINKS = "isb.native.pending-unlinks";
@@ -151,4 +152,14 @@ if (Platform.OS !== "web") {
     return { shouldShowBanner: allowed, shouldShowList: allowed, shouldPlaySound: allowed, shouldSetBadge: false };
   } });
 }
-registerSessionCleanup(disableNativePush);
+const ownership = createPushOwnershipLifecycle({
+  readScope: async () => {
+    if (Platform.OS === "web") return null;
+    const saved: Saved | null = JSON.parse(await SecureStore.getItemAsync(STATE) ?? "null");
+    return saved?.ownerScope ?? lastScope;
+  },
+  scopeForOwner: ownerScope,
+  disable: disableNativePush,
+});
+export const reconcileNativePushOwner = ownership.restoreOwner;
+registerSessionCleanup(ownership.cleanup);

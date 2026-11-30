@@ -43,7 +43,7 @@ export default function StudyProgressPage() {
         <section className="rounded-xl border bg-card p-6 space-y-3">
           <h2 className="font-serif text-xl">{es ? "Tu progreso, guardado para ti" : "Your progress, saved for you"}</h2>
           <p className="text-sm text-muted-foreground">{es ? "Inicia sesión para consultar y guardar tu progreso entre dispositivos." : "Sign in to view and save your study progress across devices."}</p>
-          <Button asChild><a href="/api/login">{es ? "Iniciar sesión" : "Sign in"}</a></Button>
+          <Button asChild><a href="/sign-in">{es ? "Iniciar sesión" : "Sign in"}</a></Button>
           <Button asChild variant="outline" className="ml-2"><Link href="/study-plan">{es ? "Ver sesiones" : "Browse sessions"}</Link></Button>
         </section>
       ) : failed || !plan || !state ? (

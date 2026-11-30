@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from "react";
 import { useBooks, useChapter } from "@/hooks/use-bible";
 import { useStrongsVerses, useSearchStrongs } from "@/hooks/use-reference";

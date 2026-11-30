@@ -7,7 +7,7 @@ import { Feather } from '@expo/vector-icons';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { api, authenticatedFetch } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { errorMessage } from '@/lib/data';
 import { useWeb } from '@/lib/study';
 import { Markdown, timeAgo } from '@/components/kit';

@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { isNativeIOS } from "./native-auth";
 
 let account: string | null = null;

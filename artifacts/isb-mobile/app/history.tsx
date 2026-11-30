@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { api, apiOrigin } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { publicGet } from '@/lib/offline';
 import { errorMessage } from '@/lib/data';
 import { ScriptureRefs, useWeb } from '@/lib/study';

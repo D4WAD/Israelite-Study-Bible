@@ -15,8 +15,8 @@ export default function AccountDeletedPage() {
         {es ? "Tus archivos ya no están disponibles en la aplicación. Su eliminación del almacenamiento está en cola y se reintentará si es necesario."
           : "Your media is no longer accessible through the app. File removal is queued and will be retried if storage is temporarily unavailable."}
       </p>}
-      <p className="text-sm text-muted-foreground">{es ? "Esto no elimina tu identidad externa de Replit ni las copias de seguridad de los proveedores."
-        : "This does not delete your external Replit identity or provider-managed backups."}</p>
+      <p className="text-sm text-muted-foreground">{es ? "También se eliminará tu identidad de inicio de sesión de ISB. No se eliminan las cuentas independientes de proveedores sociales ni sus copias de seguridad."
+        : "Your ISB sign-in identity will also be removed. Independent social-provider accounts and provider-managed backups are not deleted."}</p>
       <Button asChild variant="outline"><Link href="/">{es ? "Leer sin iniciar sesión" : "Read without signing in"}</Link></Button>
     </section>
   );

@@ -2,16 +2,17 @@ import { Platform } from "react-native";
 import { QueryClient } from "@tanstack/react-query";
 import { ApiError, customFetch, setAuthTokenGetter, setBaseUrl } from "@workspace/api-client-react";
 import { fetch as expoFetch } from "expo/fetch";
+import type { SessionCleanupReason } from "./session-cleanup-policy";
 
 export { ApiError };
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 }, mutations: { retry: false } },
 });
-let token: string | null = null;
+let tokenProvider: () => Promise<string | null> = async () => null;
 let epoch = 0;
 let principal: string | null = null;
 let unauthorized: (() => void) | null = null;
-const cleanups = new Set<() => Promise<void> | void>();
+const cleanups = new Set<(reason: SessionCleanupReason) => Promise<void> | void>();
 
 export function apiOrigin(): string {
   // API routes retain ownership on the Expo preview hostname too. Browser
@@ -31,22 +32,22 @@ export function apiOrigin(): string {
 function configure() { setBaseUrl(apiOrigin()); }
 if ((Platform.OS !== "web" && (process.env.EXPO_PUBLIC_API_ORIGIN || process.env.EXPO_PUBLIC_DOMAIN)) ||
     (Platform.OS === "web" && typeof window !== "undefined")) configure();
-setAuthTokenGetter(() => Platform.OS === "web" ? null : token);
-
-export function setSessionToken(value: string | null) { token = value; epoch++; }
-export function getSessionToken() { return token; }
+export function setMobileTokenProvider(getter: () => Promise<string | null>) {
+  tokenProvider = getter;
+  if (Platform.OS !== "web") setAuthTokenGetter(getter);
+}
 export function sessionEpoch() { return epoch; }
 export function setPrincipal(value: string | null) { if (principal !== value) { principal = value; epoch++; } }
 export function currentPrincipal() { return principal; }
 export function onUnauthorized(handler: (() => void) | null) { unauthorized = handler; }
-export function registerSessionCleanup(handler: () => Promise<void> | void) {
+export function registerSessionCleanup(handler: (reason: SessionCleanupReason) => Promise<void> | void) {
   cleanups.add(handler);
   return () => { cleanups.delete(handler); };
 }
-export async function clearPrivateState() {
+export async function clearPrivateState(reason: SessionCleanupReason = "depart") {
   await queryClient.cancelQueries();
   queryClient.clear();
-  const results = await Promise.allSettled([...cleanups].map(fn => fn()));
+  const results = await Promise.allSettled([...cleanups].map(fn => fn(reason)));
   if (results.some(result => result.status === "rejected")) {
     throw new Error("Some private files could not be removed. Reopen the app before switching accounts.");
   }
@@ -81,7 +82,8 @@ export async function api<T = any>(path: string, options: ApiOptions = {}): Prom
 export async function authenticatedFetch(path: string, options: RequestInit = {}) {
   const start = epoch;
   const headers = new Headers(options.headers);
-  if (Platform.OS !== "web" && token) headers.set("Authorization", `Bearer ${token}`);
+  const token = Platform.OS === "web" ? null : await tokenProvider();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
   const response = await expoFetch(`${apiOrigin()}${pathOnly(path)}`, {
     ...options, headers, credentials: Platform.OS === "web" ? "include" : "omit",
   });

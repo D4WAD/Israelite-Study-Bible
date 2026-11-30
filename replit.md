@@ -19,7 +19,7 @@ Key architectural decisions include:
 - **Expanded Canon Support**: Integration of 82 books, including 16 Septuagint/Deuterocanonical books, with robust navigation and search.
 - **Interactive Study Tools**: On-demand Strong's concordance lookup, integrated dictionaries, and an AI-powered Bible study assistant (OpenAI GPT-4o) with multi-turn conversation.
 - **Multi-version Bible Support**: Eight integrated Bible versions, including the ISB Edition (sacred names) and a Lexicon (Interlinear) version.
-- **User Authentication & Authorization**: Replit Auth for secure sign-in, supporting user-scoped features and an admin system for management and moderation.
+- **User Authentication & Authorization**: Replit-managed Clerk for sign-in; the original local user IDs, roles, entitlements and user-scoped data are retained. Migrated accounts bridge through verified `sessionClaims.userId` (Clerk externalId), never Clerk's native ID. Web uses cookies; Expo uses Clerk bearer tokens.
 - **Content Moderation**: Server-side content filtering for user-generated content, with admin notifications and flagging.
 - **PWA Features**: Offline capabilities, app installation, responsive design, and Web Push notifications for alerts and daily verses.
 - **Custom Feast Date Overrides**: Users can override calculated Levitical feast dates on the calendar, with fuzzy name matching and multi-day range support.
@@ -47,7 +47,7 @@ Key architectural decisions include:
 ## External Dependencies
 - **bolls.life API**: For various Bible versions (NLT, NIV, ESV, TS2009) and GNTD API.
 - **OpenAI API**: For AI Audiobook (TTS), Bible AI (GPT-4o vision), and content translation.
-- **Replit Auth**: For user authentication.
+- **Clerk**: For user authentication, through the Replit-managed tenant and production proxy.
 - **ipapi.co**: For IP geolocation.
 - **html5-qrcode**: For barcode scanning.
 - **Open Food Facts API**: For product information with barcode scanning.
@@ -65,3 +65,5 @@ Key architectural decisions include:
 - Keep HTML security headers, canonical redirects and server-rendered SEO on the website's production server; static-only serving is not equivalent to the original app.
 - `scripts/post-merge.sh` reconciles pnpm dependencies and the existing development cleanup outbox only. Do not add a full legacy schema push or production database mutations.
 - The legacy `ios/` project and `capacitor.config.ts` remain available as references until the user-approved Expo replacement is verified.
+- Clerk owns identity fields. Postgres retains app roles and study state; do not re-sync identity columns or replace existing foreign keys. The anonymous Bible AI cookie is guest-only, never an account credential.
+- ISB account deletion queues removal of that app's Clerk identity and blocks its outstanding JWTs before deleting the local account. Independent social-provider accounts remain untouched.

@@ -16,7 +16,7 @@ initializeNative().then(() => root.render(<App />)).catch(() => {
   root.render(<main role="alert" style={{ padding: "2rem" }}>Secure app initialization failed. Close the app and try again. If this continues, contact support.</main>);
 });
 
-const EXPECTED_SW_CACHE = "isb-v31-2026-11-30-native-purchases";
+const EXPECTED_SW_CACHE = "isb-v32-2026-11-30-clerk-sign-in";
 
 if (!isNativeIOS() && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {

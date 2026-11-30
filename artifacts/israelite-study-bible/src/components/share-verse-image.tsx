@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Dialog,

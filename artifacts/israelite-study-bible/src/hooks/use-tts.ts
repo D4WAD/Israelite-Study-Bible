@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useState, useEffect, useCallback, useRef } from "react";
 
 export type TTSVoice = "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer";

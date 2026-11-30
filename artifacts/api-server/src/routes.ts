@@ -14,7 +14,7 @@ import { startMediaCleanupWorker, trackMediaFile } from "./media-cleanup";
 import { installAccountRouteTracking } from "./account-lifecycle";
 import { runH410Migration } from "./h410-migration";
 import { textToSpeech } from "./replit_integrations/audio/client";
-import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
+import { registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerBillingRoutes } from "./billing-routes";
 import { registerChatRoutes } from "./replit_integrations/chat/routes";
 import { registerImageRoutes } from "./replit_integrations/image/routes";
@@ -53,7 +53,7 @@ function parseStrongsDefinition(definition: string): { englishUsage: string; der
 }
 
 function getUserId(req: any): string | undefined {
-  return req.user?.claims?.sub;
+  return req.dbUser?.id;
 }
 
 function sanitize(input: string): string {
@@ -115,7 +115,6 @@ export async function registerRoutes(
 ): Promise<Server> {
 
   installAccountRouteTracking(app);
-  await setupAuth(app);
   registerAuthRoutes(app);
   await registerNativePushRoutes(app, isAuthenticated);
   registerBillingRoutes(app);

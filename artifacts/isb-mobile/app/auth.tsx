@@ -1,4 +1,4 @@
 import { Redirect } from "expo-router";
-// AuthProvider validates/consumes the one-use PKCE handoff. Do not display,
-// persist or forward its code/state to any screen or third-party URL.
+// Retired callback kept as a safe landing for old links. Clerk owns sign-in;
+// no legacy handoff code is accepted, displayed, persisted or forwarded.
 export default function AuthCallbackRoute() { return <Redirect href="/(tabs)" />; }

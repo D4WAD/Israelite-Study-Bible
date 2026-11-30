@@ -11,6 +11,7 @@ import { deleteAppAccount } from "./account-deletion";
 import { acquireAccountLease, accountLeasePool, guardAccountSession, installAccountRouteTracking, protectSessionWrites, sessionAccountGeneration, withOwnedMediaJob } from "./account-lifecycle";
 import { ownedFilePath, processMediaCleanup, trackMediaFile, withTemporaryOwnedFiles } from "./media-cleanup";
 import { registerAuthRoutes } from "./replit_integrations/auth/routes";
+import { ensureClerkDeletionQueue } from "./clerk-auth";
 
 after(async () => { await accountLeasePool.end(); await pool.end(); });
 const id = () => `delete-test-${randomUUID()}`;
@@ -234,7 +235,7 @@ test("a disconnected chat writer keeps its lease until its final private write s
   const finished = new Promise<void>(resolve => { streamFinished = resolve; });
   const app = express();
   installAccountRouteTracking(app);
-  app.use((req: any, _res, next) => { req.user = { claims: { sub: userId } }; next(); });
+  app.use((req: any, _res, next) => { req.dbUser = { id: userId }; next(); });
   app.use(guardAccountSession);
   // Same lifecycle as the real chat route: stream, await AI completion, persist.
   app.post("/chat-stream", async (_req, res) => {
@@ -346,7 +347,7 @@ test("concurrent session saves reuse their request leases instead of exhausting 
   await insert("users", { id: userId });
   const app = express();
   installAccountRouteTracking(app);
-  app.use((req: any, _res, next) => { req.user = { claims: { sub: userId } }; next(); });
+  app.use((req: any, _res, next) => { req.dbUser = { id: userId }; next(); });
   app.use(guardAccountSession);
   let arrived = 0, saved = 0;
   let startSaves!: () => void;
@@ -416,6 +417,7 @@ test("temporary-source cleanup failures and crashed jobs leave retryable referen
 });
 
 test("only a confirmed authenticated non-admin can delete their own account", async () => {
+  await ensureClerkDeletionQueue();
   const userId = id(), otherId = id(), adminId = id();
   await insert("users", { id: userId });
   await insert("users", { id: otherId });
@@ -424,15 +426,15 @@ test("only a confirmed authenticated non-admin can delete their own account", as
   installAccountRouteTracking(app);
   app.use(express.json());
   // Test-only authentication adapter. Never installed by the application.
-  app.use((req: any, _res, next) => {
+  app.use(async (req: any, _res, next) => {
     const sub = req.headers["x-test-user"];
-    req.user = sub ? { claims: { sub }, expires_at: Math.floor(Date.now() / 1000) + 600 } : undefined;
-    req.isAuthenticated = () => !!sub;
-    req.session = { destroy(cb: Function) { cb(); } };
+    req.dbUser = sub && (await pool.query("SELECT id,created_at AS \"createdAt\" FROM users WHERE id=$1", [sub])).rows[0];
+    req.auth = Object.assign(() => ({ userId: sub ? `clerk-fixture-${sub}` : null, sessionId: sub ? "sess_fixture" : null, tokenType: "session_token", isAuthenticated: !!sub }),
+      { [Symbol.for("@clerk/express.auth")]: true });
     next();
   });
   app.use(guardAccountSession);
-  registerAuthRoutes(app);
+  registerAuthRoutes(app, () => {});
   const server = app.listen(0, "127.0.0.1");
   await new Promise<void>(resolve => server.once("listening", resolve));
   const base = `http://127.0.0.1:${(server.address() as any).port}`;
@@ -452,7 +454,8 @@ test("only a confirmed authenticated non-admin can delete their own account", as
     assert.equal(response.status, 200);
     assert.match(response.headers.get("set-cookie")!, /connect.sid=;/);
     assert.deepEqual(await response.json(), { success: true, cleanupPending: false });
-    assert.equal((await request("/api/auth/user", userId, undefined, "GET")).status, 401);
+    assert.equal((await request("/api/account", userId, undefined, "GET")).status, 401);
+    assert.equal((await pool.query("SELECT 1 FROM clerk_account_cleanup WHERE clerk_user_id=$1", [`clerk-fixture-${userId}`])).rowCount, 1);
     assert.equal((await pool.query("SELECT id FROM users WHERE id=ANY($1)", [[otherId, adminId]])).rowCount, 2);
     assert.throws(() => ownedFilePath("media", "../someone-else.png"), /Unsafe/);
     assert.throws(() => ownedFilePath("clips", "/etc/passwd"), /Unsafe/);
@@ -460,5 +463,6 @@ test("only a confirmed authenticated non-admin can delete their own account", as
     await new Promise<void>(resolve => server.close(() => resolve()));
     for (const sub of [userId, otherId]) if ((await pool.query("SELECT id FROM users WHERE id=$1", [sub])).rowCount) await deleteAppAccount(sub);
     await pool.query("DELETE FROM users WHERE id=$1", [adminId]);
+    await pool.query("DELETE FROM clerk_account_cleanup WHERE clerk_user_id=$1", [`clerk-fixture-${userId}`]);
   }
 });

@@ -39,12 +39,12 @@ export function registerStudyPlanRoutes(app: Express) {
     } catch (e) { next(e); }
   });
   app.get("/api/study-plan/progress", isAuthenticated, async (req: any, res, next) => {
-    try { res.set("Cache-Control", "no-store").json(await getStudyState(req.user.claims.sub)); } catch (e) { next(e); }
+    try { res.set("Cache-Control", "no-store").json(await getStudyState(req.dbUser!.id)); } catch (e) { next(e); }
   });
   app.post("/api/study-plan/progress", isAuthenticated, async (req: any, res, next) => {
     const parsed = updateSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ message: "Choose a valid timezone, session, or completion value." }); return; }
-    const userId: string = req.user.claims.sub;
+    const userId: string = req.dbUser!.id;
     const input = parsed.data;
     const client = await pool.connect();
     try {

@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useState, useEffect, useCallback } from "react";
 import { registerPushSubscription } from "@/lib/push-subscription";
 

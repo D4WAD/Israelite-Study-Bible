@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { BookOpen, BookText, Search, Library, BookMarked, Crown, Scroll, Globe, CalendarDays, ListChecks, Scale, Languages, Keyboard, Users, Bell, Bookmark, Sparkles, Bot, ScanLine, Radio, UsersRound, Feather, Hourglass, Type } from "lucide-react";
 import type { LucideIcon } from "lucide-react";

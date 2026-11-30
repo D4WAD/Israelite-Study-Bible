@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 
 /* Mirrors lib/db/src/schema/premium-panels.ts and the web usePremiumPanels hook. */
 export const PREMIUM_PANEL_OPTIONS = [

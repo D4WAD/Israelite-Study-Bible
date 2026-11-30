@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { api } from '@/lib/api';
-import { useAuth, type NativeUser } from '@/lib/auth';
+import { useAuth, type NativeUser } from '@/lib/account-auth';
 import { errorMessage } from '@/lib/data';
 import { useWeb } from '@/lib/study';
 import { PREMIUM_PANEL_OPTIONS } from '@/lib/panels';

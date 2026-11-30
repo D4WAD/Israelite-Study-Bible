@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { usePrefs, VERSION_LABELS, type CustomSacredNames } from '@/lib/prefs';
 import { errorMessage } from '@/lib/data';
 import { Button, Card, Field, IconButton, Row, SectionLabel, Segmented, TAB_SPACE, useTopInset } from '@/components/ui';

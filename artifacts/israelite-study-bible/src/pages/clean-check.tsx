@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useState, useRef, useCallback } from "react";
 import { Camera, Barcode, Link2, Loader2, CheckCircle2, XCircle, AlertTriangle, RotateCcw, X, Search, ChevronDown, ChevronUp, Wheat } from "lucide-react";
 import { Button } from "@/components/ui/button";

@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -237,7 +238,7 @@ export default function BookmarksPage() {
           {t.bookmarks.signInPrompt}
         </p>
         <Button asChild data-testid="button-sign-in">
-          <a href="/api/login">{t.common.signIn}</a>
+          <a href="/sign-in">{t.common.signIn}</a>
         </Button>
       </div>
     );

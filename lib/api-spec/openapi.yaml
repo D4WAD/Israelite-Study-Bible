@@ -11,6 +11,18 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /account:
+    get:
+      operationId: getAccount
+      summary: Get the current user's application roles and study account
+      tags: [account]
+      responses:
+        "200":
+          description: Verified local application account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyAccount"
   /native/push/register:
     post:
       operationId: registerNativePush
@@ -107,28 +119,6 @@ paths:
                     type: boolean
                   ownerScope:
                     type: string
-  /native/revoke:
-    post:
-      operationId: revokeNativeSession
-      summary: Revoke a device-bound native lease without retaining a bearer token
-      tags: [nativeAuth]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/NativeRevocationProof"
-      responses:
-        "200":
-          description: Revocation processed idempotently
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [revoked]
-                properties:
-                  revoked:
-                    type: boolean
   /healthz:
     get:
       operationId: healthCheck
@@ -144,6 +134,18 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    StudyAccount:
+      type: object
+      required: [id, createdAt, isAdmin, isPremium]
+      properties:
+        id: { type: string }
+        createdAt: { type: string }
+        isAdmin: { type: boolean }
+        isPremium: { type: boolean }
+        email: { type: [string, "null"] }
+        firstName: { type: [string, "null"] }
+        lastName: { type: [string, "null"] }
+        profileImageUrl: { type: [string, "null"] }
     NativePushRegistration:
       type: object
       additionalProperties: false
@@ -168,17 +170,6 @@ components:
         ownerScope:
           type: string
           pattern: "^[a-f0-9]{64}$"
-    NativeRevocationProof:
-      type: object
-      additionalProperties: false
-      required: [deviceSecret, lease]
-      properties:
-        deviceSecret:
-          type: string
-          pattern: "^[a-f0-9]{64}$"
-        lease:
-          type: string
-          pattern: "^[A-Za-z0-9_-]{43}$"
     NativeDeviceProof:
       type: object
       additionalProperties: false

@@ -9,6 +9,21 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Get the current user's application roles and study account
+ */
+export const GetAccountResponse = zod.object({
+  "id": zod.string(),
+  "createdAt": zod.string(),
+  "isAdmin": zod.boolean(),
+  "isPremium": zod.boolean(),
+  "email": zod.string().nullish(),
+  "firstName": zod.string().nullish(),
+  "lastName": zod.string().nullish(),
+  "profileImageUrl": zod.string().nullish()
+})
+
+
+/**
  * @summary Register this authenticated native installation
  */
 export const registerNativePushBodyDeviceSecretRegExp = new RegExp('^[a-f0-9]{64}$');
@@ -73,23 +88,6 @@ export const NativePushStatusBody = zod.object({
 export const NativePushStatusResponse = zod.object({
   "registered": zod.boolean(),
   "ownerScope": zod.string().optional()
-})
-
-
-/**
- * @summary Revoke a device-bound native lease without retaining a bearer token
- */
-export const revokeNativeSessionBodyDeviceSecretRegExp = new RegExp('^[a-f0-9]{64}$');
-export const revokeNativeSessionBodyLeaseRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
-
-
-export const RevokeNativeSessionBody = zod.object({
-  "deviceSecret": zod.string().regex(revokeNativeSessionBodyDeviceSecretRegExp),
-  "lease": zod.string().regex(revokeNativeSessionBodyLeaseRegExp)
-})
-
-export const RevokeNativeSessionResponse = zod.object({
-  "revoked": zod.boolean()
 })
 
 

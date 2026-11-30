@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { usePremiumPanels } from '@/lib/panels';
 import { errorMessage } from '@/lib/data';
 import { Button, EmptyState, SkeletonLines } from '@/components/ui';

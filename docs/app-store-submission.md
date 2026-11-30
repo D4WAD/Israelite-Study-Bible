@@ -7,6 +7,8 @@
 > The Expo client is now implemented separately. Follow `expo-ios-release.md`
 > for the current build/release route and verification status; this document
 > remains only a legacy Capacitor reference.
+> Authentication has also migrated to Clerk. The old Passport/PKCE transport
+> described below is historical and is no longer accepted by the backend.
 
 This repository contains an existing Capacitor iOS project, not an Expo app.
 No signed archive has been built or uploaded, and no App Store submission has

@@ -18,7 +18,7 @@ workspace preview path because the website already owns `/`.
 | JavaScript exports | iOS and Android production JavaScript exports passed; these are not signed native binaries |
 | Dependency install | Frozen pnpm install passed; Expo reported newer patch recommendations, not a demonstrated runtime incompatibility. Existing SDK/exact native pins were retained |
 | Browser preview | Account journey passed: real Reader, sign-in, private note persistence and cross-account isolation, daily check-in persistence/isolation, sign-out and both fixture deletions through the UI |
-| Expo Go / physical device | Not tested; browser evidence never proves native PKCE/SecureStore, StoreKit, APNs, permissions or offline-device behavior |
+| Expo Go / physical device | Not tested; browser evidence never proves native Clerk/SecureStore, StoreKit, APNs, permissions or offline-device behavior |
 | Signed iPhone build | **Not built or device-tested** |
 | TestFlight / upload | **Not uploaded** |
 | App Store review | **Not submitted** |
@@ -63,12 +63,12 @@ Before building a phone release:
 
 1. Verify the published backend URL again, and update the production public
    origin through environment settings if it changed.
-2. Publish the preserved website/API changes, including native push and
-   device-bound session revocation, before distributing an app that needs them.
+2. Publish the preserved website/API changes, including Clerk authentication
+   and native push, before distributing an app that needs them.
 3. Verify `/api/healthz`, `/api/books` and sign-in on that published backend.
 4. Keep database, session, OpenAI and private billing credentials server-side.
-   The app receives only the authenticated user's public RevenueCat SDK
-   configuration and opaque session handle.
+   The app receives public Clerk/RevenueCat configuration and its own
+   short-lived Clerk session tokens; never a server-side secret key.
 5. Preserve the existing database and accounts. The added native device table
    is additive; no database replacement or full legacy schema push is needed.
 
@@ -81,15 +81,24 @@ have converted the live hosting or that notifications were delivered.
 
 ## Authentication and account safety
 
-- Keep `com.isb.app://auth` as the fixed PKCE callback.
-- Native sign-in uses a one-use authorization code, independently generated
-  state/verifier, secure storage and the existing Passport account generation.
-- Expo Go cannot receive the app's fixed registered scheme. Use a signed app
-  for real native sign-in verification; browser preview uses normal cookies.
-- Provider credentials never enter the app. Session handles never enter URLs.
-- Offline sign-out removes local credentials/private files. A non-authenticating
-  lease plus an installation proof permits deferred server revocation without
-  retaining the logged-out bearer token. Old leases cannot revoke a later login.
+- Authentication now uses the app's managed Clerk tenant, not the retired
+  Passport/one-use handoff transport. The old callback is a harmless landing
+  route only and does not accept or exchange credentials.
+- Native uses Clerk's token cache in SecureStore and a current bearer token
+  obtained through the shared client hook. Browser previews use cookies only.
+- Validate email/password, verification, password recovery and enabled Google/
+  Apple SSO on a signed iPhone; browser evidence is not native SSO evidence.
+- Private server credentials never enter the app. Build with the public Clerk
+  key and the configured public proxy/API origins.
+- Sign-out clears private queries, files, audio, billing state and the Clerk
+  session. Retired opaque credentials are discarded, never reused.
+- Startup cache sanitization must not revoke notification consent. Preserve the
+  saved registration for the same verified account generation; unlink it on
+  confirmed sign-out, an account switch or account recreation.
+- Preserve original local account IDs through verified session claims and keep
+  roles/entitlements in Postgres. Profile identity belongs to Clerk.
+- Account deletion blocks the app Clerk identity before erasing local data;
+  provider deletion has a durable retry so an outstanding JWT cannot revive it.
 - Check switching between two accounts, expired sessions, deletion/recreation
   and private media caches. Public Scripture downloads remain separate.
 - App-account deletion does **not** itself cancel an Apple subscription.

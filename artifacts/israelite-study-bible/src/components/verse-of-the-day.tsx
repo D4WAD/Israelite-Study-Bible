@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useState, useEffect } from "react";
 import { BookOpen, X, ExternalLink, Star, Share2, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";

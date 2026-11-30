@@ -60,7 +60,7 @@ export const legalDocuments: Record<"privacy" | "terms", LegalDocument> = {
           "Information is shared with providers as needed for the features you use. These providers have their own privacy policies and may process data outside your state or country.",
         ],
         bullets: [
-          "Replit: application hosting, sign-in through Replit Auth, and infrastructure used to deliver the service. Managed AI requests may pass through Replit’s AI infrastructure.",
+          "Clerk: ISB sign-in, account verification, and authentication sessions. Hosting and managed AI infrastructure are provided through our application-hosting provider.",
           "OpenAI: AI study responses, translation or analysis, transcription, speech, and media generation. Requests can include your submitted content and relevant prior conversation context. Provider retention and processing are subject to its applicable terms and policies.",
           "Database and file-storage infrastructure: storage of account records, study data, uploaded files, and generated media used by the app.",
           "ipapi.co: IP-based approximate-location lookup for app usage statistics.",
@@ -101,7 +101,7 @@ export const legalDocuments: Record<"privacy" | "terms", LegalDocument> = {
         paragraphs: [
           "You can edit available profile fields, manage supported study records, change notification permissions, and manage offline downloads through the app or device settings. Eligible non-admin accounts can request permanent account deletion through Edit Profile. Administrators or anyone unable to use that option should contact us.",
           `You may request access, correction, a copy, deletion, or other applicable privacy rights by emailing ${legalContact}. An automatic export tool is not currently promised. We may need to verify your identity before acting, and legal exceptions may apply. Do not email passwords or payment-card details.`,
-          "Deleting an ISB account does not delete your external Replit identity, independently cancel a paid subscription, or erase providers’ independently retained records. Manage subscription cancellation with the provider identified in your purchase receipt.",
+          "Deleting an ISB account also queues removal of its Clerk sign-in identity. It does not delete independent social-provider accounts, independently cancel a paid subscription, or erase providers’ independently retained records. Manage subscription cancellation with the provider identified in your purchase receipt.",
         ],
       },
       {

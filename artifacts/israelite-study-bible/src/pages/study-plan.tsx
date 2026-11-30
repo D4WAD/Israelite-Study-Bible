@@ -252,7 +252,7 @@ function SessionCard({
               {pending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : !authenticated ? <LockKeyhole className="h-4 w-4" /> : done ? <RotateCcw className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
             </button>
           ) : (
-            <a href="/api/login" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary" aria-label={t.signInAction}>
+            <a href="/sign-in" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary" aria-label={t.signInAction}>
               <LockKeyhole className="h-4 w-4" />
             </a>
           )}
@@ -459,7 +459,7 @@ export default function StudyPlanPage() {
             <div className="mt-0.5 rounded-xl bg-primary/10 p-2 text-primary"><LockKeyhole className="h-4 w-4" /></div>
             <div><h2 className="font-serif text-lg">{t.signInTitle}</h2><p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t.signIn}</p></div>
           </div>
-          <a href="/api/login" className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t.signInAction}</a>
+          <a href="/sign-in" className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t.signInAction}</a>
         </section>
       ) : progressQuery.isLoading ? (
         <div className="mt-5 flex items-center gap-3 rounded-2xl border border-border/60 bg-card/70 px-4 py-4 text-sm text-muted-foreground" aria-live="polite">

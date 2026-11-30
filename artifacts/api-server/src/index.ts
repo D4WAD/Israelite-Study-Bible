@@ -15,6 +15,10 @@ import { enrichStrongsIfNeeded } from "./strongs-migration";
 import { seedBookIntroductions } from "./seed-introductions";
 import { seedHistoryEntries } from "./seed-history";
 import { getCanonicalRedirect } from "./seo";
+import { clerkMiddleware } from "@clerk/express";
+import { publishableKeyFromHost } from "@clerk/shared/keys";
+import { CLERK_PROXY_PATH, clerkProxyMiddleware, getClerkProxyHost } from "./middlewares/clerkProxyMiddleware";
+import { ensureClerkDeletionQueue, resolveClerkAccount, processClerkAccountCleanup } from "./clerk-auth";
 
 const app = express();
 const httpServer = createServer(app);
@@ -30,13 +34,13 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://*.clerk.accounts.dev", "https://*.clerk.com", "https://challenges.cloudflare.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
         imgSrc: ["'self'", "data:", "blob:", "https:"],
         mediaSrc: ["'self'", "blob:", "https://usa19.fastcast4u.com", "https://*.fastcast4u.com"],
-        connectSrc: ["'self'", "https://bolls.life", "https://ipapi.co", "https://usa19.fastcast4u.com", "https://*.fastcast4u.com", "wss:", "ws:"],
-        frameSrc: ["'self'"],
+        connectSrc: ["'self'", "https://*.clerk.accounts.dev", "https://*.clerk.com", "https://challenges.cloudflare.com", "https://bolls.life", "https://ipapi.co", "https://usa19.fastcast4u.com", "https://*.fastcast4u.com", "wss:", "ws:"],
+        frameSrc: ["'self'", "https://*.clerk.accounts.dev", "https://*.clerk.com", "https://challenges.cloudflare.com"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
@@ -79,9 +83,17 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: "Too many login attempts, please try again later." },
 });
-app.use("/api/login", authLimiter);
-app.use("/api/callback", authLimiter);
 app.use("/api/auth", authLimiter);
+
+// Structured request logging and the streaming auth proxy precede body parsing.
+app.use(pinoHttp({
+  logger,
+  serializers: {
+    req: req => ({ id: req.id, method: req.method, url: req.url?.split("?")[0] }),
+    res: res => ({ statusCode: res.statusCode }),
+  },
+}));
+app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 
 app.use(
   express.json({
@@ -100,17 +112,23 @@ export function log(message: string, source = "express") {
 
 // Preserve the existing application while keeping OAuth codes, tokens and
 // private response bodies out of the workspace's structured request logs.
-app.use(pinoHttp({
-  logger,
-  serializers: {
-    req: req => ({ id: req.id, method: req.method, url: req.url?.split("?")[0] }),
-    res: res => ({ statusCode: res.statusCode }),
-  },
-}));
+app.use(
+  clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })),
+);
+app.use(resolveClerkAccount);
 app.get("/api/healthz", (_req, res) => res.json({ status: "ok" }));
 
 (async () => {
+  await ensureClerkDeletionQueue();
   await registerRoutes(httpServer, app);
+  void processClerkAccountCleanup();
+  const clerkCleanupTimer = setInterval(() => void processClerkAccountCleanup(), 60_000);
+  clerkCleanupTimer.unref();
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

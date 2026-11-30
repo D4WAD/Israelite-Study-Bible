@@ -153,6 +153,10 @@ test("authentication callbacks and private APIs never enter navigation caches", 
   const worker = createWorker();
   assert.equal(await worker.navigate("/api/callback?code=test"), undefined);
   assert.equal(await worker.navigate("/api/auth/user", "cors"), undefined);
+  assert.equal(await worker.navigate("/api/account", "cors"), undefined);
+  assert.equal(await worker.navigate("/api/__clerk/v1/client", "cors"), undefined);
+  assert.equal(await worker.navigate("/sign-in"), undefined);
+  assert.equal(await worker.navigate("/sign-up"), undefined);
   assert.equal(await worker.navigate("/api/study-plan/progress", "cors"), undefined);
   assert.equal(worker.stores.size, 0);
 });

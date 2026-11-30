@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useCallback, useEffect, useState } from "react";
 
 export type OfflineLibraryStatus = {

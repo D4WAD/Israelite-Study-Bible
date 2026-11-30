@@ -5,7 +5,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useQuery } from '@tanstack/react-query';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { usePrefs } from '@/lib/prefs';
 import { publicGet } from '@/lib/offline';
 import { getPrivateFile, leasePrivateFile, type LocalPrivateFile } from '@/lib/native-files';
@@ -61,9 +61,13 @@ export function timeAgo(date: string | Date | null | undefined, w: ReturnType<ty
 
 /** Sign-in gate used by every account-only screen. */
 export function SignInGate({ message, children }: { message: string; children: React.ReactNode }) {
-  const { user, isLoading, login, offline } = useAuth();
+  const { user, isLoading, login, logout, refresh, offline, error } = useAuth();
   const { w } = useWeb();
+  const prefs = usePrefs();
   if (isLoading) return <View style={{ padding: 40 }}><ActivityIndicator /></View>;
+  if (!user && error) return <EmptyState icon="alert-circle" title={prefs.language === "es" ? "Acceso a la cuenta no disponible" : "Account access unavailable"} body={error}
+    action={<View style={{ gap: 12 }}><Button testID="account-retry" title={prefs.language === "es" ? "Reintentar" : "Retry"} onPress={() => void refresh().catch(e => Alert.alert(errorMessage(e)))} />
+      <Button testID="account-sign-out" title={prefs.language === "es" ? "Cerrar sesión" : "Sign out"} variant="outline" onPress={() => void logout().catch(e => Alert.alert(errorMessage(e)))} /></View>} />;
   if (!user) return <EmptyState icon="log-in" title={message} body={offline ? 'You are offline. Connect to sign in.' : undefined} action={<Button title={w.common.signIn} icon="log-in" onPress={() => void login().catch(e => Alert.alert(errorMessage(e)))} testID="button-sign-in" />} />;
   return <>{children}</>;
 }

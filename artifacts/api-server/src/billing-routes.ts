@@ -1,14 +1,14 @@
 import type { Express } from "express";
 import rateLimit from "express-rate-limit";
 import { authStorage } from "./replit_integrations/auth/storage";
-import { isAuthenticated } from "./replit_integrations/auth/replitAuth";
+import { requireAuth as isAuthenticated } from "./clerk-auth";
 import { billingEnabled, getStorePremium, nativeBillingConfig } from "./billing";
 
 export function registerBillingRoutes(app: Express) {
   app.get("/api/billing/config", isAuthenticated, async (req, res) => {
     res.set("Cache-Control", "no-store");
     try {
-      const user = await authStorage.getRawUser((req.user as any).claims.sub);
+      const user = req.dbUser;
       if (!user) return res.sendStatus(401);
       res.json(await nativeBillingConfig(user));
     } catch {
@@ -21,7 +21,7 @@ export function registerBillingRoutes(app: Express) {
     // No client-supplied identity, receipt status, or grant flag is trusted.
     if (Object.keys(req.body ?? {}).length || Object.keys(req.query).length) return res.sendStatus(400);
     try {
-      const user = await authStorage.getRawUser((req.user as any).claims.sub);
+      const user = req.dbUser;
       if (!user) return res.sendStatus(401);
       if (!billingEnabled()) return res.status(503).json({ message: "Purchases have not been configured yet." });
       const status = await getStorePremium(user, true);

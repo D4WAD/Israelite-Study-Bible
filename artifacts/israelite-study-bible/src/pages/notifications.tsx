@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
@@ -976,7 +977,7 @@ export default function NotificationsPage() {
             {t.notifications.signInForMore || "Sign in to receive personal notifications and messages"}
           </p>
           <Button asChild data-testid="button-sign-in">
-            <a href="/api/login">{t.notifications.signIn || "Sign In"}</a>
+            <a href="/sign-in">{t.notifications.signIn || "Sign In"}</a>
           </Button>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { Feather } from '@expo/vector-icons';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { api } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { ENGLISH_VERSIONS, SPANISH_VERSIONS, TTS_VOICES, VERSION_LABELS, usePrefs, type BibleVersion, type SacredNameStyle, type ThemeChoice, type TtsVoice } from '@/lib/prefs';
 import { useWeb } from '@/lib/study';
 import { ALL_PANELS, useLayout } from '@/lib/layout';

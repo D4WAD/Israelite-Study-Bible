@@ -1,4 +1,5 @@
 import { db, pool } from "./db";
+import { withDisplayProfiles } from "./clerk-profiles";
 import { getVerifiedRedLetterWordIndices } from "./red-letter-data";
 import { H433_ELOAH_VERSES } from "./sacred-names-migration";
 import {
@@ -1091,7 +1092,7 @@ export class DatabaseStorage implements IStorage {
        LIMIT 100`,
       [currentUserId || null]
     );
-    return result.rows;
+    return withDisplayProfiles(result.rows, "userId", "userName", "userImage");
   }
 
   async createSharedPost(data: InsertSharedPost): Promise<SharedPost> {
@@ -1140,7 +1141,7 @@ export class DatabaseStorage implements IStorage {
        ORDER BY pc.created_at ASC`,
       [postId]
     );
-    return result.rows;
+    return withDisplayProfiles(result.rows, "userId", "userName", "userImage");
   }
 
   async addComment(data: InsertPostComment): Promise<PostComment> {
@@ -1208,7 +1209,7 @@ export class DatabaseStorage implements IStorage {
        LIMIT 100`,
       [userId]
     );
-    return result.rows;
+    return withDisplayProfiles(result.rows, "from_user_id", "fromUserName", "fromUserImage");
   }
 
   async getUnreadNotificationCount(userId: string): Promise<number> {
@@ -1308,7 +1309,7 @@ export class DatabaseStorage implements IStorage {
        ORDER BY r.created_at DESC`,
       [userId]
     );
-    return result.rows.map((r: any) => ({
+    return (await withDisplayProfiles(result.rows, "otherUserId", "otherUserName", "otherUserImage")).map((r: any) => ({
       ...r,
       unreadCount: parseInt(r.unreadCount, 10) || 0,
     }));
@@ -1481,7 +1482,7 @@ export class DatabaseStorage implements IStorage {
        FROM users
        ORDER BY first_name, last_name, email`
     );
-    return result.rows;
+    return withDisplayProfiles(result.rows, "id", "name", "image");
   }
 
   async setAppSetting(key: string, value: string): Promise<void> {

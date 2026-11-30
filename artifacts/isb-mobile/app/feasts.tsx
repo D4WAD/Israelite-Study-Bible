@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { api } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { errorMessage } from '@/lib/data';
 import { EditScope, EditToggle, EditableText, ScriptureRefs, fmt, useDeep, useWeb } from '@/lib/study';
 import { getLocalizedFeasts, type LocalizedFeast } from '@/lib/content/feasts-data';

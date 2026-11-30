@@ -3,7 +3,7 @@ name: Account deletion scope and concurrency
 description: Privacy boundaries and tradeoffs for deleting an app account safely.
 ---
 
-Deletion removes the app account and its owned private records, authored community posts, and media. Preserve shared scripture and editorial material, anonymizing retained attribution. Do not imply that the external Replit identity or provider-managed backups are deleted.
+Deletion removes the app account and its owned private records, authored community posts, and media. Preserve shared scripture and editorial material, anonymizing retained attribution. Independent social-provider accounts and provider-managed backups are not erased.
 
 **Why:** The account-deletion requirements explicitly distinguish app ownership from shared resources and external identity providers.
 

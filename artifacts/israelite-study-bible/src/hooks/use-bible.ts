@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
 import type { VerseSearchPage } from "@shared/schema";

@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { usePrefs } from '@/lib/prefs';
 import { annualOffering, manageAppleSubscriptions, purchaseAnnual, purchaseUnavailableReason, purchasesAvailable, restoreAnnual } from '@/lib/billing';
 import { errorMessage } from '@/lib/data';

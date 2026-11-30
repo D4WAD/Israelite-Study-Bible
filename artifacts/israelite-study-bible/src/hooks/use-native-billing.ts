@@ -12,7 +12,7 @@ export function useNativeBilling() {
     queryKey: ["native-annual-offering", user?.id],
     queryFn: annualOffering, enabled: native && !!user, retry: false, staleTime: 60_000,
   });
-  const invalidate = async () => { await client.invalidateQueries({ queryKey: ["/api/auth/user"] }); };
+  const invalidate = async () => { await client.invalidateQueries({ queryKey: ["/api/account"] }); };
   const purchase = useMutation({ mutationFn: purchaseAnnual, onSuccess: invalidate });
   const restore = useMutation({ mutationFn: restoreAnnual, onSuccess: invalidate });
   const manage = useMutation({ mutationFn: manageAppleSubscriptions });

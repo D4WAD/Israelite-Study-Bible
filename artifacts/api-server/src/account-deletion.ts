@@ -10,7 +10,7 @@ const PERSONAL_TABLES = [
   "media_creations", "video_clips",
 ] as const;
 
-export async function deleteAppAccount(userId: string, connectionPool: Pick<typeof pool, "connect"> = pool) {
+export async function deleteAppAccount(userId: string, connectionPool: Pick<typeof pool, "connect"> = pool, clerkUserId?: string) {
   const client = await connectionPool.connect();
   try {
     await client.query("BEGIN");
@@ -69,6 +69,11 @@ export async function deleteAppAccount(userId: string, connectionPool: Pick<type
     await client.query(`DELETE FROM sessions WHERE sess->>'userId'=$1
       OR sess#>>'{passport,user,claims,sub}'=$1
       OR sess#>>'{passport,user}'=$1`, [userId]);
+    if (clerkUserId) {
+      // Persist before deleting the local bridge, so still-valid JWTs cannot
+      // recreate it and a provider outage does not lose the cleanup obligation.
+      await client.query("INSERT INTO clerk_account_cleanup(clerk_user_id) VALUES($1) ON CONFLICT DO NOTHING", [clerkUserId]);
+    }
     await client.query("DELETE FROM users WHERE id=$1", [userId]);
     await client.query("COMMIT");
     return { cleanupPending: !!cleanup.rowCount };

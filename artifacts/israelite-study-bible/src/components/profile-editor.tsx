@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
+import { useUser, useClerk } from "@clerk/react";
 import { useToast } from "@/hooks/use-toast";
 import { Camera, User, X, Trash2, AlertTriangle, LoaderCircle } from "lucide-react";
 import { clearAccountState } from "@/lib/clear-account-state";
@@ -23,6 +24,8 @@ interface ProfileEditorProps {
 
 export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
   const { user } = useAuth();
+  const { user: clerkUser } = useUser();
+  const { signOut } = useClerk();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -46,6 +49,7 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
       try {
         await Promise.race([clearAccountState(user!.id), new Promise(resolve => setTimeout(resolve, 2500))]);
       } finally {
+        await signOut().catch(() => {});
         window.location.replace(`/account-deleted${result.cleanupPending ? "?cleanup=pending" : ""}`);
       }
     },
@@ -81,8 +85,9 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
       if (imageData !== undefined) body.profileImageUrl = imageData;
       return apiRequest("PATCH", "/api/auth/profile", body);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    onSuccess: async () => {
+      await clerkUser?.reload();
+      queryClient.invalidateQueries({ queryKey: ["/api/account"] });
       onOpenChange(false);
       toast({ title: "Profile updated" });
     },
@@ -289,7 +294,7 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
                       <p className="font-semibold">Permanently delete your app account?</p>
                       <p>This removes your profile, highlights, notes, bookmarks, posts, comments, AI chats, study progress, custom feasts, and notification subscriptions. All your app sessions will be signed out. This cannot be undone.</p>
                       <p>Your media will become inaccessible immediately. File removal may continue in the background with automatic retries. Shared scripture and editorial content remain without your account attribution.</p>
-                      <p>This deletes only your account in this app, not your external Replit identity or provider-managed backups.</p>
+                      <p>This deletes your ISB account and its sign-in identity, not your independent social-provider accounts or provider-managed backups.</p>
                     </div>
                   </div>
                   {deletionError && <p className="text-sm text-destructive" role="alert">{deletionError}</p>}

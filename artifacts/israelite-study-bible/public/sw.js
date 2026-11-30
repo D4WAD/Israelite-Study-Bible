@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v31-2026-11-30-native-purchases';
+const CACHE_VERSION = 'isb-v32-2026-11-30-clerk-sign-in';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 // v2 intentionally drops the previous oversized whole-book/entry package.
@@ -468,6 +468,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Clerk routes contain sign-in callbacks and must never be cached as shell.
+  if (url.pathname.startsWith('/sign-in') || url.pathname.startsWith('/sign-up')) return;
   // Authentication navigations must never be stored as app-shell HTML.
   if (url.pathname.startsWith('/api/')) {
     if (isNetworkFirstApi(url.pathname)) {

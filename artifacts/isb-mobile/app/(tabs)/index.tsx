@@ -14,7 +14,7 @@ import {
 } from '@/components/ReaderExtras';
 import { ShareVerseImage } from '@/components/ShareVerseImage';
 import { interlinearCells, resolveStrongsPhrase, splitVerseWords } from '@/lib/strongs-phrases';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { publicGet } from '@/lib/offline';
 import { ClipPlayer } from '@/lib/audio';
 import { getSpeechFile } from '@/lib/native-files';

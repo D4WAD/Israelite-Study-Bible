@@ -1,5 +1,6 @@
 import type { Express, RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
+import { getAuth } from "@clerk/express";
 import { pool } from "./db";
 import { installationHash, nativeForget, nativeUnlink, nativeOwnerScope, nativeRegistration, safeNativeNotification } from "./native-push-policy";
 
@@ -105,8 +106,8 @@ export async function registerNativePushRoutes(app: Express, authenticated: Requ
   app.post("/api/native/push/register", limit, authenticated, async (req: any, res) => {
     const parsed = nativeRegistration.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid notification registration." });
-    const userId = req.user?.claims?.sub, generation = req.user?.accountCreatedAt;
-    if (!userId || !generation || !req.sessionID?.startsWith("native:")) {
+    const userId = req.dbUser?.id, generation = req.dbUser?.createdAt?.toISOString();
+    if (!userId || !generation || !getAuth(req).sessionId || !req.headers.authorization?.startsWith("Bearer ")) {
       return res.status(401).json({ message: "A verified native session is required." });
     }
     const hash = installationHash(parsed.data.deviceSecret);
@@ -116,9 +117,8 @@ export async function registerNativePushRoutes(app: Express, authenticated: Requ
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`native-push:${hash}`]);
       // Session and user locks keep a late registration from surviving logout
       // or binding itself to a deleted-and-recreated provider account.
-      const sid = await client.query("SELECT sid FROM sessions WHERE sid=$1 AND expire>now() FOR KEY SHARE", [req.sessionID]);
       const user = (await client.query("SELECT created_at FROM users WHERE id=$1 FOR KEY SHARE", [userId])).rows[0];
-      if (!sid.rowCount || user?.created_at?.toISOString() !== generation) {
+      if (user?.created_at?.toISOString() !== generation) {
         await client.query("ROLLBACK"); return res.status(401).json({ message: "Sign in again before enabling notifications." });
       }
       const count = await client.query("SELECT count(*)::int AS n FROM native_push_devices WHERE user_id=$1 AND installation_hash<>$2", [userId, hash]);
@@ -155,8 +155,8 @@ export async function registerNativePushRoutes(app: Express, authenticated: Requ
   app.post("/api/native/push/test", limit, authenticated, async (req: any, res) => {
     const parsed = nativeForget.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid device proof." });
-    const owned = (await devices(req.user.claims.sub, installationHash(parsed.data.deviceSecret)))
-      .filter(device => device.account_generation === req.user.accountCreatedAt);
+    const owned = (await devices(req.dbUser.id, installationHash(parsed.data.deviceSecret)))
+      .filter(device => device.account_generation === req.dbUser.createdAt?.toISOString());
     const result = await send(owned, {});
     res.status(result.failed || !result.delivered ? 503 : 200).json({
       accepted: result.delivered > 0 && result.failed === 0,
@@ -167,8 +167,8 @@ export async function registerNativePushRoutes(app: Express, authenticated: Requ
   app.post("/api/native/push/status", limit, authenticated, async (req: any, res) => {
     const parsed = nativeForget.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Invalid device proof." });
-    const owned = (await devices(req.user.claims.sub, installationHash(parsed.data.deviceSecret)))
-      .filter(device => device.account_generation === req.user.accountCreatedAt);
+    const owned = (await devices(req.dbUser.id, installationHash(parsed.data.deviceSecret)))
+      .filter(device => device.account_generation === req.dbUser.createdAt?.toISOString());
     res.set("Cache-Control", "no-store").json({ registered: owned.length > 0,
       ...(owned.length ? { ownerScope: nativeOwnerScope(owned[0].user_id, owned[0].account_generation) } : {}) });
   });

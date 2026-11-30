@@ -1,5 +1,5 @@
 export type CustomFetchOptions = RequestInit & {
-  responseType?: "json" | "text" | "blob" | "auto";
+  responseType?: "json" | "text" | "blob" | "auto" | "response";
 };
 
 export type ErrorType<T = unknown> = ApiError<T>;
@@ -362,10 +362,18 @@ export async function customFetch<T = unknown>(
 
   const response = await fetch(input, { ...init, method, headers });
 
+  // The legacy UI needs raw Responses for streaming audio/chat, multipart
+  // uploads and status inspection. Keep these on the same canonical transport.
+  if (responseType === "response") return response as T;
+
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);
     throw new ApiError(response, errorData, requestInfo);
   }
 
   return (await parseSuccessBody(response, responseType, requestInfo)) as T;
+}
+
+export function customResponseFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  return customFetch<Response>(input, { credentials: "include", ...init, responseType: "response" });
 }

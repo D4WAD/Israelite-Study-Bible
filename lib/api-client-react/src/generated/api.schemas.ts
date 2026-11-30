@@ -5,6 +5,21 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface StudyAccount {
+  id: string;
+  createdAt: string;
+  isAdmin: boolean;
+  isPremium: boolean;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  firstName?: string | null;
+  /** @nullable */
+  lastName?: string | null;
+  /** @nullable */
+  profileImageUrl?: string | null;
+}
+
 export type NativePushRegistrationLocale = typeof NativePushRegistrationLocale[keyof typeof NativePushRegistrationLocale];
 
 
@@ -25,13 +40,6 @@ export interface NativeUnlinkProof {
   deviceSecret: string;
   /** @pattern ^[a-f0-9]{64}$ */
   ownerScope: string;
-}
-
-export interface NativeRevocationProof {
-  /** @pattern ^[a-f0-9]{64}$ */
-  deviceSecret: string;
-  /** @pattern ^[A-Za-z0-9_-]{43}$ */
-  lease: string;
 }
 
 export interface NativeDeviceProof {
@@ -61,9 +69,5 @@ export type TestNativePush200 = {
 export type NativePushStatus200 = {
   registered: boolean;
   ownerScope?: string;
-};
-
-export type RevokeNativeSession200 = {
-  revoked: boolean;
 };
 

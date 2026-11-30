@@ -54,10 +54,10 @@ implemented merely because its navigation item exists.
 | `/clip-studio` | Existing manual/AI clipping, jobs, limits, authenticated preview/download/delete | Implemented (not device-verified) |
 | `/media-studio` | Existing image/video generation, uploads, jobs, private preview/download/share/delete | Implemented (not device-verified) |
 | `/premium` | Existing annual offering, Apple's localized price, purchase, restore, manage, verified status, cancellations/errors/expiry | Native screen written earlier (not device-verified) |
-| Header/account | Secure sign-in, profile, user switch, sign-out, cache isolation, account deletion and revocation | Implemented (Settings account card, parent-owned native auth/PKCE, owner-keyed caches, deletion flow); backend checks by parent; not device-verified |
+| Header/account | Secure sign-in, profile, user switch, sign-out, cache isolation, account deletion and revocation | Implemented (Settings account card, Clerk-managed identity/session, local role/data bridge, owner-keyed private caches and durable identity deletion); not signed-device verified |
 | `/account-deleted` | Confirmed deletion, local cleanup and authenticated-state reset | Native screen written earlier (not device-verified) |
 | `/privacy`, `/terms` | Existing legal content and accessible account/paywall links | Native screen written (tsc clean; not device-verified) |
-| Deep links | Fixed `com.isb.app://auth`, safe one-use PKCE handoff, scripture/navigation handling | Implemented: app/+native-intent.tsx redirectSystemPath; `auth` routed to `/auth` with query stripped; `read?book=(id or name)&chapter&verse` parsed by pure bounded lib/deep-link.ts; malformed → `/`. Not device-verified |
+| Deep links | Clerk-owned SSO callback and scripture/navigation handling | Implemented: retired `auth` links safely discard queries; Clerk handles current SSO; `read?book=(id or name)&chapter&verse` uses bounded scripture parsing. Signed-device SSO and links are not device-verified |
 
 ## Cross-cutting notes (this pass)
 

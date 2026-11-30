@@ -131,19 +131,19 @@ export function protectSessionWrites(
   };
 }
 
-// Runs after Passport, including on routes with optional authentication.
+// Runs after the verified identity/local-account bridge, including optional auth.
 export const guardAccountSession: RequestHandler = async (req, res, next) => {
-  const user = req.user as any;
-  if (!user?.claims?.sub) return next();
+  const user = req.dbUser;
+  if (!user) return next();
   try {
     // Self-deletion takes an exclusive transaction lock instead.
     if (req.method === "DELETE" && req.path === "/api/auth/account") return next();
-    const release = await acquireAccountLease(user.claims.sub, user.accountCreatedAt);
+    const release = await acquireAccountLease(user.id, user.createdAt?.toISOString());
     if (res.destroyed || res.writableEnded) {
       await release();
       return next(new AccountDeletionError(401, "This request has ended."));
     }
-    const lease: RequestLease = { userId: user.claims.sub, release, activeHandlers: 0, finished: false, released: false };
+    const lease: RequestLease = { userId: user.id, release, activeHandlers: 0, finished: false, released: false };
     (req as any)[requestLease] = lease;
     const finish = () => {
       lease.finished = true;

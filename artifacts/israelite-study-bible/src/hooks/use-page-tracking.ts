@@ -1,3 +1,4 @@
+import { customResponseFetch as fetch } from "@workspace/api-client-react";
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 

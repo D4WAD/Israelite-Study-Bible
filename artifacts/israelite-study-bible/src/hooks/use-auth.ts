@@ -1,53 +1,41 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth as useClerkAuth, useClerk, useUser } from "@clerk/react";
+import { useQuery } from "@tanstack/react-query";
 import type { User } from "@shared/models/auth";
-import { signOut, startSignIn } from "@/lib/native-auth";
+import { customFetch } from "@workspace/api-client-react";
+import { useLocation } from "wouter";
+import { clearAccountState } from "@/lib/clear-account-state";
 import { useToast } from "@/hooks/use-toast";
 
-async function fetchUser(): Promise<User | null> {
-  const response = await fetch("/api/auth/user", {
-    credentials: "include",
-  });
-
-  if (response.status === 401) {
-    return null;
-  }
-
-  if (!response.ok) {
-    throw new Error(`${response.status}: ${response.statusText}`);
-  }
-
-  return response.json();
-}
-
-async function logout(): Promise<void> {
-  await signOut();
-}
-
+// This is app authorization, not a second authentication/session layer.
+// Clerk identity must finish loading before the server account is requested.
 export function useAuth() {
-  const queryClient = useQueryClient();
+  const { isLoaded, isSignedIn, userId } = useClerkAuth();
+  const { user: identity } = useUser();
+  const { signOut } = useClerk();
+  const [, navigate] = useLocation();
   const { toast } = useToast();
-  const { data: user, isLoading } = useQuery<User | null>({
-    queryKey: ["/api/auth/user"],
-    queryFn: fetchUser,
-    retry: false,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    refetchOnWindowFocus: "always",
+  const profile = useQuery<User | null>({
+    queryKey: ["/api/account", userId],
+    enabled: isLoaded && !!isSignedIn,
+    queryFn: () => customFetch<User>("/api/account", { credentials: "include", responseType: "json" }),
+    retry: false, staleTime: 30_000,
   });
-
-  const logoutMutation = useMutation({
-    mutationFn: logout,
-    onError: (error: Error) => toast({ title: "Sign-out", description: error.message, variant: "destructive" }),
-    onSuccess: () => {
-      queryClient.setQueryData(["/api/auth/user"], null);
-    },
-  });
-
+  const account = isSignedIn ? profile.data : null;
+  const user = account ? { ...account,
+    firstName: identity?.firstName ?? account.firstName,
+    lastName: identity?.lastName ?? account.lastName,
+    email: identity?.primaryEmailAddress?.emailAddress ?? account.email,
+    profileImageUrl: identity?.imageUrl ?? null,
+  } : null;
   return {
-    user,
-    isLoading,
-    isAuthenticated: !!user,
-    login: () => { void startSignIn(); },
-    logout: logoutMutation.mutate,
-    isLoggingOut: logoutMutation.isPending,
+    user, isLoading: !isLoaded || (!!isSignedIn && profile.isPending),
+    isAuthenticated: !!user, isLoggingOut: false,
+    accessDenied: !!isSignedIn && profile.isError,
+    authError: profile.error, retryAccount: profile.refetch,
+    login: () => navigate("/sign-in"),
+    logout: () => { void (async () => {
+      if (user) await clearAccountState(user.id);
+      await signOut({ redirectUrl: import.meta.env.BASE_URL });
+    })().catch(error => toast({ title: "Sign-out", description: error.message, variant: "destructive" })); },
   };
 }

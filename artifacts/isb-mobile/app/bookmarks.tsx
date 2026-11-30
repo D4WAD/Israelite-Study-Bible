@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { api } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/account-auth';
 import { usePrefs } from '@/lib/prefs';
 import { openReader } from '@/lib/nav';
 import { errorMessage, highlightKey, type Bookmark, type Highlight, type Note } from '@/lib/data';

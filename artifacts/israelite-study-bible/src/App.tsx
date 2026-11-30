@@ -1,4 +1,7 @@
-import { Switch, Route, useLocation, Router as WouterRouter } from "wouter";
+import { Switch, Route, Redirect, useLocation, Router as WouterRouter } from "wouter";
+import { ClerkBoundary, ClerkAuthPage } from "./lib/clerk-shell";
+import { Show } from "@clerk/react";
+import { useAuth } from "./hooks/use-auth";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -106,7 +109,9 @@ const MediaStudioPanel = withPanelAccess("media-studio", MediaStudioPage);
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={ReadPanel} />
+      <Route path="/"><Show when="signed-in"><Redirect to={`/read${window.location.search}`} /></Show><Show when="signed-out"><ReadPanel /></Show></Route>
+      <Route path="/read" component={ReadPanel} />
+      <Route path="/user-portal" component={StudyProgressPage} />
       <Route path="/premium" component={PremiumPage} />
       <Route path="/bible-ai" component={BibleAIPanel} />
       <Route path="/search" component={SearchPanel} />
@@ -217,6 +222,16 @@ function MainApp() {
 
 function AppContent() {
   const [location] = useLocation();
+  const auth = useAuth();
+  const { language } = useLanguage();
+  const es = language === "es";
+
+  if (location.startsWith("/sign-in") || location.startsWith("/sign-up")) {
+    return <Switch>
+      <Route path="/sign-in/*?"><ClerkAuthPage /></Route>
+      <Route path="/sign-up/*?"><ClerkAuthPage signUp /></Route>
+    </Switch>;
+  }
 
   if (location === "/privacy") {
     return <LegalPage documentId="privacy" />;
@@ -225,26 +240,36 @@ function AppContent() {
     return <LegalPage documentId="terms" />;
   }
 
-  return <MainApp />;
+  if (auth.accessDenied) {
+    return <main role="alert" className="min-h-screen bg-background p-8 text-foreground">
+      <h1 className="text-2xl font-serif">{es ? "Acceso a la cuenta no disponible" : "Account access unavailable"}</h1>
+      <p className="my-4">{es ? "Has iniciado sesión, pero no se pudo cargar tu cuenta de estudio. Reintenta o cierra sesión." : "You are signed in, but your study account could not be loaded. Retry or sign out."}</p>
+      <button className="underline mr-6" onClick={() => void auth.retryAccount()}>{es ? "Reintentar" : "Retry"}</button>
+      <button className="underline" onClick={auth.logout}>{es ? "Cerrar sesión" : "Sign out"}</button>
+    </main>;
+  }
+  return <MainApp key={auth.user?.id ?? "anonymous"} />;
 }
 
 function App() {
   return (
+    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+      <ClerkBoundary>
       <ThemeProvider>
       <LayoutProvider>
       <VersionProvider>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <AppContent />
-        </WouterRouter>
       </TooltipProvider>
       </VersionProvider>
       </LayoutProvider>
       </ThemeProvider>
+      </ClerkBoundary>
       </LanguageProvider>
     </QueryClientProvider>
+    </WouterRouter>
   );
 }
 

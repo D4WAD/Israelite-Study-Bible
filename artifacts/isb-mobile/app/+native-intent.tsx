@@ -2,8 +2,8 @@ import { parseReaderLink, readerPath } from '../lib/deep-link';
 
 /**
  * Expo Router system-path rewrite. Runs for every incoming OS link before routing.
- * - com.isb.app://auth?... : routed to /auth WITHOUT the query, so the one-use code/state never
- *   reaches router params, history or logs. AuthProvider consumes the raw URL from Linking itself.
+ * - Retired com.isb.app://auth links go to /auth WITHOUT query data. No legacy
+ *   code/state reaches router params, history or logs; Clerk owns current sign-in.
  * - com.isb.app://read?book=&chapter=&verse= : validated and sent to the reader position.
  * - Anything else keeps Expo Router's normal handling; malformed reader links go to the reader home.
  */
