@@ -44,6 +44,9 @@ integrations = ["javascript_openai_ai_integrations:2.0.0", "javascript_log_in_wi
 [userenv]
 
 [userenv.shared]
+REVENUECAT_ENTITLEMENT_ID = "premium"
+REVENUECAT_PROJECT_ID = "projed0f7be0"
+REVENUECAT_APPLE_APP_STORE_APP_ID = "app845ec5b4d2"
 
 [postMerge]
 path = "scripts/post-merge.sh"

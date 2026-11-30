@@ -21,6 +21,34 @@ the native app works on an iPhone.
 
 ## Resolve before creating a release candidate
 
+### Approved premium offer
+
+The operator approved **US $9.99 per year**, not a lifetime purchase.
+RevenueCat now has an iOS app for the existing bundle identifier and the following
+catalog configuration:
+
+- Store product identifier: `com.isb.app.premium.yearly`.
+- Product type: subscription. In App Store Connect select a **one-year
+  auto-renewable subscription** and configure the US base price at **$9.99**.
+- RevenueCat entitlement: `premium`.
+- Current offering: `default`; annual package: `$rc_annual`.
+
+The requested price and period are recorded as setup metadata; they are **not
+proof that Apple has created, priced, approved, or made the product available**.
+RevenueCat catalog setup has not connected Apple credentials, installed the
+native purchase client, or uploaded an iOS build. The app must display the
+localized price returned by StoreKit/RevenueCat, never a hardcoded price or
+the setup metadata.
+
+Maintenance commands (run only in the connected Replit project):
+
+```sh
+npm run setup:revenuecat  # Idempotent catalog setup; not an Apple submission.
+npm run check:revenuecat # Read-only inspection, without exposing API keys.
+```
+
+### Remaining release checks
+
 1. **Capacitor tooling:** the manifest currently mixes CLI major 7 with core/iOS
    major 8. Align compatible versions and use the Node version required by the
    selected CLI. Do not force unrelated dependency upgrades or replace the
@@ -32,9 +60,9 @@ the native app works on an iPhone.
    callbacks, sign-out, and account deletion. Never place server credentials or
    provider API keys inside the iOS bundle. Loading a remote website instead is
    a different architecture and is not, by itself, a verified native release.
-3. **Purchases:** the operator reports in-app premium purchases, but this checkout
-   does not establish a StoreKit implementation or a purchase provider. Confirm
-   the actual billing route and applicable Apple storefront rules, configure any
+3. **Purchases:** RevenueCat is connected for catalog management, but the native
+   purchase client and Apple store connection still need implementation and
+   configuration. Verify the applicable Apple storefront rules, configure any
    required products, and verify purchase, restoration, entitlement validation,
    cancellation guidance, and reviewer access. Do not invent product identifiers
    or declare purchases implemented.
