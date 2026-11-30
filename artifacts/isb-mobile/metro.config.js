@@ -1,3 +1,7 @@
+const { publicBuildEnv } = require('./scripts/public-build-env.cjs');
+// This also runs in Expo Launch, which does not use our dev/build scripts.
+// Set these before Metro captures the EXPO_PUBLIC_* substitutions.
+Object.assign(process.env, publicBuildEnv(process.env));
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('node:path');
 

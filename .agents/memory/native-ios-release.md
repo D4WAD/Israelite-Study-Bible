@@ -21,6 +21,12 @@ For React Native purchase SDK updates, verify that the exact CocoaPods dependenc
 
 **How to apply:** Check the installed podspec and the public CocoaPods Specs repository, including its RevenueCat dependency. Keep package-release-age protections enabled; native build success still requires a new Expo Launch run.
 
+Native release configuration must be available when Expo Launch invokes Metro directly, not only through the package's preview or web build scripts.
+
+**Why:** The preview scripts forwarded Clerk's public settings, but the native bundling path did not; the root sign-in provider cannot mount without its public key. Expo Launch build logs do not contain subsequent iPhone crash reports.
+
+**How to apply:** Keep public-only configuration forwarding shared by native bundling, fail missing release configuration at build time, and distinguish a verified configuration repair from a confirmed TestFlight crash diagnosis.
+
 Treat automatic port helpers as advisory, not as proof that this app was preserved.
 
 **Why:** Helpers intended for smaller apps reported dependency installation after failures, missed dynamic import relocation, and selected the wrong family from the existing multi-font stylesheet. Their success messages did not establish ISB parity.
