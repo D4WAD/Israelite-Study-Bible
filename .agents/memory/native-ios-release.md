@@ -1,15 +1,15 @@
 ---
 name: Native iOS release and purchases
-description: Preserve the existing Capacitor app when preparing App Store purchases and submission.
+description: User approved switching to Expo; keep the existing app intact until its replacement is verified.
 ---
 
-Keep the existing Capacitor iOS project; connecting RevenueCat is not approval to convert the app to Expo or React Native.
+The user explicitly chose “Switch to Expo” for the iOS/App Store release. This supersedes the earlier decision to retain Capacitor as the release approach. Keep the existing website/backend and legacy iOS project intact until the Expo replacement is verified.
 
-**Why:** The project already has a native Capacitor wrapper and the release approach explicitly preserved it. Expo-oriented RevenueCat templates are not drop-in client code for a React DOM app.
+**Why:** The user approved the architectural change after being told it requires rebuilding parts of the app and replacing the native purchase/sign-in integration.
 
-**How to apply:** Use RevenueCat's official Capacitor SDK documentation for native client integration, and the connected API for catalog management. Do not import React Native purchase libraries into the web client. Reference: https://www.revenuecat.com/docs/getting-started/installation/capacitor.
+**How to apply:** Build Expo separately while preserving existing accounts, content, branding and server-verified Premium rules. Use the appropriate Expo/React Native purchase and sign-in facilities, not Capacitor plugins in the Expo app or React Native libraries in the React DOM website. Preserve existing Apple product/catalog linkage; migrating clients is not permission to recreate it.
 
-Check the purchase plugin's iOS dependency-manager requirements before choosing a version or changing the native project.
+When maintaining the legacy Capacitor project, check the purchase plugin's iOS dependency-manager requirements before choosing a version or changing that native project.
 
 **Why:** The provider documentation warns that Capacitor SDK version 15 changes iOS dependency support to Swift Package Manager; this app's native setup uses CocoaPods. Blindly installing the latest plugin may require a broader migration.
 
