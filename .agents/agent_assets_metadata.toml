@@ -1,8 +1,3 @@
 uploads = []
+generated = []
 outputs = []
-
-[[generated]]
-id = "9RAQYSpd2sV2LrroId7ou"
-uri = "file://attached_assets/generated_images/yahawashi_revelation_1.png"
-type = "image"
-title = "yahawashi revelation 1"
