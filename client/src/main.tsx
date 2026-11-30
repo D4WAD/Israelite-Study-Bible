@@ -4,7 +4,7 @@ import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-const EXPECTED_SW_CACHE = "isb-v29-2026-11-29-account-deletion";
+const EXPECTED_SW_CACHE = "isb-v30-2026-11-30-legal-pages";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

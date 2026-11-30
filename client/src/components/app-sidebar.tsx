@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useLayout } from "@/lib/layout-context";
 import { useLanguage } from "@/lib/i18n";
-import { BookOpen, ScrollText, Shield, Settings2, Film, Palette } from "lucide-react";
+import { BookOpen, ScrollText, Shield, Settings2, Film, Palette, FileText } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -205,6 +205,24 @@ export function AppSidebar() {
           <p className="text-[9px] font-sans text-sidebar-foreground/30 leading-tight pt-0.5">
             {t.app.title}
           </p>
+          <nav className="flex flex-wrap gap-x-4 gap-y-1 border-t border-sidebar-border/50 pt-2" aria-label="Legal documents">
+            <Link
+              href="/privacy"
+              onClick={handleLinkClick}
+              className="inline-flex items-center gap-1.5 text-[11px] font-sans text-sidebar-foreground/65 transition-colors hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring rounded-sm"
+            >
+              <FileText className="h-3 w-3" aria-hidden="true" />
+              <span>Privacy Policy</span>
+            </Link>
+            <Link
+              href="/terms"
+              onClick={handleLinkClick}
+              className="inline-flex items-center gap-1.5 text-[11px] font-sans text-sidebar-foreground/65 transition-colors hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring rounded-sm"
+            >
+              <FileText className="h-3 w-3" aria-hidden="true" />
+              <span>Terms of Service</span>
+            </Link>
+          </nav>
         </div>
       </SidebarFooter>
     </Sidebar>

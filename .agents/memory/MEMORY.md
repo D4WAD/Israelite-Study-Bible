@@ -17,3 +17,4 @@
 - [Septuagint source licensing](septuagint-source-licensing.md) — verify upstream rights, not just a downstream repository’s advertised license, before importing Apocrypha lemma data.
 - [Study reminder rules](study-reminder-rules.md) — 9 AM and 7 PM local time for all users; daily check-in stops that day's reminders without advancing self-paced sessions.
 - [Account deletion scope](account-deletion-scope.md) — preserve shared scripture and external identity; coordinate active writers and retain anonymized file-removal retries until cleanup succeeds.
+- [Legal policy scope](legal-policy-scope.md) — operator confirmed age 13 minimum and in-app premium payments; verify checkout details before making specific billing promises.

@@ -63,6 +63,7 @@ import AdminPage from "@/pages/admin";
 import ClipStudioPage from "@/pages/clip-studio";
 import MediaStudioPage from "@/pages/media-studio";
 import { PremiumPanelGate } from "@/components/premium-panel-gate";
+import LegalPage from "@/pages/legal";
 
 function withPanelAccess(panelId: string, Page: React.ComponentType) {
   return function PanelAccessRoute() {
@@ -175,7 +176,7 @@ function EditModeProvider({ children }: { children: React.ReactNode }) {
   return <EditModeContext.Provider value={state}>{children}</EditModeContext.Provider>;
 }
 
-function App() {
+function MainApp() {
   const [location] = useLocation();
   const style = {
     "--sidebar-width": "16rem",
@@ -186,12 +187,6 @@ function App() {
   usePageTracking();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-      <ThemeProvider>
-      <LayoutProvider>
-      <VersionProvider>
-      <TooltipProvider>
       <AudioPlayerProvider>
       <EditModeProvider>
         <SidebarProvider style={style as React.CSSProperties}>
@@ -215,7 +210,31 @@ function App() {
         <Toaster />
       </EditModeProvider>
       </AudioPlayerProvider>
+  );
+}
 
+function AppContent() {
+  const [location] = useLocation();
+
+  if (location === "/privacy") {
+    return <LegalPage documentId="privacy" />;
+  }
+  if (location === "/terms") {
+    return <LegalPage documentId="terms" />;
+  }
+
+  return <MainApp />;
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
+      <ThemeProvider>
+      <LayoutProvider>
+      <VersionProvider>
+      <TooltipProvider>
+        <AppContent />
       </TooltipProvider>
       </VersionProvider>
       </LayoutProvider>
