@@ -8,6 +8,8 @@ import { db } from "./db";
 import { videoClips, type VideoClip } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { uploadToObjectStore, CLIPS_PREFIX } from "./object-store";
+import { withOwnedMediaJob } from "./account-lifecycle";
+import { trackMediaFile, withTemporaryOwnedFiles } from "./media-cleanup";
 
 const CLIPS_DIR = path.resolve(process.cwd(), "generated_clips");
 const MAX_CLIP_SECONDS = 180;
@@ -150,26 +152,13 @@ function ensureYtDlp(): Promise<string> {
   return ytDlpReady;
 }
 
-// Cache downloaded source videos briefly so multi-clip jobs reuse one download.
-const sourceCache = new Map<string, { file: string; expires: number }>();
-
-function cleanSourceCache() {
-  const now = Date.now();
-  for (const [key, entry] of Array.from(sourceCache.entries())) {
-    if (entry.expires < now) {
-      try { fs.unlinkSync(entry.file); } catch {}
-      sourceCache.delete(key);
-    }
-  }
-}
-
-async function downloadSource(url: string): Promise<string> {
-  cleanSourceCache();
-  const cached = sourceCache.get(url);
-  if (cached && fs.existsSync(cached.file)) return cached.file;
-
+async function downloadSource(url: string, trackTemporary: (filename: string) => Promise<void>): Promise<string> {
+  // One owned source per job; AI highlights reuse this path within that job.
+  // A process-wide URL cache could otherwise outlive account deletion.
   ensureClipsDir();
   const outFile = path.join(CLIPS_DIR, `src-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.mp4`);
+  await trackTemporary(path.basename(outFile));
+  await trackTemporary(`${path.basename(outFile)}.part`);
 
   if (isYouTubeUrl(url)) {
     const ytdlp = await ensureYtDlp();
@@ -219,7 +208,6 @@ async function downloadSource(url: string): Promise<string> {
     if (written === 0) throw new Error("The video URL returned no data.");
   }
 
-  sourceCache.set(url, { file: outFile, expires: Date.now() + 30 * 60 * 1000 });
   return outFile;
 }
 
@@ -230,10 +218,11 @@ async function getDurationSeconds(file: string): Promise<number> {
   return d;
 }
 
-async function cutClip(sourceFile: string, startSec: number, endSec: number): Promise<string> {
+async function cutClip(sourceFile: string, startSec: number, endSec: number, userId: string): Promise<string> {
   ensureClipsDir();
   const fileName = `clip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.mp4`;
   const outFile = path.join(CLIPS_DIR, fileName);
+  await trackMediaFile(userId, "clips", fileName, true);
   const res = await run("ffmpeg", [
     "-ss", String(startSec),
     "-to", String(endSec),
@@ -262,10 +251,13 @@ async function getYouTubeVideoTitle(url: string): Promise<string> {
 const TRANSCRIBE_CHUNK_SECONDS = 60;
 const MAX_TRANSCRIBE_CHUNKS = 30; // 30 minutes of audio
 
-async function transcribeForHighlights(sourceFile: string): Promise<{ text: string; segments: { start: number; end: number; text: string }[] }> {
+async function transcribeForHighlights(sourceFile: string, trackTemporary: (filename: string) => Promise<void>): Promise<{ text: string; segments: { start: number; end: number; text: string }[] }> {
   // Split audio into fixed-length chunks; chunk index gives us coarse
   // timestamps (the AI gateway's transcription models don't return them).
   const chunkPattern = sourceFile.replace(/\.mp4$/, "") + "-audio-%03d.mp3";
+  for (let i = 0; i < MAX_TRANSCRIBE_CHUNKS; i++) {
+    await trackTemporary(path.basename(chunkPattern.replace("%03d", String(i).padStart(3, "0"))));
+  }
   const res = await run("ffmpeg", [
     "-i", sourceFile,
     "-t", String(TRANSCRIBE_CHUNK_SECONDS * MAX_TRANSCRIBE_CHUNKS),
@@ -360,15 +352,20 @@ async function setClipStatus(id: number, fields: Partial<VideoClip>) {
 
 /** Process a manual clip request in the background. */
 export async function processManualClip(clip: VideoClip): Promise<void> {
+  return withOwnedMediaJob("clips", clip.id, clip.userId, () =>
+    withTemporaryOwnedFiles(clip.userId, "clips", track => runManualClip(clip, track)));
+}
+
+async function runManualClip(clip: VideoClip, trackTemporary: (filename: string) => Promise<void>): Promise<void> {
   try {
     await setClipStatus(clip.id, { status: "processing" });
-    const source = await downloadSource(clip.sourceUrl);
+    const source = await downloadSource(clip.sourceUrl, trackTemporary);
     const duration = await getDurationSeconds(source);
     const start = Math.max(0, clip.startSec);
     const end = Math.min(Math.ceil(duration), clip.endSec);
     if (end - start < 1) throw new Error("Clip range is outside the video length.");
     if (end - start > MAX_CLIP_SECONDS) throw new Error(`Clips can be at most ${MAX_CLIP_SECONDS} seconds long.`);
-    const fileName = await cutClip(source, start, end);
+    const fileName = await cutClip(source, start, end, clip.userId);
     let title = clip.title;
     if (!title && isYouTubeUrl(clip.sourceUrl)) title = await getYouTubeVideoTitle(clip.sourceUrl);
     await setClipStatus(clip.id, { status: "ready", filePath: fileName, startSec: start, endSec: end, title: title || clip.title });
@@ -383,11 +380,16 @@ export async function processManualClip(clip: VideoClip): Promise<void> {
  * get their own rows.
  */
 export async function processAiHighlights(job: VideoClip, count: number): Promise<void> {
+  return withOwnedMediaJob("clips", job.id, job.userId, () =>
+    withTemporaryOwnedFiles(job.userId, "clips", track => runAiHighlights(job, count, track)));
+}
+
+async function runAiHighlights(job: VideoClip, count: number, trackTemporary: (filename: string) => Promise<void>): Promise<void> {
   try {
     await setClipStatus(job.id, { status: "processing" });
-    const source = await downloadSource(job.sourceUrl);
+    const source = await downloadSource(job.sourceUrl, trackTemporary);
     const duration = await getDurationSeconds(source);
-    const { segments } = await transcribeForHighlights(source);
+    const { segments } = await transcribeForHighlights(source, trackTemporary);
     const highlights = await pickHighlights(segments, duration, count);
     if (highlights.length === 0) throw new Error("Could not find highlight moments in this video.");
 
@@ -408,7 +410,7 @@ export async function processAiHighlights(job: VideoClip, count: number): Promis
         rowId = row.id;
       }
       try {
-        const fileName = await cutClip(source, h.start, h.end);
+        const fileName = await cutClip(source, h.start, h.end, job.userId);
         await setClipStatus(rowId, {
           status: "ready",
           filePath: fileName,

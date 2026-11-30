@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -50,6 +50,7 @@ import BookmarksPage from "@/pages/bookmarks";
 import NotificationsPage from "@/pages/notifications";
 import StudyPlanPage from "@/pages/study-plan";
 import StudyProgressPage from "@/pages/study-progress";
+import AccountDeletedPage from "@/pages/account-deleted";
 import CustomizePage from "@/pages/customize";
 import OfflineLibraryPage from "@/pages/offline-library";
 import CleanCheckPage from "@/pages/clean-check";
@@ -129,6 +130,7 @@ function Router() {
       <Route path="/notifications" component={NotificationsPanel} />
       <Route path="/study-plan" component={StudyPlanPage} />
       <Route path="/study-progress" component={StudyProgressPage} />
+      <Route path="/account-deleted" component={AccountDeletedPage} />
       <Route path="/customize" component={CustomizePage} />
       <Route path="/offline-library" component={OfflineLibraryPage} />
       <Route path="/admin" component={AdminPage} />
@@ -174,6 +176,7 @@ function EditModeProvider({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  const [location] = useLocation();
   const style = {
     "--sidebar-width": "16rem",
     "--sidebar-width-icon": "4rem",
@@ -207,7 +210,7 @@ function App() {
           <BottomNav />
         </SidebarProvider>
         <WelcomeDialog />
-        <VerseOfTheDay />
+        {location !== "/account-deleted" && <VerseOfTheDay />}
         <PushNotificationManager />
         <Toaster />
       </EditModeProvider>

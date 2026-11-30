@@ -7,6 +7,8 @@ import { mediaCreations, type MediaCreation } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { uploadToObjectStore, MEDIA_PREFIX } from "./object-store";
 import { textToSpeech } from "./replit_integrations/audio/client";
+import { withOwnedMediaJob } from "./account-lifecycle";
+import { trackMediaFile } from "./media-cleanup";
 
 const MEDIA_DIR = path.resolve(process.cwd(), "generated_media");
 export const MEDIA_UPLOADS_DIR = path.join(MEDIA_DIR, "uploads");
@@ -340,12 +342,17 @@ export function isVideoUpload(fileName: string): boolean {
 
 // ===== Job processors =====
 export async function processImageCreation(creation: MediaCreation): Promise<void> {
+  return withOwnedMediaJob("media", creation.id, creation.userId, () => runImageCreation(creation));
+}
+
+async function runImageCreation(creation: MediaCreation): Promise<void> {
   ensureMediaDirs();
   try {
     await updateStatus(creation.id, { status: "processing" });
     const inputs = (creation.inputFiles || []).filter(isImageUpload).map(uploadFilePath).filter(fs.existsSync);
     const buf = await generateDoctrineImage(creation.prompt, inputs);
     const fileName = `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`;
+    await trackMediaFile(creation.userId, "media", fileName, true);
     fs.writeFileSync(mediaFilePath(fileName), buf);
     await uploadToObjectStore(MEDIA_PREFIX + fileName, mediaFilePath(fileName));
     await updateStatus(creation.id, { status: "ready", filePath: fileName });
@@ -362,6 +369,12 @@ export async function processVideoCreation(
   aiSceneCount: number,
   narrate = false,
   addMusic = false,
+): Promise<void> {
+  return withOwnedMediaJob("media", creation.id, creation.userId, () => runVideoCreation(creation, aiSceneCount, narrate, addMusic));
+}
+
+async function runVideoCreation(
+  creation: MediaCreation, aiSceneCount: number, narrate: boolean, addMusic: boolean,
 ): Promise<void> {
   ensureMediaDirs();
   const tmpFiles: string[] = [];
@@ -387,6 +400,7 @@ export async function processVideoCreation(
       for (const scene of scenes) {
         const buf = await generateDoctrineImage(scene, []);
         const f = mediaFilePath(`tmp-scene-${creation.id}-${sceneImages.length}.png`);
+        await trackMediaFile(creation.userId, "media", path.basename(f));
         fs.writeFileSync(f, buf);
         tmpFiles.push(f);
         sceneImages.push(f);
@@ -398,6 +412,7 @@ export async function processVideoCreation(
     let idx = 0;
     const addImageSegment = async (img: string) => {
       const seg = mediaFilePath(`tmp-seg-${creation.id}-${idx}.mp4`);
+      await trackMediaFile(creation.userId, "media", path.basename(seg));
       await imageToKenBurnsSegment(img, seg, idx % 2 === 0);
       tmpFiles.push(seg);
       segments.push(seg);
@@ -405,6 +420,7 @@ export async function processVideoCreation(
     };
     for (const u of uploadedVideos) {
       const seg = mediaFilePath(`tmp-seg-${creation.id}-${idx}.mp4`);
+      await trackMediaFile(creation.userId, "media", path.basename(seg));
       await normalizeVideoSegment(u.path, seg);
       tmpFiles.push(seg);
       segments.push(seg);
@@ -417,6 +433,8 @@ export async function processVideoCreation(
 
     const fileName = `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.mp4`;
     const videoPath = mediaFilePath(fileName);
+    await trackMediaFile(creation.userId, "media", fileName, true);
+    await trackMediaFile(creation.userId, "media", `${fileName}.txt`);
     finalVideoPath = videoPath;
     await concatSegments(segments, videoPath);
     if (narrate || addMusic) {
@@ -425,16 +443,19 @@ export async function processVideoCreation(
       let musicPath: string | null = null;
       if (narrate) {
         narrationPath = mediaFilePath(`tmp-narration-${creation.id}.wav`);
+        await trackMediaFile(creation.userId, "media", path.basename(narrationPath));
         tmpFiles.push(narrationPath);
         const script = await generateNarrationScript(creation.prompt, scenes, duration);
         fs.writeFileSync(narrationPath, await textToSpeech(script, "onyx", "wav"));
       }
       if (addMusic) {
         musicPath = mediaFilePath(`tmp-music-${creation.id}.wav`);
+        await trackMediaFile(creation.userId, "media", path.basename(musicPath));
         tmpFiles.push(musicPath);
         await generateBackgroundMusic(musicPath, duration);
       }
       const narratedVideoPath = mediaFilePath(`tmp-narrated-${creation.id}.mp4`);
+      await trackMediaFile(creation.userId, "media", path.basename(narratedVideoPath));
       tmpFiles.push(narratedVideoPath);
       await addAudioTrack(videoPath, narrationPath, musicPath, narratedVideoPath);
       fs.renameSync(narratedVideoPath, videoPath);

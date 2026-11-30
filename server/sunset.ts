@@ -1,5 +1,6 @@
 import { storage } from "./storage";
 import { sendPushToUser } from "./push";
+import { acquireAccountLease, AccountDeletionError } from "./account-lifecycle";
 
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
@@ -268,7 +269,9 @@ export async function checkAndSendSundownNotifications() {
   const now = new Date();
 
   for (const userId of uniqueUsers) {
+    let release: (() => Promise<void>) | undefined;
     try {
+      release = await acquireAccountLease(userId);
       const locationStr = await storage.getAppSetting(`user_location_${userId}`);
       if (!locationStr) continue;
 
@@ -353,7 +356,10 @@ export async function checkAndSendSundownNotifications() {
         }
       }
     } catch (err) {
+      if (err instanceof AccountDeletionError) continue;
       console.error(`[sundown] Error processing user ${userId}:`, err);
+    } finally {
+      await release?.();
     }
   }
 }

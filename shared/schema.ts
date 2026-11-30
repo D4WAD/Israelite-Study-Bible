@@ -4,6 +4,23 @@ import { z } from "zod";
 
 export * from "./models/auth";
 
+// File inventory while an account exists, durable removal outbox afterwards.
+// No FK: queued cleanup must survive deletion of its owner.
+export const mediaFileCleanup = pgTable("media_file_cleanup", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id"),
+  category: text("category").notNull(),
+  filename: text("filename").notNull(),
+  remote: boolean("remote").notNull().default(false),
+  pending: boolean("pending").notNull().default(false),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+}, t => ({
+  file: uniqueIndex("media_file_cleanup_file_unique").on(t.category, t.filename),
+  pending: index("media_file_cleanup_pending_idx").on(t.pending, t.nextAttemptAt),
+}));
+
 // Separate daily check-ins from the self-paced plan's completed sessions.
 export const studyPreferences = pgTable("study_preferences", {
   userId: varchar("user_id").primaryKey(),

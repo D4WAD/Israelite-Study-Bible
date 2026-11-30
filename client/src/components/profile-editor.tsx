@@ -1,9 +1,10 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { Camera, User, X, Trash2, AlertTriangle } from "lucide-react";
+import { Camera, User, X, Trash2, AlertTriangle, LoaderCircle } from "lucide-react";
+import { clearAccountState } from "@/lib/clear-account-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +13,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 
 interface ProfileEditorProps {
@@ -29,6 +31,47 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageData, setImageData] = useState<string | undefined>(undefined);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deletingRef = useRef(false);
+  const [online, setOnline] = useState(navigator.onLine);
+  const deleteAccount = useMutation({
+    // Never queue a destructive confirmation to run later after reconnection.
+    networkMode: "always",
+    retry: false,
+    mutationFn: async () => {
+      const response = await apiRequest("DELETE", "/api/auth/account", { confirm: true });
+      return response.json() as Promise<{ success: boolean; cleanupPending: boolean }>;
+    },
+    onSuccess: async (result) => {
+      // A browser cleanup failure must not imply the committed deletion failed.
+      try {
+        await Promise.race([clearAccountState(user!.id), new Promise(resolve => setTimeout(resolve, 2500))]);
+      } finally {
+        window.location.replace(`/account-deleted${result.cleanupPending ? "?cleanup=pending" : ""}`);
+      }
+    },
+    onError: () => { deletingRef.current = false; },
+  });
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
+  }, []);
+  useEffect(() => {
+    if (!open) {
+      setShowDeleteConfirm(false);
+      deleteAccount.reset();
+    }
+  }, [open]);
+  let deletionError = "";
+  if (deleteAccount.error) {
+    deletionError = "Deletion could not be confirmed. Check your connection and reload the app before trying again.";
+    try {
+      const raw = (deleteAccount.error as Error).message;
+      const message = JSON.parse(raw.slice(raw.indexOf("{"))).message;
+      if (/^(400|401|404|409|429):/.test(raw) && typeof message === "string") deletionError = message;
+    } catch {}
+  }
 
   const currentImage = previewUrl || user?.profileImageUrl;
 
@@ -100,6 +143,7 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
   }
 
   function handleOpenChange(newOpen: boolean) {
+    if (deletingRef.current) return;
     if (newOpen && user) {
       setFirstName(user.firstName || "");
       setLastName(user.lastName || "");
@@ -113,9 +157,12 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className={`w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg sm:max-w-md ${deleteAccount.isPending ? "[&>button]:hidden" : ""}`}
+        onEscapeKeyDown={event => { if (deletingRef.current) event.preventDefault(); }}
+        onInteractOutside={event => { if (deletingRef.current) event.preventDefault(); }}>
         <DialogHeader>
           <DialogTitle className="font-serif text-xl">Edit Profile</DialogTitle>
+          <DialogDescription>Manage your profile and app account.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5 pt-2">
@@ -217,15 +264,15 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
             <Button
               data-testid="button-save-profile"
               onClick={() => updateProfile.mutate()}
-              disabled={updateProfile.isPending}
+              disabled={updateProfile.isPending || deleteAccount.isPending}
               className="flex-1"
             >
               {updateProfile.isPending ? "Saving..." : "Save Changes"}
             </Button>
             <Button
               variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={updateProfile.isPending}
+              onClick={() => handleOpenChange(false)}
+              disabled={updateProfile.isPending || deleteAccount.isPending}
               data-testid="button-cancel-profile"
             >
               Cancel
@@ -238,31 +285,37 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
                 <div className="space-y-3">
                   <div className="flex items-start gap-2 p-3 rounded-lg bg-destructive/10 text-destructive">
                     <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-                    <p className="text-sm">This will permanently delete your account and all your data (highlights, notes, bookmarks, posts, and comments). This cannot be undone.</p>
+                    <div className="space-y-2 text-sm">
+                      <p className="font-semibold">Permanently delete your app account?</p>
+                      <p>This removes your profile, highlights, notes, bookmarks, posts, comments, AI chats, study progress, custom feasts, and notification subscriptions. All your app sessions will be signed out. This cannot be undone.</p>
+                      <p>Your media will become inaccessible immediately. File removal may continue in the background with automatic retries. Shared scripture and editorial content remain without your account attribution.</p>
+                      <p>This deletes only your account in this app, not your external Replit identity or provider-managed backups.</p>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
+                  {deletionError && <p className="text-sm text-destructive" role="alert">{deletionError}</p>}
+                  {!online && <p className="text-sm text-muted-foreground">Reconnect to the internet before deleting your account.</p>}
+                  <div className="flex flex-col sm:flex-row gap-2" aria-busy={deleteAccount.isPending}>
                     <Button
                       data-testid="button-confirm-delete-account"
                       variant="destructive"
                       size="sm"
+                      disabled={deleteAccount.isPending || updateProfile.isPending || !online}
                       onClick={() => {
-                        apiRequest("DELETE", "/api/auth/account").then(() => {
-                          window.location.href = "/";
-                        }).catch(() => {
-                          toast({ title: "Failed to delete account", variant: "destructive" });
-                          setShowDeleteConfirm(false);
-                        });
+                        if (deletingRef.current) return;
+                        deletingRef.current = true;
+                        deleteAccount.mutate();
                       }}
                       className="gap-1.5"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Yes, Delete My Account
+                      {deleteAccount.isPending ? <LoaderCircle className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                      {deleteAccount.isPending ? "Deleting your account…" : "Yes, Delete My Account"}
                     </Button>
                     <Button
                       data-testid="button-cancel-delete-account"
                       variant="outline"
                       size="sm"
-                      onClick={() => setShowDeleteConfirm(false)}
+                      disabled={deleteAccount.isPending}
+                      onClick={() => { deleteAccount.reset(); setShowDeleteConfirm(false); }}
                     >
                       Cancel
                     </Button>
@@ -273,7 +326,8 @@ export function ProfileEditor({ open, onOpenChange }: ProfileEditorProps) {
                   data-testid="button-delete-account"
                   variant="ghost"
                   size="sm"
-                  onClick={() => setShowDeleteConfirm(true)}
+                  disabled={updateProfile.isPending}
+                  onClick={() => { deleteAccount.reset(); setShowDeleteConfirm(true); }}
                   className="text-destructive hover:text-destructive hover:bg-destructive/10 gap-1.5 w-full"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

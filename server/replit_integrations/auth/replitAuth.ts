@@ -7,6 +7,7 @@ import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { authStorage } from "./storage";
+import { guardAccountSession, protectSessionWrites, sessionAccountGeneration } from "../../account-lifecycle";
 
 const getOidcConfig = memoize(
   async () => {
@@ -27,6 +28,7 @@ export function getSession() {
     ttl: sessionTtl,
     tableName: "sessions",
   });
+  sessionStore.set = protectSessionWrites(sessionStore.set.bind(sessionStore));
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
@@ -78,6 +80,7 @@ async function upsertUser(claims: any) {
       console.error("Failed to notify admins of new user:", e);
     }
   }
+  return await authStorage.getUser(userData.id);
 }
 
 export async function setupAuth(app: Express) {
@@ -94,7 +97,8 @@ export async function setupAuth(app: Express) {
   ) => {
     const user = {};
     updateUserSession(user, tokens);
-    await upsertUser(tokens.claims());
+    const account = await upsertUser(tokens.claims());
+    (user as any).accountCreatedAt = account?.createdAt?.toISOString() ?? "legacy";
     verified(null, user);
   };
 
@@ -120,7 +124,16 @@ export async function setupAuth(app: Express) {
   };
 
   passport.serializeUser((user: Express.User, cb) => cb(null, user));
-  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+  passport.deserializeUser(async (user: any, cb) => {
+    try {
+      const generation = await sessionAccountGeneration(user);
+      if (!generation) return cb(null, false);
+      // Upgrade existing sessions without changing their Passport format.
+      user.accountCreatedAt = generation;
+      cb(null, user);
+    } catch (error) { cb(error); }
+  });
+  app.use(guardAccountSession);
 
   app.get("/api/login", (req, res, next) => {
     ensureStrategy(req.hostname);
@@ -151,6 +164,7 @@ export async function setupAuth(app: Express) {
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
+  res.set("Cache-Control", "no-store");
   const user = req.user as any;
 
   if (!req.isAuthenticated() || !user.expires_at) {

@@ -1,6 +1,8 @@
 import type { Express, RequestHandler } from "express";
 import { authStorage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
+import { AccountDeletionError } from "../../account-lifecycle";
+import { processMediaCleanup } from "../../media-cleanup";
 
 const isAdmin: RequestHandler = async (req: any, res, next) => {
   const userId = req.user?.claims?.sub;
@@ -88,6 +90,7 @@ export function registerAuthRoutes(app: Express): void {
       await authStorage.deleteUser(userId);
       res.json({ success: true });
     } catch (error) {
+      if (error instanceof AccountDeletionError) return res.status(error.status).json({ message: error.message });
       console.error("Error deleting user:", error);
       res.status(500).json({ message: "Failed to delete user" });
     }
@@ -95,14 +98,22 @@ export function registerAuthRoutes(app: Express): void {
 
   app.delete("/api/auth/account", isAuthenticated, async (req: any, res) => {
     try {
+      // JSON confirmation is required; never accept a client-selected owner.
+      if (req.body?.confirm !== true || Object.keys(req.body).some(key => key !== "confirm") || Object.keys(req.query).length) {
+        return res.status(400).json({ message: "Please confirm permanent deletion of your own app account." });
+      }
       const userId = req.user.claims.sub;
       const user = await authStorage.getUser(userId);
       if (!user) return res.status(404).json({ message: "User not found" });
       if (user.isAdmin) return res.status(400).json({ message: "Admin accounts cannot be self-deleted. Please contact another admin." });
-      await authStorage.deleteUser(userId);
-      req.session?.destroy?.(() => {});
-      res.json({ success: true });
+      const result = await authStorage.deleteUser(userId);
+      await new Promise<void>(resolve => req.session.destroy(() => resolve()));
+      res.clearCookie("connect.sid", { path: "/" });
+      res.set("Cache-Control", "no-store").json({ success: true, ...result });
+      // The durable queue survives failures, restarts, and redeploys.
+      if (result.cleanupPending) void processMediaCleanup(5).catch(() => {});
     } catch (error) {
+      if (error instanceof AccountDeletionError) return res.status(error.status).json({ message: error.message });
       console.error("Error deleting account:", error);
       res.status(500).json({ message: "Failed to delete account" });
     }

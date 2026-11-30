@@ -9,6 +9,8 @@ import { getServerVotd, getAllFeastVerses, startDailyVotdPush } from "./votd";
 import { startSundownNotificationScheduler } from "./sunset";
 import { registerStudyPlanRoutes } from "./study-plan-routes";
 import { startStudyReminderScheduler } from "./study-reminders";
+import { startMediaCleanupWorker, trackMediaFile } from "./media-cleanup";
+import { installAccountRouteTracking } from "./account-lifecycle";
 import { runH410Migration } from "./h410-migration";
 import { textToSpeech } from "./replit_integrations/audio/client";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
@@ -110,11 +112,13 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
+  installAccountRouteTracking(app);
   await setupAuth(app);
   registerAuthRoutes(app);
   registerChatRoutes(app);
   registerImageRoutes(app);
   registerStudyPlanRoutes(app);
+  startMediaCleanupWorker();
 
   app.get(api.books.list.path, async (_req, res) => {
     const allBooks = await storage.getBooks();
@@ -2655,6 +2659,7 @@ If you cannot identify any feast days in the image, return: {"feasts": [], "erro
     try {
       const userId = getUserId(req)!;
       const { processImageCreation, processVideoCreation } = await import("./media-studio");
+      for (const file of uploaded) await trackMediaFile(userId, "upload", file.filename);
       const { tryAcquireJobSlot, releaseJobSlot } = await import("./clip-studio");
       const body = z.object({
         kind: z.enum(["image", "video"]),

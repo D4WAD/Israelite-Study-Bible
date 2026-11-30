@@ -13,6 +13,7 @@
     "test:study": "tsx --test server/study-plan.test.ts server/study-reminders.test.ts server/study-position.test.ts",
     "test:search": "tsx --test server/scripture-search.test.ts",
     "test:offline": "tsx --test server/offline-library.test.ts server/service-worker.test.ts",
+    "test:account-deletion": "tsx --test server/account-deletion.test.ts",
     "test:red-letter": "tsx --test server/red-letter.test.ts",
     "test:seo": "tsx --test server/seo.test.ts",
     "db:push": "drizzle-kit push"

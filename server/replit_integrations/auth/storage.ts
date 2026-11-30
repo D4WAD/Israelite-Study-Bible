@@ -1,6 +1,7 @@
 import { users, type User, type UpsertUser } from "@shared/models/auth";
-import { db, pool } from "../../db";
+import { db } from "../../db";
 import { eq } from "drizzle-orm";
+import { deleteAppAccount } from "../../account-deletion";
 
 export interface IAuthStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -8,7 +9,7 @@ export interface IAuthStorage {
   updateProfile(id: string, data: { firstName?: string; lastName?: string; profileImageUrl?: string }): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
   setPremiumStatus(userId: string, isPremium: boolean): Promise<User | undefined>;
-  deleteUser(userId: string): Promise<void>;
+  deleteUser(userId: string): Promise<{ cleanupPending: boolean }>;
 }
 
 class AuthStorage implements IAuthStorage {
@@ -54,40 +55,8 @@ class AuthStorage implements IAuthStorage {
     return user;
   }
 
-  async deleteUser(userId: string): Promise<void> {
-    const client = await pool.connect();
-    try {
-      await client.query('BEGIN');
-      await client.query(`DELETE FROM flags WHERE reporter_id = $1`, [userId]);
-      const commentIds = await client.query(`SELECT id FROM post_comments WHERE user_id = $1`, [userId]);
-      for (const row of commentIds.rows) {
-        await client.query(`DELETE FROM flags WHERE target_type = 'comment' AND target_id = $1`, [row.id]);
-      }
-      const postIds = await client.query(`SELECT id FROM shared_posts WHERE user_id = $1`, [userId]);
-      for (const row of postIds.rows) {
-        await client.query(`DELETE FROM post_likes WHERE post_id = $1`, [row.id]);
-        await client.query(`DELETE FROM post_comments WHERE post_id = $1`, [row.id]);
-        await client.query(`DELETE FROM flags WHERE target_type = 'post' AND target_id = $1`, [row.id]);
-      }
-      await client.query(`DELETE FROM page_views WHERE user_id = $1`, [userId]);
-      await client.query(`DELETE FROM notifications WHERE user_id = $1 OR from_user_id = $1`, [userId]);
-      await client.query(`DELETE FROM bookmarks WHERE user_id = $1`, [userId]);
-      await client.query(`DELETE FROM post_likes WHERE user_id = $1`, [userId]);
-      await client.query(`DELETE FROM post_comments WHERE user_id = $1`, [userId]);
-      await client.query(`DELETE FROM shared_posts WHERE user_id = $1`, [userId]);
-      await client.query(`DELETE FROM messages WHERE conversation_id IN (SELECT id FROM conversations WHERE user_id = $1)`, [userId]);
-      await client.query(`DELETE FROM conversations WHERE user_id = $1`, [userId]);
-      await client.query(`DELETE FROM notes WHERE user_id = $1`, [userId]);
-      await client.query(`DELETE FROM highlights WHERE user_id = $1`, [userId]);
-      await client.query(`DELETE FROM sessions WHERE sess->>'userId' = $1`, [userId]);
-      await client.query(`DELETE FROM users WHERE id = $1`, [userId]);
-      await client.query('COMMIT');
-    } catch (err) {
-      await client.query('ROLLBACK');
-      throw err;
-    } finally {
-      client.release();
-    }
+  async deleteUser(userId: string) {
+    return deleteAppAccount(userId);
   }
 }
 

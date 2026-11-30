@@ -110,5 +110,19 @@ export async function deleteFromObjectStore(key: string): Promise<void> {
   }
 }
 
+/** Privacy cleanup cannot treat a failed remote deletion as success. */
+export async function deleteFromObjectStoreStrict(key: string): Promise<void> {
+  const c = getClient();
+  if (!c) throw new Error("Durable storage unavailable");
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = await Promise.race([
+      c.delete(key, { ignoreNotFound: true }),
+      new Promise<never>((_, reject) => { timeout = setTimeout(() => reject(new Error("Storage deletion timed out")), 5000); }),
+    ]);
+    if (!result.ok) throw new Error("Durable storage deletion failed");
+  } finally { if (timeout) clearTimeout(timeout); }
+}
+
 export const MEDIA_PREFIX = "media/";
 export const CLIPS_PREFIX = "clips/";

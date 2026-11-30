@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'isb-v28-2026-11-24-study-progress';
+const CACHE_VERSION = 'isb-v29-2026-11-29-account-deletion';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 // v2 intentionally drops the previous oversized whole-book/entry package.

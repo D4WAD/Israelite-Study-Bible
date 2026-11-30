@@ -34,7 +34,8 @@ export function UserMenu() {
       <div className="flex items-center gap-1">
         <button
           onClick={() => setProfileOpen(true)}
-          className="rounded-full transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+          className="min-h-11 min-w-11 flex items-center justify-center rounded-full transition-opacity hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+          aria-label="Edit Profile"
           title="Edit Profile"
           data-testid="button-edit-profile"
         >
