@@ -27,6 +27,12 @@ Native release configuration must be available when Expo Launch invokes Metro di
 
 **How to apply:** Keep public-only configuration forwarding shared by native bundling, fail missing release configuration at build time, and distinguish a verified configuration repair from a confirmed TestFlight crash diagnosis.
 
+Prioritize the native termination reason over JavaScript startup hypotheses when an Apple crash report becomes available.
+
+**Why:** A TestFlight crash was a `DYLD` missing-symbol failure between Expo modules and an older React Native binary; it happened before JavaScript ran, despite successful bundle exports.
+
+**How to apply:** Match native dependency requirements to the installed Expo SDK and inspect the missing symbol's implementation. Do not treat browser startup, Hermes exports, or successful cloud compilation as proof of native loader compatibility.
+
 Treat automatic port helpers as advisory, not as proof that this app was preserved.
 
 **Why:** Helpers intended for smaller apps reported dependency installation after failures, missed dynamic import relocation, and selected the wrong family from the existing multi-font stylesheet. Their success messages did not establish ISB parity.

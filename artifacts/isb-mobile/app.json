@@ -12,7 +12,9 @@
       "bundleIdentifier": "com.isb.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": ["audio"]
+        "UIBackgroundModes": [
+          "audio"
+        ]
       }
     },
     "android": {},
@@ -24,15 +26,56 @@
       "expo-router",
       "expo-secure-store",
       "expo-web-browser",
-      ["expo-splash-screen", { "image": "./assets/images/brand-512.png", "imageWidth": 160, "backgroundColor": "#f8f6f1" }],
-      ["expo-audio", { "enableBackgroundPlayback": true }],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/brand-512.png",
+          "imageWidth": 160,
+          "backgroundColor": "#f8f6f1"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": true
+        }
+      ],
       "expo-video",
       "expo-sharing",
-      ["expo-notifications", { "color": "#9b6b4b" }],
-      ["expo-camera", { "cameraPermission": "Use the camera for food checks and pictures you choose.", "recordAudioAndroid": false }],
-      ["expo-image-picker", { "photosPermission": "Choose pictures and videos to share or study.", "cameraPermission": "Take a picture for a food check or your creation." }],
-      ["expo-media-library", { "photosPermission": "Choose pictures for your creations.", "savePhotosPermission": "Save Scripture pictures and creations you choose." }],
-      ["expo-location", { "locationWhenInUsePermission": "Use your location for accurate local sunset and feast reminders." }]
+      [
+        "expo-notifications",
+        {
+          "color": "#9b6b4b"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Use the camera for food checks and pictures you choose.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose pictures and videos to share or study.",
+          "cameraPermission": "Take a picture for a food check or your creation."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Choose pictures for your creations.",
+          "savePhotosPermission": "Save Scripture pictures and creations you choose."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Use your location for accurate local sunset and feast reminders."
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
