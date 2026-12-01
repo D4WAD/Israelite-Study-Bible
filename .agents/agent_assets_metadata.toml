@@ -14,3 +14,31 @@ mtime_ms = 1796112366627
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/8e16f630-2544-43cf-bae4-cbcc8695d662/317162cb-0f9a-49e3-98d7-d72a2b0de2f3"
 storage_version_token = "1796112400198668"
 content_type = "text/plain"
+
+[[outputs]]
+id = "eDlf9BokImEAuFW3npaYm"
+uri = "file://generated-artifacts/isb-app-store-assets.zip"
+type = "unspecified"
+title = "App Store screenshot package"
+description = "Six captioned 1320 × 2868 PNGs, unmodified originals, listing copy, and upload instructions."
+logical_id = "de6300ce-d7df-4d82-b8f4-849f8b1430b3"
+content_hash = "sha256:804cb56bc956415e0e19dc5017e49b606f02749f37bd02e0374ae5a179e04bb9"
+size = 5238351
+mtime_ms = 1796113658382
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/de6300ce-d7df-4d82-b8f4-849f8b1430b3/8afc5961-8027-473c-816b-cf3d871436a8"
+storage_version_token = "1796113671414549"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "Z2vOxFTKFjtrbVBjNGuFl"
+uri = "file://generated-artifacts/app-store-release/screenshot-overview.jpg"
+type = "image"
+title = "Preview all six screenshots"
+description = "Overview for review only. Upload the individual PNGs from the package, not this overview."
+logical_id = "84d6a32c-5f5e-47de-8f0b-8bdcfbf58437"
+content_hash = "sha256:d4d85bc6f96c15c02627298fb0611f59374c1dc78ee3d58050d74dd7baefd24c"
+size = 332093
+mtime_ms = 1796113658042
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/84d6a32c-5f5e-47de-8f0b-8bdcfbf58437/1df1cff0-853e-4d18-94cc-51837a85bad2"
+storage_version_token = "1796113671965601"
+content_type = "image/jpeg"
