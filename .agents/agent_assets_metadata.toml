@@ -42,3 +42,31 @@ mtime_ms = 1796113658042
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/84d6a32c-5f5e-47de-8f0b-8bdcfbf58437/1df1cff0-853e-4d18-94cc-51837a85bad2"
 storage_version_token = "1796113671965601"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "jMK3it6zCf9QP7TaOQwBH"
+uri = "file://generated-artifacts/app-store-headers/isb-header-3840x1646.png"
+type = "image"
+title = "App Store header — wide"
+description = "3840 × 1646 PNG, using your actual app screens. Upload to the Header field."
+logical_id = "91a83bff-2a36-4b20-b074-957f5f1f5aa2"
+content_hash = "sha256:85395929d11d5d41bb801f1e10e7e07617ab6c2f1a56c9e8697d2748b857ff14"
+size = 622298
+mtime_ms = 1796153200375
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/91a83bff-2a36-4b20-b074-957f5f1f5aa2/3f62af0d-4544-45b1-94fd-9f43ff0ccdec"
+storage_version_token = "1796153220086923"
+content_type = "image/png"
+
+[[outputs]]
+id = "HtiTNIAqew-UlW4wSDXgf"
+uri = "file://generated-artifacts/app-store-headers/isb-header-5244x2950.png"
+type = "image"
+title = "App Store header — alternate size"
+description = "5244 × 2950 PNG. Use this instead if you prefer the taller supported format."
+logical_id = "11c1861d-7ae1-41de-8020-0cd7cf2f1301"
+content_hash = "sha256:62816236a2b9e442c55a7488e85361aa0bc5aef25d5188e00ee3960962260692"
+size = 1174421
+mtime_ms = 1796153202023
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/11c1861d-7ae1-41de-8020-0cd7cf2f1301/8a2bdb76-6c4b-449f-bf4f-050cb9ab4d48"
+storage_version_token = "1796153220723424"
+content_type = "image/png"
