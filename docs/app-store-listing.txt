@@ -42,7 +42,7 @@ KEYWORDS
 bible,study,apocrypha,strongs,concordance,lexicon,hebrew,greek,scripture,audio,israelite
 
 SUPPORT URL
-https://bible-study-tool--dariuskey94.replit.app/support.html
+App Review Information
 
 SUPPORT EMAIL
 fringedripco@gmail.com
