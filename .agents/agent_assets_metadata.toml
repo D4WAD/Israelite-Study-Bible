@@ -70,3 +70,17 @@ mtime_ms = 1796153202023
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/11c1861d-7ae1-41de-8020-0cd7cf2f1301/8a2bdb76-6c4b-449f-bf4f-050cb9ab4d48"
 storage_version_token = "1796153220723424"
 content_type = "image/png"
+
+[[outputs]]
+id = "4vADtjrcnWfadLQHptAYS"
+uri = "file://generated-artifacts/app-store-search/isb-search-results-3840x2560.png"
+type = "image"
+title = "App Store Search Results image"
+description = "3840 × 2560 PNG in the required 3:2 ratio, matching your header and using your actual app screens."
+logical_id = "82024323-df51-44b4-93f4-c81048eb4572"
+content_hash = "sha256:41751e7e9504e0da30bc2b84d7e2a85d9ad92589bc12b8a6e32fe6f0f97493e2"
+size = 569201
+mtime_ms = 1796154381966
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/82024323-df51-44b4-93f4-c81048eb4572/02c519c4-5bd4-4640-b30c-fa1ce0be6f14"
+storage_version_token = "1796154394864344"
+content_type = "image/png"
