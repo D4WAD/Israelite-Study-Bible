@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "RI-hIczyOK_cAzxZ83xJ8"
+uri = "file://docs/app-store-listing.txt"
+type = "text"
+title = "App Store listing copy"
+description = "Description, subtitle, keywords, support URL, and a six-screen screenshot checklist. The support URL requires republishing first."
+logical_id = "8e16f630-2544-43cf-bae4-cbcc8695d662"
+content_hash = "sha256:35a6529b77ef63973af7054bd4f7b6308b7e4bbb0692690ed9fb926111da94ab"
+size = 3975
+mtime_ms = 1796112366627
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/8e16f630-2544-43cf-bae4-cbcc8695d662/317162cb-0f9a-49e3-98d7-d72a2b0de2f3"
+storage_version_token = "1796112400198668"
+content_type = "text/plain"

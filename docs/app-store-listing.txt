@@ -1,0 +1,67 @@
+ISRAELITE STUDY BIBLE — APP STORE LISTING
+
+APP NAME
+Israelite Study Bible
+
+SUBTITLE
+Scripture, Audio & Word Study
+
+PROMOTIONAL TEXT
+Read, listen, and explore Scripture with Strong's word studies, Apocrypha research, and a chronological study plan. Keep your Bible study close, wherever you go.
+
+DESCRIPTION
+Build a deeper, more consistent Scripture study habit with Israelite Study Bible.
+
+Explore an expanded 82-book library, including Apocrypha, with reading, listening, and research tools together in one app. Follow a structured study plan or turn directly to the passage you want to explore.
+
+READ AND LISTEN
+Read Scripture with adjustable display preferences and sacred-name options. Listen to Bible passages with AI-generated narration, and choose the reading experience that works for you.
+
+EXPLORE THE WORDS
+Use Strong's concordance and lexicon tools to explore Hebrew, Aramaic, and Greek word information where source data is available. Browse dictionaries and Apocrypha research resources to add context to your reading.
+
+BUILD YOUR STUDY HABIT
+Follow a chronological Bible study plan, mark sessions complete, and track your progress. Save bookmarks and notes so you can return to meaningful passages.
+
+KEEP STUDY MATERIALS CLOSE
+Download available Scripture and study packs for offline use. Download content while online before you need it; AI features, new audio generation, and other online services require an internet connection.
+
+GO FURTHER
+Explore biblical history, maps, feast information, and dedicated study resources. Ask the AI study assistant questions as you read, and use English or Spanish app options.
+
+OPTIONAL PREMIUM
+Some advanced tools require premium access. Premium is available as an optional auto-renewing yearly subscription. The current price and terms are shown before purchase. Manage or cancel an App Store subscription in your Apple Account settings.
+
+AI-generated answers and narration may contain errors. Check important conclusions against Scripture and reliable sources. Original-language coverage and research resources vary by book and Bible version.
+
+Support: https://bible-study-tool--dariuskey94.replit.app/support.html
+Privacy Policy: https://bible-study-tool--dariuskey94.replit.app/privacy
+Terms of Service: https://bible-study-tool--dariuskey94.replit.app/terms
+
+KEYWORDS
+bible,study,apocrypha,strongs,concordance,lexicon,hebrew,greek,scripture,audio,israelite
+
+SUPPORT URL
+https://bible-study-tool--dariuskey94.replit.app/support.html
+
+SUPPORT EMAIL
+fringedripco@gmail.com
+
+PUBLISHING NOTE
+The support page has been added to the website source. Republish the website/backend and verify that this URL displays "How can we help?" without signing in before entering it in App Store Connect. It is not live merely because this file exists.
+
+SCREENSHOT PLAN — CAPTURE FROM THE WORKING IPHONE APP
+1. Bible reader: a clean, readable chapter with the chapter selector visible.
+   Suggested caption: Read Scripture Your Way
+2. Strong's word details: open an actual word entry showing its source information.
+   Suggested caption: Explore the Words Behind Scripture
+3. Apocrypha: show the available books or a populated research view.
+   Suggested caption: Explore an Expanded Scripture Library
+4. Bible study plan or progress: show actual sessions and progress without personal details.
+   Suggested caption: Build a Consistent Study Habit
+5. Offline Library: show available or genuinely downloaded content.
+   Suggested caption: Take Downloaded Studies With You
+6. Bible audio: show the reader with its actual playback controls.
+   Suggested caption: Listen as You Study
+
+Upload original, full-resolution iPhone captures, not photos of the screen. Hide personal information before capture. Do not show invented progress, purchase states, or features unavailable in the submitted build. Use the screenshot size required by App Store Connect for the selected device category; preserve aspect ratio and do not stretch images.
