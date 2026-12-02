@@ -112,3 +112,17 @@ mtime_ms = 1796155223369
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/d2a94dd5-d1a9-4bcf-9b9c-f12d247a97c7/79a9e35b-18bb-4cf0-8d2c-fc67e67b37de"
 storage_version_token = "1796155259219011"
 content_type = "image/png"
+
+[[outputs]]
+id = "qFpmNSHbuvjDsPuUqewk4"
+uri = "file://generated-artifacts/isb-subscriber-retention.png"
+type = "image"
+title = "Subscriber Retention Image"
+description = "Square 1024 × 1024 PNG artwork to pair with “Keep growing in Scripture.”"
+logical_id = "d0fa9cb6-6ddb-4255-801b-bdf7d78e3341"
+content_hash = "sha256:2ac876c790f72da87323d7e5c1bc892a64ad56a6bf27b59455a6bb14fb1345df"
+size = 1625479
+mtime_ms = 1796203515346
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/d0fa9cb6-6ddb-4255-801b-bdf7d78e3341/cb9fcf63-c1b6-4789-aeee-896331f7a0f1"
+storage_version_token = "1796203524359556"
+content_type = "image/png"
