@@ -103,14 +103,14 @@ content_type = "application/octet-stream"
 id = "DyLQDfhZtnH_5zKHw4egD"
 uri = "file://generated-artifacts/app-store-iphone-medium/01-bible-reader.png"
 type = "image"
-title = "Single screenshot to clear the missing-image requirement"
-description = "1206 × 2622 PNG. Upload under iPhone with Dynamic Island (medium display), not Header, Search Results, or iMessage."
+title = "iPhone Dynamic Island — Medium Screenshot"
+description = "1206 × 2622 PNG. Upload this image to the medium-display iPhone screenshot section in App Store Connect."
 logical_id = "d2a94dd5-d1a9-4bcf-9b9c-f12d247a97c7"
 content_hash = "sha256:a40ddf6253c66fc159f1fafb0388c6e058e69cc9932c64d5fda87d5dd69fc151"
 size = 526904
 mtime_ms = 1796155223369
-storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/d2a94dd5-d1a9-4bcf-9b9c-f12d247a97c7/79a9e35b-18bb-4cf0-8d2c-fc67e67b37de"
-storage_version_token = "1796155259219011"
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c611f4b5-1587-43f2-84cf-42daab3f3068/d2a94dd5-d1a9-4bcf-9b9c-f12d247a97c7/f020dc00-de2f-418c-a7f2-4bfe7e1626e3"
+storage_version_token = "1796205108607584"
 content_type = "image/png"
 
 [[outputs]]
