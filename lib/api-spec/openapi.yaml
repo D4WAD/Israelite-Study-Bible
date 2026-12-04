@@ -11,6 +11,32 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /admin/users/{userId}/timeout:
+    patch:
+      operationId: setUserTimeout
+      summary: Apply or remove an account timeout as an administrator
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserTimeoutInput"
+      responses:
+        "200":
+          description: Updated timeout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserTimeout"
+        "400": { description: Invalid duration or self-target }
+        "401": { description: Sign-in required }
+        "403": { description: Administrator required or protected account }
+        "404": { description: User not found }
   /account:
     get:
       operationId: getAccount
@@ -134,6 +160,19 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    UserTimeoutInput:
+      type: object
+      additionalProperties: false
+      required: [durationMinutes]
+      properties:
+        durationMinutes:
+          type: integer
+          enum: [0, 60, 1440, 10080, 43200]
+    UserTimeout:
+      type: object
+      required: [timeoutUntil]
+      properties:
+        timeoutUntil: { type: [string, "null"], format: date-time }
     StudyAccount:
       type: object
       required: [id, createdAt, isAdmin, isPremium]

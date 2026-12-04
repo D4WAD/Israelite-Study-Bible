@@ -5,6 +5,8 @@ import { clerkClient, getAuth } from "@clerk/express";
 import { forgetClerkProfile } from "../../clerk-profiles";
 import { AccountDeletionError } from "../../account-lifecycle";
 import { processMediaCleanup } from "../../media-cleanup";
+import { pool } from "../../db";
+import { SetUserTimeoutBody } from "@workspace/api-zod";
 
 const isAdmin: RequestHandler = async (req: any, res, next) => {
   const userId = req.dbUser?.id;
@@ -80,6 +82,23 @@ export function registerAuthRoutes(app: Express, cleanup: () => unknown = proces
       console.error("Error updating premium status:", error);
       res.status(500).json({ message: "Failed to update premium status" });
     }
+  });
+
+  app.patch("/api/admin/users/:userId/timeout", isAuthenticated, isAdmin, async (req: any, res): Promise<void> => {
+    const parsed = SetUserTimeoutBody.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ message: "Choose a valid timeout duration or remove the timeout." }); return; }
+    const { userId } = req.params;
+    if (userId === req.dbUser.id) { res.status(400).json({ message: "You cannot put your own account in timeout." }); return; }
+    const result = await pool.query(
+      `UPDATE users SET timeout_until = CASE WHEN $2::integer = 0 THEN NULL
+        ELSE now() + $2::integer * interval '1 minute' END, updated_at=now()
+        WHERE id=$1 AND is_admin=false RETURNING timeout_until`,
+      [userId, parsed.data.durationMinutes]);
+    if (!result.rowCount) {
+      const target = await authStorage.getUser(userId);
+      res.status(target ? 403 : 404).json({ message: target ? "Admin accounts cannot be put in timeout." : "User not found." }); return;
+    }
+    res.set("Cache-Control", "no-store").json({ timeoutUntil: result.rows[0].timeout_until?.toISOString() ?? null });
   });
 
   app.delete("/api/admin/users/:userId", isAuthenticated, isAdmin, async (req: any, res) => {

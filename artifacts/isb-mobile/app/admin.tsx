@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useColors } from '@/hooks/useColors';
 import { fonts } from '@/constants/colors';
 import { api } from '@/lib/api';
+import { setUserTimeout, type UserTimeoutInput } from '@workspace/api-client-react';
 import { useAuth, type NativeUser } from '@/lib/account-auth';
 import { errorMessage } from '@/lib/data';
 import { useWeb } from '@/lib/study';
@@ -14,7 +15,7 @@ import { Button, Card, Chip, EmptyState, ErrorState, Header, SearchField, Sheet,
 
 interface Analytics { panelStats: { panel_id: string; views: number }[]; totalViews: number; uniqueUsers: number; dailyViews: { date: string; views: number }[]; countryStats: { country: string; views: number; unique_users: number }[]; regionStats: { country: string; region: string; views: number; unique_users: number }[] }
 interface Flag { id: number; targetType: 'post' | 'comment'; targetId: number; reason: string; details: string | null; status: string; createdAt: string; reporterName: string; reporterImage: string | null; targetContent: string | null; targetUserName: string | null }
-type U = NativeUser & { lastSeenAt?: string | null };
+type U = NativeUser & { lastSeenAt?: string | null; timeoutUntil?: string | null };
 const PANEL_LABELS: Record<string, string> = { read: 'Bible Reader', 'bible-ai': 'Bible AI', search: 'Search', strongs: "Strong's Concordance", dictionary: 'Bible Dictionary', crudens: "Cruden's Concordance", kings: 'Kings & Rulers', prophets: 'Prophets', maps: 'Maps', feasts: 'Feasts & Holy Days', laws: 'Laws', lashawan: 'Lashawan Qadash', translator: 'Name Translator', yahawashi: 'Yahawashi', 'clean-check': 'Clean or Unclean', music: 'Truth Muzic Radio', community: 'Community', bookmarks: 'Bookmarks', notifications: 'Notifications', customize: 'Settings', admin: 'Admin Panel' };
 
 function Bars({ items }: { items: { label: string; value: number }[] }) {
@@ -50,7 +51,12 @@ function UsersPanel() {
   const c = useColors(); const qc = useQueryClient(); const { w } = useWeb(); const a = w.admin; const { user, ownerKey } = useAuth();
   const [q, setQ] = useState(''); const [profile, setProfile] = useState<U | null>(null);
   const key = ['admin', ownerKey, 'users'];
-  const users = useQuery({ queryKey: key, queryFn: () => api<U[]>('/api/admin/users') });
+  const users = useQuery({ queryKey: key, queryFn: () => api<U[]>('/api/admin/users'), refetchInterval: 30000, staleTime: 0 });
+  const timeout = useMutation({
+    mutationFn: ({ id, durationMinutes }: { id: string; durationMinutes: UserTimeoutInput['durationMinutes'] }) => setUserTimeout(id, { durationMinutes }),
+    onSuccess: result => { setProfile(p => p && { ...p, timeoutUntil: result.timeoutUntil }); void qc.invalidateQueries({ queryKey: key }); },
+    onError: e => Alert.alert('Could not update timeout', errorMessage(e)),
+  });
   const premium = useMutation({ mutationFn: (u: U) => api(`/api/admin/users/${u.id}/premium`, { method: 'PATCH', json: { isPremium: !u.isPremium } }), onSuccess: () => qc.invalidateQueries({ queryKey: key }), onError: () => Alert.alert(a.failedUpdate) });
   const del = useMutation({ mutationFn: (u: U) => api(`/api/admin/users/${u.id}`, { method: 'DELETE' }), onSuccess: () => { setProfile(null); void qc.invalidateQueries({ queryKey: key }); }, onError: () => Alert.alert(a.failedDelete) });
   const name = (u: U) => [u.firstName, u.lastName].filter(Boolean).join(' ') || u.email || a.unknownUser;
@@ -63,7 +69,10 @@ function UsersPanel() {
     <View key={u.id} style={[s.row, { borderColor: c.border }]} testID={`row-user-${u.id}`}>
       <View style={{ flex: 1, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <Avatar name={name(u)} uri={u.profileImageUrl} />
-        <View style={{ flex: 1 }}><Text style={[s.name, { color: c.foreground }]} onPress={() => setProfile(u)}>{name(u)}{u.id === user?.id ? ' (you)' : ''}</Text><Text style={[s.meta, { color: c.mutedForeground }]}>{u.email ?? a.noEmail}</Text></View>
+        <View style={{ flex: 1 }}><Text style={[s.name, { color: c.foreground }]} onPress={() => setProfile(u)}>{name(u)}{u.id === user?.id ? ' (you)' : ''}</Text><Text style={[s.meta, { color: c.mutedForeground }]}>{u.email ?? a.noEmail}</Text>
+          {u.timeoutUntil && Date.parse(u.timeoutUntil) > Date.now() ? <Text style={[s.meta, { color: c.foreground }]}>Timeout until {new Date(u.timeoutUntil).toLocaleString()}</Text> : null}
+          <Button small variant="ghost" title="Manage user" onPress={() => setProfile(u)} testID={`manage-user-${u.id}`} />
+        </View>
       </View>
       {!u.isAdmin ? <Button small variant={u.isPremium ? 'outline' : 'primary'} title={premium.isPending && premium.variables?.id === u.id ? (u.isPremium ? a.removing : a.adding) : u.isPremium ? a.removePremium : a.makePremium} onPress={() => premium.mutate(u)} testID={`button-toggle-premium-${u.id}`} /> : null}
     </View>
@@ -85,9 +94,18 @@ function UsersPanel() {
             <Text style={[s.meta, { color: c.mutedForeground }]}>{profile.email ?? a.noEmail}</Text>
             <Text style={[s.meta, { color: c.foreground }]}>{profile.isAdmin ? a.admin : profile.isPremium ? a.premium : a.userCapital}{profile.billingStatus ? ` · ${profile.billingStatus}` : ''}</Text>
             <Text style={[s.meta, { color: c.mutedForeground }]}>Joined {new Date(profile.createdAt).toLocaleDateString()}</Text>
+            {!profile.isAdmin && profile.id !== user?.id ? <View style={{ gap: 8, alignSelf: 'stretch' }}>
+              <Text style={[s.meta, { color: c.foreground }]}>{profile.timeoutUntil && Date.parse(profile.timeoutUntil) > Date.now() ? `Timeout until ${new Date(profile.timeoutUntil).toLocaleString()}` : 'No active timeout'}</Text>
+              <Text style={[s.meta, { color: c.mutedForeground }]}>Timeout blocks signed-in access. Public reading remains available.</Text>
+              {([{ label: '1 hour', minutes: 60 }, { label: '24 hours', minutes: 1440 }, { label: '7 days', minutes: 10080 }, { label: '30 days', minutes: 43200 }, { label: 'Remove timeout', minutes: 0 }] as const).map(option =>
+                <Button key={option.minutes} small variant="outline" title={option.label} disabled={timeout.isPending} testID={`timeout-${option.minutes}`}
+                  onPress={() => { const target = profile; Alert.alert(option.label, `${name(target)}: ${option.minutes ? 'Block signed-in access for this duration?' : 'Restore signed-in access?'}`, [
+                    { text: a.cancel, style: 'cancel' }, { text: a.confirm, onPress: () => timeout.mutate({ id: target.id, durationMinutes: option.minutes }) },
+                  ]); }} />)}
+            </View> : null}
             {!profile.isAdmin ? <Button title={profile.isPremium ? a.removePremium : a.makePremium} onPress={() => premium.mutate(profile, { onSuccess: () => setProfile(p => p && { ...p, isPremium: !p.isPremium }) })} testID="profile-toggle-premium" style={{ alignSelf: 'stretch' }} /> : null}
             {profile.id !== user?.id && !profile.isAdmin ? <Button variant="ghost" icon="trash-2" title={del.isPending ? a.deleting : a.delete} testID="profile-delete-user" style={{ alignSelf: 'stretch' }}
-              onPress={() => Alert.alert(a.confirm, `${a.delete}: ${name(profile)}?`, [{ text: a.cancel, style: 'cancel' }, { text: a.delete, style: 'destructive', onPress: () => del.mutate(profile) }])} /> : null}
+              onPress={() => { const target = profile; Alert.alert('Permanently delete account?', `Delete ${name(target)} and their private app data, posts and media. This cannot be undone. Store subscriptions are not cancelled. Their independent Apple or Google account is not deleted.`, [{ text: a.cancel, style: 'cancel' }, { text: a.delete, style: 'destructive', onPress: () => del.mutate(target) }]); }} /> : null}
           </View>
         ) : null}
       </Sheet>

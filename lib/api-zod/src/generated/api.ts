@@ -9,6 +9,22 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Apply or remove an account timeout as an administrator
+ */
+export const SetUserTimeoutParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const SetUserTimeoutBody = zod.object({
+  "durationMinutes": zod.union([zod.literal(0),zod.literal(60),zod.literal(1440),zod.literal(10080),zod.literal(43200)])
+})
+
+export const SetUserTimeoutResponse = zod.object({
+  "timeoutUntil": zod.coerce.date().nullable()
+})
+
+
+/**
  * @summary Get the current user's application roles and study account
  */
 export const GetAccountResponse = zod.object({

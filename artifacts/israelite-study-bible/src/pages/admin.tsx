@@ -4,6 +4,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import type { User } from "@shared/models/auth";
+import { setUserTimeout, type UserTimeoutInput } from "@workspace/api-client-react";
 import type { FlagWithDetails } from "@shared/schema";
 import { Shield, Crown, UserX, Star, Search, BarChart3, Users, Globe, MapPin, Eye, TrendingUp, Activity, Flag, CheckCircle, XCircle, Trash2, AlertTriangle, LockKeyhole, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -246,6 +247,12 @@ function UserRow({
   const { toast } = useToast();
   const { t } = useLanguage();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [timeoutMinutes, setTimeoutMinutes] = useState<UserTimeoutInput["durationMinutes"]>(60);
+  const timeout = useMutation({
+    mutationFn: () => setUserTimeout(u.id, { durationMinutes: timeoutMinutes }),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] }); toast({ title: timeoutMinutes ? "Account timeout applied" : "Account timeout removed" }); },
+    onError: () => toast({ title: "Could not update timeout", variant: "destructive" }),
+  });
 
   const displayName = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || t.admin.unknownUser;
   const isCurrentUser = u.id === currentUserId;
@@ -284,7 +291,7 @@ function UserRow({
   return (
     <div
       data-testid={`row-user-${u.id}`}
-      className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border/50 bg-card"
+      className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-border/50 bg-card"
     >
       <button
         type="button"
@@ -326,11 +333,23 @@ function UserRow({
             {u.isAdmin ? ` · ${t.admin.administrators}` : ""}
             {u.isPremium ? ` · ${t.admin.premium}` : ""}
           </p>
+          {u.timeoutUntil && new Date(u.timeoutUntil).getTime() > Date.now() && <p className="text-xs text-destructive">Timeout until {new Date(u.timeoutUntil).toLocaleString()}</p>}
         </div>
       </button>
 
       {!isCurrentUser && !u.isAdmin && (
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-xs">Timeout duration
+            <select aria-label={`Timeout duration for ${displayName}`} className="block rounded border bg-background p-2" value={timeoutMinutes}
+              onChange={e => setTimeoutMinutes(Number(e.target.value) as UserTimeoutInput["durationMinutes"])}>
+              <option value={60}>1 hour</option><option value={1440}>24 hours</option>
+              <option value={10080}>7 days</option><option value={43200}>30 days</option><option value={0}>Remove timeout</option>
+            </select>
+          </label>
+          <Button size="sm" variant="outline" disabled={timeout.isPending} data-testid={`apply-timeout-${u.id}`}
+            onClick={() => { if (window.confirm(`${timeoutMinutes ? "Block signed-in access" : "Remove timeout"} for ${displayName}? Public Bible reading remains available.`)) timeout.mutate(); }}>
+            {timeout.isPending ? "Saving…" : "Apply timeout"}
+          </Button>
           <Button
             data-testid={`button-toggle-premium-${u.id}`}
             variant={u.isPremium ? "destructive" : "default"}
@@ -353,6 +372,7 @@ function UserRow({
           </Button>
           {confirmDelete ? (
             <div className="flex items-center gap-1.5">
+              <p className="max-w-xs text-xs text-destructive">Permanently deletes this account and its private data, posts and media. Cannot be undone. Does not cancel store subscriptions.</p>
               <Button
                 data-testid={`button-confirm-delete-user-${u.id}`}
                 variant="destructive"
@@ -444,6 +464,8 @@ function UsersPanel({ user }: { user: User }) {
   const { data: users = [], isLoading: usersLoading } = useQuery<User[]>({
     queryKey: ["/api/admin/users"],
     enabled: !!user?.isAdmin,
+    staleTime: 0,
+    refetchInterval: 30000,
   });
 
   const filtered = users.filter((u) => {

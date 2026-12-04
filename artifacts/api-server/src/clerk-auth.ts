@@ -20,6 +20,7 @@ export function applicationIdentity(auth: { userId: string | null; sessionClaims
 }
 
 export async function ensureClerkDeletionQueue() {
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS timeout_until timestamptz");
   await pool.query(`CREATE TABLE IF NOT EXISTS clerk_account_cleanup (
     clerk_user_id varchar PRIMARY KEY, completed boolean NOT NULL DEFAULT false,
     created_at timestamp NOT NULL DEFAULT now()
@@ -62,6 +63,15 @@ export function createClerkAccountResolver(onNewAccount: NewAccountNotice = asyn
       account = inserted ?? (await db.select().from(users).where(eq(users.id, userId)).limit(1))[0];
     }
     if (!account) { res.status(403).json({ message: "App account access is unavailable." }); return; }
+    const deletingOwnAccount = req.method === "DELETE" && req.path === "/api/auth/account";
+    if (!deletingOwnAccount && !account.isAdmin && account.timeoutUntil && account.timeoutUntil.getTime() > Date.now()) {
+      // Resolve every request against the database: an existing JWT cannot bypass
+      // a timeout, and removing it restores access without replacing identities.
+      res.set("Cache-Control", "no-store");
+      res.status(403).json({ message: `Your account is in timeout until ${account.timeoutUntil.toISOString()}.`,
+        code: "ACCOUNT_TIMEOUT", timeoutUntil: account.timeoutUntil.toISOString() });
+      return;
+    }
     req.dbUser = account;
     res.set("Cache-Control", "private, no-store");
     if (wasCreated) {

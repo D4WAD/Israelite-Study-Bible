@@ -5,6 +5,7 @@ import express from "express";
 import { pool } from "./db";
 import { accountLeasePool, installAccountRouteTracking } from "./account-lifecycle";
 import { applicationIdentity, createClerkAccountResolver, ensureClerkDeletionQueue, requireAuth } from "./clerk-auth";
+import { registerAuthRoutes } from "./replit_integrations/auth/routes";
 
 after(async () => { await accountLeasePool.end(); await pool.end(); });
 
@@ -26,6 +27,7 @@ test("JIT preserves legacy ownership and roles, never writes identity fields, an
     removed: { userId: removed, sessionClaims: { userId: `removed-local-${suffix}` } },
   };
   const app = express();
+  app.use(express.json());
   installAccountRouteTracking(app);
   // Fixture-only adapter. Real requests MUST pass cryptographic Clerk middleware.
   app.use((req: any, _res, next) => {
@@ -39,6 +41,7 @@ test("JIT preserves legacy ownership and roles, never writes identity fields, an
   app.use(createClerkAccountResolver(async () => { notices++; }));
   app.get("/private", requireAuth, (req, res) => res.json(req.dbUser));
   app.get("/public", (_req, res) => res.json({ ok: true }));
+  registerAuthRoutes(app, () => {});
   const server = app.listen(0, "127.0.0.1");
   await new Promise<void>(resolve => server.once("listening", resolve));
   const origin = `http://127.0.0.1:${(server.address() as any).port}`;
@@ -66,6 +69,32 @@ test("JIT preserves legacy ownership and roles, never writes identity fields, an
     assert.ok(results.every(result => result.status === 200));
     assert.equal(notices, 1, "only first provisioning notifies; fixtures never send real notifications");
     assert.equal((await pool.query("SELECT 1 FROM users WHERE id=$1", [fresh])).rowCount, 1);
+    const changeTimeout = (actor: string | undefined, id: string, durationMinutes: unknown) =>
+      fetch(`${origin}/api/admin/users/${id}/timeout`, { method: "PATCH",
+        headers: { "Content-Type": "application/json", ...(actor ? { "x-fixture": actor } : {}) },
+        body: JSON.stringify({ durationMinutes }) });
+    assert.equal((await changeTimeout(undefined, fresh, 60)).status, 401);
+    assert.equal((await changeTimeout("fresh", legacy, 60)).status, 403);
+    assert.equal((await changeTimeout("legacy", legacy, 60)).status, 400);
+    assert.equal((await changeTimeout("legacy", fresh, -1)).status, 400);
+    assert.equal((await changeTimeout("legacy", fresh, 0.5)).status, 400);
+    assert.equal((await changeTimeout("legacy", fresh, "60")).status, 400);
+    assert.equal((await changeTimeout("legacy", "missing-user-fixture", 60)).status, 404);
+    const restricted = await changeTimeout("legacy", fresh, 60);
+    assert.equal(restricted.status, 200);
+    const until = ((await restricted.json()) as { timeoutUntil: string }).timeoutUntil;
+    assert.ok(Date.parse(until) > Date.now() + 59 * 60 * 1000);
+    const denied = await call("/private", "fresh");
+    assert.equal(denied.status, 403, "an already-issued token cannot bypass a timeout");
+    assert.equal(((await denied.json()) as { code: string }).code, "ACCOUNT_TIMEOUT");
+    assert.equal((await call("/public")).status, 200, "anonymous reading is unaffected");
+    assert.equal((await changeTimeout("legacy", fresh, 0)).status, 200);
+    assert.equal((await call("/private", "fresh")).status, 200, "admin can restore access immediately");
+    await pool.query("UPDATE users SET timeout_until=now()-interval '1 minute' WHERE id=$1", [fresh]);
+    assert.equal((await call("/private", "fresh")).status, 200, "timeout expires without a scheduled job");
+    await pool.query("UPDATE users SET timeout_until=now()+interval '1 hour',is_admin=true WHERE id=$1", [fresh]);
+    assert.equal((await changeTimeout("legacy", fresh, 60)).status, 403, "another administrator is protected");
+    assert.equal((await call("/private", "fresh")).status, 200, "administrators cannot be locked out");
     assert.equal((await call("/private", "removed")).status, 401);
     assert.equal((await pool.query("SELECT 1 FROM users WHERE id=$1", [actors.removed.sessionClaims.userId])).rowCount, 0);
   } finally {

@@ -5,6 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type UserTimeoutInputDurationMinutes = typeof UserTimeoutInputDurationMinutes[keyof typeof UserTimeoutInputDurationMinutes];
+
+
+export const UserTimeoutInputDurationMinutes = {
+  NUMBER_0: 0,
+  NUMBER_60: 60,
+  NUMBER_1440: 1440,
+  NUMBER_10080: 10080,
+  NUMBER_43200: 43200,
+} as const;
+
+export interface UserTimeoutInput {
+  durationMinutes: UserTimeoutInputDurationMinutes;
+}
+
+export interface UserTimeout {
+  /** @nullable */
+  timeoutUntil: string | null;
+}
+
 export interface StudyAccount {
   id: string;
   createdAt: string;
