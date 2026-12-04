@@ -17,7 +17,10 @@
         ]
       }
     },
-    "android": {},
+    "android": {
+      "package": "com.isb.app",
+      "versionCode": 1
+    },
     "web": {
       "favicon": "./assets/images/icon.png",
       "output": "static"
