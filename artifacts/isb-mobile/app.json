@@ -2,6 +2,11 @@
   "expo": {
     "name": "Israelite Study Bible",
     "slug": "isb-mobile",
+    "extra": {
+      "eas": {
+        "projectId": "ccd82e59-1a4d-4533-9e26-7a53bfd41a45"
+      }
+    },
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
