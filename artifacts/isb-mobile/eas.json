@@ -11,6 +11,11 @@
       "android": {
         "image": "ubuntu-26.04-jdk-17-ndk-r27b-sdk-58",
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_ORIGIN": "https://israelitestudybible.com",
+        "EXPO_PUBLIC_CLERK_PROXY_URL": "https://israelitestudybible.com/api/__clerk",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuaXNyYWVsaXRlc3R1ZHliaWJsZS5jb20k"
       }
     }
   }
